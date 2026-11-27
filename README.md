@@ -68,6 +68,7 @@ The app is **local-first**: everything works without a backend. Supabase adds an
    | `05_body_metrics.sql` | bodyweight log |
    | `06_keepalive.sql` | `ping()` used by the daily keep-alive |
    | `07_seed_exercises.sql` | the 60-exercise starter library |
+   | `08_delete_account.sql` | `delete_my_account()` for self-service deletion |
 
    Every table has **Row Level Security** on: users can only ever read and write their own rows.
 
@@ -75,6 +76,13 @@ The app is **local-first**: everything works without a backend. Supabase adds an
 
 > 🔐 Only the `sb_publishable_…` key belongs in the app. The `sb_secret_…` key bypasses all
 > security rules — never put it in a `VITE_` variable, the repo, or the browser.
+
+### One account per device
+
+There is no login screen on purpose. Onboarding creates an anonymous Supabase account whose session lives in that
+device's storage (and the app asks the browser to keep that storage persistent). Every visit on that device opens the
+same account; the only way to start another one is **Settings → Delete account**, which needs you to type `DELETE`
+and confirm, then erases the cloud data and the device.
 
 ### Keep-alive
 

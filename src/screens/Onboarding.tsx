@@ -5,12 +5,13 @@ import { Segmented, toast } from '../components/ui'
 import { LogoMark } from '../components/Boot'
 import { syncProfile } from '../lib/cloud'
 import { haptic } from '../lib/haptics'
-import type { Profile } from '../types'
+import type { Accent, Profile, Theme } from '../types'
+import { ACCENTS } from '../theme'
 
 type Goal = NonNullable<Profile['goal']>
 type Xp = NonNullable<Profile['experience']>
 
-const STEPS = 4
+const STEPS = 5
 
 /** Four quick screens: welcome → name → body → goal. Everything stays editable in Settings. */
 const GOALS: Array<{ id: Goal; label: string; Icon: typeof Dumbbell }> = [
@@ -226,12 +227,65 @@ export function Onboarding() {
             </div>
           </>
         )}
+        {step === 4 && (
+          <>
+            <h2>Make it yours</h2>
+            <p className="tiny" style={{ margin: '-6px 0 16px' }}>
+              Optional — change any of this later in Settings.
+            </p>
+
+            <div className="perso-preview">
+              <div className="pp-ring">
+                <svg width="54" height="54" viewBox="0 0 54 54">
+                  <circle cx="27" cy="27" r="22" fill="none" strokeWidth="5" className="pp-track" />
+                  <circle cx="27" cy="27" r="22" fill="none" strokeWidth="5" strokeLinecap="round" className="pp-fill" strokeDasharray="138" strokeDashoffset="40" transform="rotate(-90 27 27)" />
+                </svg>
+              </div>
+              <div style={{ flex: 1, minWidth: 0 }}>
+                <b className="ellipsis" style={{ display: 'block' }}>Hey {name.trim() || 'there'} 👋</b>
+                <span className="tiny">3 of {weekly} workouts this week</span>
+              </div>
+              <span className="pp-btn">Start</span>
+            </div>
+
+            <div className="section-title">Accent colour</div>
+            <div className="swatch-grid">
+              {(Object.keys(ACCENTS) as Accent[]).map((a) => (
+                <button
+                  key={a}
+                  aria-label={ACCENTS[a].label}
+                  className={`swatch big ${profile.accent === a ? 'on' : ''}`}
+                  style={{ background: ACCENTS[a].hex }}
+                  onClick={() => (haptic(), setProfile({ accent: a }))}
+                />
+              ))}
+            </div>
+            <div className="tiny" style={{ textAlign: 'center', marginTop: 8 }}>
+              {ACCENTS[profile.accent].label}
+            </div>
+
+            <div className="section-title">Appearance</div>
+            <Segmented<Theme> value={profile.theme} onChange={(theme) => setProfile({ theme })} options={[['dark', 'Dark'], ['light', 'Light'], ['system', 'Auto']]} />
+
+            <div className="section-title">Rest between sets</div>
+            <Segmented<string>
+              value={String(profile.restSeconds)}
+              onChange={(v) => setProfile({ restSeconds: Number(v) })}
+              options={[['60', '1 min'], ['90', '1.5 min'], ['120', '2 min'], ['180', '3 min']]}
+            />
+          </>
+        )}
       </div>
 
       <div className="ob-cta">
         <button className="btn" onClick={next}>
           {step === 0 ? 'Get started' : step === STEPS - 1 ? "Let's go" : 'Continue'} <ArrowRight size={19} />
         </button>
+        {step === STEPS - 1 && (
+          <button className="ob-skip" onClick={next}>
+            Skip for now
+          </button>
+        )}
       </div>
     </div>
   )

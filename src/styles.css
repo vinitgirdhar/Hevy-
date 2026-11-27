@@ -2976,3 +2976,63 @@ select:focus-visible {
   color: var(--text-2);
   margin-top: 4px;
 }
+
+.delete-input {
+  text-align: center;
+  letter-spacing: 0.3em;
+  font-weight: 700;
+  font-size: 20px;
+}
+.delete-input:focus {
+  box-shadow: inset 0 0 0 2px var(--bad);
+}
+
+/* ---------- Onboarding: personalise ---------- */
+.perso-preview {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 16px;
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--sep);
+}
+.pp-track {
+  stroke: var(--surface-3);
+}
+.pp-fill {
+  stroke: var(--accent);
+  transition: stroke 0.35s;
+  filter: drop-shadow(0 0 4px color-mix(in srgb, var(--accent) 50%, transparent));
+}
+.pp-btn {
+  padding: 8px 16px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: 700;
+  font-size: 14px;
+  transition: background 0.35s, color 0.35s;
+}
+.swatch-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  justify-items: center;
+  gap: 6px;
+}
+.swatch.big {
+  width: 40px;
+  height: 40px;
+  border-radius: 40px;
+  transition: transform 0.3s var(--ios);
+}
+.swatch.big.on {
+  transform: scale(1.12);
+}
+.ob-skip {
+  width: 100%;
+  margin-top: 10px;
+  padding: 8px;
+  color: var(--text-2);
+  font-size: 15px;
+}

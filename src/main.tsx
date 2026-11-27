@@ -6,7 +6,7 @@ import { useStore } from './store'
 import { applyTheme, watchSystemTheme } from './theme'
 import './lib/install'
 import { watchForUpdates } from './lib/update'
-import { syncProfile } from './lib/cloud'
+import { lockStorageToDevice, syncProfile } from './lib/cloud'
 
 // Apply theme/accent synchronously on every store change, before React re-renders
 // (body-map colours read resolved CSS tokens during render).
@@ -21,6 +21,8 @@ if ('serviceWorker' in navigator && import.meta.env.PROD) {
 }
 
 watchForUpdates()
+
+lockStorageToDevice()
 
 // mirror the profile to Supabase on launch (covers a failed first sync); offline-safe, silent
 if (useStore.getState().profile.onboarded) syncProfile(useStore.getState().profile).catch(() => undefined)

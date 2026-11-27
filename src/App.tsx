@@ -21,7 +21,7 @@ import { ExerciseDetail } from './screens/ExercisePage'
 import { EditSet } from './screens/EditSet'
 import { RecordSet } from './screens/RecordSet'
 import { WorkoutLogger } from './screens/WorkoutLogger'
-import { Settings, Account, WidgetInfo } from './screens/Settings'
+import { Settings, Account, WidgetInfo, DeleteAccount } from './screens/Settings'
 import { StreakSheet } from './screens/StreakSheet'
 import { AISheet } from './screens/AISheet'
 import { ShareWorkout } from './screens/ShareWorkout'
@@ -42,6 +42,8 @@ function renderRoute(r: Route) {
       return <ExerciseDetail id={r.id} />
     case 'editSet':
       return <EditSet exerciseId={r.exerciseId} sessionId={r.sessionId} setId={r.setId} />
+    case 'deleteAccount':
+      return <DeleteAccount />
     case 'startSession':
       return <StartSessionSheet />
     case 'record':

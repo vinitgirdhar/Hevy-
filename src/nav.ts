@@ -12,6 +12,7 @@ export type Route =
   | { kind: 'editSet'; exerciseId: string; sessionId?: string; setId?: string }
   | { kind: 'record'; exerciseId: string }
   | { kind: 'startSession' }
+  | { kind: 'deleteAccount' }
   | { kind: 'exerciseNew' }
   | { kind: 'session'; id: string }
   | { kind: 'shareWorkout'; id: string }

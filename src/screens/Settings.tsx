@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react'
-import { Bot, Camera, Download, Database, FileJson, FileSpreadsheet, Flame, Info, LayoutGrid, Moon, Palette, PersonStanding, RotateCcw, Timer, Upload } from 'lucide-react'
+import { Bot, Camera, Download, Database, FileJson, FileSpreadsheet, Flame, Info, LayoutGrid, Moon, Palette, PersonStanding, ShieldAlert, Timer, Upload, UserX } from 'lucide-react'
 import { parseBackup, useExerciseMap, useStore } from '../store'
 import { useNav } from '../nav'
 import { NavHeader, Row, Segmented, Stepper, toast } from '../components/ui'
@@ -10,6 +10,7 @@ import type { Accent, Theme } from '../types'
 import { ACCENTS, TILE } from '../theme'
 import { isIOS, promptInstall, useInstall } from '../lib/install'
 import { ask } from '../components/Confirm'
+import { deleteAccountEverywhere } from '../lib/cloud'
 
 
 export function Settings() {
@@ -119,10 +120,12 @@ export function Settings() {
         <Row tint={TILE.pink} icon={<Database />} label="Load demo history" sub="Adds ~5 weeks of sample sessions" chevron onClick={async () => (await ask('Add sample sessions to your log?', { ok: 'Add' })) && (store.loadDemo(), toast('Demo history added'))} />
         <Row
           tint={TILE.red}
-          icon={<RotateCcw />}
+          icon={<UserX />}
           tone="danger"
-          label="Reset all data"
-          onClick={async () => (await ask('Erase all sessions, workouts and settings on this device? This cannot be undone. Export a backup first.', { ok: 'Erase everything', destructive: true })) && (store.resetAll(), toast('All data erased'))}
+          label="Delete account"
+          sub="Erases this device and the cloud copy"
+          chevron
+          onClick={() => push({ kind: 'deleteAccount' }, 'sheet')}
         />
       </div>
       <input ref={file} type="file" accept="application/json,.json" hidden onChange={(e) => onImport(e.target.files?.[0])} />
@@ -257,6 +260,71 @@ export function WidgetInfo() {
         </p>
         <p style={{ marginBottom: 0 }}>Nothing to set up yet — this unlocks with the backend.</p>
       </div>
+    </div>
+  )
+}
+
+const CONFIRM_WORD = 'DELETE'
+
+/**
+ * Two deliberate steps so nobody deletes by accident: type DELETE, then confirm in a sheet.
+ * Afterwards the device is free and onboarding starts fresh (this is the only way to switch accounts).
+ */
+export function DeleteAccount() {
+  const store = useStore()
+  const exMap = useExerciseMap()
+  const [typed, setTyped] = useState('')
+  const [busy, setBusy] = useState(false)
+  const ready = typed.trim().toUpperCase() === CONFIRM_WORD
+
+  const run = async () => {
+    if (!ready || busy) return
+    if (!(await ask('Last check: your account, workouts and history will be gone for good.', { ok: 'Delete my account', destructive: true }))) return
+    setBusy(true)
+    try {
+      await deleteAccountEverywhere()
+      location.replace('/')
+    } catch (e) {
+      setBusy(false)
+      toast(e instanceof Error ? e.message : 'Could not delete — check your connection')
+    }
+  }
+
+  return (
+    <div className="scroll">
+      <NavHeader title="Delete account" />
+      <div style={{ textAlign: 'center', margin: '6px 0 18px' }}>
+        <span className="tile" style={{ background: TILE.red, width: 64, height: 64, borderRadius: 20, margin: '0 auto' }}>
+          <ShieldAlert style={{ width: 32, height: 32 }} />
+        </span>
+        <h2 style={{ margin: '16px 0 6px', fontSize: 24 }}>This can’t be undone</h2>
+        <p className="muted" style={{ margin: '0 10px', lineHeight: 1.45 }}>
+          Your profile, {store.sessions.length} sessions, {store.routines.length} workouts and custom exercises are erased from this device and the cloud.
+          This device then becomes free for a new account.
+        </p>
+      </div>
+
+      <div className="group">
+        <Row tint={TILE.blue} icon={<FileJson />} label="Export a backup first" sub="Recommended" chevron onClick={() => exportDataset(store)} />
+        <Row tint={TILE.green} icon={<FileSpreadsheet />} label="Export sessions (CSV)" chevron onClick={() => exportSessionsCSV(store.sessions, exMap)} />
+      </div>
+
+      <p className="tiny" style={{ margin: '22px 6px 8px', fontSize: 14 }}>
+        Type <b style={{ color: 'var(--bad)' }}>{CONFIRM_WORD}</b> to continue
+      </p>
+      <input
+        className="field delete-input"
+        value={typed}
+        onChange={(e) => setTyped(e.target.value)}
+        placeholder={CONFIRM_WORD}
+        autoCapitalize="characters"
+        autoComplete="off"
+        spellCheck={false}
+        aria-label={`Type ${CONFIRM_WORD} to confirm`}
+      />
+      <button className="btn danger" style={{ marginTop: 16, opacity: ready ? 1 : 0.4 }} disabled={!ready || busy} onClick={run}>
+        <UserX size={19} /> {busy ? 'Deleting…' : 'Delete account'}
+      </button>
     </div>
   )
 }
