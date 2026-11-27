@@ -263,7 +263,7 @@ export function RoutineEditor({ id }: { id?: string }) {
       </div>
 
       <div className="section-title">Icon</div>
-      <div className="card" style={{ padding: '18px 8px 12px' }}>
+      <div className="card icon-ring-card">
         <IconRing value={draft.icon ?? 'book'} color={color} onChange={(icon) => setDraft((d) => ({ ...d, icon }))} />
       </div>
 

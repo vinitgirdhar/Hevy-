@@ -3297,3 +3297,86 @@ select:focus-visible {
     opacity: 0;
   }
 }
+
+/* ---------- Icon ring: padding + motion ---------- */
+.icon-ring-card {
+  padding: 30px 12px 18px;
+  overflow: hidden;
+  background: radial-gradient(70% 60% at 50% 45%, var(--surface-2), var(--surface) 75%);
+}
+.icon-ring-wrap .icon-ring {
+  margin: 6px auto 10px;
+}
+/* slow drift of the dashed track */
+.ir-track {
+  animation: irSpin 60s linear infinite;
+}
+@keyframes irSpin {
+  to {
+    rotate: 360deg;
+  }
+}
+/* icons fly out from the centre when the editor opens */
+.ir-icon {
+  animation: irIn 0.7s var(--spring) both;
+  animation-delay: calc(var(--i) * 28ms);
+}
+@keyframes irIn {
+  from {
+    opacity: 0;
+    scale: 0.2;
+  }
+}
+/* pulsing halo on the chosen icon */
+.ir-icon.on::after {
+  content: '';
+  position: absolute;
+  inset: -6px;
+  border-radius: 50%;
+  border: 2px solid var(--c);
+  animation: irHalo 1.8s ease-out infinite;
+  pointer-events: none;
+}
+@keyframes irHalo {
+  from {
+    opacity: 0.7;
+    scale: 0.85;
+  }
+  to {
+    opacity: 0;
+    scale: 1.45;
+  }
+}
+.ir-icon:active {
+  scale: 0.88;
+}
+/* breathing glow behind the big preview */
+.ir-center::before {
+  content: '';
+  position: absolute;
+  inset: -10px;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--c) 35%, transparent), transparent);
+  animation: irBreathe 3.2s ease-in-out infinite;
+  z-index: -1;
+}
+@keyframes irBreathe {
+  50% {
+    scale: 1.12;
+    opacity: 0.55;
+  }
+}
+/* the top marker bounces each time a new icon lands under it */
+.ir-marker {
+  animation: irDrop 0.55s var(--spring) both;
+  box-shadow: 0 0 12px currentColor;
+}
+@keyframes irDrop {
+  from {
+    translate: 0 -10px;
+    opacity: 0;
+  }
+}
+.ir-center {
+  isolation: isolate;
+}

@@ -80,7 +80,7 @@ export function IconRing({ value, color, onChange }: Props) {
     <div className="icon-ring-wrap">
       <div ref={ref} className="icon-ring" onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp}>
         <div className="ir-track" />
-        <div className="ir-marker" style={{ background: color }} />
+        <div key={value} className="ir-marker" style={{ background: color }} />
         <div className={`ir-orbit ${dragging ? 'dragging' : ''}`} style={{ transform: `rotate(${rot}deg)` }}>
           {NAMES.map((n, i) => {
             const Icon = ROUTINE_ICONS[n]
@@ -92,6 +92,8 @@ export function IconRing({ value, color, onChange }: Props) {
                 aria-label={n}
                 className={`ir-icon ${on ? 'on' : ''}`}
                 style={{
+                  ['--i' as string]: i,
+                  ['--c' as string]: color,
                   transform: `rotate(${a}deg) translate(${R}px) rotate(${-a - rot}deg) scale(${on ? 1.18 : 1})`,
                   color: on ? color : undefined,
                   background: on ? `color-mix(in srgb, ${color} 20%, var(--surface-2))` : undefined,
@@ -103,7 +105,7 @@ export function IconRing({ value, color, onChange }: Props) {
             )
           })}
         </div>
-        <div className="ir-center" style={{ background: `color-mix(in srgb, ${color} 16%, transparent)`, boxShadow: `0 0 40px color-mix(in srgb, ${color} 25%, transparent)` }}>
+        <div className="ir-center" style={{ ['--c' as string]: color, background: `color-mix(in srgb, ${color} 16%, transparent)`, boxShadow: `0 0 40px color-mix(in srgb, ${color} 25%, transparent)` }}>
           <Center key={value} size={46} color={color} className="ir-pop" />
         </div>
       </div>
