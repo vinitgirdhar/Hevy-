@@ -3438,3 +3438,19 @@ select:focus-visible {
   background: linear-gradient(to top, var(--bg) 60%, transparent);
   animation: sheetIn 0.4s var(--ios) both;
 }
+
+.plan {
+  padding-bottom: calc(var(--safe-bottom) + 110px) !important;
+}
+/* exercise page add button: docked to the page, not the scroll content */
+.fab-row.docked {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(var(--safe-bottom) + 18px);
+  margin: 0;
+  z-index: 10;
+}
+.ex-page {
+  padding-bottom: calc(var(--safe-bottom) + 130px) !important;
+}

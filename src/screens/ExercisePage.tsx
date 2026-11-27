@@ -69,6 +69,7 @@ export function ExerciseDetail({ id }: { id: string }) {
   }
 
   return (
+    <>
     <div className="scroll ex-page">
       <div className="topbar">
         <button className="gbtn icon glass" aria-label="Back" onClick={pop}>
@@ -204,7 +205,11 @@ export function ExerciseDetail({ id }: { id: string }) {
       {pane === 'muscles' && <MusclesPane id={id} />}
       {pane === 'records' && <RecordsPane logged={logged} days={days} />}
 
-      <div className="fab-row">
+      <div className="tiny" style={{ textAlign: 'center', marginTop: 8 }}>
+        {[...ex.primary.map((m) => MUSCLES[m].name), EQUIPMENT_LABEL[ex.equipment]].join(' · ')}
+      </div>
+    </div>
+      <div className="fab-row docked">
         <button className="fab" aria-label="Log a set" onClick={() => push({ kind: 'record', exerciseId: id }, 'half')}>
           <Plus size={34} strokeWidth={2.6} />
         </button>
@@ -212,10 +217,7 @@ export function ExerciseDetail({ id }: { id: string }) {
           <Layers size={22} />
         </button>
       </div>
-      <div className="tiny" style={{ textAlign: 'center', marginTop: 8 }}>
-        {[...ex.primary.map((m) => MUSCLES[m].name), EQUIPMENT_LABEL[ex.equipment]].join(' · ')}
-      </div>
-    </div>
+    </>
   )
 }
 

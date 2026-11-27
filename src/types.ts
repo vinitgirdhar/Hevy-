@@ -51,6 +51,8 @@ export interface Session {
   startedAt: number
   endedAt?: number
   exercises: SessionExercise[]
+  /** running rest timer end (active workout only) */
+  restEnd?: number
 }
 
 export interface RoutineExercise {

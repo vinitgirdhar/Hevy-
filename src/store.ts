@@ -99,8 +99,10 @@ export const useStore = create<Store>()(
       finishWorkout: () => {
         const a = get().active
         if (!a) return undefined
+        const { restEnd: _rest, ...rest } = a
+        void _rest
         const cleaned: Session = {
-          ...a,
+          ...rest,
           endedAt: Date.now(),
           exercises: a.exercises.map((e) => ({ ...e, sets: e.sets.filter((st) => st.done) })).filter((e) => e.sets.length),
         }

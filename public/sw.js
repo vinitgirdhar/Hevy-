@@ -1,5 +1,5 @@
 // Offline cache: network-first for pages, cache-first for hashed assets.
-const CACHE = 'hevy-v45'
+const CACHE = 'hevy-v46'
 
 self.addEventListener('install', (e) => {
   self.skipWaiting()
@@ -45,5 +45,16 @@ self.addEventListener('fetch', (e) => {
           return res
         }),
     ),
+  )
+})
+
+// tapping the "workout in progress" notification brings the app back
+self.addEventListener('notificationclick', (e) => {
+  e.notification.close()
+  e.waitUntil(
+    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((list) => {
+      const open = list.find((c) => 'focus' in c)
+      return open ? open.focus() : self.clients.openWindow('/')
+    }),
   )
 })

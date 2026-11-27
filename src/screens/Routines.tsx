@@ -4,6 +4,8 @@ import { useExerciseMap, useStore } from '../store'
 import { useNav } from '../nav'
 import { NavHeader, ROUTINE_COLORS, Row, Stepper, toast } from '../components/ui'
 import { MUSCLES } from '../brain/muscles'
+import { askWorkoutNotifications } from '../lib/liveWorkout'
+import { calibration } from '../brain/recovery'
 import { useMuscles } from './BodyTab'
 import { MiniBody, freshColor } from '../components/BodyMap'
 import { RoutineIcon } from '../components/RoutineIcon'
@@ -24,6 +26,7 @@ export async function startRoutine(routineId?: string): Promise<void> {
   if (active && !(await ask('A workout is already in progress. Resume it?', { ok: 'Resume workout' }))) return
   startWorkout(routineId)
   haptic()
+  askWorkoutNotifications() // one-time permission so it can show "Workout in progress" when you leave the app
   useNav.getState().clearStack({ workoutOpen: true })
 }
 
@@ -34,6 +37,8 @@ export function RoutineScreen({ id }: { id: string }) {
   const { push, pop } = useNav()
   const [menu, setMenu] = useState(false)
   const statuses = useMuscles(Math.floor(Date.now() / 60000) * 60000)
+  const cal = calibration(sessions)
+  const calibrated = cal.calibrated
   if (!routine) return <NavHeader title="Workout" />
   const targets = [...new Set(routine.exercises.flatMap((e) => exMap[e.exerciseId]?.primary ?? []))] as MuscleId[]
   const lastDone = (exerciseId: string) => {
@@ -111,19 +116,19 @@ export function RoutineScreen({ id }: { id: string }) {
         <div className="card readiness">
           <div className="readiness-head">
             <span>Muscle readiness</span>
-            <span className="tiny">recovered</span>
+            <span className="tiny">{calibrated ? 'recovered' : `calibrating · ${cal.done}/${cal.needed} workouts`}</span>
           </div>
           <div className="readiness-grid">
             {targets.map((m) => {
               const st = statuses.find((x) => x.id === m)
-              const pct = st?.pct ?? 100
-              const color = !st || st.state === 'fresh' ? 'var(--good)' : freshColor(pct)
+              const pct = calibrated ? (st?.pct ?? 100) : 0
+              const color = !calibrated ? 'var(--text-3)' : !st || st.state === 'fresh' ? 'var(--good)' : freshColor(pct)
               return (
                 <button key={m} className="ready-cell" onClick={() => push({ kind: 'muscle', id: m, at: Date.now() }, 'sheet')}>
                   <span className="ready-top">
                     <span className="ellipsis">{MUSCLES[m].name}</span>
                     <b className="num" style={{ color }}>
-                      {pct}%
+                      {calibrated ? `${pct}%` : '—'}
                     </b>
                   </span>
                   <span className="ready-bar">

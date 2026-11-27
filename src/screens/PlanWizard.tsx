@@ -64,6 +64,7 @@ export function PlanWizard() {
   }
 
   return (
+    <>
     <div className="scroll plan">
       <NavHeader title="Custom Plan" />
 
@@ -174,12 +175,14 @@ export function PlanWizard() {
 
       <input className="field" style={{ marginTop: 16 }} placeholder="Name prefix (optional), e.g. Winter Bulk" value={prefix} maxLength={24} onChange={(e) => setPrefix(e.target.value)} />
 
-      <div className="plan-cta">
+    </div>
+      {/* pinned to the sheet bottom, outside the zoomed scroller (sticky drifted on iPhone) */}
+      <div className="picker-cta">
         <button className="btn" onClick={create}>
           Create {plan.days.length} Workouts
         </button>
       </div>
-    </div>
+    </>
   )
 }
 

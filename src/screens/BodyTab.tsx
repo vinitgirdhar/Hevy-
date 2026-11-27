@@ -37,10 +37,13 @@ export function BodyTab() {
   // Minute-resolution "now" keeps memo stable while still moving forward on re-render.
   const isToday = day === startOfDay(Date.now())
   const at = isToday ? Math.floor(Date.now() / 60000) * 60000 : addDays(day, 1) - 1
-  const statuses = useMuscles(at)
+  const raw = useMuscles(at)
   const sessions = useStore((s) => s.sessions)
   const cal = calibration(sessions)
-  const ready = suggestNext(statuses, routines, exMap, cal.calibrated)
+  const ready = suggestNext(raw, routines, exMap, cal.calibrated)
+  // until calibrated, freshness isn't trustworthy: show every muscle as neutral "Calibrating"
+  const calibrating = !cal.calibrated && mode === 'freshness'
+  const statuses = useMemo(() => (calibrating ? raw.map((x) => ({ ...x, state: 'fresh' as const, pct: 100 })) : raw), [raw, calibrating])
 
   const matches = (s: MuscleStatus) => filter === 'all' || s.state === filter || (filter === 'recovered' && s.state === 'fresh')
   const sortKey = (s: MuscleStatus) => (mode === 'volume' ? s.weeklySets : mode === 'load' ? s.weeklyLoad : s.pct)
@@ -119,10 +122,18 @@ export function BodyTab() {
               <div style={{ fontSize: 15, marginTop: 2 }}>
                 {mode === 'freshness' ? (
                   <>
-                    <span style={{ color: s.state === 'fresh' ? 'var(--good)' : STATE_COLOR[s.state], fontWeight: 600 }}>
-                      {s.state === 'fresh' ? 'Recovered' : STATE_LABEL[s.state]}
-                    </span>
-                    <span className="muted"> · {s.pct}%</span>
+                    {calibrating ? (
+                      <span className="muted" style={{ fontWeight: 600 }}>
+                        Calibrating
+                      </span>
+                    ) : (
+                      <>
+                        <span style={{ color: s.state === 'fresh' ? 'var(--good)' : STATE_COLOR[s.state], fontWeight: 600 }}>
+                          {s.state === 'fresh' ? 'Recovered' : STATE_LABEL[s.state]}
+                        </span>
+                        <span className="muted"> · {s.pct}%</span>
+                      </>
+                    )}
                   </>
                 ) : (
                   <span className="muted num">{metricText(s, mode)}</span>

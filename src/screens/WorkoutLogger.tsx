@@ -40,7 +40,9 @@ export function WorkoutLogger() {
   const { openWorkout, push } = useNav()
   const now = useNow()
   const [closing, setClosing] = useState(false)
-  const [restEnd, setRestEnd] = useState<number | null>(null)
+  // rest timer lives on the session itself, so it survives closing / reopening the app
+  const restEnd = active.restEnd ?? null
+  const setRestEnd = (t: number | null) => updateActive((s) => ({ ...s, restEnd: t ?? undefined }))
   const restLeft = restEnd ? Math.max(0, restEnd - now) : 0
 
   useEffect(() => {
