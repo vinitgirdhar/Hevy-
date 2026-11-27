@@ -2865,3 +2865,114 @@ button:disabled.row {
 .ob-cta {
   padding-top: 12px;
 }
+
+/* inputs show their own soft ring; never stack the global focus outline on top */
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+  outline: none;
+}
+.ob-big:focus {
+  box-shadow: inset 0 0 0 2px var(--accent);
+}
+
+/* ---------- Onboarding goal rings ---------- */
+.ring-pick {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+.ring-opt {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 16px 6px 14px;
+  border-radius: 22px;
+  background: var(--surface);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-2);
+  transition: background 0.3s, color 0.3s, transform 0.3s var(--ios);
+}
+.ring-opt:active {
+  transform: scale(0.95);
+}
+.ring-circle {
+  width: 66px;
+  height: 66px;
+  border-radius: 66px;
+  display: grid;
+  place-items: center;
+  box-shadow: inset 0 0 0 3px var(--surface-3);
+  transition: box-shadow 0.35s var(--ios), background 0.35s, color 0.35s;
+}
+.ring-opt.on {
+  color: var(--text);
+  background: var(--surface-2);
+}
+.ring-opt.on .ring-circle {
+  box-shadow: inset 0 0 0 3px var(--accent), 0 0 22px color-mix(in srgb, var(--accent) 35%, transparent);
+  background: var(--accent-soft);
+  color: var(--accent-text);
+}
+.level-ring circle {
+  stroke: var(--surface-3);
+  transition: stroke 0.35s;
+}
+.ring-opt.on .level-ring circle.lit {
+  stroke: var(--accent);
+}
+.ring-opt:not(.on) .level-ring circle.lit {
+  stroke: var(--text-3);
+}
+.week-dial {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  padding: 6px 0;
+}
+.week-dial > button {
+  width: 48px;
+  height: 48px;
+  border-radius: 48px;
+  background: var(--surface-2);
+  display: grid;
+  place-items: center;
+  transition: transform 0.3s var(--ios);
+}
+.week-dial > button:active {
+  transform: scale(0.9);
+}
+.week-ring {
+  position: relative;
+  width: 150px;
+  height: 150px;
+}
+.week-ring circle {
+  stroke: var(--surface-3);
+  transition: stroke 0.35s var(--ios);
+}
+.week-ring circle.lit {
+  stroke: var(--accent);
+  filter: drop-shadow(0 0 5px color-mix(in srgb, var(--accent) 50%, transparent));
+}
+.week-ring-label {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+.week-ring-label b {
+  font-size: 44px;
+  font-weight: 750;
+  line-height: 1;
+}
+.week-ring-label span {
+  font-size: 13px;
+  color: var(--text-2);
+  margin-top: 4px;
+}

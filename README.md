@@ -10,7 +10,7 @@ Log every set in a couple of taps, watch a live recovery heat map of your body,
 keep your weekly streak, and share clean workout stickers to your story.
 Installs to your home screen like a native app — no App Store needed.
 
-[Live app](https://hevy-app.vercel.app) · [Report a bug](../../issues) · [Request a feature](../../issues)
+[Live app](https://hevy-sage.vercel.app) · [Report a bug](../../issues) · [Request a feature](../../issues)
 
 </div>
 

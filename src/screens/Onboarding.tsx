@@ -1,7 +1,7 @@
 import { useState } from 'react'
-import { ArrowRight, ChevronLeft } from 'lucide-react'
+import { ArrowRight, ChevronLeft, Dumbbell, HeartPulse, Minus, Plus, Trophy } from 'lucide-react'
 import { useStore } from '../store'
-import { Segmented, Stepper, toast } from '../components/ui'
+import { Segmented, toast } from '../components/ui'
 import { LogoMark } from '../components/Boot'
 import { syncProfile } from '../lib/cloud'
 import { haptic } from '../lib/haptics'
@@ -13,6 +13,76 @@ type Xp = NonNullable<Profile['experience']>
 const STEPS = 4
 
 /** Four quick screens: welcome → name → body → goal. Everything stays editable in Settings. */
+const GOALS: Array<{ id: Goal; label: string; Icon: typeof Dumbbell }> = [
+  { id: 'muscle', label: 'Build muscle', Icon: Dumbbell },
+  { id: 'strength', label: 'Strength', Icon: Trophy },
+  { id: 'general', label: 'Fitness', Icon: HeartPulse },
+]
+const XPS: Array<{ id: Xp; label: string; level: number }> = [
+  { id: 'beginner', label: 'Beginner', level: 1 },
+  { id: 'intermediate', label: 'Intermediate', level: 2 },
+  { id: 'advanced', label: 'Advanced', level: 3 },
+]
+
+/** Three-segment ring: filled segments = experience level. */
+function LevelRing({ level }: { level: number }) {
+  const r = 24
+  const c = 2 * Math.PI * r
+  const seg = c / 3 - 6
+  return (
+    <svg width="60" height="60" viewBox="0 0 60 60" className="level-ring">
+      {[0, 1, 2].map((i) => (
+        <circle
+          key={i}
+          cx="30"
+          cy="30"
+          r={r}
+          fill="none"
+          strokeWidth="5"
+          strokeLinecap="round"
+          className={i < level ? 'lit' : ''}
+          strokeDasharray={`${seg} ${c}`}
+          strokeDashoffset={-(i * (seg + 6)) - 3}
+          transform="rotate(-90 30 30)"
+        />
+      ))}
+    </svg>
+  )
+}
+
+/** Big dial: 7 segments, `value` of them lit, number in the middle. */
+function WeekRing({ value }: { value: number }) {
+  const r = 62
+  const c = 2 * Math.PI * r
+  const gap = 8
+  const seg = c / 7 - gap
+  return (
+    <div className="week-ring">
+      <svg width="150" height="150" viewBox="0 0 150 150">
+        {Array.from({ length: 7 }, (_, i) => (
+          <circle
+            key={i}
+            cx="75"
+            cy="75"
+            r={r}
+            fill="none"
+            strokeWidth="9"
+            strokeLinecap="round"
+            className={i < value ? 'lit' : ''}
+            strokeDasharray={`${seg} ${c}`}
+            strokeDashoffset={-(i * (seg + gap)) - gap / 2}
+            transform="rotate(-90 75 75)"
+          />
+        ))}
+      </svg>
+      <div className="week-ring-label">
+        <b className="num">{value}</b>
+        <span>days / week</span>
+      </div>
+    </div>
+  )
+}
+
 export function Onboarding() {
   const profile = useStore((s) => s.profile)
   const setProfile = useStore((s) => s.setProfile)
@@ -123,13 +193,36 @@ export function Onboarding() {
         {step === 3 && (
           <>
             <h2>Your goal</h2>
-            <Segmented<Goal> value={goal} onChange={setGoal} options={[['muscle', 'Build muscle'], ['strength', 'Strength'], ['general', 'Fitness']]} />
+            <div className="ring-pick">
+              {GOALS.map(({ id, label, Icon }) => (
+                <button key={id} className={`ring-opt ${goal === id ? 'on' : ''}`} onClick={() => (haptic(), setGoal(id))}>
+                  <span className="ring-circle">
+                    <Icon size={26} />
+                  </span>
+                  <span>{label}</span>
+                </button>
+              ))}
+            </div>
+
             <div className="section-title">Experience</div>
-            <Segmented<Xp> value={xp} onChange={setXp} options={[['beginner', 'Beginner'], ['intermediate', 'Intermediate'], ['advanced', 'Advanced']]} />
+            <div className="ring-pick">
+              {XPS.map(({ id, label, level }) => (
+                <button key={id} className={`ring-opt small ${xp === id ? 'on' : ''}`} onClick={() => (haptic(), setXp(id))}>
+                  <LevelRing level={level} />
+                  <span>{label}</span>
+                </button>
+              ))}
+            </div>
+
             <div className="section-title">Workouts per week</div>
-            <div className="card hstack" style={{ justifyContent: 'space-between' }}>
-              <span>Weekly streak goal</span>
-              <Stepper value={weekly} min={1} max={7} onChange={setWeekly} />
+            <div className="week-dial">
+              <button aria-label="Fewer" onClick={() => (haptic(), setWeekly(Math.max(1, weekly - 1)))}>
+                <Minus size={22} />
+              </button>
+              <WeekRing value={weekly} />
+              <button aria-label="More" onClick={() => (haptic(), setWeekly(Math.min(7, weekly + 1)))}>
+                <Plus size={22} />
+              </button>
             </div>
           </>
         )}
