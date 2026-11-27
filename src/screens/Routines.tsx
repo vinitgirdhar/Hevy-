@@ -6,7 +6,8 @@ import { NavHeader, ROUTINE_COLORS, Row, Stepper, toast } from '../components/ui
 import { MUSCLES } from '../brain/muscles'
 import { useMuscles } from './BodyTab'
 import { MiniBody, freshColor } from '../components/BodyMap'
-import { ROUTINE_ICONS, RoutineIcon } from '../components/RoutineIcon'
+import { RoutineIcon } from '../components/RoutineIcon'
+import { IconRing } from '../components/IconRing'
 import { SwipeRow } from '../components/SwipeRow'
 import { loggedSets } from '../brain/history'
 import { shareText } from '../lib/exporters'
@@ -15,7 +16,7 @@ import { GlassDiv } from '../components/GlassDiv'
 import type { MuscleId } from '../types'
 import { uid } from '../lib/format'
 import { haptic } from '../lib/haptics'
-import type { Routine, RoutineColor, RoutineIconName } from '../types'
+import type { Routine, RoutineColor } from '../types'
 import { ask } from '../components/Confirm'
 
 export async function startRoutine(routineId?: string): Promise<void> {
@@ -197,8 +198,6 @@ export function RoutineScreen({ id }: { id: string }) {
 
 const COLORS = Object.keys(ROUTINE_COLORS) as RoutineColor[]
 
-const ICON_NAMES = Object.keys(ROUTINE_ICONS) as RoutineIconName[]
-
 export function RoutineEditor({ id }: { id?: string }) {
   const existing = useStore((s) => s.routines.find((r) => r.id === id))
   const { saveRoutine, deleteRoutine } = useStore()
@@ -264,22 +263,8 @@ export function RoutineEditor({ id }: { id?: string }) {
       </div>
 
       <div className="section-title">Icon</div>
-      <div className="card icon-grid">
-        {ICON_NAMES.map((n) => {
-          const Icon = ROUTINE_ICONS[n]
-          const on = (draft.icon ?? 'book') === n
-          return (
-            <button
-              key={n}
-              aria-label={n}
-              className={`icon-cell ${on ? 'on' : ''}`}
-              style={on ? { background: `color-mix(in srgb, ${color} 22%, transparent)`, color } : undefined}
-              onClick={() => (haptic(), setDraft({ ...draft, icon: n }))}
-            >
-              <Icon size={22} />
-            </button>
-          )
-        })}
+      <div className="card" style={{ padding: '18px 8px 12px' }}>
+        <IconRing value={draft.icon ?? 'book'} color={color} onChange={(icon) => setDraft((d) => ({ ...d, icon }))} />
       </div>
 
       <div className="section-title">Colour</div>
