@@ -7,6 +7,13 @@ const NAMES = Object.keys(ROUTINE_ICONS) as RoutineIconName[]
 const STEP = 360 / NAMES.length
 const R = 118 // icon orbit radius (px)
 
+/** Black or white icon, whichever reads better on the chip colour. */
+function inkOn(hex: string): string {
+  const n = parseInt(hex.slice(1), 16)
+  const lum = (0.299 * ((n >> 16) & 255) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255)) / 255
+  return lum > 0.6 ? '#0b0b0b' : '#ffffff'
+}
+
 interface Props {
   value: RoutineIconName
   color: string
@@ -94,9 +101,11 @@ export function IconRing({ value, color, onChange }: Props) {
                 style={{
                   ['--i' as string]: i,
                   ['--c' as string]: color,
-                  transform: `rotate(${a}deg) translate(${R}px) rotate(${-a - rot}deg) scale(${on ? 1.18 : 1})`,
-                  color: on ? color : undefined,
-                  background: on ? `color-mix(in srgb, ${color} 20%, var(--surface-2))` : undefined,
+                  transform: `rotate(${a}deg) translate(${R}px) rotate(${-a - rot}deg) scale(${on ? 1.12 : 1})`,
+                  // selected: solid colour chip with a soft drop shadow, no glow or outline
+                  color: on ? inkOn(color) : undefined,
+                  background: on ? color : undefined,
+                  boxShadow: on ? `0 6px 16px color-mix(in srgb, ${color} 35%, transparent)` : undefined,
                 }}
                 onClick={() => pick(i)}
               >
@@ -105,7 +114,7 @@ export function IconRing({ value, color, onChange }: Props) {
             )
           })}
         </div>
-        <div className="ir-center" style={{ ['--c' as string]: color, background: `color-mix(in srgb, ${color} 16%, transparent)`, boxShadow: `0 0 40px color-mix(in srgb, ${color} 25%, transparent)` }}>
+        <div className="ir-center" style={{ ['--c' as string]: color, background: `color-mix(in srgb, ${color} 12%, var(--surface))` }}>
           <Center key={value} size={46} color={color} className="ir-pop" />
         </div>
       </div>
