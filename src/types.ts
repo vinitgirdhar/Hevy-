@@ -1,0 +1,96 @@
+export type MuscleId =
+  | 'chest'
+  | 'deltoids'
+  | 'triceps'
+  | 'upper-back'
+  | 'trapezius'
+  | 'biceps'
+  | 'forearm'
+  | 'lower-back'
+  | 'quadriceps'
+  | 'hamstring'
+  | 'gluteal'
+  | 'adductors'
+  | 'calves'
+  | 'abs'
+  | 'obliques'
+
+export type Equipment = 'barbell' | 'dumbbell' | 'machine' | 'cable' | 'bodyweight' | 'kettlebell' | 'other'
+
+export interface Exercise {
+  id: string
+  name: string
+  primary: MuscleId[]
+  secondary: MuscleId[]
+  equipment: Equipment
+  custom?: boolean
+}
+
+export interface SetEntry {
+  id: string
+  weight: number
+  reps: number
+  done: boolean
+  completedAt?: number
+  warmup?: boolean
+  /** Set label beyond warm-up */
+  tag?: 'drop' | 'failure'
+  note?: string
+}
+
+export interface SessionExercise {
+  id: string
+  exerciseId: string
+  sets: SetEntry[]
+}
+
+export interface Session {
+  id: string
+  name: string
+  routineId?: string
+  startedAt: number
+  endedAt?: number
+  exercises: SessionExercise[]
+}
+
+export interface RoutineExercise {
+  exerciseId: string
+  sets: number
+  reps: number
+}
+
+export type RoutineColor = 'yellow' | 'green' | 'red' | 'blue' | 'purple' | 'orange'
+
+export interface Routine {
+  id: string
+  name: string
+  color: RoutineColor
+  exercises: RoutineExercise[]
+}
+
+export type Theme = 'dark' | 'light' | 'system'
+export type Accent = 'yellow' | 'red' | 'orange' | 'pink' | 'violet' | 'blue' | 'cyan'
+
+export interface Profile {
+  name: string
+  avatar?: string
+  weeklyGoal: number
+  theme: Theme
+  accent: Accent
+  restSeconds: number
+  bodyModel: 'male' | 'female'
+  /** set by onboarding */
+  onboarded?: boolean
+  age?: number
+  heightCm?: number
+  weightKg?: number
+  goal?: 'muscle' | 'strength' | 'general'
+  experience?: 'beginner' | 'intermediate' | 'advanced'
+}
+
+export interface AppData {
+  profile: Profile
+  exercises: Exercise[]
+  routines: Routine[]
+  sessions: Session[]
+}

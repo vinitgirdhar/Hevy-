@@ -1,0 +1,180 @@
+import { useMemo } from 'react'
+import { create } from 'zustand'
+import { persist } from 'zustand/middleware'
+import type { AppData, Exercise, Profile, Routine, Session, SetEntry } from './types'
+import { editSessionSet, removeSessionSet, type SetPatch } from './lib/setOps'
+import { DEFAULT_EXERCISES } from './data/exercises'
+import { DEFAULT_PROFILE, demoSessions, starterRoutines } from './data/seed'
+import { uid } from './lib/format'
+
+// ponytail: localStorage is the whole "backend" for now. Swap these actions for API calls later; UI only talks to the store.
+interface Store extends AppData {
+  active?: Session
+  setProfile: (p: Partial<Profile>) => void
+  saveRoutine: (r: Routine) => void
+  deleteRoutine: (id: string) => void
+  restoreRoutine: (r: Routine, index: number) => void
+  moveRoutine: (id: string, dir: -1 | 1) => void
+  addRoutines: (rs: Routine[]) => void
+  saveExercise: (e: Exercise) => void
+  deleteExercise: (id: string) => void
+  startWorkout: (routineId?: string) => void
+  updateActive: (fn: (s: Session) => Session) => void
+  finishWorkout: () => Session | undefined
+  discardWorkout: () => void
+  deleteSession: (id: string) => void
+  restoreSession: (s: Session) => void
+  /** Log one completed set right now (into the running workout, or today's Quick Log). Returns where it landed. */
+  logSet: (exerciseId: string, weight: number, reps: number) => { sessionId: string; setId: string }
+  updateSet: (sessionId: string, setId: string, patch: SetPatch, exerciseId?: string) => void
+  deleteSet: (sessionId: string, setId: string) => void
+  importData: (d: AppData) => void
+  loadDemo: () => void
+  resetAll: () => void
+}
+
+export const QUICK_LOG = 'Quick Log'
+
+const initial = (): AppData => ({
+  profile: DEFAULT_PROFILE,
+  exercises: DEFAULT_EXERCISES,
+  routines: starterRoutines(),
+  sessions: [],
+})
+
+export const useStore = create<Store>()(
+  persist(
+    (set, get) => ({
+      ...initial(),
+      active: undefined,
+
+      setProfile: (p) => set((s) => ({ profile: { ...s.profile, ...p } })),
+
+      saveRoutine: (r) =>
+        set((s) => ({
+          routines: s.routines.some((x) => x.id === r.id) ? s.routines.map((x) => (x.id === r.id ? r : x)) : [...s.routines, r],
+        })),
+      deleteRoutine: (id) => set((s) => ({ routines: s.routines.filter((r) => r.id !== id) })),
+      restoreRoutine: (r, index) =>
+        set((s) => (s.routines.some((x) => x.id === r.id) ? s : { routines: [...s.routines.slice(0, index), r, ...s.routines.slice(index)] })),
+      moveRoutine: (id, dir) =>
+        set((s) => {
+          const i = s.routines.findIndex((r) => r.id === id)
+          const j = i + dir
+          if (i < 0 || j < 0 || j >= s.routines.length) return s
+          const next = [...s.routines]
+          ;[next[i], next[j]] = [next[j], next[i]]
+          return { routines: next }
+        }),
+      addRoutines: (rs) => set((s) => ({ routines: [...s.routines, ...rs] })),
+
+      saveExercise: (e) =>
+        set((s) => ({
+          exercises: s.exercises.some((x) => x.id === e.id) ? s.exercises.map((x) => (x.id === e.id ? e : x)) : [...s.exercises, e],
+        })),
+      deleteExercise: (id) =>
+        set((s) => ({
+          exercises: s.exercises.filter((e) => e.id !== id),
+          routines: s.routines.map((r) => ({ ...r, exercises: r.exercises.filter((x) => x.exerciseId !== id) })),
+        })),
+
+      startWorkout: (routineId) => {
+        if (get().active) return
+        const r = get().routines.find((x) => x.id === routineId)
+        set({
+          active: {
+            id: uid(),
+            name: r?.name ?? 'Workout',
+            routineId: r?.id,
+            startedAt: Date.now(),
+            exercises: (r?.exercises ?? []).map((re) => ({
+              id: uid(),
+              exerciseId: re.exerciseId,
+              sets: Array.from({ length: re.sets }, () => ({ id: uid(), weight: 0, reps: re.reps, done: false })),
+            })),
+          },
+        })
+      },
+      updateActive: (fn) => set((s) => (s.active ? { active: fn(s.active) } : s)),
+      finishWorkout: () => {
+        const a = get().active
+        if (!a) return undefined
+        const cleaned: Session = {
+          ...a,
+          endedAt: Date.now(),
+          exercises: a.exercises.map((e) => ({ ...e, sets: e.sets.filter((st) => st.done) })).filter((e) => e.sets.length),
+        }
+        set((s) => ({ active: undefined, sessions: cleaned.exercises.length ? [...s.sessions, cleaned] : s.sessions }))
+        return cleaned.exercises.length ? cleaned : undefined
+      },
+      discardWorkout: () => set({ active: undefined }),
+      deleteSession: (id) => set((s) => ({ sessions: s.sessions.filter((x) => x.id !== id) })),
+      restoreSession: (x) => set((s) => (s.sessions.some((y) => y.id === x.id) ? s : { sessions: [...s.sessions, x] })),
+
+      logSet: (exerciseId, weight, reps) => {
+        const now = Date.now()
+        const entry: SetEntry = { id: uid(), weight, reps, done: true, completedAt: now }
+        const add = (sess: Session): Session => {
+          const has = sess.exercises.some((e) => e.exerciseId === exerciseId)
+          return {
+            ...sess,
+            exercises: has
+              ? sess.exercises.map((e) => (e.exerciseId === exerciseId ? { ...e, sets: [...e.sets, entry] } : e))
+              : [...sess.exercises, { id: uid(), exerciseId, sets: [entry] }],
+          }
+        }
+        const { active, sessions } = get()
+        if (active) {
+          set({ active: add(active) })
+          return { sessionId: active.id, setId: entry.id }
+        }
+        const dayStart = new Date(now).setHours(0, 0, 0, 0)
+        const quick = sessions.find((x) => x.name === QUICK_LOG && x.startedAt >= dayStart)
+        if (quick) {
+          set({ sessions: sessions.map((x) => (x.id === quick.id ? { ...add(x), endedAt: now } : x)) })
+          return { sessionId: quick.id, setId: entry.id }
+        }
+        const fresh = add({ id: uid(), name: QUICK_LOG, startedAt: now, endedAt: now, exercises: [] })
+        set({ sessions: [...sessions, fresh] })
+        return { sessionId: fresh.id, setId: entry.id }
+      },
+      updateSet: (sessionId, setId, patch, exerciseId) =>
+        set((s) =>
+          s.active?.id === sessionId
+            ? { active: editSessionSet(s.active, setId, patch, exerciseId, false) }
+            : { sessions: s.sessions.map((x) => (x.id === sessionId ? editSessionSet(x, setId, patch, exerciseId, true) : x)).filter((x) => x.exercises.length) },
+        ),
+      deleteSet: (sessionId, setId) =>
+        set((s) =>
+          s.active?.id === sessionId
+            ? { active: removeSessionSet(s.active, setId, false) }
+            : { sessions: s.sessions.map((x) => (x.id === sessionId ? removeSessionSet(x, setId, true) : x)).filter((x) => x.exercises.length) },
+        ),
+
+      importData: (d) => set({ profile: { ...DEFAULT_PROFILE, ...d.profile }, exercises: d.exercises, routines: d.routines, sessions: d.sessions }),
+      loadDemo: () => {
+        const s = get()
+        const byId = Object.fromEntries(s.exercises.map((e) => [e.id, e]))
+        set({ sessions: [...s.sessions, ...demoSessions(s.routines.length ? s.routines : starterRoutines(), byId, Date.now())] })
+      },
+      resetAll: () => set({ ...initial(), active: undefined }),
+    }),
+    { name: 'viva-heavy', version: 1 } // storage key kept so existing logs survive the rename,
+  ),
+)
+
+export function useExerciseMap(): Record<string, Exercise> {
+  const exercises = useStore((s) => s.exercises)
+  return useMemo(() => Object.fromEntries(exercises.map((e) => [e.id, e])), [exercises])
+}
+
+/** Validates an imported backup before it replaces local data. */
+export function parseBackup(text: string): AppData {
+  const d: unknown = JSON.parse(text)
+  if (!d || typeof d !== 'object') throw new Error('Not a backup file')
+  const o = d as Partial<AppData>
+  if (!Array.isArray(o.exercises) || !Array.isArray(o.routines) || !Array.isArray(o.sessions) || !o.profile) {
+    throw new Error('Backup is missing exercises, routines, sessions or profile')
+  }
+  return o as AppData
+}

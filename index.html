@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <!-- maximum-scale=1 stops iOS auto-zooming into inputs; UI is scaled to 90% in CSS (see .scroll > * zoom) -->
+    <meta id="vp" name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, user-scalable=no" />
+    <script>
+      // iOS ignores user-scalable=no for pinch; block the gesture itself.
+      document.addEventListener('gesturestart', function (e) {
+        e.preventDefault()
+      })
+      localStorage.removeItem('hevy-zoom')
+
+      // Home Screen mode: size the app to the physical screen, not the (sometimes short) viewport.
+      ;(function () {
+        var standalone = navigator.standalone === true || window.matchMedia('(display-mode: standalone)').matches
+        function fit() {
+          var portrait = window.innerHeight >= window.innerWidth
+          var h = standalone && portrait ? Math.max(window.innerHeight, screen.height) : window.innerHeight
+          document.documentElement.style.setProperty('--app-h', h + 'px')
+        }
+        fit()
+        window.addEventListener('resize', fit)
+        window.addEventListener('orientationchange', fit)
+      })()
+    </script>
+    <meta name="theme-color" content="#000000" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="HEVY" />
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+    <link rel="icon" type="image/png" href="/icons/icon-192.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <title>HEVY</title>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

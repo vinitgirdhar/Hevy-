@@ -1,0 +1,282 @@
+import { useState } from 'react'
+import { ChevronLeft, ChevronRight, CopyPlus, Ellipsis, Play, Plus, Search, Share, SquarePen, Trash2 } from 'lucide-react'
+import { useExerciseMap, useStore } from '../store'
+import { useNav } from '../nav'
+import { NavHeader, ROUTINE_COLORS, Stepper, toast } from '../components/ui'
+import { MUSCLES } from '../brain/muscles'
+import { useMuscles } from './BodyTab'
+import { MiniBody, freshColor } from '../components/BodyMap'
+import { SwipeRow } from '../components/SwipeRow'
+import { loggedSets } from '../brain/history'
+import { shareText } from '../lib/exporters'
+import { TILE } from '../theme'
+import { GlassDiv } from '../components/GlassDiv'
+import type { MuscleId } from '../types'
+import { uid } from '../lib/format'
+import { haptic } from '../lib/haptics'
+import type { Routine, RoutineColor } from '../types'
+import { ask } from '../components/Confirm'
+
+export async function startRoutine(routineId?: string): Promise<void> {
+  const { active, startWorkout } = useStore.getState()
+  if (active && !(await ask('A workout is already in progress. Resume it?', { ok: 'Resume workout' }))) return
+  startWorkout(routineId)
+  haptic()
+  useNav.getState().clearStack({ workoutOpen: true })
+}
+
+export function RoutineScreen({ id }: { id: string }) {
+  const routine = useStore((s) => s.routines.find((r) => r.id === id))
+  const sessions = useStore((s) => s.sessions)
+  const exMap = useExerciseMap()
+  const { push, pop } = useNav()
+  const [menu, setMenu] = useState(false)
+  const statuses = useMuscles(Math.floor(Date.now() / 60000) * 60000)
+  if (!routine) return <NavHeader title="Workout" />
+  const targets = [...new Set(routine.exercises.flatMap((e) => exMap[e.exerciseId]?.primary ?? []))] as MuscleId[]
+  const lastDone = (exerciseId: string) => {
+    const l = loggedSets(sessions, exerciseId).pop()
+    return l ? new Date(l.t).toLocaleDateString('en-GB', { day: '2-digit', month: '2-digit', year: '2-digit' }) : undefined
+  }
+
+  const removeAt = (i: number) => {
+    const before = routine
+    useStore.getState().saveRoutine({ ...routine, exercises: routine.exercises.filter((_, j) => j !== i) })
+    toast(`Removed ${exMap[routine.exercises[i].exerciseId]?.name ?? 'exercise'}`, { label: 'Undo', onClick: () => useStore.getState().saveRoutine(before) })
+  }
+  const addExercises = () =>
+    push(
+      {
+        kind: 'picker',
+        onPick: (ids) => {
+          const cur = useStore.getState().routines.find((r) => r.id === id)
+          if (cur) useStore.getState().saveRoutine({ ...cur, exercises: [...cur.exercises, ...ids.map((exerciseId) => ({ exerciseId, sets: 3, reps: 10 }))] })
+        },
+      },
+      'sheet',
+    )
+  const duplicate = () => {
+    const names = new Set(useStore.getState().routines.map((r) => r.name))
+    let n = 2
+    while (names.has(`${routine.name} ${n}`)) n++
+    useStore.getState().addRoutines([{ ...routine, id: uid(), name: `${routine.name} ${n}` }])
+    haptic()
+    toast('Workout duplicated')
+  }
+  const share = () => {
+    const text = [routine.name, ...routine.exercises.map((e) => `• ${exMap[e.exerciseId]?.name ?? e.exerciseId} — ${e.sets} × ${e.reps}`)].join('\n')
+    shareText(text).then((how) => how === 'copied' && toast('Workout copied'))
+  }
+
+  return (
+    <div className="scroll routine-page">
+      <div className="topbar">
+        <button className="gbtn icon glass" aria-label="Back" onClick={pop}>
+          <ChevronLeft size={26} />
+        </button>
+        <h1 className="ellipsis">{routine.name}</h1>
+        <div className="glass hstack" style={{ borderRadius: 999, height: 48, gap: 0, padding: '0 4px', position: 'relative' }}>
+          <button className="gbtn icon" aria-label="Share workout" onClick={share}>
+            <Share size={20} />
+          </button>
+          <button className="gbtn icon" aria-label="More" onClick={() => setMenu(!menu)}>
+            <Ellipsis size={22} />
+          </button>
+          {menu && (
+            <div className="popover glass" onClick={() => setMenu(false)}>
+              <button onClick={() => push({ kind: 'routineEdit', id }, 'sheet')}>
+                <SquarePen size={18} /> Edit sets and reps
+              </button>
+              <button onClick={duplicate}>
+                <CopyPlus size={18} /> Duplicate
+              </button>
+              <button
+                className="danger"
+                onClick={async () => {
+                  if (!(await ask(`Delete "${routine.name}"? Past sessions are kept.`, { ok: 'Delete', destructive: true }))) return
+                  useStore.getState().deleteRoutine(id)
+                  pop()
+                }}
+              >
+                <Trash2 size={18} /> Delete workout
+              </button>
+            </div>
+          )}
+        </div>
+      </div>
+
+      {targets.length > 0 && (
+        <div className="card readiness">
+          <div className="readiness-head">
+            <span>Muscle readiness</span>
+            <span className="tiny">recovered</span>
+          </div>
+          <div className="readiness-grid">
+            {targets.map((m) => {
+              const st = statuses.find((x) => x.id === m)
+              const pct = st?.pct ?? 100
+              const color = !st || st.state === 'fresh' ? 'var(--good)' : freshColor(pct)
+              return (
+                <button key={m} className="ready-cell" onClick={() => push({ kind: 'muscle', id: m, at: Date.now() }, 'sheet')}>
+                  <span className="ready-top">
+                    <span className="ellipsis">{MUSCLES[m].name}</span>
+                    <b className="num" style={{ color }}>
+                      {pct}%
+                    </b>
+                  </span>
+                  <span className="ready-bar">
+                    <i style={{ width: `${pct}%`, background: color }} />
+                  </span>
+                </button>
+              )
+            })}
+          </div>
+        </div>
+      )}
+
+      {routine.exercises.length ? (
+        <div className="group ex-list">
+          {routine.exercises.map((re, i) => {
+            const ex = exMap[re.exerciseId]
+            const st = statuses.find((x) => x.id === ex?.primary[0])
+            const done = lastDone(re.exerciseId)
+            return (
+              <SwipeRow
+                key={`${re.exerciseId}-${i}`}
+                start={{ label: 'Record', icon: <Plus />, color: TILE.green, onTrigger: () => push({ kind: 'record', exerciseId: re.exerciseId }, 'half') }}
+                end={{ label: 'Remove', icon: <Trash2 />, color: TILE.red, destructive: true, onTrigger: () => removeAt(i) }}
+              >
+                <button className="ex-row" onClick={() => ex && push({ kind: 'exercise', id: ex.id })}>
+                  {st ? <MiniBody status={st} mode="freshness" /> : <span className="mini-body" />}
+                  <span className="label">
+                    <b>{ex?.name ?? 'Unknown exercise'}</b>
+                    <small className="num">{done ? `${done} · ${re.sets} × ${re.reps}` : `${re.sets} × ${re.reps} · not done yet`}</small>
+                  </span>
+                  <ChevronRight size={20} className="chev" />
+                </button>
+              </SwipeRow>
+            )
+          })}
+        </div>
+      ) : (
+        <div className="empty">
+          <h3>No exercises</h3>
+          <div>Search below to add some.</div>
+        </div>
+      )}
+
+      <div className="dock">
+        <div className="dock-row">
+          <button className="gbtn icon glass" aria-label="Edit sets and reps" onClick={() => push({ kind: 'routineEdit', id }, 'sheet')}>
+            <SquarePen size={21} />
+          </button>
+          <button className="dock-search glass" onClick={addExercises}>
+            <Search size={18} />
+            <span className="ellipsis">Search or add exercises</span>
+          </button>
+          <button className="gbtn icon glass" aria-label="Duplicate workout" onClick={duplicate}>
+            <CopyPlus size={21} />
+          </button>
+        </div>
+        <GlassDiv className="dock-bar glass">
+          <div className="dock-meta">
+            <b>{routine.exercises.length} exercises</b>
+            <span className="num">
+              {routine.exercises.reduce((a, e) => a + e.sets, 0)} sets · ~{Math.max(10, Math.round(routine.exercises.reduce((a, e) => a + e.sets, 0) * 2.5))} min
+            </span>
+          </div>
+          <button className="dock-start" onClick={() => startRoutine(id)}>
+            <Play size={17} fill="currentColor" /> Start
+          </button>
+        </GlassDiv>
+      </div>
+    </div>
+  )
+}
+
+const COLORS = Object.keys(ROUTINE_COLORS) as RoutineColor[]
+
+export function RoutineEditor({ id }: { id?: string }) {
+  const existing = useStore((s) => s.routines.find((r) => r.id === id))
+  const { saveRoutine, deleteRoutine } = useStore()
+  const exMap = useExerciseMap()
+  const { push, pop } = useNav()
+  const [draft, setDraft] = useState<Routine>(() => existing ?? { id: uid(), name: '', color: 'yellow', exercises: [] })
+
+  const update = (i: number, patch: Partial<Routine['exercises'][number]>) =>
+    setDraft((d) => ({ ...d, exercises: d.exercises.map((e, j) => (j === i ? { ...e, ...patch } : e)) }))
+
+  const save = () => {
+    if (!draft.name.trim()) return toast('Give the workout a name')
+    saveRoutine({ ...draft, name: draft.name.trim() })
+    haptic()
+    pop()
+  }
+
+  return (
+    <div className="scroll">
+      <NavHeader
+        title={existing ? 'Edit Workout' : 'New Workout'}
+        right={
+          <button className="gbtn accent" onClick={save}>
+            Save
+          </button>
+        }
+      />
+      <div className="stack">
+        <input className="field" placeholder="Workout name" value={draft.name} onChange={(e) => setDraft({ ...draft, name: e.target.value })} autoFocus={!existing} />
+        <div className="hstack" style={{ justifyContent: 'space-between', padding: '4px 6px' }}>
+          {COLORS.map((c) => (
+            <button key={c} aria-label={c} className={`swatch ${draft.color === c ? 'on' : ''}`} style={{ background: ROUTINE_COLORS[c] }} onClick={() => setDraft({ ...draft, color: c })} />
+          ))}
+        </div>
+      </div>
+
+      <div className="section-title">Exercises</div>
+      <div className="stack">
+        {draft.exercises.map((re, i) => (
+          <div key={i} className="card" style={{ padding: 14 }}>
+            <div className="hstack" style={{ justifyContent: 'space-between' }}>
+              <b className="ellipsis">{exMap[re.exerciseId]?.name ?? re.exerciseId}</b>
+              <button aria-label="Remove exercise" onClick={() => setDraft((d) => ({ ...d, exercises: d.exercises.filter((_, j) => j !== i) }))}>
+                <Trash2 size={19} color="var(--bad)" />
+              </button>
+            </div>
+            <div className="hstack" style={{ marginTop: 10, justifyContent: 'space-between' }}>
+              <span className="tiny">Sets</span>
+              <Stepper value={re.sets} min={1} max={10} onChange={(v) => update(i, { sets: v })} />
+              <span className="tiny">Reps</span>
+              <Stepper value={re.reps} min={1} max={30} onChange={(v) => update(i, { reps: v })} />
+            </div>
+          </div>
+        ))}
+        <button
+          className="btn secondary"
+          onClick={() =>
+            push(
+              {
+                kind: 'picker',
+                onPick: (ids) => setDraft((d) => ({ ...d, exercises: [...d.exercises, ...ids.map((exerciseId) => ({ exerciseId, sets: 3, reps: 10 }))] })),
+              },
+              'sheet',
+            )
+          }
+        >
+          <Plus size={20} /> Add Exercises
+        </button>
+        {existing && (
+          <button
+            className="btn danger"
+            onClick={async () => {
+              if (!(await ask(`Delete "${existing.name}"? Past sessions are kept.`, { ok: 'Delete', destructive: true }))) return
+              deleteRoutine(existing.id)
+              useNav.getState().clearStack()
+            }}
+          >
+            Delete Workout
+          </button>
+        )}
+      </div>
+    </div>
+  )
+}

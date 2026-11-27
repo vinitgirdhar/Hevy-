@@ -1,0 +1,115 @@
+import Body, { type ExtendedBodyPart, type Slug } from 'react-muscle-highlighter'
+import type { MuscleStatus } from '../brain/recovery'
+import { MUSCLES } from '../brain/muscles'
+import type { Accent, MuscleId } from '../types'
+import { ACCENTS, hexRgb } from '../theme'
+import { useStore } from '../store'
+
+const ALL_SLUGS: Slug[] = ['abs', 'adductors', 'ankles', 'biceps', 'calves', 'chest', 'deltoids', 'feet', 'forearm', 'gluteal', 'hamstring', 'hands', 'hair', 'head', 'knees', 'lower-back', 'neck', 'obliques', 'quadriceps', 'tibialis', 'trapezius', 'triceps', 'upper-back']
+
+export type MapMode = 'freshness' | 'volume' | 'load'
+
+// SVG presentation attributes can't resolve var(), so read the token's current value.
+export function cssVar(name: string): string {
+  return getComputedStyle(document.documentElement).getPropertyValue(name).trim()
+}
+
+/** Smooth red → orange → green by freshness %. */
+export function freshColor(pct: number): string {
+  const stops: Array<[number, [number, number, number]]> = [
+    [0, [255, 69, 72]],
+    [50, [255, 176, 32]],
+    [80, [74, 222, 128]],
+    [100, [52, 211, 120]],
+  ]
+  const p = Math.max(0, Math.min(100, pct))
+  let i = 0
+  while (i < stops.length - 2 && p > stops[i + 1][0]) i++
+  const [p0, c0] = stops[i]
+  const [p1, c1] = stops[i + 1]
+  const t = (p - p0) / (p1 - p0)
+  const c = c0.map((v, k) => Math.round(v + (c1[k] - v) * t))
+  return `rgb(${c.join(',')})`
+}
+
+export const STATE_COLOR = { recovered: 'var(--good)', fatigued: 'var(--warn)', depleted: 'var(--bad)', fresh: 'var(--text-3)' }
+export const STATE_LABEL = { recovered: 'Recovered', fatigued: 'Fatigued', depleted: 'Depleted', fresh: 'Fresh' }
+
+
+export function muscleColor(s: MuscleStatus, mode: MapMode, maxLoad: number, accent: Accent): string | undefined {
+  if (mode === 'freshness') return s.state === 'fresh' ? undefined : freshColor(s.pct)
+  const v = mode === 'volume' ? Math.min(1, s.weeklySets / 16) : maxLoad ? s.weeklyLoad / maxLoad : 0
+  if (v <= 0) return undefined
+  return `rgba(${hexRgb(ACCENTS[accent].hex)},${(0.25 + 0.75 * v).toFixed(2)})`
+}
+
+interface Props {
+  statuses: MuscleStatus[]
+  mode: MapMode
+  visible?: (s: MuscleStatus) => boolean
+  onPick?: (id: MuscleId) => void
+}
+
+export function BodyMap({ statuses, mode, visible = () => true, onPick }: Props) {
+  const { bodyModel, accent } = useStore((s) => s.profile)
+  const maxLoad = Math.max(...statuses.map((s) => s.weeklyLoad))
+  const fill = cssVar('--body-fill')
+  const lit = new Map(statuses.filter(visible).map((s) => [s.id as Slug, muscleColor(s, mode, maxLoad, accent)]))
+  // The library's asset parts carry their own grey, so every slug gets an explicit colour.
+  const joint = cssVar('--body-joint')
+  const data: ExtendedBodyPart[] = ALL_SLUGS.map((slug) => ({ slug, color: lit.get(slug) ?? (slug in MUSCLES ? fill : joint) }))
+  const press = (b: ExtendedBodyPart) => b.slug && b.slug in MUSCLES && onPick?.(b.slug as MuscleId)
+  // thin strokes in the stage colour carve visible separations between muscles
+  const common = { data, gender: bodyModel, border: 'none', defaultStroke: cssVar('--body-line'), defaultStrokeWidth: 4, onBodyPartPress: press } as const
+  return (
+    <div className="bodymap">
+      <div className="fig">
+        <Body {...common} side="front" />
+      </div>
+      <div className="fig">
+        <Body {...common} side="back" />
+      </div>
+    </div>
+  )
+}
+
+const MINI_W = 120
+// Where each muscle sits on the silhouette (fraction of width, height) so the thumbnail can zoom onto it.
+const FOCUS: Record<MuscleId, [number, number]> = {
+  chest: [0.5, 0.2], deltoids: [0.3, 0.18], triceps: [0.28, 0.25], 'upper-back': [0.5, 0.22], trapezius: [0.5, 0.15],
+  biceps: [0.28, 0.25], forearm: [0.22, 0.35], 'lower-back': [0.5, 0.33], quadriceps: [0.5, 0.55], hamstring: [0.5, 0.6],
+  gluteal: [0.5, 0.44], adductors: [0.5, 0.52], calves: [0.5, 0.77], abs: [0.5, 0.3], obliques: [0.5, 0.3],
+}
+
+/** Thumbnail zoomed onto one lit muscle, for list rows. */
+export function MiniBody({ status, mode }: { status: MuscleStatus; mode: MapMode }) {
+  const { bodyModel, accent } = useStore((s) => s.profile)
+  const color = muscleColor(status, mode, status.weeklyLoad || 1, accent) ?? cssVar('--text-3')
+  const [fx, fy] = FOCUS[status.id]
+  return (
+    <div className="mini-body">
+      <div style={{ transform: `translate(${22 - fx * MINI_W}px, ${26 - fy * MINI_W * 2}px)`, width: MINI_W }}>
+        <Body
+          data={ALL_SLUGS.map((slug) => ({ slug, color: slug === status.id ? color : cssVar('--surface-3') }))}
+          gender={bodyModel}
+          side={MUSCLES[status.id].side}
+          border="none"
+          defaultStroke={cssVar('--surface')}
+          defaultStrokeWidth={6}
+        />
+      </div>
+    </div>
+  )
+}
+
+export function Bars5({ status }: { status: MuscleStatus }) {
+  const filled = status.state === 'fresh' ? 5 : Math.max(1, Math.ceil(status.pct / 20))
+  const color = status.state === 'fresh' ? 'var(--text-3)' : STATE_COLOR[status.state]
+  return (
+    <div className="bars5">
+      {[0, 1, 2, 3, 4].map((i) => (
+        <i key={i} style={i < filled ? { background: color, opacity: i === filled - 1 ? 1 : 0.55 } : undefined} />
+      ))}
+    </div>
+  )
+}
