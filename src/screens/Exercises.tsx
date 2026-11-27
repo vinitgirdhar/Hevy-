@@ -93,6 +93,7 @@ export function ExercisePicker({ onPick }: { onPick: (ids: string[]) => void }) 
     setPicked((p) => (p.includes(id) ? p.filter((x) => x !== id) : [...p, id]))
   }
   return (
+    <>
     <div className="scroll">
       <NavHeader
         title="Add Exercises"
@@ -123,19 +124,22 @@ export function ExercisePicker({ onPick }: { onPick: (ids: string[]) => void }) 
           />
         ))}
       </div>
-      <div style={{ position: 'sticky', bottom: 'calc(var(--safe-bottom) + 12px)' }}>
-        <button
-          className="btn"
-          disabled={!picked.length}
-          onClick={() => {
-            onPick(picked)
-            pop()
-          }}
-        >
-          Add {picked.length || ''} Exercise{picked.length === 1 ? '' : 's'}
-        </button>
-      </div>
     </div>
+      {/* pinned to the bottom of the sheet (outside the scroller), appears once something is picked */}
+      {picked.length > 0 && (
+        <div className="picker-cta">
+          <button
+            className="btn"
+            onClick={() => {
+              onPick(picked)
+              pop()
+            }}
+          >
+            <Check size={20} /> Add {picked.length} exercise{picked.length === 1 ? '' : 's'}
+          </button>
+        </div>
+      )}
+    </>
   )
 }
 

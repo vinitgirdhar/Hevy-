@@ -3426,3 +3426,15 @@ select:focus-visible {
     scale: 0.6;
   }
 }
+
+/* exercise picker: add button docked at the very bottom of the sheet */
+.picker-cta {
+  position: absolute;
+  z-index: 10;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 16px 16px calc(var(--safe-bottom) + 14px);
+  background: linear-gradient(to top, var(--bg) 60%, transparent);
+  animation: sheetIn 0.4s var(--ios) both;
+}
