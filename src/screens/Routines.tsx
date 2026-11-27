@@ -36,7 +36,7 @@ export function RoutineScreen({ id }: { id: string }) {
   const exMap = useExerciseMap()
   const { push, pop } = useNav()
   const [menu, setMenu] = useState(false)
-  const statuses = useMuscles(Math.floor(Date.now() / 60000) * 60000)
+  const statuses = useMuscles(Math.ceil(Date.now() / 60000) * 60000)
   const cal = calibration(sessions)
   const calibrated = cal.calibrated
   if (!routine) return <NavHeader title="Workout" />

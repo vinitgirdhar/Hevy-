@@ -122,7 +122,7 @@ export function TodayTab() {
   const sum = summarize(daySessions)
   const trainedDays = useMemo(() => new Set(sessions.map((x) => startOfDay(x.startedAt))), [sessions])
   const streak = weeklyStreak(sessions, profile.weeklyGoal, Date.now())
-  const statuses = useMuscles(Math.floor(Date.now() / 60000) * 60000)
+  const statuses = useMuscles(Math.ceil(Date.now() / 60000) * 60000)
   const cal = calibration(sessions)
   const ready = suggestNext(statuses, routines, exMap, cal.calibrated)
   const weeklyVol = useMemo(() => series(sessions, 'volume', 8, 'week', Date.now()), [sessions])

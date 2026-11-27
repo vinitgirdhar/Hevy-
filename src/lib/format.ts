@@ -42,3 +42,8 @@ export function ago(t: number, now = Date.now()): string {
   const d = Math.floor(h / 24)
   return d === 1 ? 'yesterday' : `${d}d ago`
 }
+
+/** "1 session" / "3 sessions" */
+export function plural(n: number, word: string): string {
+  return `${n} ${word}${n === 1 ? '' : 's'}`
+}

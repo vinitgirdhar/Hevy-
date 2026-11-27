@@ -72,13 +72,16 @@ export function WorkoutLogger() {
   const toggleDone = (ex: SessionExercise, set: SetEntry, i: number) => {
     haptic()
     if (set.done) return updateActive((s) => mapSet(s, ex.id, set.id, { done: false, completedAt: undefined }))
-    const prev = prevByEx[ex.exerciseId]?.[i]
+    // empty cells take last time's numbers, else the set above (same as their placeholders)
+    const prev = prevByEx[ex.exerciseId]?.[i] ?? ex.sets[i - 1]
+    const reps = set.reps || prev?.reps || 0
+    if (!reps) return toast('Enter reps first')
     updateActive((s) =>
       mapSet(s, ex.id, set.id, {
         done: true,
         completedAt: Date.now(),
         weight: set.weight || prev?.weight || 0,
-        reps: set.reps || prev?.reps || 0,
+        reps,
       }),
     )
     setRestEnd(Date.now() + profile.restSeconds * 1000)
@@ -89,7 +92,8 @@ export function WorkoutLogger() {
       if (await ask('No sets completed. Discard this workout?', { ok: 'Discard', destructive: true })) close(discardWorkout)
       return
     }
-    if (!(await ask('Finish workout? Unchecked sets are dropped.', { ok: 'Finish workout' }))) return
+    const left = totalSets - sum.sets
+    if (!(await ask(left ? `Finish workout? ${left} unchecked set${left > 1 ? 's are' : ' is'} dropped.` : 'Finish workout?', { ok: 'Finish workout' }))) return
     const saved = finishWorkout()
     close(() => {
       if (!saved) return
@@ -169,6 +173,7 @@ export function WorkoutLogger() {
                 </div>
                 {ex.sets.map((set, i) => {
                   const p = prev[i]
+                  const hint = p ?? ex.sets[i - 1] // placeholder: last time, else the set above
                   if (!set.warmup) working++
                   return (
                     <SwipeRow
@@ -201,7 +206,7 @@ export function WorkoutLogger() {
                       <input
                         className="cell"
                         inputMode="decimal"
-                        placeholder={p ? fmtNum(p.weight) : '0'}
+                        placeholder={hint?.weight ? fmtNum(hint.weight) : '0'}
                         value={set.weight || ''}
                         onChange={(ev) => updateActive((s) => mapSet(s, ex.id, set.id, { weight: num(ev.target.value) }))}
                         aria-label="Weight in kg"
@@ -209,7 +214,7 @@ export function WorkoutLogger() {
                       <input
                         className="cell"
                         inputMode="numeric"
-                        placeholder={p ? String(p.reps) : '0'}
+                        placeholder={hint?.reps ? String(hint.reps) : '0'}
                         value={set.reps || ''}
                         onChange={(ev) => updateActive((s) => mapSet(s, ex.id, set.id, { reps: Math.round(num(ev.target.value)) }))}
                         aria-label="Reps"

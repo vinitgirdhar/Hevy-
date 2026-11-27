@@ -20,8 +20,8 @@ const FOCUS: Array<[Focus, string]> = [
 ]
 const DAY_COLORS: RoutineColor[] = ['yellow', 'blue', 'green', 'red', 'purple', 'orange']
 // weekly working-set targets most hypertrophy research lands on
-const LOW = 8
-const HIGH = 22
+const LOW = 10
+const HIGH = 20
 
 /** Custom plan builder: answers → proven split → full week you can tweak exercise by exercise. */
 export function PlanWizard() {

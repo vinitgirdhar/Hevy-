@@ -47,9 +47,25 @@ describe('set editing', () => {
 describe('exercise history', () => {
   it('flags running PRs and groups by day', () => {
     const logged = loggedSets([sess()], 'bench-press')
-    expect(logged.map((l) => l.pr)).toEqual([true, true])
+    // first day sets the baseline: no trophies yet
+    expect(logged.map((l) => l.pr)).toEqual([false, false])
     const days = groupByDay(logged)
     expect(days).toHaveLength(1)
     expect(days[0].volume).toBe(60 * 8 + 70 * 6)
+    expect(days[0].volumePR).toBe(false)
+  })
+
+  it('flags a PR on a later day only when it beats the earlier best', () => {
+    const later: Session = {
+      ...sess(),
+      id: 's2',
+      startedAt: T + 2 * 864e5,
+      exercises: [{ id: 'e2', exerciseId: 'bench-press', sets: [
+        { id: 'c', weight: 70, reps: 6, done: true, completedAt: T + 2 * 864e5 },
+        { id: 'd', weight: 75, reps: 6, done: true, completedAt: T + 2 * 864e5 + 60e3 },
+      ] }],
+    }
+    const prs = loggedSets([sess(), later], 'bench-press').map((l) => l.pr)
+    expect(prs).toEqual([false, false, false, true])
   })
 })

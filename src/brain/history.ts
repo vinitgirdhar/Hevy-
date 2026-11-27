@@ -16,7 +16,17 @@ export interface DayGroup {
   volumePR: boolean
 }
 
-/** Every completed set of one exercise, oldest first, with running PR flags (best est. 1RM so far). */
+/** PR score of a set: estimated 1RM for weighted sets, rep count for bodyweight (weight 0) sets. */
+export function prScore(set: SetEntry): number {
+  if (set.warmup || set.reps <= 0) return 0
+  return set.weight > 0 ? e1rm(set.weight, set.reps) : set.reps / 1000
+}
+
+/**
+ * Every completed set of one exercise, oldest first, with PR flags.
+ * A set is a PR only when it beats everything logged on *earlier days* (and earlier sets that day),
+ * so the very first day you do an exercise sets the baseline instead of spraying trophies.
+ */
 export function loggedSets(sessions: Session[], exerciseId: string): LoggedSet[] {
   const out = sessions
     .flatMap((s) =>
@@ -25,11 +35,19 @@ export function loggedSets(sessions: Session[], exerciseId: string): LoggedSet[]
         .flatMap((e) => e.sets.filter((x) => x.done).map((set) => ({ sessionId: s.id, set, t: set.completedAt ?? s.startedAt, pr: false }))),
     )
     .sort((a, b) => a.t - b.t)
-  let best = 0
+  let bestBefore = 0 // best from previous days
+  let bestToday = 0
+  let day = -1
   return out.map((l) => {
-    const v = l.set.warmup ? 0 : e1rm(l.set.weight, l.set.reps)
-    const pr = v > 0 && v > best
-    if (pr) best = v
+    const d = startOfDay(l.t)
+    if (d !== day) {
+      bestBefore = Math.max(bestBefore, bestToday)
+      bestToday = 0
+      day = d
+    }
+    const v = prScore(l.set)
+    const pr = bestBefore > 0 && v > Math.max(bestBefore, bestToday)
+    bestToday = Math.max(bestToday, v)
     return { ...l, pr }
   })
 }
@@ -43,9 +61,8 @@ export function groupByDay(sets: LoggedSet[]): DayGroup[] {
   let bestVol = 0
   return [...map.entries()].map(([day, list]) => {
     const volume = list.reduce((a, l) => a + (l.set.warmup ? 0 : l.set.weight * l.set.reps), 0)
-    const volumePR = volume > 0 && volume > bestVol
-    if (volumePR) bestVol = volume
+    const volumePR = bestVol > 0 && volume > bestVol // first day is the baseline
+    bestVol = Math.max(bestVol, volume)
     return { day, sets: list, volume, volumePR }
   })
 }
-

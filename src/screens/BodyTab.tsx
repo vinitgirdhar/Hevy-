@@ -36,7 +36,8 @@ export function BodyTab() {
   const [asc, setAsc] = useState(false)
   // Minute-resolution "now" keeps memo stable while still moving forward on re-render.
   const isToday = day === startOfDay(Date.now())
-  const at = isToday ? Math.floor(Date.now() / 60000) * 60000 : addDays(day, 1) - 1
+  // end of the current minute, so sets ticked seconds ago are included
+  const at = isToday ? Math.ceil(Date.now() / 60000) * 60000 : addDays(day, 1) - 1
   const raw = useMuscles(at)
   const sessions = useStore((s) => s.sessions)
   const cal = calibration(sessions)
@@ -172,19 +173,34 @@ export function MuscleDetail({ id, at }: { id: MuscleId; at: number }) {
   const push = useNav((n) => n.push)
   const suggestions = exercises.filter((e) => e.primary.includes(id)).slice(0, 6)
   const { halfLife, capacity } = MUSCLES[id]
-  const tint = s.state === 'fresh' ? 'var(--good)' : freshColor(s.pct)
+  const cal = calibration(useStore((st) => st.sessions))
+  const tint = !cal.calibrated ? 'var(--text-2)' : s.state === 'fresh' ? 'var(--good)' : freshColor(s.pct)
 
   return (
     <div className="scroll">
       <NavHeader title={s.name} />
       <div className="card" style={{ textAlign: 'center', padding: 24 }}>
-        <div className="bigstat num" style={{ color: tint }}>
-          {s.pct}%
-        </div>
-        <div style={{ marginTop: 6, fontWeight: 600, color: tint }}>{s.state === 'fresh' ? 'Fully recovered' : STATE_LABEL[s.state]}</div>
-        <div className="tiny" style={{ marginTop: 8 }}>
-          {s.readyInH > 0 ? `Ready to train hard in ~${s.readyInH}h` : 'Ready to train'}
-        </div>
+        {cal.calibrated ? (
+          <>
+            <div className="bigstat num" style={{ color: tint }}>
+              {s.pct}%
+            </div>
+            <div style={{ marginTop: 6, fontWeight: 600, color: tint }}>{s.state === 'fresh' ? 'Fully recovered' : STATE_LABEL[s.state]}</div>
+            <div className="tiny" style={{ marginTop: 8 }}>
+              {s.readyInH > 0 ? `Ready to train hard in ~${s.readyInH}h` : 'Ready to train'}
+            </div>
+          </>
+        ) : (
+          <>
+            <div className="bigstat num" style={{ color: tint, fontSize: 40 }}>
+              {cal.done}/{cal.needed}
+            </div>
+            <div style={{ marginTop: 6, fontWeight: 600 }}>Calibrating</div>
+            <div className="tiny" style={{ marginTop: 8 }}>
+              Recovery shows after {cal.needed} logged workouts, once HEVY knows your usual training.
+            </div>
+          </>
+        )}
       </div>
       <div className="section-title">Last 7 days</div>
       <div className="group">

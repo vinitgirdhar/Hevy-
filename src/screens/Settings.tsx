@@ -1,3 +1,4 @@
+import { plural } from '../lib/format'
 import { useRef, useState } from 'react'
 import { Bot, Camera, Download, FileJson, FileSpreadsheet, Flame, Info, LayoutGrid, Moon, Palette, PersonStanding, ShieldAlert, Timer, Upload, UserX } from 'lucide-react'
 import { parseBackup, useExerciseMap, useStore } from '../store'
@@ -26,7 +27,7 @@ export function Settings() {
     if (!f) return
     try {
       const data = parseBackup(await f.text())
-      if (!(await ask(`Replace all local data with this backup (${data.sessions.length} sessions)?`, { ok: 'Replace', destructive: true }))) return
+      if (!(await ask(`Replace all local data with this backup (${plural(data.sessions.length, 'session')})?`, { ok: 'Replace', destructive: true }))) return
       store.importData(data)
       toast('Backup restored')
     } catch (e) {
@@ -105,7 +106,7 @@ export function Settings() {
       <div className="section-title">Data</div>
       <div className="group">
         <Row tint={TILE.blue} icon={<FileJson />} label="Export dataset" sub="Everything, as JSON backup" chevron onClick={() => exportDataset(store)} />
-        <Row tint={TILE.green} icon={<FileSpreadsheet />} label="Export session data" sub={`${store.sessions.length} sessions as CSV`} chevron onClick={() => exportSessionsCSV(store.sessions, exMap)} />
+        <Row tint={TILE.green} icon={<FileSpreadsheet />} label="Export session data" sub={`${plural(store.sessions.length, 'session')} as CSV`} chevron onClick={() => exportSessionsCSV(store.sessions, exMap)} />
         <Row tint={TILE.mint} icon={<Upload />} label="Import backup" chevron onClick={() => file.current?.click()} />
         <Row
           tint={TILE.red}
@@ -288,7 +289,7 @@ export function DeleteAccount() {
         </span>
         <h2 style={{ margin: '16px 0 6px', fontSize: 24 }}>This can’t be undone</h2>
         <p className="muted" style={{ margin: '0 10px', lineHeight: 1.45 }}>
-          Your profile, {store.sessions.length} sessions, {store.routines.length} workouts and custom exercises are erased from this device and the cloud.
+          Your profile, {plural(store.sessions.length, 'session')}, {plural(store.routines.length, 'workout')} and custom exercises are erased from this device and the cloud.
           This device then becomes free for a new account.
         </p>
       </div>

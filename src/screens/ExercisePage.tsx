@@ -248,7 +248,7 @@ function ChartPane({ logged, days }: { logged: LoggedSet[]; days: DayGroup[] }) 
 
 function MusclesPane({ id }: { id: string }) {
   const ex = useExerciseMap()[id]
-  const statuses = useMuscles(Math.floor(Date.now() / 60000) * 60000)
+  const statuses = useMuscles(Math.ceil(Date.now() / 60000) * 60000)
   const push = useNav((s) => s.push)
   const rows = [...ex.primary.map((m) => [m, 'Primary'] as const), ...ex.secondary.map((m) => [m, 'Secondary · half load'] as const)]
   return (
