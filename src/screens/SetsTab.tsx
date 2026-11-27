@@ -1,11 +1,12 @@
 import { useState } from 'react'
-import { ArrowDown, ArrowUp, BookOpen, Flame, Library, Play, Plus, Sparkles, Trash2, WandSparkles } from 'lucide-react'
+import { ArrowDown, ArrowUp, Flame, Library, Play, Plus, Sparkles, Trash2, WandSparkles } from 'lucide-react'
 import { startRoutine } from './Routines'
 import { SwipeRow } from '../components/SwipeRow'
 import { toast } from '../components/ui'
 import { useStore } from '../store'
 import { useNav } from '../nav'
-import { ROUTINE_COLORS, Row } from '../components/ui'
+import { Row } from '../components/ui'
+import { RoutineIcon } from '../components/RoutineIcon'
 import { weeklyStreak } from '../brain/stats'
 import { haptic } from '../lib/haptics'
 import { TILE } from '../theme'
@@ -61,7 +62,7 @@ export function SetsTab() {
           editing ? (
             <div key={r.id} className="row">
               <span className="ic">
-                <BookOpen size={24} color={ROUTINE_COLORS[r.color]} />
+                <RoutineIcon routine={r} />
               </span>
               <span className="label ellipsis">{r.name}</span>
               <button aria-label="Move up" disabled={i === 0} onClick={() => moveRoutine(r.id, -1)} style={{ opacity: i === 0 ? 0.3 : 1 }}>
@@ -90,7 +91,7 @@ export function SetsTab() {
               }}
             >
             <Row
-              icon={<BookOpen size={24} color={ROUTINE_COLORS[r.color]} />}
+              icon={<RoutineIcon routine={r} />}
               label={r.name}
               value={r.exercises.length}
               chevron

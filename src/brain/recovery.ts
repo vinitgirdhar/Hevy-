@@ -104,8 +104,55 @@ export function stateFor(pct: number): MuscleState {
   return 'depleted'
 }
 
+/** Workouts needed before HEVY trusts its read of you enough to make suggestions. */
+export const CALIBRATION_SESSIONS = 3
+
+export interface Calibration {
+  done: number
+  needed: number
+  calibrated: boolean
+}
+
+export function calibration(sessions: Session[]): Calibration {
+  const done = sessions.filter((s) => s.endedAt && s.exercises.some((e) => e.sets.some((x) => x.done && !x.warmup))).length
+  return { done: Math.min(done, CALIBRATION_SESSIONS), needed: CALIBRATION_SESSIONS, calibrated: done >= CALIBRATION_SESSIONS }
+}
+
+const CAL_WINDOW = 42 * DAY
+
+/**
+ * Personal capacity per muscle: how much work *this* lifter typically puts through it in one session.
+ * A normal session for you then drains a muscle by a similar amount whether you do 6 sets or 16.
+ * Needs ≥2 sessions hitting the muscle in the last 6 weeks; otherwise the population default is used.
+ * Effort per set is already relative to your own best e1RM (setEffort), so strength level is baked in too.
+ */
+export function personalCapacity(sessions: Session[], exercises: Record<string, Exercise>, at: number): Record<MuscleId, number> {
+  const perSession = new Map<MuscleId, number[]>()
+  for (const s of sessions) {
+    if (s.startedAt > at || s.startedAt < at - CAL_WINDOW) continue
+    const load = zeroes()
+    for (const e of s.exercises) {
+      const ex = exercises[e.exerciseId]
+      if (!ex) continue
+      const working = e.sets.filter((x) => x.done && !x.warmup).length
+      for (const [m, w] of roles(ex)) load[m] += w * working
+    }
+    for (const m of MUSCLE_IDS) if (load[m] > 0) perSession.set(m, [...(perSession.get(m) ?? []), load[m]])
+  }
+  return Object.fromEntries(
+    MUSCLE_IDS.map((m) => {
+      const base = MUSCLES[m].capacity
+      const xs = (perSession.get(m) ?? []).sort((a, b) => a - b)
+      if (xs.length < 2) return [m, base]
+      const median = xs[Math.floor(xs.length / 2)]
+      return [m, clamp(median * 1.25, base * 0.6, base * 1.6)]
+    }),
+  ) as Record<MuscleId, number>
+}
+
 export function analyzeMuscles(sessions: Session[], exercises: Record<string, Exercise>, at: number): MuscleStatus[] {
   const fatigue = muscleFatigue(sessions, exercises, at)
+  const caps = personalCapacity(sessions, exercises, at)
   const weeklySets = zeroes()
   const weeklyLoad = zeroes()
   const last: Partial<Record<MuscleId, number>> = {}
@@ -122,7 +169,8 @@ export function analyzeMuscles(sessions: Session[], exercises: Record<string, Ex
   }
 
   return MUSCLE_IDS.map((id) => {
-    const { capacity, halfLife, name } = MUSCLES[id]
+    const { halfLife, name } = MUSCLES[id]
+    const capacity = caps[id]
     const ratio = fatigue[id] / capacity
     const pct = Math.round(100 * (1 - Math.min(1, ratio)))
     const untouched = ratio < 0.02
@@ -145,8 +193,12 @@ export interface Readiness {
   routineId?: string
 }
 
-/** Best thing to train now: the routine whose target muscles are freshest; falls back to a split group. */
-export function suggestNext(statuses: MuscleStatus[], routines: Routine[], exercises: Record<string, Exercise>): Readiness {
+/**
+ * Best thing to train now: the routine whose target muscles are freshest; falls back to a split group.
+ * Returns null until the user is calibrated — no guessing for brand-new accounts.
+ */
+export function suggestNext(statuses: MuscleStatus[], routines: Routine[], exercises: Record<string, Exercise>, calibrated = true): Readiness | null {
+  if (!calibrated) return null
   const pct = Object.fromEntries(statuses.map((s) => [s.id, s.pct])) as Record<MuscleId, number>
 
   let best: Readiness | undefined

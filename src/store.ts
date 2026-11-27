@@ -38,7 +38,7 @@ export const QUICK_LOG = 'Quick Log'
 const initial = (): AppData => ({
   profile: DEFAULT_PROFILE,
   exercises: DEFAULT_EXERCISES,
-  routines: starterRoutines(),
+  routines: [], // new accounts start from scratch
   sessions: [],
 })
 
@@ -155,7 +155,9 @@ export const useStore = create<Store>()(
       loadDemo: () => {
         const s = get()
         const byId = Object.fromEntries(s.exercises.map((e) => [e.id, e]))
-        set({ sessions: [...s.sessions, ...demoSessions(s.routines.length ? s.routines : starterRoutines(), byId, Date.now())] })
+        // developer helper (screenshots): add sample workouts too if the account has none
+        const routines = s.routines.length ? s.routines : starterRoutines()
+        set({ routines, sessions: [...s.sessions, ...demoSessions(routines, byId, Date.now())] })
       },
       resetAll: () => set({ ...initial(), active: undefined }),
     }),

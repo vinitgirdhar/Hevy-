@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
-import { ArrowUpDown, BookOpen, Clock, Dumbbell, LayoutGrid, Play, Plus, Rows3, Share, Trash2, Trophy, Weight } from 'lucide-react'
+import { ArrowUpDown, Clock, Dumbbell, LayoutGrid, Play, Plus, Rows3, Share, Trash2, Trophy, Weight } from 'lucide-react'
 import { EmptySessions } from '../components/EmptySessions'
+import { RoutineIcon } from '../components/RoutineIcon'
 import { startRoutine } from './Routines'
 import { useExerciseMap, useStore } from '../store'
 import { useNav } from '../nav'
@@ -105,7 +106,7 @@ export function StartSessionSheet() {
         {routines.map((r) => (
           <Row
             key={r.id}
-            icon={<BookOpen size={22} color={ROUTINE_COLORS[r.color]} />}
+            icon={<RoutineIcon routine={r} size={22} />}
             label={r.name}
             sub={`${r.exercises.length} exercises · ${r.exercises.reduce((n, e) => n + e.sets, 0)} sets`}
             chevron

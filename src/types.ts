@@ -59,12 +59,35 @@ export interface RoutineExercise {
   reps: number
 }
 
-export type RoutineColor = 'yellow' | 'green' | 'red' | 'blue' | 'purple' | 'orange'
+export type RoutineColor = 'yellow' | 'green' | 'red' | 'blue' | 'purple' | 'orange' | 'pink' | 'teal' | 'indigo' | 'lime'
+
+export type RoutineIconName =
+  | 'book'
+  | 'dumbbell'
+  | 'flame'
+  | 'zap'
+  | 'heart'
+  | 'mountain'
+  | 'footprints'
+  | 'target'
+  | 'trophy'
+  | 'rocket'
+  | 'activity'
+  | 'bike'
+  | 'timer'
+  | 'star'
+  | 'crown'
+  | 'swords'
+  | 'shield'
+  | 'sun'
+  | 'moon'
+  | 'leaf'
 
 export interface Routine {
   id: string
   name: string
   color: RoutineColor
+  icon?: RoutineIconName
   exercises: RoutineExercise[]
 }
 

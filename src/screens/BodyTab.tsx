@@ -4,7 +4,7 @@ import { useExerciseMap, useStore } from '../store'
 import { useNav } from '../nav'
 import { NavHeader, Row } from '../components/ui'
 import { BodyMap, Bars5, MiniBody, STATE_COLOR, STATE_LABEL, freshColor, type MapMode } from '../components/BodyMap'
-import { analyzeMuscles, suggestNext, type MuscleState, type MuscleStatus } from '../brain/recovery'
+import { analyzeMuscles, calibration, suggestNext, type MuscleState, type MuscleStatus } from '../brain/recovery'
 import { MUSCLES } from '../brain/muscles'
 import { addDays, startOfDay } from '../brain/stats'
 import { ago, fmtDate, fmtNum } from '../lib/format'
@@ -38,7 +38,9 @@ export function BodyTab() {
   const isToday = day === startOfDay(Date.now())
   const at = isToday ? Math.floor(Date.now() / 60000) * 60000 : addDays(day, 1) - 1
   const statuses = useMuscles(at)
-  const ready = suggestNext(statuses, routines, exMap)
+  const sessions = useStore((s) => s.sessions)
+  const cal = calibration(sessions)
+  const ready = suggestNext(statuses, routines, exMap, cal.calibrated)
 
   const matches = (s: MuscleStatus) => filter === 'all' || s.state === filter || (filter === 'recovered' && s.state === 'fresh')
   const sortKey = (s: MuscleStatus) => (mode === 'volume' ? s.weeklySets : mode === 'load' ? s.weeklyLoad : s.pct)
@@ -132,15 +134,22 @@ export function BodyTab() {
         ))}
       </div>
 
-      <button
-        className="pill-float glass"
-        onClick={() => (ready.routineId ? push({ kind: 'routine', id: ready.routineId }) : undefined)}
-      >
-        <Compass size={20} color="var(--accent-text)" />
-        Ready for {ready.label}
-        <span className="muted num">· {ready.score}%</span>
-        <ChevronRight size={18} className="chev" />
-      </button>
+      {ready ? (
+        <button className="pill-float glass" onClick={() => (ready.routineId ? push({ kind: 'routine', id: ready.routineId }) : undefined)}>
+          <Compass size={20} color="var(--accent-text)" />
+          Ready for {ready.label}
+          <span className="muted num">· {ready.score}%</span>
+          <ChevronRight size={18} className="chev" />
+        </button>
+      ) : (
+        <div className="pill-float glass">
+          <Compass size={20} color="var(--text-2)" />
+          Learning your body
+          <span className="muted num">
+            · {cal.done}/{cal.needed} workouts
+          </span>
+        </div>
+      )}
     </div>
   )
 }

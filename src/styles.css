@@ -3117,3 +3117,109 @@ select:focus-visible {
   height: 12px;
   border-radius: 12px;
 }
+
+/* ---------- Workout editor ---------- */
+.routine-tile {
+  display: grid;
+  place-items: center;
+  border-radius: 16px;
+  flex: none;
+}
+.editor-hero {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.editor-name {
+  width: 100%;
+  border: 0;
+  outline: 0;
+  background: none;
+  font-size: 22px;
+  font-weight: 700;
+  padding: 0;
+  margin-bottom: 2px;
+}
+.icon-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 8px;
+  padding: 12px;
+}
+.icon-cell {
+  aspect-ratio: 1;
+  border-radius: 14px;
+  display: grid;
+  place-items: center;
+  color: var(--text-2);
+  background: var(--surface-2);
+  transition: background 0.25s, color 0.25s, transform 0.3s var(--ios);
+}
+.icon-cell:active {
+  transform: scale(0.9);
+}
+.icon-cell.on {
+  box-shadow: inset 0 0 0 1.5px currentColor;
+}
+.color-row {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  justify-items: center;
+  gap: 14px 8px;
+  padding: 16px 12px;
+}
+.color-dot {
+  width: 34px;
+  height: 34px;
+  border-radius: 34px;
+  transition: transform 0.3s var(--ios), box-shadow 0.3s;
+}
+.color-dot.on {
+  transform: scale(1.08);
+  box-shadow: 0 0 0 3px var(--surface), 0 0 0 5px var(--ring);
+}
+.ed-ex {
+  padding: 14px 16px;
+  border-bottom: 0.5px solid var(--sep);
+}
+.ed-top {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.ed-num {
+  width: 24px;
+  font-weight: 800;
+  font-size: 17px;
+}
+.ed-icon {
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  color: var(--text-2);
+}
+.ed-icon:disabled {
+  opacity: 0.25;
+}
+.ed-icon.danger {
+  color: var(--bad);
+}
+.ed-steps {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 10px 0 0 36px;
+}
+.ed-delete {
+  width: 100%;
+  margin-top: 26px;
+  padding: 16px;
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--bad);
+  font-weight: 600;
+  font-size: 16px;
+}

@@ -5,7 +5,7 @@ import { useNav } from '../nav'
 import { NavHeader, Row, Segmented, toast } from '../components/ui'
 import { Bars, Sparkline } from '../components/Charts'
 import { useMuscles } from './BodyTab'
-import { suggestNext } from '../brain/recovery'
+import { calibration, suggestNext } from '../brain/recovery'
 import { METRIC_LABEL, addDays, metricValue, series, sessionsOnDay, startOfDay, startOfWeek, summarize, weeklyStreak, type Metric } from '../brain/stats'
 import { fmtDate, fmtDuration, fmtNum, fmtRest, fmtTime } from '../lib/format'
 import { haptic } from '../lib/haptics'
@@ -123,7 +123,8 @@ export function TodayTab() {
   const trainedDays = useMemo(() => new Set(sessions.map((x) => startOfDay(x.startedAt))), [sessions])
   const streak = weeklyStreak(sessions, profile.weeklyGoal, Date.now())
   const statuses = useMuscles(Math.floor(Date.now() / 60000) * 60000)
-  const ready = suggestNext(statuses, routines, exMap)
+  const cal = calibration(sessions)
+  const ready = suggestNext(statuses, routines, exMap, cal.calibrated)
   const weeklyVol = useMemo(() => series(sessions, 'volume', 8, 'week', Date.now()), [sessions])
   const left = streak.goal - streak.thisWeek
 
@@ -257,20 +258,35 @@ export function TodayTab() {
           </div>
           <Sparkline points={weeklyVol.map((p) => p.value)} height={44} />
         </button>
-        <button className="card" style={{ textAlign: 'left' }} onClick={() => (ready.routineId ? push({ kind: 'routine', id: ready.routineId }) : setTab('body'))}>
-          <span className="tile" style={{ background: TILE.green }}>
-            <Compass />
-          </span>
-          <div className="tiny" style={{ marginTop: 12 }}>
-            Ready for
-          </div>
-          <b className="ellipsis" style={{ display: 'block', fontSize: 18 }}>
-            {ready.label}
-          </b>
-          <div className="tiny num" style={{ color: 'var(--good)' }}>
-            {ready.score}% recovered
-          </div>
-        </button>
+        {ready ? (
+          <button className="card" style={{ textAlign: 'left' }} onClick={() => (ready.routineId ? push({ kind: 'routine', id: ready.routineId }) : setTab('body'))}>
+            <span className="tile" style={{ background: TILE.green }}>
+              <Compass />
+            </span>
+            <div className="tiny" style={{ marginTop: 12 }}>
+              Ready for
+            </div>
+            <b className="ellipsis" style={{ display: 'block', fontSize: 18 }}>
+              {ready.label}
+            </b>
+            <div className="tiny num" style={{ color: 'var(--good)' }}>
+              {ready.score}% recovered
+            </div>
+          </button>
+        ) : (
+          <button className="card" style={{ textAlign: 'left' }} onClick={() => setTab('body')}>
+            <span className="tile" style={{ background: TILE.gray }}>
+              <Compass />
+            </span>
+            <div className="tiny" style={{ marginTop: 12 }}>
+              Calibrating
+            </div>
+            <b style={{ display: 'block', fontSize: 18 }}>
+              {cal.done}/{cal.needed} workouts
+            </b>
+            <div className="tiny">Suggestions unlock after {cal.needed}</div>
+          </button>
+        )}
       </div>
     </div>
   )

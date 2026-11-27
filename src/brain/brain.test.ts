@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import type { Session } from '../types'
 import { DEFAULT_EXERCISES } from '../data/exercises'
-import { analyzeMuscles, HOUR, suggestNext } from './recovery'
+import { analyzeMuscles, calibration, HOUR, suggestNext } from './recovery'
+const DAY_MS = 24 * HOUR
 import { weeklyStreak, addDays, startOfWeek, summarize } from './stats'
 import { buildPlan, planToRoutines, programsFor } from './plan'
 
@@ -62,7 +63,23 @@ describe('recovery brain', () => {
       { id: 'legs', name: 'Legs', color: 'red' as const, exercises: [{ exerciseId: 'squat', sets: 3, reps: 8 }] },
     ]
     const st = analyzeMuscles([bench(T0)], ex, T0 + 2 * HOUR)
-    expect(suggestNext(st, routines, ex).routineId).toBe('legs')
+    expect(suggestNext(st, routines, ex)?.routineId).toBe('legs')
+  })
+
+  it('makes no suggestion until calibrated', () => {
+    const st = analyzeMuscles([], ex, T0)
+    expect(suggestNext(st, [], ex, false)).toBeNull()
+    expect(calibration([]).calibrated).toBe(false)
+    expect(calibration([bench(T0), bench(T0 + DAY_MS), bench(T0 + 2 * DAY_MS)]).calibrated).toBe(true)
+  })
+
+  it('learns personal capacity: a usual 6-set chest day drains as much as a usual 12-set one', () => {
+    const light = [0, 2, 4].map((d) => bench(T0 + d * DAY_MS, 6))
+    const heavy = [0, 2, 4].map((d) => bench(T0 + d * DAY_MS, 12))
+    const at = T0 + 4 * DAY_MS + HOUR
+    const a = analyzeMuscles(light, ex, at).find((m) => m.id === 'chest')!.pct
+    const b = analyzeMuscles(heavy, ex, at).find((m) => m.id === 'chest')!.pct
+    expect(Math.abs(a - b)).toBeLessThan(20)
   })
 })
 

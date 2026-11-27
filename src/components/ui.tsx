@@ -12,6 +12,10 @@ export const ROUTINE_COLORS: Record<RoutineColor, string> = {
   blue: '#3d8bff',
   purple: '#bf5af2',
   orange: '#ff9f0a',
+  pink: '#ff375f',
+  teal: '#40c8e0',
+  indigo: '#5e5ce6',
+  lime: '#a3e635',
 }
 
 export const ModeCtx = createContext<Presentation>('push')

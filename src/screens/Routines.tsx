@@ -1,11 +1,12 @@
 import { useState } from 'react'
-import { ChevronLeft, ChevronRight, CopyPlus, Ellipsis, Play, Plus, Search, Share, SquarePen, Trash2 } from 'lucide-react'
+import { ArrowDown, ArrowUp, ChevronLeft, ChevronRight, CopyPlus, Ellipsis, Play, Plus, Search, Share, SquarePen, Trash2 } from 'lucide-react'
 import { useExerciseMap, useStore } from '../store'
 import { useNav } from '../nav'
-import { NavHeader, ROUTINE_COLORS, Stepper, toast } from '../components/ui'
+import { NavHeader, ROUTINE_COLORS, Row, Stepper, toast } from '../components/ui'
 import { MUSCLES } from '../brain/muscles'
 import { useMuscles } from './BodyTab'
 import { MiniBody, freshColor } from '../components/BodyMap'
+import { ROUTINE_ICONS, RoutineIcon } from '../components/RoutineIcon'
 import { SwipeRow } from '../components/SwipeRow'
 import { loggedSets } from '../brain/history'
 import { shareText } from '../lib/exporters'
@@ -14,7 +15,7 @@ import { GlassDiv } from '../components/GlassDiv'
 import type { MuscleId } from '../types'
 import { uid } from '../lib/format'
 import { haptic } from '../lib/haptics'
-import type { Routine, RoutineColor } from '../types'
+import type { Routine, RoutineColor, RoutineIconName } from '../types'
 import { ask } from '../components/Confirm'
 
 export async function startRoutine(routineId?: string): Promise<void> {
@@ -196,15 +197,34 @@ export function RoutineScreen({ id }: { id: string }) {
 
 const COLORS = Object.keys(ROUTINE_COLORS) as RoutineColor[]
 
+const ICON_NAMES = Object.keys(ROUTINE_ICONS) as RoutineIconName[]
+
 export function RoutineEditor({ id }: { id?: string }) {
   const existing = useStore((s) => s.routines.find((r) => r.id === id))
   const { saveRoutine, deleteRoutine } = useStore()
   const exMap = useExerciseMap()
   const { push, pop } = useNav()
-  const [draft, setDraft] = useState<Routine>(() => existing ?? { id: uid(), name: '', color: 'yellow', exercises: [] })
+  const [draft, setDraft] = useState<Routine>(() => existing ?? { id: uid(), name: '', color: 'yellow', icon: 'dumbbell', exercises: [] })
+  const color = ROUTINE_COLORS[draft.color]
 
   const update = (i: number, patch: Partial<Routine['exercises'][number]>) =>
     setDraft((d) => ({ ...d, exercises: d.exercises.map((e, j) => (j === i ? { ...e, ...patch } : e)) }))
+  const move = (i: number, dir: -1 | 1) =>
+    setDraft((d) => {
+      const j = i + dir
+      if (j < 0 || j >= d.exercises.length) return d
+      const next = [...d.exercises]
+      ;[next[i], next[j]] = [next[j], next[i]]
+      return { ...d, exercises: next }
+    })
+  const addExercises = () =>
+    push(
+      {
+        kind: 'picker',
+        onPick: (ids) => setDraft((d) => ({ ...d, exercises: [...d.exercises, ...ids.map((exerciseId) => ({ exerciseId, sets: 3, reps: 10 }))] })),
+      },
+      'sheet',
+    )
 
   const save = () => {
     if (!draft.name.trim()) return toast('Give the workout a name')
@@ -213,8 +233,10 @@ export function RoutineEditor({ id }: { id?: string }) {
     pop()
   }
 
+  const totalSets = draft.exercises.reduce((n, e) => n + e.sets, 0)
+
   return (
-    <div className="scroll">
+    <div className="scroll editor">
       <NavHeader
         title={existing ? 'Edit Workout' : 'New Workout'}
         right={
@@ -223,60 +245,109 @@ export function RoutineEditor({ id }: { id?: string }) {
           </button>
         }
       />
-      <div className="stack">
-        <input className="field" placeholder="Workout name" value={draft.name} onChange={(e) => setDraft({ ...draft, name: e.target.value })} autoFocus={!existing} />
-        <div className="hstack" style={{ justifyContent: 'space-between', padding: '4px 6px' }}>
-          {COLORS.map((c) => (
-            <button key={c} aria-label={c} className={`swatch ${draft.color === c ? 'on' : ''}`} style={{ background: ROUTINE_COLORS[c] }} onClick={() => setDraft({ ...draft, color: c })} />
-          ))}
+
+      <div className="card editor-hero">
+        <RoutineIcon routine={draft} size={30} tile />
+        <div style={{ flex: 1, minWidth: 0 }}>
+          <input
+            className="editor-name"
+            placeholder="Workout name"
+            value={draft.name}
+            maxLength={40}
+            onChange={(e) => setDraft({ ...draft, name: e.target.value })}
+            autoFocus={!existing}
+          />
+          <div className="tiny num">
+            {draft.exercises.length} exercises · {totalSets} sets · ~{Math.max(5, Math.round(totalSets * 2.5))} min
+          </div>
         </div>
       </div>
 
-      <div className="section-title">Exercises</div>
-      <div className="stack">
-        {draft.exercises.map((re, i) => (
-          <div key={i} className="card" style={{ padding: 14 }}>
-            <div className="hstack" style={{ justifyContent: 'space-between' }}>
-              <b className="ellipsis">{exMap[re.exerciseId]?.name ?? re.exerciseId}</b>
-              <button aria-label="Remove exercise" onClick={() => setDraft((d) => ({ ...d, exercises: d.exercises.filter((_, j) => j !== i) }))}>
-                <Trash2 size={19} color="var(--bad)" />
-              </button>
-            </div>
-            <div className="hstack" style={{ marginTop: 10, justifyContent: 'space-between' }}>
-              <span className="tiny">Sets</span>
-              <Stepper value={re.sets} min={1} max={10} onChange={(v) => update(i, { sets: v })} />
-              <span className="tiny">Reps</span>
-              <Stepper value={re.reps} min={1} max={30} onChange={(v) => update(i, { reps: v })} />
-            </div>
-          </div>
-        ))}
-        <button
-          className="btn secondary"
-          onClick={() =>
-            push(
-              {
-                kind: 'picker',
-                onPick: (ids) => setDraft((d) => ({ ...d, exercises: [...d.exercises, ...ids.map((exerciseId) => ({ exerciseId, sets: 3, reps: 10 }))] })),
-              },
-              'sheet',
-            )
-          }
-        >
-          <Plus size={20} /> Add Exercises
-        </button>
-        {existing && (
-          <button
-            className="btn danger"
-            onClick={async () => {
-              if (!(await ask(`Delete "${existing.name}"? Past sessions are kept.`, { ok: 'Delete', destructive: true }))) return
-              deleteRoutine(existing.id)
-              useNav.getState().clearStack()
-            }}
-          >
-            Delete Workout
-          </button>
-        )}
+      <div className="section-title">Icon</div>
+      <div className="card icon-grid">
+        {ICON_NAMES.map((n) => {
+          const Icon = ROUTINE_ICONS[n]
+          const on = (draft.icon ?? 'book') === n
+          return (
+            <button
+              key={n}
+              aria-label={n}
+              className={`icon-cell ${on ? 'on' : ''}`}
+              style={on ? { background: `color-mix(in srgb, ${color} 22%, transparent)`, color } : undefined}
+              onClick={() => (haptic(), setDraft({ ...draft, icon: n }))}
+            >
+              <Icon size={22} />
+            </button>
+          )
+        })}
       </div>
+
+      <div className="section-title">Colour</div>
+      <div className="card color-row">
+        {COLORS.map((c) => (
+          <button
+            key={c}
+            aria-label={c}
+            className={`color-dot ${draft.color === c ? 'on' : ''}`}
+            style={{ background: ROUTINE_COLORS[c], ['--ring' as string]: ROUTINE_COLORS[c] }}
+            onClick={() => (haptic(), setDraft({ ...draft, color: c }))}
+          />
+        ))}
+      </div>
+
+      <div className="section-title">
+        <span>Exercises</span>
+        <span className="tiny num">{draft.exercises.length}</span>
+      </div>
+      <div className="group">
+        {draft.exercises.map((re, i) => {
+          const ex = exMap[re.exerciseId]
+          return (
+            <div key={`${re.exerciseId}-${i}`} className="ed-ex">
+              <div className="ed-top">
+                <span className="ed-num num" style={{ color }}>
+                  {i + 1}
+                </span>
+                <div style={{ flex: 1, minWidth: 0 }}>
+                  <b className="ellipsis" style={{ display: 'block' }}>
+                    {ex?.name ?? re.exerciseId}
+                  </b>
+                  <span className="tiny">{ex?.primary.map((m) => MUSCLES[m].name).join(', ')}</span>
+                </div>
+                <button aria-label="Move up" className="ed-icon" disabled={i === 0} onClick={() => move(i, -1)}>
+                  <ArrowUp size={17} />
+                </button>
+                <button aria-label="Move down" className="ed-icon" disabled={i === draft.exercises.length - 1} onClick={() => move(i, 1)}>
+                  <ArrowDown size={17} />
+                </button>
+                <button aria-label="Remove exercise" className="ed-icon danger" onClick={() => setDraft((d) => ({ ...d, exercises: d.exercises.filter((_, j) => j !== i) }))}>
+                  <Trash2 size={17} />
+                </button>
+              </div>
+              <div className="ed-steps">
+                <span className="tiny">Sets</span>
+                <Stepper value={re.sets} min={1} max={10} onChange={(v) => update(i, { sets: v })} />
+                <span className="tiny">Reps</span>
+                <Stepper value={re.reps} min={1} max={30} onChange={(v) => update(i, { reps: v })} />
+              </div>
+            </div>
+          )
+        })}
+        <Row tone="accent" icon={<Plus size={22} />} label="Add exercises" onClick={addExercises} />
+      </div>
+
+      {existing && (
+        <button
+          className="ed-delete"
+          onClick={async () => {
+            if (!(await ask(`Delete "${existing.name}"? Past sessions are kept.`, { ok: 'Delete', destructive: true }))) return
+            deleteRoutine(existing.id)
+            useNav.getState().clearStack()
+          }}
+        >
+          Delete workout
+        </button>
+      )}
     </div>
   )
 }
