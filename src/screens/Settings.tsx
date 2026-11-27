@@ -1,13 +1,14 @@
 import { useRef, useState } from 'react'
-import { Bot, Camera, Download, Database, FileJson, FileSpreadsheet, Flame, Info, LayoutGrid, Moon, Palette, PersonStanding, ShieldAlert, Timer, Upload, UserX } from 'lucide-react'
+import { Bot, Camera, Download, FileJson, FileSpreadsheet, Flame, Info, LayoutGrid, Moon, Palette, PersonStanding, ShieldAlert, Timer, Upload, UserX } from 'lucide-react'
 import { parseBackup, useExerciseMap, useStore } from '../store'
 import { useNav } from '../nav'
 import { NavHeader, Row, Segmented, Stepper, toast } from '../components/ui'
 import { Avatar } from './SetsTab'
 import { LogoMark } from '../components/Boot'
 import { exportDataset, exportSessionsCSV } from '../lib/exporters'
-import type { Accent, Theme } from '../types'
-import { ACCENTS, TILE } from '../theme'
+import type { Theme } from '../types'
+import { TILE, resolveAccent } from '../theme'
+import { HueSlider } from '../components/HueSlider'
 import { isIOS, promptInstall, useInstall } from '../lib/install'
 import { ask } from '../components/Confirm'
 import { deleteAccountEverywhere } from '../lib/cloud'
@@ -63,19 +64,8 @@ export function Settings() {
         <div className="hstack" style={{ marginTop: 6 }}>
           <Palette size={20} />
           <b style={{ flex: 1 }}>Accent</b>
-          <span className="tiny">{ACCENTS[profile.accent].label}</span>
         </div>
-        <div className="hstack" style={{ justifyContent: 'space-between', padding: '0 2px' }}>
-          {(Object.keys(ACCENTS) as Accent[]).map((a) => (
-            <button
-              key={a}
-              aria-label={ACCENTS[a].label}
-              className={`swatch ${profile.accent === a ? 'on' : ''}`}
-              style={{ background: ACCENTS[a].hex }}
-              onClick={() => setProfile({ accent: a })}
-            />
-          ))}
-        </div>
+        <HueSlider value={resolveAccent(profile).hex} onChange={(hex) => setProfile({ accentHex: hex })} />
       </div>
 
       <div className="section-title">Training</div>
@@ -117,7 +107,6 @@ export function Settings() {
         <Row tint={TILE.blue} icon={<FileJson />} label="Export dataset" sub="Everything, as JSON backup" chevron onClick={() => exportDataset(store)} />
         <Row tint={TILE.green} icon={<FileSpreadsheet />} label="Export session data" sub={`${store.sessions.length} sessions as CSV`} chevron onClick={() => exportSessionsCSV(store.sessions, exMap)} />
         <Row tint={TILE.mint} icon={<Upload />} label="Import backup" chevron onClick={() => file.current?.click()} />
-        <Row tint={TILE.pink} icon={<Database />} label="Load demo history" sub="Adds ~5 weeks of sample sessions" chevron onClick={async () => (await ask('Add sample sessions to your log?', { ok: 'Add' })) && (store.loadDemo(), toast('Demo history added'))} />
         <Row
           tint={TILE.red}
           icon={<UserX />}

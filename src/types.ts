@@ -80,6 +80,8 @@ export interface Profile {
   restSeconds: number
   bodyModel: 'male' | 'female'
   /** set by onboarding */
+  /** any accent colour picked on the hue bar; overrides the `accent` preset */
+  accentHex?: string
   onboarded?: boolean
   age?: number
   heightCm?: number

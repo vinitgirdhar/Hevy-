@@ -1,12 +1,14 @@
 import { useState } from 'react'
-import { ArrowRight, ChevronLeft, Dumbbell, HeartPulse, Minus, Plus, Trophy } from 'lucide-react'
+import { ArrowRight, ChevronLeft, Download, Dumbbell, Ellipsis, HeartPulse, Minus, Plus, Share, SquarePlus, Trophy } from 'lucide-react'
 import { useStore } from '../store'
 import { Segmented, toast } from '../components/ui'
 import { LogoMark } from '../components/Boot'
 import { syncProfile } from '../lib/cloud'
 import { haptic } from '../lib/haptics'
-import type { Accent, Profile, Theme } from '../types'
-import { ACCENTS } from '../theme'
+import type { Profile, Theme } from '../types'
+import { resolveAccent } from '../theme'
+import { HueSlider } from '../components/HueSlider'
+import { isIOS, promptInstall, useInstall } from '../lib/install'
 
 type Goal = NonNullable<Profile['goal']>
 type Xp = NonNullable<Profile['experience']>
@@ -80,6 +82,52 @@ function WeekRing({ value }: { value: number }) {
         <b className="num">{value}</b>
         <span>days / week</span>
       </div>
+    </div>
+  )
+}
+
+/** "Use it like a real app": platform-specific steps; hidden once installed. */
+function InstallHint() {
+  const { deferred, installed } = useInstall()
+  if (installed) return null
+  const android = /android/i.test(navigator.userAgent)
+  return (
+    <div className="install-hint">
+      <div className="ih-head">
+        <span className="tile" style={{ background: 'var(--accent)', color: 'var(--on-accent)' }}>
+          <Download />
+        </span>
+        <div>
+          <b>Use HEVY as a real app</b>
+          <div className="tiny">Full screen, its own icon, opens instantly — free, no app store.</div>
+        </div>
+      </div>
+      {isIOS ? (
+        <ol className="ih-steps">
+          <li>
+            Tap <Ellipsis size={16} /> (or <Share size={15} />) in Safari
+          </li>
+          <li>
+            Tap <b>Share</b>
+          </li>
+          <li>
+            Choose <SquarePlus size={15} /> <b>Add to Home Screen</b>
+          </li>
+        </ol>
+      ) : deferred ? (
+        <button className="btn" style={{ height: 46, marginTop: 12 }} onClick={() => promptInstall()}>
+          <Download size={18} /> Install app
+        </button>
+      ) : (
+        <ol className="ih-steps">
+          <li>
+            Open the browser menu <b>{android ? '⋮' : '⋮ / ⋯'}</b>
+          </li>
+          <li>
+            Tap <b>Install app</b> (or <b>Add to Home screen</b>)
+          </li>
+        </ol>
+      )}
     </div>
   )
 }
@@ -249,23 +297,12 @@ export function Onboarding() {
             </div>
 
             <div className="section-title">Accent colour</div>
-            <div className="swatch-grid">
-              {(Object.keys(ACCENTS) as Accent[]).map((a) => (
-                <button
-                  key={a}
-                  aria-label={ACCENTS[a].label}
-                  className={`swatch big ${profile.accent === a ? 'on' : ''}`}
-                  style={{ background: ACCENTS[a].hex }}
-                  onClick={() => (haptic(), setProfile({ accent: a }))}
-                />
-              ))}
-            </div>
-            <div className="tiny" style={{ textAlign: 'center', marginTop: 8 }}>
-              {ACCENTS[profile.accent].label}
-            </div>
+            <HueSlider value={resolveAccent(profile).hex} onChange={(hex) => setProfile({ accentHex: hex })} />
 
             <div className="section-title">Appearance</div>
             <Segmented<Theme> value={profile.theme} onChange={(theme) => setProfile({ theme })} options={[['dark', 'Dark'], ['light', 'Light'], ['system', 'Auto']]} />
+
+            <InstallHint />
 
             <div className="section-title">Rest between sets</div>
             <Segmented<string>

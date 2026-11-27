@@ -41,9 +41,41 @@ export function hexRgb(hex: string): string {
 
 const dark = window.matchMedia('(prefers-color-scheme: dark)')
 
-export function applyTheme({ theme, accent }: Profile): void {
+/** Accent actually in use: the custom hue-bar colour, else the preset. */
+export function resolveAccent(p: Pick<Profile, 'accent' | 'accentHex'>): { hex: string; on: string; lightText: string } {
+  if (p.accentHex && /^#[0-9a-f]{6}$/i.test(p.accentHex)) {
+    const [r, g, b] = hexRgb(p.accentHex).split(',').map(Number)
+    const lum = (0.299 * r + 0.587 * g + 0.114 * b) / 255
+    const dark = (v: number) => Math.round(v * 0.62).toString(16).padStart(2, '0')
+    return { hex: p.accentHex, on: lum > 0.6 ? '#0b0b0b' : '#ffffff', lightText: `#${dark(r)}${dark(g)}${dark(b)}` }
+  }
+  return ACCENTS[p.accent] ?? ACCENTS.yellow
+}
+
+/** Vivid colour for a hue (0–359): full saturation, bright enough to glow on black. */
+export function hueToHex(h: number): string {
+  const s = 1
+  const l = 0.58
+  const k = (n: number) => (n + h / 30) % 12
+  const a = s * Math.min(l, 1 - l)
+  const f = (n: number) => l - a * Math.max(-1, Math.min(k(n) - 3, Math.min(9 - k(n), 1)))
+  return '#' + [f(0), f(8), f(4)].map((x) => Math.round(x * 255).toString(16).padStart(2, '0')).join('')
+}
+
+export function hexToHue(hex: string): number {
+  const [r, g, b] = hexRgb(hex).split(',').map((v) => Number(v) / 255)
+  const max = Math.max(r, g, b)
+  const min = Math.min(r, g, b)
+  const d = max - min
+  if (!d) return 0
+  const h = max === r ? ((g - b) / d) % 6 : max === g ? (b - r) / d + 2 : (r - g) / d + 4
+  return (h * 60 + 360) % 360
+}
+
+export function applyTheme(p: Profile): void {
+  const { theme } = p
   const resolved = theme === 'system' ? (dark.matches ? 'dark' : 'light') : theme
-  const a = ACCENTS[accent] ?? ACCENTS.yellow
+  const a = resolveAccent(p)
   const el = document.documentElement
   el.dataset.theme = resolved
   el.style.setProperty('--accent', a.hex)

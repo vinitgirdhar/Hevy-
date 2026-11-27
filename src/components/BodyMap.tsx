@@ -1,8 +1,8 @@
 import Body, { type ExtendedBodyPart, type Slug } from 'react-muscle-highlighter'
 import type { MuscleStatus } from '../brain/recovery'
 import { MUSCLES } from '../brain/muscles'
-import type { Accent, MuscleId } from '../types'
-import { ACCENTS, hexRgb } from '../theme'
+import type { MuscleId } from '../types'
+import { hexRgb } from '../theme'
 import { useStore } from '../store'
 
 const ALL_SLUGS: Slug[] = ['abs', 'adductors', 'ankles', 'biceps', 'calves', 'chest', 'deltoids', 'feet', 'forearm', 'gluteal', 'hamstring', 'hands', 'hair', 'head', 'knees', 'lower-back', 'neck', 'obliques', 'quadriceps', 'tibialis', 'trapezius', 'triceps', 'upper-back']
@@ -36,11 +36,11 @@ export const STATE_COLOR = { recovered: 'var(--good)', fatigued: 'var(--warn)', 
 export const STATE_LABEL = { recovered: 'Recovered', fatigued: 'Fatigued', depleted: 'Depleted', fresh: 'Fresh' }
 
 
-export function muscleColor(s: MuscleStatus, mode: MapMode, maxLoad: number, accent: Accent): string | undefined {
+export function muscleColor(s: MuscleStatus, mode: MapMode, maxLoad: number): string | undefined {
   if (mode === 'freshness') return s.state === 'fresh' ? undefined : freshColor(s.pct)
   const v = mode === 'volume' ? Math.min(1, s.weeklySets / 16) : maxLoad ? s.weeklyLoad / maxLoad : 0
   if (v <= 0) return undefined
-  return `rgba(${hexRgb(ACCENTS[accent].hex)},${(0.25 + 0.75 * v).toFixed(2)})`
+  return `rgba(${hexRgb(cssVar('--accent'))},${(0.25 + 0.75 * v).toFixed(2)})`
 }
 
 interface Props {
@@ -51,10 +51,11 @@ interface Props {
 }
 
 export function BodyMap({ statuses, mode, visible = () => true, onPick }: Props) {
-  const { bodyModel, accent } = useStore((s) => s.profile)
+  const { bodyModel } = useStore((s) => s.profile)
+  useStore((s) => s.profile.accentHex ?? s.profile.accent) // re-render on accent change
   const maxLoad = Math.max(...statuses.map((s) => s.weeklyLoad))
   const fill = cssVar('--body-fill')
-  const lit = new Map(statuses.filter(visible).map((s) => [s.id as Slug, muscleColor(s, mode, maxLoad, accent)]))
+  const lit = new Map(statuses.filter(visible).map((s) => [s.id as Slug, muscleColor(s, mode, maxLoad)]))
   // The library's asset parts carry their own grey, so every slug gets an explicit colour.
   const joint = cssVar('--body-joint')
   const data: ExtendedBodyPart[] = ALL_SLUGS.map((slug) => ({ slug, color: lit.get(slug) ?? (slug in MUSCLES ? fill : joint) }))
@@ -83,8 +84,9 @@ const FOCUS: Record<MuscleId, [number, number]> = {
 
 /** Thumbnail zoomed onto one lit muscle, for list rows. */
 export function MiniBody({ status, mode }: { status: MuscleStatus; mode: MapMode }) {
-  const { bodyModel, accent } = useStore((s) => s.profile)
-  const color = muscleColor(status, mode, status.weeklyLoad || 1, accent) ?? cssVar('--text-3')
+  const { bodyModel } = useStore((s) => s.profile)
+  useStore((s) => s.profile.accentHex ?? s.profile.accent)
+  const color = muscleColor(status, mode, status.weeklyLoad || 1) ?? cssVar('--text-3')
   const [fx, fy] = FOCUS[status.id]
   return (
     <div className="mini-body">
