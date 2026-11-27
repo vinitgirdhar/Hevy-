@@ -12,8 +12,7 @@ npm run dev
 ```
 
 The app runs fully offline — you don't need Supabase to work on most things.
-If you do want the cloud bits, copy `.env.example` to `.env.local` and follow the
-**Backend** section of the README.
+If you do want the cloud bits, see **Backend (Supabase)** in the developer guide below.
 
 ## Making a change
 
@@ -48,3 +47,67 @@ the build number from **Settings → Version**.
 ## Code of conduct
 
 Be kind and constructive. We're all here to lift.
+
+---
+
+# Developer guide
+
+Everything technical lives here so the README can stay friendly.
+
+## Commands
+
+| Command | What it does |
+|---|---|
+| `npm run dev` | Dev server with hot reload (http://localhost:5173) |
+| `npm run build` | Type-check + production build to `dist/` (bumps the build number) |
+| `npm run preview` | Serve the production build locally |
+| `npm test` | Unit tests (recovery model, stats, plan builder, set editing) |
+| `npm run icons` | Regenerate the app icons |
+| `node scripts/screenshots.mjs` | Re-capture the README screenshots (needs `npm run dev` running and Chrome or Edge installed) |
+
+## Project layout
+
+```
+src/
+  brain/        recovery model, stats, plan builder, history (pure, unit-tested)
+  components/   tab bar, body map, swipe rows, sheets, charts…
+  screens/      Sets, Sessions, Body, Today, logger, settings, onboarding…
+  data/         exercise library + program templates
+  lib/          export, share sticker, AI prompt, Supabase, haptics…
+supabase/       numbered SQL to run in order
+api/            Vercel serverless functions (keep-alive)
+docs/           README screenshots
+```
+
+## Backend (Supabase)
+
+The app is **local-first**: everything works without a backend. Supabase adds a device-bound account and a cloud copy.
+
+1. Create a Supabase project.
+2. **Authentication → Sign In / Providers →** enable **Allow anonymous sign-ins**.
+3. In the **SQL Editor**, run every file in `supabase/` **in order** (`01_…` → `08_…`).
+   Every table has Row Level Security: users can only read and write their own rows.
+4. Copy `.env.example` to `.env.local` and add the project URL and **publishable** key.
+
+> 🔐 Only the `sb_publishable_…` key belongs in the app. The `sb_secret_…` key bypasses all
+> security rules — never put it in a `VITE_` variable, the repo, or the browser.
+
+**One account per device.** There is no login screen. Onboarding creates an anonymous account whose session
+lives in that device's storage (marked persistent). The only way to start another account on the same device is
+**Settings → Delete account** (type `DELETE`, then confirm), which calls `delete_my_account()` and wipes the device.
+
+**Keep-alive.** Free Supabase projects pause after a week without traffic. `vercel.json` schedules a daily Vercel Cron
+that calls `/api/keepalive`, which runs the tiny `ping()` function.
+
+## Deploying (Vercel)
+
+1. Import the repo in Vercel (framework **Vite**; `vercel.json` covers the rest).
+2. Add environment variables `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY`.
+3. Optional: add `CRON_SECRET` so only Vercel Cron can call the keep-alive endpoint.
+
+Every push to `main` deploys automatically.
+
+## Credits
+
+Body figure: `react-muscle-highlighter`. Liquid-glass refraction adapted from
+[deepika-builds/liquid-glass](https://github.com/deepika-builds/liquid-glass) (MIT).
