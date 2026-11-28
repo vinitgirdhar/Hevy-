@@ -98,8 +98,11 @@ interface SegProps<T extends string> {
 }
 
 /**
- * Segmented control with a liquid-glass thumb that slides to the choice. Tap a segment, or press and
- * slide your finger along it: the thumb swells under your finger, follows it and settles on release.
+ * Segmented control with a liquid-glass thumb, iOS 26 style.
+ * - Tap a segment: the lens springs over to it.
+ * - Press and hold anywhere: the lens swells under your finger. Slide and it follows continuously,
+ *   hovering over each option (the label under it lights up, with a tick as you cross into it), stretching
+ *   with your speed and rubber-banding past the ends. Let go and it settles on the option you're over.
  */
 export function Segmented<T extends string>({ value, options, onChange, size = 'md' }: SegProps<T>) {
   const n = options.length
@@ -110,56 +113,75 @@ export function Segmented<T extends string>({ value, options, onChange, size = '
   const track = useRef<HTMLDivElement>(null)
   const thumb = useRef<HTMLSpanElement>(null)
   useLiquidGlass(thumb, { scale: -22, chroma: 0, border: 0.24, mapBlur: 4, blur: 0, saturate: 1.3, fallbackBlur: 0 })
-  // live finger position in segments (0 … n-1) while pressed
-  const [drag, setDrag] = useState<number | null>(null)
-  const down = useRef<{ x: number; moved: boolean } | null>(null)
+  // live lens while pressed: position in segments, the option it's over, and a speed stretch
+  const [lens, setLens] = useState<{ pos: number; over: number; stretch: number; moving: boolean } | null>(null)
+  const g = useRef<{ x: number; lastX: number; lastT: number; over: number; moved: boolean; stretch: number } | null>(null)
 
-  const at = (clientX: number) => {
+  const raw = (clientX: number) => {
     const r = track.current!.getBoundingClientRect()
-    const w = r.width / n
-    return Math.max(0, Math.min(n - 1, (clientX - r.left) / w - 0.5))
+    return (clientX - r.left) / (r.width / n) - 0.5
   }
+  // past either end the lens gives a little and pulls back (rubber band)
+  const band = (p: number) => (p < 0 ? p * 0.22 : p > n - 1 ? n - 1 + (p - (n - 1)) * 0.22 : p)
+  const nearest = (p: number) => Math.max(0, Math.min(n - 1, Math.round(p)))
+
   const pick = (i: number) => {
     const v = options[i][0]
-    if (v !== value) {
-      haptic()
-      onChange(v)
-    }
+    if (v !== value) onChange(v)
   }
 
   return (
     <div
       ref={track}
-      className={`seg seg-${size} ${drag !== null ? 'pressed' : ''}`}
+      className={`seg seg-${size} ${lens ? 'pressed' : ''}`}
       role="radiogroup"
       style={{ ['--n' as string]: n }}
       onPointerDown={(e) => {
-        down.current = { x: e.clientX, moved: false }
-        e.currentTarget.setPointerCapture(e.pointerId)
-        setDrag(sel)
+        try {
+          e.currentTarget.setPointerCapture(e.pointerId) // keep the slide even when the finger leaves the track
+        } catch {
+          // pointer already released; the slide still works inside the track
+        }
+        g.current = { x: e.clientX, lastX: e.clientX, lastT: e.timeStamp, over: sel, moved: false, stretch: 1 }
+        haptic()
+        // the lens swells where it is; a tap elsewhere is decided on release
+        setLens({ pos: sel, over: sel, stretch: 1, moving: false })
       }}
       onPointerMove={(e) => {
-        const d = down.current
-        if (!d) return
-        if (!d.moved && Math.abs(e.clientX - d.x) < 6) return
-        d.moved = true
-        setDrag(at(e.clientX))
+        const s = g.current
+        if (!s) return
+        if (!s.moved && Math.abs(e.clientX - s.x) < 4) return
+        s.moved = true
+        const dt = Math.max(1, e.timeStamp - s.lastT)
+        const speed = Math.abs(e.clientX - s.lastX) / dt // px per ms
+        s.lastX = e.clientX
+        s.lastT = e.timeStamp
+        // stretch along the motion, eased so it breathes rather than jitters
+        s.stretch = s.stretch * 0.7 + (1 + Math.min(0.28, speed * 0.18)) * 0.3
+        const pos = band(raw(e.clientX))
+        const over = nearest(pos)
+        if (over !== s.over) {
+          s.over = over
+          haptic() // tick as the lens crosses onto another option
+        }
+        setLens({ pos, over, stretch: s.stretch, moving: true })
       }}
       onPointerUp={(e) => {
-        const d = down.current
-        down.current = null
-        setDrag(null)
-        if (d) pick(Math.round(at(e.clientX)))
+        const s = g.current
+        g.current = null
+        setLens(null)
+        if (!s) return
+        pick(s.moved ? s.over : nearest(raw(e.clientX)))
       }}
       onPointerCancel={() => {
-        down.current = null
-        setDrag(null)
+        g.current = null
+        setLens(null)
       }}
     >
       <span
         ref={thumb}
-        className={`seg-thumb ${drag !== null && down.current?.moved ? 'dragging' : ''}`}
-        style={{ ['--pos' as string]: drag ?? sel }}
+        className={`seg-thumb ${lens?.moving ? 'dragging' : ''}`}
+        style={{ ['--pos' as string]: lens?.pos ?? sel, ['--stretch' as string]: lens?.stretch ?? 1 }}
         aria-hidden
       />
       {options.map(([v, label], i) => (
@@ -168,7 +190,7 @@ export function Segmented<T extends string>({ value, options, onChange, size = '
           type="button"
           role="radio"
           aria-checked={i === sel}
-          className={i === sel ? 'on' : ''}
+          className={`${i === sel && !lens ? 'on' : ''} ${lens && i === lens.over ? 'over' : ''}`}
           // the track handles the pointer; keyboard users still get a working button
           onClick={(e) => e.detail === 0 && pick(i)}
         >

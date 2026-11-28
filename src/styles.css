@@ -452,7 +452,8 @@ textarea {
   transition: color 0.2s;
 }
 .seg {
-  touch-action: pan-y;
+  /* the switch owns the touch: with pan-y, iOS took slightly diagonal slides for a scroll and cancelled them */
+  touch-action: none;
   user-select: none;
   -webkit-user-select: none;
 }
@@ -4158,7 +4159,7 @@ select:focus-visible {
   width: calc((100% - 6px) / var(--n));
   border-radius: 9px;
   pointer-events: none;
-  transform: translateX(calc(var(--pos) * 100%));
+  transform: translateX(calc(var(--pos) * 100%)) scaleX(var(--stretch, 1));
   transition: transform 0.5s cubic-bezier(0.3, 1.25, 0.4, 1), scale 0.35s var(--ios), border-radius 0.35s var(--ios);
   background: rgba(255, 255, 255, 0.1);
   box-shadow: inset 0 1px 0.5px rgba(255, 255, 255, 0.4), inset 0 -1px 1px rgba(255, 255, 255, 0.08), inset 0 0 0 0.5px rgba(255, 255, 255, 0.14),
@@ -4169,7 +4170,19 @@ select:focus-visible {
   box-shadow: inset 0 1px 0.5px #fff, inset 0 0 0 0.5px rgba(0, 0, 0, 0.06), 0 3px 10px rgba(0, 0, 0, 0.12);
 }
 .seg-thumb.dragging {
-  transition: scale 0.35s var(--ios), border-radius 0.35s var(--ios);
+  /* follows the finger almost directly; the tiny ease smooths 60 Hz touch updates */
+  transition: transform 0.07s linear, scale 0.35s var(--ios), border-radius 0.35s var(--ios);
+}
+/* the option the held lens is over lights up and lifts a touch */
+.seg button {
+  transition: color 0.2s ease, scale 0.3s var(--ios);
+}
+.seg button.over {
+  color: var(--text);
+  scale: 1.06;
+}
+.seg.pressed button:not(.over) {
+  color: var(--text-2);
 }
 /* pressed: the lens swells and rounds out under your finger */
 .seg.pressed .seg-thumb {
