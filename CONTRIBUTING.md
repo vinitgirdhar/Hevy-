@@ -85,7 +85,7 @@ The app is **local-first**: everything works without a backend. Supabase adds a 
 
 1. Create a Supabase project.
 2. **Authentication → Sign In / Providers →** enable **Allow anonymous sign-ins**.
-3. In the **SQL Editor**, run every file in `supabase/` **in order** (`01_…` → `09_…`).
+3. In the **SQL Editor**, run every file in `supabase/` **in order** (`01_…` → `10_…`).
    Every table has Row Level Security: users can only read and write their own rows.
 4. Copy `.env.example` to `.env.local` and add the project URL and **publishable** key.
 
