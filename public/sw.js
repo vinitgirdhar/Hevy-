@@ -1,5 +1,5 @@
 // Offline cache: cached app shell first (refreshed in the background), cache-first for hashed assets.
-const CACHE = 'hevy-v72'
+const CACHE = 'hevy-v73'
 
 self.addEventListener('install', (e) => {
   self.skipWaiting()

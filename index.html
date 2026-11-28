@@ -11,12 +11,15 @@
       })
       localStorage.removeItem('hevy-zoom')
 
-      // Home Screen mode: size the app to the physical screen, not the (sometimes short) viewport.
+      // iPhone Home Screen mode: size the app to the physical screen, not the (sometimes short) viewport.
+      // iOS only: on Android screen.height includes the status and navigation bars, which pushed the
+      // bottom of the app (Continue / Let's go buttons) off the visible screen.
       ;(function () {
         var standalone = navigator.standalone === true || window.matchMedia('(display-mode: standalone)').matches
+        var ios = /iP(hone|od|ad)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
         function fit() {
           var portrait = window.innerHeight >= window.innerWidth
-          var h = standalone && portrait ? Math.max(window.innerHeight, screen.height) : window.innerHeight
+          var h = ios && standalone && portrait ? Math.max(window.innerHeight, screen.height) : window.innerHeight
           document.documentElement.style.setProperty('--app-h', h + 'px')
         }
         fit()
