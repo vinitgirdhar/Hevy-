@@ -1,5 +1,5 @@
-import { useState } from 'react'
-import { ArrowDown, ArrowUp, ChevronLeft, ChevronRight, CopyPlus, Ellipsis, Play, Plus, Search, Share, SquarePen, Trash2 } from 'lucide-react'
+import { useRef, useState } from 'react'
+import { ArrowDown, ArrowUp, ChevronDown, ChevronLeft, ChevronRight, CopyPlus, Ellipsis, Play, Plus, Search, Share, SquarePen, Trash2 } from 'lucide-react'
 import { useExerciseMap, useStore } from '../store'
 import { useNav } from '../nav'
 import { NavHeader, ROUTINE_COLORS, Row, Stepper, toast } from '../components/ui'
@@ -189,7 +189,8 @@ export function RoutineScreen({ id }: { id: string }) {
           <div className="dock-meta">
             <b>{routine.exercises.length} exercises</b>
             <span className="num">
-              {routine.exercises.reduce((a, e) => a + e.sets, 0)} sets · ~{Math.max(10, Math.round(routine.exercises.reduce((a, e) => a + e.sets, 0) * 2.5))} min
+              {routine.exercises.reduce((a, e) => a + e.sets, 0)} sets · ~{Math.max(10, Math.round(routine.exercises.reduce((a, e) => a + e.sets, 0) * 2.5))}{' '}
+              min
             </span>
           </div>
           <button className="dock-start" onClick={() => startRoutine(id)}>
@@ -210,6 +211,16 @@ export function RoutineEditor({ id }: { id?: string }) {
   const { push, pop } = useNav()
   const [draft, setDraft] = useState<Routine>(() => existing ?? { id: uid(), name: '', color: 'yellow', icon: 'dumbbell', exercises: [] })
   const color = ROUTINE_COLORS[draft.color]
+  // icon dial: open for a new workout, folds away while you type the name and after you pick
+  const [ringOpen, setRingOpen] = useState(!existing)
+  const [iconPicked, setIconPicked] = useState(!!existing)
+  const foldTimer = useRef<number>(undefined)
+  const pickIcon = (icon: Routine['icon']) => {
+    setDraft((d) => ({ ...d, icon }))
+    setIconPicked(true)
+    clearTimeout(foldTimer.current)
+    foldTimer.current = window.setTimeout(() => setRingOpen(false), 650) // let the spin land first
+  }
 
   const update = (i: number, patch: Partial<Routine['exercises'][number]>) =>
     setDraft((d) => ({ ...d, exercises: d.exercises.map((e, j) => (j === i ? { ...e, ...patch } : e)) }))
@@ -259,7 +270,10 @@ export function RoutineEditor({ id }: { id?: string }) {
             value={draft.name}
             maxLength={40}
             onChange={(e) => setDraft({ ...draft, name: e.target.value })}
-            autoFocus={!existing}
+            onFocus={() => setRingOpen(false)}
+            onBlur={() => !iconPicked && setRingOpen(true)}
+            enterKeyHint="done"
+            onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()}
           />
           <div className="tiny num">
             {draft.exercises.length} exercises · {totalSets} sets · ~{Math.max(5, Math.round(totalSets * 2.5))} min
@@ -268,8 +282,22 @@ export function RoutineEditor({ id }: { id?: string }) {
       </div>
 
       <div className="section-title">Icon</div>
-      <div className="card icon-ring-card">
-        <IconRing value={draft.icon ?? 'book'} color={color} onChange={(icon) => setDraft((d) => ({ ...d, icon }))} />
+      <div className={`card icon-ring-card ${ringOpen ? 'open' : 'closed'}`}>
+        <div className="fold fold-compact">
+          <div>
+            <button className="ir-compact" aria-expanded={ringOpen} onClick={() => (clearTimeout(foldTimer.current), setRingOpen(true))}>
+              <RoutineIcon routine={draft} size={22} tile />
+              <b>{draft.icon ?? 'book'}</b>
+              <span className="tiny">Change</span>
+              <ChevronDown size={18} />
+            </button>
+          </div>
+        </div>
+        <div className="fold fold-ring">
+          <div>
+            <IconRing value={draft.icon ?? 'book'} color={color} onChange={pickIcon} />
+          </div>
+        </div>
       </div>
 
       <div className="section-title">Colour</div>
@@ -310,7 +338,11 @@ export function RoutineEditor({ id }: { id?: string }) {
                 <button aria-label="Move down" className="ed-icon" disabled={i === draft.exercises.length - 1} onClick={() => move(i, 1)}>
                   <ArrowDown size={17} />
                 </button>
-                <button aria-label="Remove exercise" className="ed-icon danger" onClick={() => setDraft((d) => ({ ...d, exercises: d.exercises.filter((_, j) => j !== i) }))}>
+                <button
+                  aria-label="Remove exercise"
+                  className="ed-icon danger"
+                  onClick={() => setDraft((d) => ({ ...d, exercises: d.exercises.filter((_, j) => j !== i) }))}
+                >
                   <Trash2 size={17} />
                 </button>
               </div>

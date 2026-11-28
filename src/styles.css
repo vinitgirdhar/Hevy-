@@ -3397,7 +3397,8 @@ select:focus-visible {
 
 /* ---------- Icon ring: padding + motion ---------- */
 .icon-ring-card {
-  padding: 30px 12px 18px;
+  padding: 0 12px;
+  transition: background 0.4s var(--ios);
   overflow: hidden;
   background: radial-gradient(70% 60% at 50% 45%, var(--surface-2), var(--surface) 75%);
 }
@@ -3890,4 +3891,46 @@ select:focus-visible {
 }
 [data-finish='matte'] .ring-opt.on .ring-circle {
   box-shadow: inset 0 0 0 3px var(--accent);
+}
+
+/* ---------- Icon card: dial folds to a one-line row (typing the name, after picking) ---------- */
+.fold {
+  display: grid;
+  grid-template-rows: 1fr;
+  opacity: 1;
+  transition: grid-template-rows 0.55s var(--ios), opacity 0.35s ease;
+}
+.fold > div {
+  min-height: 0;
+  overflow: hidden;
+}
+.icon-ring-card.open .fold-compact,
+.icon-ring-card.closed .fold-ring {
+  grid-template-rows: 0fr;
+  opacity: 0;
+  pointer-events: none;
+}
+.fold-ring .icon-ring-wrap {
+  padding: 30px 0 18px;
+}
+.icon-ring-card.closed {
+  background: var(--surface);
+}
+.ir-compact {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 4px;
+  text-align: left;
+  color: var(--text);
+}
+.ir-compact b {
+  flex: 1;
+  text-transform: capitalize;
+  font-size: 16px;
+  font-weight: 600;
+}
+.ir-compact svg:last-child {
+  color: var(--text-2);
 }

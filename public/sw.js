@@ -1,5 +1,5 @@
 // Offline cache: network-first for pages, cache-first for hashed assets.
-const CACHE = 'hevy-v60'
+const CACHE = 'hevy-v61'
 
 self.addEventListener('install', (e) => {
   self.skipWaiting()
