@@ -74,27 +74,55 @@ export function WorkoutLogger() {
     }, 300)
   }
 
-  const markDone = (ex: SessionExercise, set: SetEntry, patch: Partial<SetEntry>) => {
+  const [nudge, setNudge] = useState<string>()
+  const failureOf = (ex: SessionExercise) => !!exMap[ex.exerciseId]?.toFailure
+  /** A set has its numbers in: reps typed (or carried from the plan), or an effort level on to-failure lifts. */
+  const filled = (ex: SessionExercise, x: SetEntry) => (failureOf(ex) ? !!x.effort : x.reps > 0)
+  const setLabel = (ex: SessionExercise, j: number) =>
+    ex.sets[j].warmup ? 'the warm-up' : `set ${ex.sets.slice(0, j + 1).filter((x) => !x.warmup).length}`
+
+  /**
+   * Sets lock in order. Ticking set N also locks any earlier unticked sets that already have their numbers;
+   * if one is still empty, nothing is locked and that set is pointed out instead.
+   */
+  const blockedBy = (ex: SessionExercise, i: number): number => ex.sets.findIndex((x, j) => j < i && !x.done && !filled(ex, x))
+
+  const completeThrough = (ex: SessionExercise, i: number, patch: Partial<SetEntry>) => {
+    const now = Date.now() // same stamp for catch-up sets, so they don't count as 0-second rests
     updateActive((s) =>
-      mapSet(s, ex.id, set.id, {
-        done: true,
-        completedAt: Date.now(),
-        ...patch,
-      }),
+      mapEx(s, ex.id, (e) => ({
+        ...e,
+        sets: e.sets.map((x, j) => {
+          if (j > i || (x.done && j < i)) return x
+          const prev = prevByEx[e.exerciseId]?.[j] ?? e.sets[j - 1]
+          const base = { ...x, done: true, completedAt: now, weight: x.weight || prev?.weight || 0 }
+          return j === i ? { ...base, ...patch } : base
+        }),
+      })),
     )
-    setRestEnd(Date.now() + profile.restSeconds * 1000)
+    setRestEnd(now + profile.restSeconds * 1000)
   }
+
+  const pointAt = (ex: SessionExercise, j: number, self = false) => {
+    toast(self ? `Enter reps for ${setLabel(ex, j)}` : `Fill in ${setLabel(ex, j)} first`)
+    setNudge(ex.sets[j].id)
+    setTimeout(() => setNudge(undefined), 650)
+  }
+
   const pickEffort = (ex: SessionExercise, set: SetEntry, i: number, thenDone: boolean) =>
     push(
       {
         kind: 'effort',
-        title: `${exMap[ex.exerciseId]?.name ?? 'Set'} · set ${i + 1}`,
+        title: `${exMap[ex.exerciseId]?.name ?? 'Set'} · ${setLabel(ex, i)}`,
         value: set.effort,
         onPick: (n: EffortLevel) => {
-          const prev = prevByEx[ex.exerciseId]?.[i] ?? ex.sets[i - 1]
-          const weight = set.weight || prev?.weight || 0
-          if (thenDone) markDone(ex, set, { effort: n, weight, reps: 0 })
-          else updateActive((s) => mapSet(s, ex.id, set.id, { effort: n }))
+          if (!thenDone) return updateActive((s) => mapSet(s, ex.id, set.id, { effort: n }))
+          // re-read: the session may have changed while the sheet was open
+          const cur = useStore.getState().active?.exercises.find((e) => e.id === ex.id)
+          if (!cur) return
+          const j = blockedBy(cur, i)
+          if (j >= 0) return updateActive((s) => mapSet(s, ex.id, set.id, { effort: n })), pointAt(cur, j)
+          completeThrough(cur, i, { effort: n, reps: 0 })
         },
       },
       'half',
@@ -103,14 +131,15 @@ export function WorkoutLogger() {
   const toggleDone = (ex: SessionExercise, set: SetEntry, i: number) => {
     haptic()
     if (set.done) return updateActive((s) => mapSet(s, ex.id, set.id, { done: false, completedAt: undefined }))
+    const j = blockedBy(ex, i)
+    if (j >= 0) return pointAt(ex, j)
     // to-failure exercises log an effort level instead of reps: ask for it first
-    if (exMap[ex.exerciseId]?.toFailure && !set.effort) return pickEffort(ex, set, i, true)
-    // empty cells take last time's numbers, else the set above (same as their placeholders)
+    if (failureOf(ex)) return set.effort ? completeThrough(ex, i, { reps: 0 }) : pickEffort(ex, set, i, true)
+    // an empty first cell can take last time's numbers, else the set above (same as the placeholders)
     const prev = prevByEx[ex.exerciseId]?.[i] ?? ex.sets[i - 1]
-    const failure = exMap[ex.exerciseId]?.toFailure
-    const reps = failure ? 0 : set.reps || prev?.reps || 0 // reps are hidden in failure mode;
-    if (!reps && !set.effort) return toast('Enter reps first')
-    markDone(ex, set, { weight: set.weight || prev?.weight || 0, reps })
+    const reps = set.reps || prev?.reps || 0
+    if (!reps) return pointAt(ex, i, true)
+    completeThrough(ex, i, { reps })
   }
 
   const finish = async () => {
@@ -276,7 +305,7 @@ export function WorkoutLogger() {
                           ),
                       }}
                     >
-                      <div className={`set-grid set-row ${set.done ? 'done' : ''}`}>
+                      <div className={`set-grid set-row ${set.done ? 'done' : ''} ${nudge === set.id ? 'nudge' : ''}`}>
                         <button
                           className={`set-num ${set.warmup ? 'w' : ''}`}
                           aria-label="Toggle warm-up"

@@ -3584,3 +3584,18 @@ select:focus-visible {
   place-items: center;
   background: color-mix(in srgb, var(--bg) 55%, var(--surface));
 }
+/* "fill this set first": short sideways shake + accent outline */
+.set-row.nudge {
+  animation: nudge 0.5s var(--ios);
+  box-shadow: inset 0 0 0 1.5px var(--accent);
+}
+@keyframes nudge {
+  20%,
+  60% {
+    transform: translateX(-5px);
+  }
+  40%,
+  80% {
+    transform: translateX(5px);
+  }
+}
