@@ -42,6 +42,28 @@
     <title>HEVY</title>
   </head>
   <body>
+    <!-- Home Screen launch: the logo is there from the very first paint (no black gap while JS loads);
+         main.tsx removes it 0.5 s after launch. The browser shows the animated boot instead. -->
+    <div id="splash" style="position:fixed;inset:0;z-index:200;background:#000;place-items:center;display:none">
+      <svg viewBox="0 0 100 100" width="128" height="128" aria-hidden="true">
+        <path d="M20 67 H52 L80 33" fill="none" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" />
+      </svg>
+    </div>
+    <script>
+      ;(function () {
+        var standalone = navigator.standalone === true || window.matchMedia('(display-mode: standalone)').matches
+        if (!standalone) return
+        var hex = '#E4FF3A'
+        try {
+          var p = JSON.parse(localStorage.getItem('viva-heavy')).state.profile
+          var presets = { yellow: '#E4FF3A', red: '#FF3B47', orange: '#FF7A1A', pink: '#FF3D9A', violet: '#9B7BFF', blue: '#3D8BFF', cyan: '#22D3EE' }
+          hex = (p.accentHex && /^#[0-9a-f]{6}$/i.test(p.accentHex) ? p.accentHex : presets[p.accent]) || hex
+        } catch (e) {}
+        var s = document.getElementById('splash')
+        s.querySelector('path').setAttribute('stroke', hex)
+        s.style.display = 'grid'
+      })()
+    </script>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

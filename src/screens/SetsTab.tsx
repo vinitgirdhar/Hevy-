@@ -11,6 +11,7 @@ import { weeklyStreak } from '../brain/stats'
 import { haptic } from '../lib/haptics'
 import { TILE } from '../theme'
 import { ask } from '../components/Confirm'
+import { useMyExerciseCount } from './Exercises'
 
 export function Avatar({ size = 48 }: { size?: number }) {
   const { name, avatar } = useStore((s) => s.profile)
@@ -22,7 +23,8 @@ export function Avatar({ size = 48 }: { size?: number }) {
 }
 
 export function SetsTab() {
-  const { routines, exercises, sessions, profile, deleteRoutine, moveRoutine, restoreRoutine } = useStore()
+  const { routines, sessions, profile, deleteRoutine, moveRoutine, restoreRoutine } = useStore()
+  const myCount = useMyExerciseCount()
   const push = useNav((s) => s.push)
   const [editing, setEditing] = useState(false)
   const streak = weeklyStreak(sessions, profile.weeklyGoal, Date.now())
@@ -57,7 +59,7 @@ export function SetsTab() {
         <Row tint={TILE.green} icon={<Play />} label="Quick Start" sub="Empty workout, add exercises as you go" onClick={() => startRoutine()} />
         <Row tone="accent" icon={<Plus size={24} />} label="New Workout…" onClick={() => push({ kind: 'routineEdit' }, 'sheet')} />
         <Row tone="accent" icon={<WandSparkles size={22} />} label="New Custom Plan…" onClick={() => push({ kind: 'plan' }, 'sheet')} />
-        <Row tint={TILE.blue} icon={<Library />} label="My Exercises" value={exercises.length} chevron onClick={() => push({ kind: 'exercises' })} />
+        <Row tint={TILE.blue} icon={<Library />} label="My Exercises" value={myCount} chevron onClick={() => push({ kind: 'exercises' })} />
         {routines.map((r, i) =>
           editing ? (
             <div key={r.id} className="row">
@@ -68,10 +70,18 @@ export function SetsTab() {
               <button aria-label="Move up" disabled={i === 0} onClick={() => moveRoutine(r.id, -1)} style={{ opacity: i === 0 ? 0.3 : 1 }}>
                 <ArrowUp size={20} />
               </button>
-              <button aria-label="Move down" disabled={i === routines.length - 1} onClick={() => moveRoutine(r.id, 1)} style={{ opacity: i === routines.length - 1 ? 0.3 : 1 }}>
+              <button
+                aria-label="Move down"
+                disabled={i === routines.length - 1}
+                onClick={() => moveRoutine(r.id, 1)}
+                style={{ opacity: i === routines.length - 1 ? 0.3 : 1 }}
+              >
                 <ArrowDown size={20} />
               </button>
-              <button aria-label={`Delete ${r.name}`} onClick={async () => (await ask(`Delete "${r.name}"?`, { ok: 'Delete', destructive: true })) && deleteRoutine(r.id)}>
+              <button
+                aria-label={`Delete ${r.name}`}
+                onClick={async () => (await ask(`Delete "${r.name}"?`, { ok: 'Delete', destructive: true })) && deleteRoutine(r.id)}
+              >
                 <Trash2 size={20} color="var(--bad)" />
               </button>
             </div>
@@ -90,18 +100,16 @@ export function SetsTab() {
                 },
               }}
             >
-            <Row
-              icon={<RoutineIcon routine={r} />}
-              label={r.name}
-              value={r.exercises.length}
-              chevron
-              onClick={() => push({ kind: 'routine', id: r.id })}
-            />
+              <Row icon={<RoutineIcon routine={r} />} label={r.name} value={r.exercises.length} chevron onClick={() => push({ kind: 'routine', id: r.id })} />
             </SwipeRow>
           ),
         )}
       </div>
-      {!routines.length && <p className="tiny" style={{ textAlign: 'center', marginTop: 16 }}>Create a workout or let a custom plan build your split.</p>}
+      {!routines.length && (
+        <p className="tiny" style={{ textAlign: 'center', marginTop: 16 }}>
+          Create a workout or let a custom plan build your split.
+        </p>
+      )}
     </div>
   )
 }

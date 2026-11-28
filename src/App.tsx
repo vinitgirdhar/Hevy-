@@ -37,7 +37,7 @@ function renderRoute(r: Route) {
     case 'plan':
       return <PlanWizard />
     case 'exercises':
-      return <ExercisesScreen />
+      return <ExercisesScreen library={r.library} />
     case 'picker':
       return <ExercisePicker onPick={r.onPick} />
     case 'exercise':
@@ -188,9 +188,8 @@ function MiniBar() {
 let launchHandled = false
 
 export function App() {
-  // the Home Screen app just flashes the logo (the OS already showed the icon); the browser keeps the full animation
-  const [booting, setBooting] = useState(true)
-  const quickBoot = useInstall.getState().installed
+  // the Home Screen app shows a static logo straight from index.html (#splash); the browser gets the animated boot
+  const [booting, setBooting] = useState(() => !useInstall.getState().installed)
   const { tab, setTab, stack, workoutOpen } = useNav()
   const active = useStore((s) => s.active)
   const onboarded = useStore((s) => !!s.profile.onboarded)
@@ -229,7 +228,7 @@ export function App() {
       <Toast />
       <ConfirmHost />
       {!onboarded && <Onboarding />}
-      {booting && <Boot onDone={done} quick={quickBoot} />}
+      {booting && <Boot onDone={done} />}
     </div>
   )
 }

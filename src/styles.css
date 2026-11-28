@@ -759,12 +759,6 @@ textarea {
 .boot.out .boot-inner {
   transform: scale(1.08);
 }
-.boot.quick {
-  transition-duration: 0.22s;
-}
-.boot.quick .boot-inner {
-  transition-duration: 0.22s;
-}
 .mark path {
   fill: none;
   stroke: var(--accent);
@@ -3941,7 +3935,7 @@ select:focus-visible {
   color: var(--text-2);
 }
 
-/* ---------- New exercise: body-map muscle picker ---------- */
+/* ---------- New exercise: name only, muscles guessed ---------- */
 .picker-map .fig {
   display: flex;
   flex-direction: column;
@@ -3952,26 +3946,29 @@ select:focus-visible {
 .picker-map .fig .tiny {
   color: var(--text-3, var(--text-2));
 }
-.ex-new-picked {
-  margin: 14px 4px 0;
-  min-height: 40px;
+.guess-card {
+  margin-top: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  animation: rise 0.35s var(--ios) both;
 }
-.ex-new-picked .chip svg {
-  margin-left: 2px;
-  opacity: 0.7;
+.guess-line {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
 }
-.ex-new-picked p {
-  margin: 8px 2px 0;
+.guess-line b {
+  text-align: right;
+  font-weight: 600;
 }
-.ex-new-list {
-  margin: 18px 4px 24px;
+.guess-card p {
+  margin: 0;
 }
-.ex-new-list summary {
-  cursor: pointer;
-  list-style: none;
+.guess-adjust {
+  display: block;
+  margin: 14px auto 0;
+  padding: 8px 12px;
   color: var(--accent-text);
-  margin-bottom: 10px;
-}
-.ex-new-list summary::-webkit-details-marker {
-  display: none;
 }

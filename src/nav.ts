@@ -6,7 +6,7 @@ export type Route =
   | { kind: 'routine'; id: string }
   | { kind: 'routineEdit'; id?: string }
   | { kind: 'plan' }
-  | { kind: 'exercises' }
+  | { kind: 'exercises'; library?: boolean }
   | { kind: 'picker'; onPick: (ids: string[]) => void }
   | { kind: 'exercise'; id: string }
   | { kind: 'editSet'; exerciseId: string; sessionId?: string; setId?: string }

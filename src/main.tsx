@@ -54,6 +54,11 @@ document.addEventListener('focusin', (e) => {
   el.addEventListener('blur', () => el.removeEventListener('click', selectAll), { once: true })
 })
 
+// Home Screen splash (index.html): hold the logo until 0.5 s after launch, then cut straight to the app
+const splash = document.getElementById('splash')
+if (splash?.style.display === 'grid') setTimeout(() => splash.remove(), Math.max(0, 500 - performance.now()))
+else splash?.remove()
+
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <App />
