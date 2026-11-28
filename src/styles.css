@@ -1159,8 +1159,6 @@ textarea {
 .page,
 .sheet {
   transition: transform 0.6s var(--ios), border-radius 0.6s var(--ios);
-  will-change: transform;
-  backface-visibility: hidden;
 }
 .base {
   position: absolute;
@@ -1380,10 +1378,12 @@ button.stat:active {
   background: var(--surface);
   touch-action: pan-y;
   transition: transform 0.45s var(--ios);
-  will-change: transform;
 }
+/* promote to its own layer only while dragging: permanent layers on every row make iOS drop
+   paint tiles while scrolling (cards and buttons blank out) */
 .swipe-content.dragging {
   transition: none;
+  will-change: transform;
 }
 .swipe-bg {
   position: absolute;
@@ -1810,7 +1810,7 @@ button.stat:active {
 .rec-values {
   display: flex;
   align-items: stretch;
-  padding: 14px 18px 10px;
+  padding: 14px 12px 10px;
 }
 .rec-div {
   width: 0.5px;
@@ -1822,8 +1822,9 @@ button.stat:active {
   display: flex;
   align-items: center;
   gap: 4px;
+  min-width: 0;
   min-height: 84px;
-  padding: 0 10px 0 16px;
+  padding: 0 8px 0 14px;
   border-radius: 20px;
   transition: background 0.3s var(--ios), box-shadow 0.3s var(--ios);
 }
@@ -1862,6 +1863,14 @@ button.stat:active {
   color: var(--text-2);
   margin-top: 12px;
   flex: 1;
+  min-width: 0;
+}
+/* kg holds more digits and two stepper rows */
+.rec-field.kg {
+  flex: 1.3;
+}
+.rec-num.long {
+  font-size: 32px;
 }
 .caret {
   width: 3px;
@@ -1885,8 +1894,8 @@ button.stat:active {
   gap: 6px;
 }
 .rec-steps button {
-  width: 34px;
-  height: 34px;
+  width: 30px;
+  height: 32px;
   display: grid;
   place-items: center;
   border-radius: 10px;

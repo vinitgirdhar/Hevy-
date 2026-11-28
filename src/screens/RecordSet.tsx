@@ -154,19 +154,19 @@ export function RecordSet({ exerciseId }: { exerciseId: string }) {
           </div>
         )}
         <div className="rec-div" />
-        <div className={`rec-field ${field === 'kg' ? 'on' : ''}`} onClick={() => focus('kg')}>
-          <span className="rec-num num">
+        <div className={`rec-field kg ${field === 'kg' ? 'on' : ''}`} onClick={() => focus('kg')}>
+          <span className={`rec-num num ${String(kg).length > 4 ? 'long' : ''}`}>
             {kg || '0'}
             {field === 'kg' && <i className="caret" />}
           </span>
           <span className="rec-unit">kg</span>
           <div className="rec-steps col">
             {[1, 5].map((d) => (
-              <div key={d} className="hstack" style={{ gap: 6 }}>
+              <div key={d} className="hstack" style={{ gap: 2 }}>
                 <button aria-label={`Minus ${d} kg`} onClick={(e) => (e.stopPropagation(), bump('kg', -d))}>
                   <Minus size={18} />
                 </button>
-                <span className="num tiny" style={{ width: 14, textAlign: 'center' }}>
+                <span className="num tiny" style={{ width: 12, textAlign: 'center' }}>
                   {d}
                 </span>
                 <button aria-label={`Plus ${d} kg`} onClick={(e) => (e.stopPropagation(), bump('kg', d))}>
