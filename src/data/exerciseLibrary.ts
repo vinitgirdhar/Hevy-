@@ -1,0 +1,351 @@
+import type { Equipment, MuscleId } from '../types'
+
+/**
+ * The wider exercise library, written as movement patterns × the equipment they're done with, plus
+ * named one-offs. Each pattern expands into "Dumbbell Bench Press", "Smith Machine Bench Press", …
+ * Ids are slugs of the names, so they stay stable; anything already in the core list is skipped.
+ */
+
+type Kit = 'barbell' | 'dumbbell' | 'machine' | 'cable' | 'kettlebell' | 'bodyweight' | 'smith' | 'ez' | 'band' | 'landmine' | 'trap' | 'plate'
+
+const KIT: Record<Kit, [prefix: string, equipment: Equipment]> = {
+  barbell: ['Barbell ', 'barbell'],
+  dumbbell: ['Dumbbell ', 'dumbbell'],
+  machine: ['Machine ', 'machine'],
+  cable: ['Cable ', 'cable'],
+  kettlebell: ['Kettlebell ', 'kettlebell'],
+  bodyweight: ['', 'bodyweight'],
+  smith: ['Smith Machine ', 'machine'],
+  ez: ['EZ-Bar ', 'barbell'],
+  band: ['Band ', 'other'],
+  landmine: ['Landmine ', 'barbell'],
+  trap: ['Trap Bar ', 'barbell'],
+  plate: ['Plate ', 'other'],
+}
+
+type M = MuscleId[]
+/** pattern: base name, kits it's done with, primary, secondary */
+type Pattern = [base: string, kits: Kit[], primary: M, secondary?: M]
+/** one-off: full name, equipment, primary, secondary */
+type Single = [name: string, equipment: Equipment, primary: M, secondary?: M]
+
+const PATTERNS: Pattern[] = [
+  // Chest
+  ['Bench Press', ['smith', 'machine'], ['chest'], ['triceps', 'deltoids']],
+  ['Incline Bench Press', ['smith', 'machine'], ['chest'], ['deltoids', 'triceps']],
+  ['Decline Bench Press', ['barbell', 'dumbbell', 'smith', 'machine'], ['chest'], ['triceps']],
+  ['Floor Press', ['barbell', 'dumbbell', 'kettlebell'], ['chest'], ['triceps']],
+  ['Fly', ['dumbbell', 'cable', 'machine', 'band'], ['chest'], ['deltoids']],
+  ['Incline Fly', ['dumbbell', 'cable'], ['chest'], ['deltoids']],
+  ['Decline Fly', ['dumbbell', 'cable'], ['chest']],
+  ['Low To High Fly', ['cable', 'band'], ['chest'], ['deltoids']],
+  ['High To Low Fly', ['cable', 'band'], ['chest']],
+  ['Chest Press', ['cable', 'band', 'smith'], ['chest'], ['triceps', 'deltoids']],
+  ['Pullover', ['dumbbell', 'barbell', 'cable', 'machine'], ['chest', 'upper-back'], ['triceps']],
+  ['Squeeze Press', ['dumbbell', 'plate'], ['chest'], ['triceps']],
+  // Back
+  ['Bent Over Row', ['dumbbell', 'smith', 'cable', 'band', 'kettlebell'], ['upper-back'], ['biceps', 'trapezius', 'lower-back']],
+  ['Single Arm Row', ['cable', 'kettlebell', 'landmine', 'band'], ['upper-back'], ['biceps', 'trapezius']],
+  ['Chest Supported Row', ['dumbbell', 'machine', 'barbell'], ['upper-back'], ['biceps', 'trapezius']],
+  ['Incline Row', ['dumbbell', 'barbell'], ['upper-back'], ['biceps', 'trapezius']],
+  ['Seated Row', ['machine', 'band'], ['upper-back'], ['biceps', 'trapezius']],
+  ['Wide Grip Row', ['cable', 'machine', 'barbell'], ['upper-back', 'trapezius'], ['biceps', 'deltoids']],
+  ['Underhand Row', ['barbell', 'dumbbell', 'cable'], ['upper-back'], ['biceps']],
+  ['High Row', ['machine', 'cable'], ['upper-back'], ['biceps', 'trapezius']],
+  ['Low Row', ['machine'], ['upper-back'], ['biceps']],
+  ['Pulldown', ['machine', 'band'], ['upper-back'], ['biceps']],
+  ['Close Grip Pulldown', ['cable', 'machine'], ['upper-back'], ['biceps']],
+  ['Wide Grip Pulldown', ['cable', 'machine'], ['upper-back'], ['biceps']],
+  ['Underhand Pulldown', ['cable', 'machine'], ['upper-back'], ['biceps']],
+  ['Single Arm Pulldown', ['cable', 'machine'], ['upper-back'], ['biceps']],
+  ['Straight Arm Pulldown', ['band'], ['upper-back'], ['triceps']],
+  ['Pull Up', ['band'], ['upper-back'], ['biceps', 'forearm']],
+  ['Shrug', ['barbell', 'cable', 'machine', 'smith', 'trap', 'kettlebell'], ['trapezius'], ['forearm']],
+  ['Deadlift', ['dumbbell', 'trap', 'kettlebell', 'smith'], ['lower-back', 'hamstring', 'gluteal'], ['quadriceps', 'trapezius', 'forearm']],
+  ['Romanian Deadlift', ['dumbbell', 'kettlebell', 'smith', 'cable', 'trap'], ['hamstring', 'gluteal'], ['lower-back', 'forearm']],
+  ['Stiff Leg Deadlift', ['barbell', 'dumbbell'], ['hamstring', 'gluteal'], ['lower-back']],
+  ['Single Leg Romanian Deadlift', ['dumbbell', 'kettlebell', 'barbell', 'cable'], ['hamstring', 'gluteal'], ['lower-back']],
+  ['Good Morning', ['barbell', 'smith', 'band'], ['hamstring', 'lower-back'], ['gluteal']],
+  ['Back Extension', ['machine'], ['lower-back'], ['gluteal', 'hamstring']],
+  ['Rack Pull', ['barbell', 'trap'], ['lower-back', 'trapezius'], ['gluteal', 'hamstring', 'forearm']],
+  // Shoulders
+  ['Shoulder Press', ['machine', 'smith', 'kettlebell', 'cable', 'band'], ['deltoids'], ['triceps', 'trapezius']],
+  ['Seated Shoulder Press', ['barbell', 'dumbbell'], ['deltoids'], ['triceps']],
+  ['Push Press', ['barbell', 'dumbbell', 'kettlebell'], ['deltoids'], ['triceps', 'quadriceps']],
+  ['Lateral Raise', ['machine', 'band', 'kettlebell', 'plate'], ['deltoids']],
+  ['Seated Lateral Raise', ['dumbbell'], ['deltoids']],
+  ['Lean Away Lateral Raise', ['dumbbell', 'cable'], ['deltoids']],
+  ['Front Raise', ['dumbbell', 'barbell', 'cable', 'plate', 'band'], ['deltoids'], ['chest']],
+  ['Rear Delt Fly', ['dumbbell', 'cable', 'band'], ['deltoids'], ['upper-back', 'trapezius']],
+  ['Rear Delt Row', ['dumbbell', 'barbell', 'cable'], ['deltoids', 'upper-back'], ['biceps', 'trapezius']],
+  ['Upright Row', ['dumbbell', 'cable', 'smith', 'ez', 'kettlebell'], ['deltoids', 'trapezius'], ['biceps']],
+  ['Y Raise', ['dumbbell', 'cable'], ['deltoids', 'trapezius']],
+  ['External Rotation', ['cable', 'dumbbell', 'band'], ['deltoids']],
+  ['Internal Rotation', ['cable', 'band'], ['deltoids']],
+  ['Face Pull', ['band'], ['deltoids'], ['trapezius', 'upper-back']],
+  // Biceps
+  ['Curl', ['ez', 'kettlebell', 'band', 'machine'], ['biceps'], ['forearm']],
+  ['Hammer Curl', ['cable', 'band'], ['biceps', 'forearm']],
+  ['Preacher Curl', ['ez', 'dumbbell', 'barbell', 'cable'], ['biceps']],
+  ['Concentration Curl', ['dumbbell', 'cable'], ['biceps']],
+  ['Spider Curl', ['dumbbell', 'barbell', 'ez'], ['biceps']],
+  ['Drag Curl', ['barbell', 'dumbbell'], ['biceps']],
+  ['Reverse Curl', ['barbell', 'ez', 'dumbbell', 'cable'], ['forearm', 'biceps']],
+  ['Zottman Curl', ['dumbbell'], ['biceps', 'forearm']],
+  ['Cross Body Hammer Curl', ['dumbbell'], ['biceps', 'forearm']],
+  ['Bayesian Curl', ['cable'], ['biceps']],
+  ['Overhead Curl', ['cable'], ['biceps']],
+  ['Incline Curl', ['cable'], ['biceps']],
+  ['Lying Curl', ['cable'], ['biceps']],
+  // Triceps
+  ['Skull Crusher', ['ez', 'dumbbell', 'cable'], ['triceps']],
+  ['Overhead Triceps Extension', ['dumbbell', 'ez', 'barbell', 'band', 'machine'], ['triceps']],
+  ['Triceps Kickback', ['dumbbell', 'cable', 'band'], ['triceps']],
+  ['Triceps Pushdown', ['band', 'machine'], ['triceps']],
+  ['Rope Pushdown', ['cable'], ['triceps']],
+  ['Reverse Grip Pushdown', ['cable'], ['triceps']],
+  ['Single Arm Pushdown', ['cable'], ['triceps']],
+  ['Close Grip Bench Press', ['dumbbell', 'smith', 'ez'], ['triceps'], ['chest', 'deltoids']],
+  ['JM Press', ['barbell', 'smith'], ['triceps'], ['chest']],
+  ['Tate Press', ['dumbbell'], ['triceps']],
+  ['Dip', ['machine'], ['triceps', 'chest'], ['deltoids']],
+  ['Cross Body Triceps Extension', ['cable'], ['triceps']],
+  // Forearms
+  ['Wrist Curl', ['barbell', 'cable'], ['forearm']],
+  ['Reverse Wrist Curl', ['barbell', 'dumbbell', 'cable'], ['forearm']],
+  ["Farmer's Walk", ['dumbbell', 'kettlebell', 'trap'], ['forearm', 'trapezius'], ['abs', 'quadriceps']],
+  // Quads & glutes
+  ['Squat', ['smith', 'dumbbell', 'kettlebell', 'landmine', 'band'], ['quadriceps', 'gluteal'], ['adductors', 'hamstring']],
+  ['Front Squat', ['dumbbell', 'kettlebell', 'smith'], ['quadriceps'], ['gluteal', 'abs']],
+  ['Box Squat', ['barbell', 'smith'], ['quadriceps', 'gluteal'], ['hamstring', 'adductors']],
+  ['Pause Squat', ['barbell'], ['quadriceps', 'gluteal'], ['adductors']],
+  ['Sumo Squat', ['dumbbell', 'kettlebell'], ['adductors', 'gluteal'], ['quadriceps']],
+  ['Split Squat', ['barbell', 'dumbbell', 'smith', 'kettlebell'], ['quadriceps', 'gluteal'], ['adductors', 'hamstring']],
+  ['Bulgarian Split Squat', ['barbell', 'smith', 'kettlebell'], ['quadriceps', 'gluteal'], ['adductors', 'hamstring']],
+  ['Lunge', ['barbell', 'dumbbell', 'smith', 'kettlebell'], ['quadriceps', 'gluteal'], ['hamstring', 'adductors']],
+  ['Reverse Lunge', ['barbell', 'dumbbell', 'smith', 'kettlebell'], ['quadriceps', 'gluteal'], ['hamstring']],
+  ['Walking Lunge', ['barbell', 'kettlebell'], ['quadriceps', 'gluteal'], ['hamstring', 'adductors']],
+  ['Lateral Lunge', ['dumbbell', 'kettlebell'], ['adductors', 'quadriceps', 'gluteal']],
+  ['Curtsy Lunge', ['dumbbell'], ['gluteal', 'quadriceps'], ['adductors']],
+  ['Step Up', ['barbell', 'dumbbell', 'kettlebell'], ['quadriceps', 'gluteal'], ['hamstring']],
+  ['Hip Thrust', ['dumbbell', 'smith', 'machine', 'band'], ['gluteal'], ['hamstring']],
+  ['Single Leg Hip Thrust', ['dumbbell'], ['gluteal'], ['hamstring']],
+  ['Glute Bridge', ['barbell', 'dumbbell', 'band'], ['gluteal'], ['hamstring']],
+  ['Glute Kickback', ['cable', 'machine', 'band'], ['gluteal'], ['hamstring']],
+  ['Hip Abduction', ['cable', 'band'], ['gluteal']],
+  ['Hip Adduction', ['cable', 'band'], ['adductors']],
+  ['Pull Through', ['cable', 'band'], ['gluteal', 'hamstring'], ['lower-back']],
+  ['Leg Extension', ['band'], ['quadriceps']],
+  ['Single Leg Extension', ['machine'], ['quadriceps']],
+  ['Single Leg Press', ['machine'], ['quadriceps', 'gluteal'], ['adductors']],
+  // Hamstrings
+  ['Leg Curl', ['dumbbell', 'cable', 'band'], ['hamstring'], ['calves']],
+  ['Standing Leg Curl', ['machine', 'cable'], ['hamstring']],
+  ['Swing', ['kettlebell', 'dumbbell'], ['gluteal', 'hamstring'], ['lower-back', 'deltoids']],
+  // Calves
+  ['Standing Calf Raise', ['barbell', 'dumbbell', 'smith', 'bodyweight'], ['calves']],
+  ['Seated Calf Raise', ['dumbbell', 'barbell'], ['calves']],
+  ['Single Leg Calf Raise', ['dumbbell', 'bodyweight', 'machine'], ['calves']],
+  ['Donkey Calf Raise', ['machine', 'bodyweight'], ['calves']],
+  ['Calf Press', ['machine'], ['calves']],
+  // Core
+  ['Crunch', ['machine', 'dumbbell', 'band', 'plate'], ['abs']],
+  ['Kneeling Crunch', ['cable', 'band'], ['abs'], ['obliques']],
+  ['Woodchop', ['cable', 'band', 'dumbbell'], ['obliques'], ['abs', 'deltoids']],
+  ['Pallof Press', ['cable', 'band'], ['obliques', 'abs']],
+  ['Side Bend', ['dumbbell', 'cable', 'kettlebell'], ['obliques']],
+  ['Russian Twist', ['dumbbell', 'plate', 'kettlebell'], ['obliques'], ['abs']],
+  ['Rotation', ['landmine', 'cable'], ['obliques'], ['abs', 'deltoids']],
+  ['Sit Up', ['bodyweight', 'dumbbell', 'plate'], ['abs']],
+  ['V Up', ['bodyweight', 'dumbbell'], ['abs']],
+  ['Toes To Bar', ['bodyweight'], ['abs'], ['obliques', 'forearm']],
+  ['Lying Leg Raise', ['bodyweight', 'dumbbell'], ['abs']],
+  // Olympic / full body
+  ['Clean', ['barbell', 'dumbbell', 'kettlebell'], ['quadriceps', 'gluteal', 'trapezius'], ['hamstring', 'deltoids', 'lower-back']],
+  ['Power Clean', ['barbell'], ['quadriceps', 'gluteal', 'trapezius'], ['hamstring', 'deltoids', 'lower-back']],
+  ['Hang Clean', ['barbell', 'dumbbell'], ['trapezius', 'gluteal'], ['quadriceps', 'hamstring', 'deltoids']],
+  ['Clean And Press', ['barbell', 'dumbbell', 'kettlebell'], ['deltoids', 'quadriceps', 'gluteal'], ['triceps', 'trapezius']],
+  ['Snatch', ['barbell', 'dumbbell', 'kettlebell'], ['deltoids', 'gluteal', 'trapezius'], ['quadriceps', 'hamstring', 'lower-back']],
+  ['Thruster', ['barbell', 'dumbbell', 'kettlebell'], ['quadriceps', 'deltoids'], ['gluteal', 'triceps']],
+  ['Turkish Get Up', ['kettlebell', 'dumbbell'], ['deltoids', 'abs'], ['gluteal', 'obliques']],
+]
+
+const SINGLES: Single[] = [
+  // Chest
+  ['Svend Press', 'other', ['chest']],
+  ['Landmine Press', 'barbell', ['chest', 'deltoids'], ['triceps']],
+  ['Guillotine Press', 'barbell', ['chest'], ['deltoids', 'triceps']],
+  ['Spoto Press', 'barbell', ['chest'], ['triceps', 'deltoids']],
+  ['Larsen Press', 'barbell', ['chest'], ['triceps']],
+  ['Hex Press', 'dumbbell', ['chest'], ['triceps']],
+  ['Incline Push Up', 'bodyweight', ['chest'], ['triceps', 'deltoids']],
+  ['Decline Push Up', 'bodyweight', ['chest', 'deltoids'], ['triceps']],
+  ['Diamond Push Up', 'bodyweight', ['triceps', 'chest'], ['deltoids']],
+  ['Wide Push Up', 'bodyweight', ['chest'], ['deltoids']],
+  ['Archer Push Up', 'bodyweight', ['chest'], ['triceps']],
+  ['Clap Push Up', 'bodyweight', ['chest'], ['triceps', 'deltoids']],
+  ['Knee Push Up', 'bodyweight', ['chest'], ['triceps']],
+  ['Weighted Push Up', 'other', ['chest'], ['triceps', 'deltoids']],
+  ['Chest Dip', 'bodyweight', ['chest'], ['triceps', 'deltoids']],
+  ['Weighted Dip', 'other', ['chest', 'triceps'], ['deltoids']],
+  ['Ring Dip', 'other', ['chest', 'triceps'], ['deltoids']],
+  ['Bench Dip', 'bodyweight', ['triceps'], ['chest', 'deltoids']],
+  ['Assisted Dip', 'machine', ['triceps', 'chest'], ['deltoids']],
+  // Back
+  ['Pendlay Row', 'barbell', ['upper-back'], ['biceps', 'trapezius', 'lower-back']],
+  ['Yates Row', 'barbell', ['upper-back'], ['biceps', 'trapezius']],
+  ['Seal Row', 'barbell', ['upper-back'], ['biceps', 'trapezius']],
+  ['Meadows Row', 'barbell', ['upper-back'], ['biceps', 'forearm']],
+  ['Kroc Row', 'dumbbell', ['upper-back'], ['biceps', 'forearm', 'trapezius']],
+  ['Renegade Row', 'dumbbell', ['upper-back', 'abs'], ['biceps', 'obliques']],
+  ['Gorilla Row', 'kettlebell', ['upper-back'], ['biceps']],
+  ['Inverted Row', 'bodyweight', ['upper-back'], ['biceps', 'trapezius']],
+  ['TRX Row', 'other', ['upper-back'], ['biceps']],
+  ['Iso-Lateral Row', 'machine', ['upper-back'], ['biceps', 'trapezius']],
+  ['Iso-Lateral Pulldown', 'machine', ['upper-back'], ['biceps']],
+  ['Chin Up', 'bodyweight', ['upper-back', 'biceps'], ['forearm']],
+  ['Weighted Pull Up', 'other', ['upper-back'], ['biceps', 'forearm']],
+  ['Weighted Chin Up', 'other', ['upper-back', 'biceps'], ['forearm']],
+  ['Neutral Grip Pull Up', 'bodyweight', ['upper-back'], ['biceps', 'forearm']],
+  ['Wide Grip Pull Up', 'bodyweight', ['upper-back'], ['biceps']],
+  ['Assisted Pull Up', 'machine', ['upper-back'], ['biceps']],
+  ['Muscle Up', 'bodyweight', ['upper-back', 'chest'], ['triceps', 'biceps']],
+  ['Scapular Pull Up', 'bodyweight', ['upper-back', 'trapezius']],
+  ['Sumo Deadlift', 'barbell', ['gluteal', 'adductors', 'hamstring'], ['lower-back', 'quadriceps', 'trapezius']],
+  ['Deficit Deadlift', 'barbell', ['lower-back', 'hamstring', 'gluteal'], ['quadriceps', 'forearm']],
+  ['Snatch Grip Deadlift', 'barbell', ['lower-back', 'hamstring', 'trapezius'], ['gluteal', 'upper-back']],
+  ['Block Pull', 'barbell', ['lower-back', 'gluteal'], ['hamstring', 'trapezius']],
+  ['Jefferson Curl', 'barbell', ['lower-back', 'hamstring']],
+  ['Reverse Hyperextension', 'machine', ['gluteal', 'lower-back'], ['hamstring']],
+  ['45 Degree Back Extension', 'bodyweight', ['lower-back'], ['gluteal', 'hamstring']],
+  ['Superman', 'bodyweight', ['lower-back'], ['gluteal']],
+  ['Bird Dog', 'bodyweight', ['lower-back', 'abs'], ['gluteal']],
+  ['Behind The Back Shrug', 'barbell', ['trapezius']],
+  ['Overhead Shrug', 'barbell', ['trapezius'], ['deltoids']],
+  // Shoulders
+  ['Military Press', 'barbell', ['deltoids'], ['triceps', 'trapezius']],
+  ['Behind The Neck Press', 'barbell', ['deltoids'], ['triceps']],
+  ['Z Press', 'barbell', ['deltoids'], ['triceps', 'abs']],
+  ['Bradford Press', 'barbell', ['deltoids'], ['triceps']],
+  ['Viking Press', 'machine', ['deltoids'], ['triceps']],
+  ['Half Kneeling Landmine Press', 'barbell', ['deltoids'], ['chest', 'triceps', 'abs']],
+  ['Pike Push Up', 'bodyweight', ['deltoids'], ['triceps']],
+  ['Handstand Push Up', 'bodyweight', ['deltoids'], ['triceps', 'trapezius']],
+  ['Bottoms Up Press', 'kettlebell', ['deltoids'], ['forearm', 'triceps']],
+  ['Lu Raise', 'dumbbell', ['deltoids'], ['trapezius']],
+  ['Cuban Press', 'dumbbell', ['deltoids'], ['trapezius']],
+  ['Bus Driver', 'other', ['deltoids']],
+  ['Reverse Pec Deck', 'machine', ['deltoids'], ['upper-back', 'trapezius']],
+  ['Band Pull Apart', 'other', ['deltoids', 'upper-back'], ['trapezius']],
+  ['Prone Y Raise', 'dumbbell', ['trapezius', 'deltoids']],
+  // Arms
+  ['21s Curl', 'barbell', ['biceps'], ['forearm']],
+  ['Waiter Curl', 'dumbbell', ['biceps']],
+  ['Pinwheel Curl', 'dumbbell', ['biceps', 'forearm']],
+  ['Rope Hammer Curl', 'cable', ['biceps', 'forearm']],
+  ['Machine Preacher Curl', 'machine', ['biceps']],
+  ['Chin Up Curl', 'bodyweight', ['biceps']],
+  ['Diamond Dip', 'bodyweight', ['triceps']],
+  ['Overhead Rope Extension', 'cable', ['triceps']],
+  ['Bar Pushdown', 'cable', ['triceps']],
+  ['V-Bar Pushdown', 'cable', ['triceps']],
+  ['Board Press', 'barbell', ['triceps'], ['chest']],
+  ['Plate Pinch', 'other', ['forearm']],
+  ['Dead Hang', 'bodyweight', ['forearm'], ['upper-back']],
+  ['Wrist Roller', 'other', ['forearm']],
+  ['Grip Crusher', 'other', ['forearm']],
+  // Legs
+  ['High Bar Squat', 'barbell', ['quadriceps', 'gluteal'], ['adductors', 'lower-back']],
+  ['Low Bar Squat', 'barbell', ['gluteal', 'quadriceps'], ['hamstring', 'lower-back', 'adductors']],
+  ['Zercher Squat', 'barbell', ['quadriceps', 'gluteal'], ['abs', 'upper-back']],
+  ['Safety Bar Squat', 'barbell', ['quadriceps', 'gluteal'], ['upper-back', 'adductors']],
+  ['Belt Squat', 'machine', ['quadriceps', 'gluteal'], ['adductors']],
+  ['Pendulum Squat', 'machine', ['quadriceps'], ['gluteal']],
+  ['V Squat', 'machine', ['quadriceps'], ['gluteal']],
+  ['Reverse Hack Squat', 'machine', ['gluteal', 'quadriceps'], ['hamstring']],
+  ['Sissy Squat', 'bodyweight', ['quadriceps']],
+  ['Bodyweight Squat', 'bodyweight', ['quadriceps', 'gluteal']],
+  ['Jump Squat', 'bodyweight', ['quadriceps', 'gluteal'], ['calves']],
+  ['Pistol Squat', 'bodyweight', ['quadriceps', 'gluteal'], ['adductors']],
+  ['Wall Sit', 'bodyweight', ['quadriceps']],
+  ['Cyclist Squat', 'barbell', ['quadriceps']],
+  ['Spanish Squat', 'other', ['quadriceps']],
+  ['Box Jump', 'bodyweight', ['quadriceps', 'gluteal'], ['calves']],
+  ['Horizontal Leg Press', 'machine', ['quadriceps', 'gluteal'], ['adductors']],
+  ['Frog Pump', 'bodyweight', ['gluteal']],
+  ['B-Stance Hip Thrust', 'barbell', ['gluteal'], ['hamstring']],
+  ['Cable Glute Kickback', 'cable', ['gluteal']],
+  ['Donkey Kick', 'bodyweight', ['gluteal']],
+  ['Fire Hydrant', 'bodyweight', ['gluteal']],
+  ['Clamshell', 'other', ['gluteal']],
+  ['Copenhagen Plank', 'bodyweight', ['adductors'], ['obliques']],
+  ['Nordic Hamstring Curl', 'bodyweight', ['hamstring']],
+  ['Glute Ham Raise', 'machine', ['hamstring', 'gluteal']],
+  ['Kneeling Leg Curl', 'machine', ['hamstring']],
+  ['Stability Ball Leg Curl', 'other', ['hamstring'], ['gluteal']],
+  ['Sled Push', 'other', ['quadriceps', 'gluteal'], ['calves']],
+  ['Sled Pull', 'other', ['hamstring', 'quadriceps'], ['upper-back']],
+  ['Tibialis Raise', 'other', ['calves']],
+  ['Leg Press Calf Raise', 'machine', ['calves']],
+  // Core
+  ['Decline Crunch', 'bodyweight', ['abs']],
+  ['Reverse Crunch', 'bodyweight', ['abs']],
+  ['Bicycle Crunch', 'bodyweight', ['abs', 'obliques']],
+  ['Oblique Crunch', 'bodyweight', ['obliques']],
+  ['Hanging Knee Raise', 'bodyweight', ['abs'], ['forearm']],
+  ["Captain's Chair Leg Raise", 'machine', ['abs'], ['obliques']],
+  ['Dragon Flag', 'bodyweight', ['abs'], ['obliques', 'lower-back']],
+  ['Hollow Hold', 'bodyweight', ['abs']],
+  ['L Sit', 'bodyweight', ['abs'], ['triceps']],
+  ['Side Plank', 'bodyweight', ['obliques'], ['abs']],
+  ['Weighted Plank', 'other', ['abs'], ['obliques']],
+  ['Dead Bug', 'bodyweight', ['abs']],
+  ['Mountain Climber', 'bodyweight', ['abs'], ['quadriceps', 'deltoids']],
+  ['Flutter Kick', 'bodyweight', ['abs']],
+  ['Windshield Wiper', 'bodyweight', ['obliques', 'abs']],
+  ['Stir The Pot', 'other', ['abs'], ['obliques']],
+  ['Rotary Torso', 'machine', ['obliques']],
+  ['Suitcase Carry', 'dumbbell', ['obliques', 'forearm'], ['trapezius']],
+  ['Overhead Carry', 'dumbbell', ['deltoids', 'abs'], ['trapezius']],
+  ['Ab Rollout Barbell', 'barbell', ['abs'], ['obliques', 'lower-back']],
+  // Full body / conditioning
+  ['Burpee', 'bodyweight', ['quadriceps', 'chest'], ['deltoids', 'abs']],
+  ['Battle Rope Waves', 'other', ['deltoids'], ['abs', 'forearm']],
+  ['Wall Ball', 'other', ['quadriceps', 'deltoids'], ['gluteal']],
+  ['Medicine Ball Slam', 'other', ['abs', 'upper-back'], ['deltoids']],
+  ['Kettlebell Windmill', 'kettlebell', ['obliques', 'deltoids'], ['hamstring']],
+  ['Kettlebell Halo', 'kettlebell', ['deltoids'], ['trapezius']],
+  ['Man Maker', 'dumbbell', ['chest', 'deltoids', 'quadriceps'], ['upper-back', 'triceps']],
+  ['Bear Crawl', 'bodyweight', ['deltoids', 'abs'], ['quadriceps']],
+  ['Tire Flip', 'other', ['gluteal', 'quadriceps', 'lower-back'], ['deltoids', 'trapezius']],
+  ['Atlas Stone', 'other', ['lower-back', 'gluteal'], ['biceps', 'upper-back']],
+  ['Yoke Walk', 'other', ['quadriceps', 'trapezius'], ['abs']],
+  ['Log Press', 'other', ['deltoids'], ['triceps', 'chest']],
+]
+
+const slug = (s: string) =>
+  s
+    .toLowerCase()
+    .replace(/'/g, '')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/(^-|-$)/g, '')
+
+export interface LibraryRow {
+  id: string
+  name: string
+  equipment: Equipment
+  primary: MuscleId[]
+  secondary: MuscleId[]
+}
+
+export function libraryRows(): LibraryRow[] {
+  const out: LibraryRow[] = []
+  for (const [base, kits, primary, secondary = []] of PATTERNS)
+    for (const k of kits) {
+      const [prefix, equipment] = KIT[k]
+      const name = prefix + base
+      out.push({ id: slug(name), name, equipment, primary, secondary })
+    }
+  for (const [name, equipment, primary, secondary = []] of SINGLES) out.push({ id: slug(name), name, equipment, primary, secondary })
+  return out
+}

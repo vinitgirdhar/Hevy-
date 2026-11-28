@@ -3940,3 +3940,38 @@ select:focus-visible {
 .ir-compact svg:last-child {
   color: var(--text-2);
 }
+
+/* ---------- New exercise: body-map muscle picker ---------- */
+.picker-map .fig {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+}
+.picker-map .fig .tiny {
+  color: var(--text-3, var(--text-2));
+}
+.ex-new-picked {
+  margin: 14px 4px 0;
+  min-height: 40px;
+}
+.ex-new-picked .chip svg {
+  margin-left: 2px;
+  opacity: 0.7;
+}
+.ex-new-picked p {
+  margin: 8px 2px 0;
+}
+.ex-new-list {
+  margin: 18px 4px 24px;
+}
+.ex-new-list summary {
+  cursor: pointer;
+  list-style: none;
+  color: var(--accent-text);
+  margin-bottom: 10px;
+}
+.ex-new-list summary::-webkit-details-marker {
+  display: none;
+}

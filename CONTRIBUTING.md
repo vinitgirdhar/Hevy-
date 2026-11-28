@@ -37,7 +37,7 @@ If you do want the cloud bits, see **Backend (Supabase)** in the developer guide
 - **No secrets in the repo.** Only the Supabase publishable key may ever reach the browser.
 - **Database changes** go in a new numbered file in `supabase/` (e.g. `08_…sql`), written so it is safe to re-run,
   with Row Level Security enabled on every new table.
-- **Adding exercises:** edit `src/data/exercises.ts`, then regenerate `supabase/07_seed_exercises.sql`.
+- **Adding exercises:** edit `src/data/exerciseLibrary.ts` (or the core list in `src/data/exercises.ts`), then run `node scripts/gen-exercise-sql.mjs` to regenerate `supabase/11_exercise_library.sql`.
 
 ## Reporting bugs
 
@@ -85,7 +85,7 @@ The app is **local-first**: everything works without a backend. Supabase adds a 
 
 1. Create a Supabase project.
 2. **Authentication → Sign In / Providers →** enable **Allow anonymous sign-ins**.
-3. In the **SQL Editor**, run every file in `supabase/` **in order** (`01_…` → `10_…`).
+3. In the **SQL Editor**, run every file in `supabase/` **in order** (`01_…` → `11_…`).
    Every table has Row Level Security: users can only read and write their own rows.
 4. Copy `.env.example` to `.env.local` and add the project URL and **publishable** key.
 

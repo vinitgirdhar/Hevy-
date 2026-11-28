@@ -39,3 +39,29 @@ export const GROUP_LABEL: Record<MuscleGroup, string> = {
   legs: 'Legs',
   core: 'Core',
 }
+
+/**
+ * Helpers that usually work alongside each prime mover (half a set each in the recovery model).
+ * Lets a custom exercise ask only "what does it train?"; the rest is filled in.
+ */
+const HELPERS: Record<MuscleId, MuscleId[]> = {
+  chest: ['triceps', 'deltoids'],
+  deltoids: ['triceps', 'trapezius'],
+  triceps: [],
+  'upper-back': ['biceps', 'forearm'],
+  trapezius: ['forearm'],
+  biceps: ['forearm'],
+  forearm: [],
+  'lower-back': ['gluteal', 'hamstring'],
+  quadriceps: ['gluteal', 'adductors'],
+  hamstring: ['gluteal'],
+  gluteal: ['hamstring'],
+  adductors: [],
+  calves: [],
+  abs: ['obliques'],
+  obliques: ['abs'],
+}
+
+export function inferSecondary(primary: MuscleId[]): MuscleId[] {
+  return [...new Set(primary.flatMap((m) => HELPERS[m]))].filter((m) => !primary.includes(m))
+}

@@ -1,11 +1,12 @@
 import { useMemo, useRef, useState, type ReactElement } from 'react'
-import { Check, Plus, Search, Trash2 } from 'lucide-react'
+import { Check, Plus, Search, Trash2, X } from 'lucide-react'
 import { useStore } from '../store'
 import { useNav } from '../nav'
 import { NavHeader, Row, toast } from '../components/ui'
 import { SwipeRow } from '../components/SwipeRow'
 import { TILE } from '../theme'
-import { MUSCLES, MUSCLE_IDS } from '../brain/muscles'
+import { MUSCLES, MUSCLE_IDS, inferSecondary } from '../brain/muscles'
+import { MusclePickerMap } from '../components/BodyMap'
 import { EQUIPMENT_LABEL } from '../data/exercises'
 import { uid } from '../lib/format'
 import { haptic } from '../lib/haptics'
@@ -164,26 +165,25 @@ export function ExercisePicker({ onPick }: { onPick: (ids: string[]) => void }) 
 
 export function ExerciseNew() {
   const saveExercise = useStore((s) => s.saveExercise)
+  const exercises = useStore((s) => s.exercises)
   const pop = useNav((s) => s.pop)
   const [name, setName] = useState('')
   const [equipment, setEquipment] = useState<Equipment>('dumbbell')
   const [primary, setPrimary] = useState<MuscleId[]>([])
-  const [secondary, setSecondary] = useState<MuscleId[]>([])
+  // helpers are worked out from what you pick, so a beginner only answers "what does it train?"
+  const helpers = useMemo(() => inferSecondary(primary), [primary])
 
-  // tap cycles: none → primary → secondary → none
-  const cycle = (m: MuscleId) => {
+  const toggle = (m: MuscleId) => {
     haptic()
-    if (primary.includes(m)) {
-      setPrimary(primary.filter((x) => x !== m))
-      setSecondary([...secondary, m])
-    } else if (secondary.includes(m)) setSecondary(secondary.filter((x) => x !== m))
-    else setPrimary([...primary, m])
+    setPrimary((p) => (p.includes(m) ? p.filter((x) => x !== m) : [...p, m]))
   }
 
   const save = () => {
-    if (!name.trim()) return toast('Name the exercise')
-    if (!primary.length) return toast('Pick at least one primary muscle')
-    saveExercise({ id: uid(), name: name.trim(), equipment, primary, secondary, custom: true })
+    const n = name.trim()
+    if (!n) return toast('Name the exercise')
+    if (!primary.length) return toast('Tap the muscles it trains')
+    if (exercises.some((e) => e.name.toLowerCase() === n.toLowerCase())) return toast(`${n} is already in your list`)
+    saveExercise({ id: uid(), name: n, equipment, primary, secondary: helpers, custom: true })
     toast('Exercise added')
     pop()
   }
@@ -198,7 +198,8 @@ export function ExerciseNew() {
           </button>
         }
       />
-      <input className="field" placeholder="Exercise name" value={name} onChange={(e) => setName(e.target.value)} autoFocus />
+      <input className="field" placeholder="Exercise name" value={name} maxLength={50} onChange={(e) => setName(e.target.value)} />
+
       <div className="section-title">Equipment</div>
       <div className="chips">
         {(Object.keys(EQUIPMENT_LABEL) as Equipment[]).map((eq) => (
@@ -207,30 +208,40 @@ export function ExerciseNew() {
           </button>
         ))}
       </div>
+
       <div className="section-title">
-        <span>Muscles</span>
-        <span className="tiny">tap: primary → secondary → off</span>
+        <span>What does it train?</span>
+        <span className="tiny">tap the body</span>
       </div>
-      <div className="hstack" style={{ flexWrap: 'wrap', gap: 8 }}>
-        {MUSCLE_IDS.map((m) => {
-          const p = primary.includes(m)
-          const s = secondary.includes(m)
-          return (
-            <button
-              key={m}
-              className={`chip ${p ? 'on' : ''}`}
-              style={s ? { background: 'var(--accent-soft)', color: 'var(--accent-text)' } : undefined}
-              onClick={() => cycle(m)}
-            >
+      <MusclePickerMap picked={primary} helpers={helpers} onToggle={toggle} />
+
+      <div className="ex-new-picked">
+        {primary.length ? (
+          <>
+            <div className="chips">
+              {primary.map((m) => (
+                <button key={m} className="chip on" onClick={() => toggle(m)} aria-label={`Remove ${MUSCLES[m].name}`}>
+                  {MUSCLES[m].name} <X size={14} />
+                </button>
+              ))}
+            </div>
+            {helpers.length > 0 && <p className="tiny">Also works {helpers.map((m) => MUSCLES[m].name).join(', ')} (added for you)</p>}
+          </>
+        ) : (
+          <p className="tiny">Tap one or more muscles on the figure. Helper muscles are added for you.</p>
+        )}
+      </div>
+
+      <details className="ex-new-list">
+        <summary className="tiny">Or pick from a list</summary>
+        <div className="chips" style={{ flexWrap: 'wrap' }}>
+          {MUSCLE_IDS.map((m) => (
+            <button key={m} className={`chip ${primary.includes(m) ? 'on' : ''}`} onClick={() => toggle(m)}>
               {MUSCLES[m].name}
-              {s && ' ½'}
             </button>
-          )
-        })}
-      </div>
-      <p className="tiny" style={{ margin: '14px 6px' }}>
-        Primary muscles get full fatigue in the recovery model, secondary get half.
-      </p>
+          ))}
+        </div>
+      </details>
     </div>
   )
 }

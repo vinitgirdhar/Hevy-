@@ -1,4 +1,5 @@
 import type { Equipment, Exercise, MuscleId } from '../types'
+import { libraryRows } from './exerciseLibrary'
 
 type Row = [id: string, name: string, equipment: Equipment, primary: MuscleId[], secondary?: MuscleId[]]
 
@@ -71,13 +72,26 @@ const ROWS: Row[] = [
   ['ab-wheel', 'Ab Wheel Rollout', 'bodyweight', ['abs'], ['obliques', 'lower-back']],
 ]
 
-export const DEFAULT_EXERCISES: Exercise[] = ROWS.map(([id, name, equipment, primary, secondary = []]) => ({
+const CORE: Exercise[] = ROWS.map(([id, name, equipment, primary, secondary = []]) => ({
   id,
   name,
   equipment,
   primary,
   secondary,
 }))
+
+/** Core list first (its ids are in people's logs), then the wider library minus anything already named. */
+export const DEFAULT_EXERCISES: Exercise[] = (() => {
+  const ids = new Set(CORE.map((e) => e.id))
+  const names = new Set(CORE.map((e) => e.name.toLowerCase()))
+  const extra = libraryRows().filter((e) => {
+    const fresh = !ids.has(e.id) && !names.has(e.name.toLowerCase())
+    ids.add(e.id)
+    names.add(e.name.toLowerCase())
+    return fresh
+  })
+  return [...CORE, ...extra]
+})()
 
 export const EQUIPMENT_LABEL: Record<Equipment, string> = {
   barbell: 'Barbell',

@@ -5,7 +5,31 @@ import type { MuscleId } from '../types'
 import { hexRgb } from '../theme'
 import { useStore } from '../store'
 
-const ALL_SLUGS: Slug[] = ['abs', 'adductors', 'ankles', 'biceps', 'calves', 'chest', 'deltoids', 'feet', 'forearm', 'gluteal', 'hamstring', 'hands', 'hair', 'head', 'knees', 'lower-back', 'neck', 'obliques', 'quadriceps', 'tibialis', 'trapezius', 'triceps', 'upper-back']
+const ALL_SLUGS: Slug[] = [
+  'abs',
+  'adductors',
+  'ankles',
+  'biceps',
+  'calves',
+  'chest',
+  'deltoids',
+  'feet',
+  'forearm',
+  'gluteal',
+  'hamstring',
+  'hands',
+  'hair',
+  'head',
+  'knees',
+  'lower-back',
+  'neck',
+  'obliques',
+  'quadriceps',
+  'tibialis',
+  'trapezius',
+  'triceps',
+  'upper-back',
+]
 
 export type MapMode = 'freshness' | 'volume' | 'load'
 
@@ -34,7 +58,6 @@ export function freshColor(pct: number): string {
 
 export const STATE_COLOR = { recovered: 'var(--good)', fatigued: 'var(--warn)', depleted: 'var(--bad)', fresh: 'var(--text-3)' }
 export const STATE_LABEL = { recovered: 'Recovered', fatigued: 'Fatigued', depleted: 'Depleted', fresh: 'Fresh' }
-
 
 export function muscleColor(s: MuscleStatus, mode: MapMode, maxLoad: number): string | undefined {
   if (mode === 'freshness') return s.state === 'fresh' ? undefined : freshColor(s.pct)
@@ -77,9 +100,21 @@ export function BodyMap({ statuses, mode, visible = () => true, onPick }: Props)
 const MINI_W = 120
 // Where each muscle sits on the silhouette (fraction of width, height) so the thumbnail can zoom onto it.
 const FOCUS: Record<MuscleId, [number, number]> = {
-  chest: [0.5, 0.2], deltoids: [0.3, 0.18], triceps: [0.28, 0.25], 'upper-back': [0.5, 0.22], trapezius: [0.5, 0.15],
-  biceps: [0.28, 0.25], forearm: [0.22, 0.35], 'lower-back': [0.5, 0.33], quadriceps: [0.5, 0.55], hamstring: [0.5, 0.6],
-  gluteal: [0.5, 0.44], adductors: [0.5, 0.52], calves: [0.5, 0.77], abs: [0.5, 0.3], obliques: [0.5, 0.3],
+  chest: [0.5, 0.2],
+  deltoids: [0.3, 0.18],
+  triceps: [0.28, 0.25],
+  'upper-back': [0.5, 0.22],
+  trapezius: [0.5, 0.15],
+  biceps: [0.28, 0.25],
+  forearm: [0.22, 0.35],
+  'lower-back': [0.5, 0.33],
+  quadriceps: [0.5, 0.55],
+  hamstring: [0.5, 0.6],
+  gluteal: [0.5, 0.44],
+  adductors: [0.5, 0.52],
+  calves: [0.5, 0.77],
+  abs: [0.5, 0.3],
+  obliques: [0.5, 0.3],
 }
 
 /** Thumbnail zoomed onto one lit muscle, for list rows. */
@@ -112,6 +147,35 @@ export function Bars5({ status }: { status: MuscleStatus }) {
       {[0, 1, 2, 3, 4].map((i) => (
         <i key={i} style={i < filled ? { background: color, opacity: i === filled - 1 ? 1 : 0.55 } : undefined} />
       ))}
+    </div>
+  )
+}
+
+/** Tappable front/back figure for choosing what an exercise trains: picked muscles solid, helpers faint. */
+export function MusclePickerMap({ picked, helpers, onToggle }: { picked: MuscleId[]; helpers: MuscleId[]; onToggle: (m: MuscleId) => void }) {
+  const { bodyModel } = useStore((s) => s.profile)
+  useStore((s) => s.profile.accentHex ?? s.profile.accent)
+  const accent = hexRgb(cssVar('--accent'))
+  const fill = cssVar('--body-fill')
+  const joint = cssVar('--body-joint')
+  const colour = (slug: Slug) => {
+    if (picked.includes(slug as MuscleId)) return `rgb(${accent})`
+    if (helpers.includes(slug as MuscleId)) return `rgba(${accent},0.32)`
+    return slug in MUSCLES ? fill : joint
+  }
+  const data: ExtendedBodyPart[] = ALL_SLUGS.map((slug) => ({ slug, color: colour(slug) }))
+  const press = (b: ExtendedBodyPart) => b.slug && b.slug in MUSCLES && onToggle(b.slug as MuscleId)
+  const common = { data, gender: bodyModel, border: 'none', defaultStroke: cssVar('--body-line'), defaultStrokeWidth: 4, onBodyPartPress: press } as const
+  return (
+    <div className="bodymap picker-map">
+      <div className="fig">
+        <Body {...common} side="front" />
+        <span className="tiny">Front</span>
+      </div>
+      <div className="fig">
+        <Body {...common} side="back" />
+        <span className="tiny">Back</span>
+      </div>
     </div>
   )
 }

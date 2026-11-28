@@ -177,7 +177,17 @@ export const useStore = create<Store>()(
       },
       resetAll: () => set({ ...initial(), active: undefined }),
     }),
-    { name: 'viva-heavy', version: 1 }, // storage key kept so existing logs survive the rename,
+    {
+      name: 'viva-heavy',
+      version: 1,
+      // new library exercises reach existing installs; your own and edited ones (e.g. failure mode) are kept
+      merge: (saved, current) => {
+        const s = (saved ?? {}) as Partial<typeof current>
+        const mine = s.exercises ?? []
+        const have = new Set(mine.map((e) => e.id))
+        return { ...current, ...s, exercises: s.exercises ? [...mine, ...DEFAULT_EXERCISES.filter((e) => !have.has(e.id))] : current.exercises }
+      },
+    }, // storage key kept so existing logs survive the rename,
   ),
 )
 
