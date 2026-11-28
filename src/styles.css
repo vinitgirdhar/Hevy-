@@ -3780,26 +3780,33 @@ select:focus-visible {
   }
 }
 
-/* ---------- Progression suggestion under an exercise ---------- */
-.sugg {
+/* ---------- Exercise subtitle: muscles + progression suggestion, always one line ---------- */
+.ex-sub {
   display: flex;
-  align-items: center;
-  gap: 5px;
-  margin-top: 4px;
-  font-size: 13px;
-  font-weight: 550;
-  color: var(--accent-text);
+  align-items: baseline;
+  gap: 8px;
+  white-space: nowrap;
   min-width: 0;
 }
-.sugg svg {
-  flex: none;
-}
-.sugg span {
+.ex-sub > span:first-child {
+  flex: 0 1 auto;
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
-  white-space: nowrap;
 }
-.sugg.reset {
+.sugg {
+  flex: none;
   color: var(--text-2);
+}
+.sugg::before {
+  content: '·';
+  margin-right: 8px;
+  color: var(--text-3, var(--text-2));
+}
+.sugg b {
+  font-weight: 650;
+  color: var(--accent-text);
+}
+.sugg.reset b {
+  color: var(--text);
 }

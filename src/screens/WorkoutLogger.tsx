@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Check, ChevronDown, Flame, Hash, Minus, Plus, Sparkles, Timer, Trash2 } from 'lucide-react'
+import { Check, ChevronDown, Flame, Hash, Minus, Plus, Timer, Trash2 } from 'lucide-react'
 import { useExerciseMap, useStore } from '../store'
 import { useNav } from '../nav'
 import { toast } from '../components/ui'
@@ -250,13 +250,15 @@ export function WorkoutLogger() {
                     >
                       {e?.name ?? 'Exercise'}
                     </b>
-                    <div className="tiny">{e?.primary.map((m) => MUSCLES[m].name).join(', ')}</div>
-                    {suggestions[ex.exerciseId] && (
-                      <div className={`sugg ${suggestions[ex.exerciseId]!.kind}`}>
-                        <Sparkles size={13} />
-                        <span className="ellipsis">{suggestions[ex.exerciseId]!.note}</span>
-                      </div>
-                    )}
+                    <div className="ex-sub tiny">
+                      <span>{e?.primary.map((m) => MUSCLES[m].name).join(', ')}</span>
+                      {suggestions[ex.exerciseId] && (
+                        <span className={`sugg ${suggestions[ex.exerciseId]!.kind}`}>
+                          <b>{suggestions[ex.exerciseId]!.head}</b>
+                          {suggestions[ex.exerciseId]!.detail && ` · ${suggestions[ex.exerciseId]!.detail}`}
+                        </span>
+                      )}
+                    </div>
                   </div>
                   <button
                     className={`mode-chip ${e?.toFailure ? 'on' : ''}`}

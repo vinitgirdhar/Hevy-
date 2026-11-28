@@ -20,8 +20,10 @@ export interface PlannedSet {
 export interface Suggestion {
   kind: SuggestionKind
   sets: PlannedSet[]
-  /** short reason shown under the exercise */
-  note: string
+  /** the change, shown bold ("+1 rep") */
+  head: string
+  /** why, kept short so it fits one line */
+  detail: string
 }
 
 interface Range {
@@ -72,19 +74,20 @@ export function suggest(history: PlannedSet[][], equipment: Equipment): Suggesti
   // falling two sessions running: lighten ~10% and rebuild
   if (older && step > 0 && best(last) < best(prev) && best(prev) < best(older)) {
     const w = Math.max(step, Math.round((top * 0.9) / step) * step)
-    return { kind: 'reset', sets: last.map(() => ({ weight: w, reps: low })), note: `Dipped twice · reset to ${fmt(w)} kg` }
+    return { kind: 'reset', sets: last.map(() => ({ weight: w, reps: low })), head: `${fmt(w)} kg`, detail: 'reset' }
   }
 
   const topSets = last.filter((s) => s.weight === top)
   if (step > 0 && topSets.every((s) => s.reps >= high)) {
     const w = top + step
-    return { kind: 'weight', sets: last.map(() => ({ weight: w, reps: low })), note: `Hit ${high} on every set · +${fmt(step)} kg` }
+    return { kind: 'weight', sets: last.map(() => ({ weight: w, reps: low })), head: `+${fmt(step)} kg`, detail: `hit ${high} on all` }
   }
 
   return {
     kind: 'reps',
     sets: last.map((s) => ({ weight: s.weight, reps: step > 0 ? Math.min(high, Math.max(low, s.reps + 1)) : s.reps + 1 })),
-    note: step > 0 ? `+1 rep per set · range ${low}–${high}` : '+1 rep per set',
+    head: '+1 rep',
+    detail: step > 0 ? `${low}–${high} range` : '',
   }
 }
 
