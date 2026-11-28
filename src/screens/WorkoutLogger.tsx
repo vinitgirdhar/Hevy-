@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Check, ChevronDown, Flame, Hash, Minus, Plus, Timer, Trash2 } from 'lucide-react'
+import { Check, ChevronDown, Flame, Hash, Minus, Plus, Sparkles, Timer, Trash2 } from 'lucide-react'
 import { useExerciseMap, useStore } from '../store'
 import { useNav } from '../nav'
 import { toast } from '../components/ui'
@@ -13,6 +13,7 @@ import type { Session, SessionExercise, SetEntry } from '../types'
 import { ask } from '../components/Confirm'
 import { EffortBadge } from '../components/EffortDial'
 import { IdleDim } from '../components/IdleDim'
+import { plannedSets, suggestFor } from '../brain/progression'
 import type { EffortLevel } from '../brain/effort'
 
 function useNow(ms = 1000): number {
@@ -63,6 +64,10 @@ export function WorkoutLogger() {
   const prevByEx = useMemo(
     () => Object.fromEntries(active.exercises.map((e) => [e.exerciseId, previousSets(sessions, e.exerciseId, active.startedAt)])),
     [sessions, active.exercises, active.startedAt],
+  )
+  const suggestions = useMemo(
+    () => Object.fromEntries(active.exercises.map((e) => [e.exerciseId, suggestFor(sessions, exMap[e.exerciseId], active.startedAt)])),
+    [sessions, active.exercises, active.startedAt, exMap],
   )
   const sum = summarize([{ ...active, endedAt: now }])
   const totalSets = active.exercises.reduce((a, e) => a + e.sets.length, 0)
@@ -246,6 +251,12 @@ export function WorkoutLogger() {
                       {e?.name ?? 'Exercise'}
                     </b>
                     <div className="tiny">{e?.primary.map((m) => MUSCLES[m].name).join(', ')}</div>
+                    {suggestions[ex.exerciseId] && (
+                      <div className={`sugg ${suggestions[ex.exerciseId]!.kind}`}>
+                        <Sparkles size={13} />
+                        <span className="ellipsis">{suggestions[ex.exerciseId]!.note}</span>
+                      </div>
+                    )}
                   </div>
                   <button
                     className={`mode-chip ${e?.toFailure ? 'on' : ''}`}
@@ -437,10 +448,9 @@ export function WorkoutLogger() {
                         ...ids.map((exerciseId) => ({
                           id: uid(),
                           exerciseId,
-                          sets: [0, 1, 2].map(() => ({
+                          sets: plannedSets(suggestFor(sessions, exMap[exerciseId], s.startedAt), 3, 10).map((p) => ({
                             id: uid(),
-                            weight: 0,
-                            reps: 10,
+                            ...p,
                             done: false,
                           })),
                         })),

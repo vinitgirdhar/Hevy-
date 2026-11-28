@@ -6,6 +6,7 @@ import { editSessionSet, removeSessionSet, type SetPatch } from './lib/setOps'
 import { DEFAULT_EXERCISES } from './data/exercises'
 import { DEFAULT_PROFILE, demoSessions, starterRoutines } from './data/seed'
 import { uid } from './lib/format'
+import { plannedSets, suggestFor } from './brain/progression'
 
 // ponytail: localStorage is the whole "backend" for now. Swap these actions for API calls later; UI only talks to the store.
 interface Store extends AppData {
@@ -81,16 +82,27 @@ export const useStore = create<Store>()(
       startWorkout: (routineId) => {
         if (get().active) return
         const r = get().routines.find((x) => x.id === routineId)
+        const now = Date.now()
+        const { sessions, exercises } = get()
         set({
           active: {
             id: uid(),
             name: r?.name ?? 'Workout',
             routineId: r?.id,
-            startedAt: Date.now(),
+            startedAt: now,
+            // prefilled with this workout's suggestion (double progression) once there's enough history
             exercises: (r?.exercises ?? []).map((re) => ({
               id: uid(),
               exerciseId: re.exerciseId,
-              sets: Array.from({ length: re.sets }, () => ({ id: uid(), weight: 0, reps: re.reps, done: false })),
+              sets: plannedSets(
+                suggestFor(
+                  sessions,
+                  exercises.find((e) => e.id === re.exerciseId),
+                  now,
+                ),
+                re.sets,
+                re.reps,
+              ).map((p) => ({ id: uid(), ...p, done: false })),
             })),
           },
         })
@@ -144,7 +156,9 @@ export const useStore = create<Store>()(
         set((s) =>
           s.active?.id === sessionId
             ? { active: editSessionSet(s.active, setId, patch, exerciseId, false) }
-            : { sessions: s.sessions.map((x) => (x.id === sessionId ? editSessionSet(x, setId, patch, exerciseId, true) : x)).filter((x) => x.exercises.length) },
+            : {
+                sessions: s.sessions.map((x) => (x.id === sessionId ? editSessionSet(x, setId, patch, exerciseId, true) : x)).filter((x) => x.exercises.length),
+              },
         ),
       deleteSet: (sessionId, setId) =>
         set((s) =>
@@ -163,7 +177,7 @@ export const useStore = create<Store>()(
       },
       resetAll: () => set({ ...initial(), active: undefined }),
     }),
-    { name: 'viva-heavy', version: 1 } // storage key kept so existing logs survive the rename,
+    { name: 'viva-heavy', version: 1 }, // storage key kept so existing logs survive the rename,
   ),
 )
 

@@ -3779,3 +3779,27 @@ select:focus-visible {
     animation: none;
   }
 }
+
+/* ---------- Progression suggestion under an exercise ---------- */
+.sugg {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 4px;
+  font-size: 13px;
+  font-weight: 550;
+  color: var(--accent-text);
+  min-width: 0;
+}
+.sugg svg {
+  flex: none;
+}
+.sugg span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.sugg.reset {
+  color: var(--text-2);
+}

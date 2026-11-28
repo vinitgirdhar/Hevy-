@@ -78,7 +78,25 @@ suggestions.
 range where the hypertrophy dose-response is well supported (Schoenfeld et al., 2017; Baz-Valle et al., 2022).
 Muscular load = role-weighted `weight × reps` (bodyweight moves count as 70 kg).
 
-## Suggestions
+## Next-set suggestions (double progression)
+
+Once an exercise has **2 logged sessions**, starting a workout prefills its sets with a suggestion and shows the
+reason under the exercise name (`src/brain/progression.ts`):
+
+- **Rep range** comes from your usual first-set reps (median of the last 3 sessions): ≤5 → 3–6, ≤8 → 6–10,
+  ≤12 → 8–12, more → 12–20.
+- **Add a rep**: same weight as last time, +1 rep per set, capped at the top of the range.
+- **Add weight**: when every set at your top weight reached the top of the range, add the smallest step
+  (barbell 2.5 kg, 5 kg from 60 kg; dumbbell/kettlebell 2 kg, 1 kg under 10 kg; machine/cable 2.5 kg, 1 kg under
+  10 kg) and go back to the bottom of the range.
+- **Reset**: if your best e1RM fell two sessions running, drop ~10% and rebuild from the bottom of the range.
+- Bodyweight moves only add reps. To-failure exercises get no suggestion (no reps to progress).
+
+Double progression is the standard way to apply progressive overload in a rep range (ACSM, 2009); taking sets
+close to failure in any 6–30 rep range builds similar muscle (Schoenfeld et al., 2017), so the range follows
+whatever you already train in.
+
+## Workout suggestions
 
 Once calibrated, HEVY suggests the saved workout whose target muscles are freshest on average; otherwise the
 freshest split group (push / pull / legs / core).
