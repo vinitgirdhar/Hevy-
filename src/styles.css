@@ -3609,8 +3609,26 @@ select:focus-visible {
   }
 }
 
-/* ---------- Workout standby (idle dim) ----------
-   Pure black so OLED pixels switch off; slow, soft fade in, quick fade out on tap. */
+/* ---------- Workout standby ----------
+   Going in: the workout recedes (scales back, like an iOS app returning to the home screen), black
+   rises over it, and the timer glides up from the rest bar into the middle. Pure #000 so OLED pixels
+   switch off. Waking reverses it, faster. Uses the individual translate/scale properties so it never
+   fights the transform keyframes those elements already animate with. */
+.logger > .scroll,
+.logger > .rest-pill {
+  transition: scale 0.6s var(--ios), translate 0.6s var(--ios), opacity 0.45s ease, filter 0.6s var(--ios);
+}
+.logger.standby > .scroll {
+  scale: 0.92;
+  filter: brightness(0.5);
+  transition: scale 1.6s var(--ios), filter 1.6s var(--ios);
+}
+.logger.standby > .rest-pill {
+  translate: 0 -34vh;
+  scale: 0.8;
+  opacity: 0;
+  transition: translate 1.1s var(--ios), scale 1.1s var(--ios), opacity 0.5s ease 0.1s;
+}
 .idle-dim {
   position: absolute;
   inset: 0;
@@ -3620,44 +3638,72 @@ select:focus-visible {
   place-items: center;
   opacity: 0;
   visibility: hidden;
-  transition: opacity 0.35s var(--ios), visibility 0s linear 0.35s;
+  transition: opacity 0.5s var(--ios), visibility 0s linear 0.5s;
 }
 .idle-dim.on {
   opacity: 1;
   visibility: visible;
-  transition: opacity 1.6s cubic-bezier(0.4, 0, 0.2, 1), visibility 0s;
+  transition: opacity 1.4s cubic-bezier(0.45, 0, 0.2, 1) 0.15s, visibility 0s;
 }
 .idle-center {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 10px;
-  color: rgba(255, 255, 255, 0.86);
+  gap: 14px;
+  color: #fff;
   opacity: 0;
-  transform: scale(0.94);
-  filter: blur(8px);
-  transition: opacity 0.3s ease, transform 0.3s ease, filter 0.3s ease;
+  translate: 0 34vh;
+  scale: 0.6;
+  transition: translate 0.5s var(--ios), scale 0.5s var(--ios), opacity 0.3s ease;
 }
 .idle-dim.on .idle-center {
   opacity: 1;
-  transform: none;
-  filter: none;
-  transition: opacity 1.2s ease 0.7s, transform 1.6s var(--ios) 0.6s, filter 1.2s ease 0.6s;
+  translate: 0 0;
+  scale: 1;
+  transition: translate 1.25s var(--ios) 0.1s, scale 1.25s var(--ios) 0.1s, opacity 0.7s ease 0.25s;
 }
-.idle-center .tiny {
-  color: rgba(255, 255, 255, 0.45);
-  letter-spacing: 0.14em;
+.idle-label {
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
   text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.42);
+}
+.digits {
+  display: inline-flex;
+  font-weight: 200;
+  letter-spacing: -0.02em;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  overflow: hidden;
+  padding: 0.06em 0;
+}
+.digits .dg {
+  display: inline-block;
+  animation: digitIn 0.55s var(--ios) both;
+}
+.digits .colon {
+  opacity: 0.55;
+  padding: 0 0.02em;
+  translate: 0 -0.06em;
+}
+@keyframes digitIn {
+  from {
+    transform: translateY(55%);
+    opacity: 0;
+    filter: blur(3px);
+  }
 }
 .idle-clock {
-  font-size: 76px;
-  font-weight: 300;
-  letter-spacing: -0.03em;
-  line-height: 1;
+  font-size: 92px;
 }
-.idle-sub {
+.idle-meta {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
   font-size: 15px;
-  color: rgba(255, 255, 255, 0.45);
+  color: rgba(255, 255, 255, 0.5);
   text-align: center;
   padding: 0 32px;
 }
@@ -3665,21 +3711,23 @@ select:focus-visible {
   position: relative;
   width: 240px;
   height: 240px;
-  margin-bottom: 8px;
+  margin-bottom: 4px;
 }
 .idle-ring svg {
   transform: rotate(-90deg);
+  overflow: visible;
 }
 .idle-ring circle {
   fill: none;
-  stroke-width: 6;
+  stroke-width: 5;
 }
 .idle-ring .track {
-  stroke: rgba(255, 255, 255, 0.08);
+  stroke: rgba(255, 255, 255, 0.07);
 }
 .idle-ring .bar {
   stroke: var(--accent);
   stroke-linecap: round;
+  filter: drop-shadow(0 0 10px color-mix(in srgb, var(--accent) 55%, transparent));
   transition: stroke-dashoffset 1s linear;
 }
 .idle-ring-text {
@@ -3688,23 +3736,46 @@ select:focus-visible {
   display: grid;
   place-content: center;
   justify-items: center;
-  gap: 4px;
+  gap: 8px;
 }
-.idle-ring-text b {
-  font-size: 60px;
-  font-weight: 300;
-  letter-spacing: -0.03em;
-  line-height: 1;
+.idle-ring-text .digits {
+  font-size: 64px;
 }
 .idle-hint {
   position: absolute;
   bottom: calc(var(--safe-bottom) + 28px);
-  color: rgba(255, 255, 255, 0.22);
+  font-size: 13px;
+  color: rgba(255, 255, 255, 0.28);
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+.idle-dim.on .idle-hint {
+  opacity: 1;
+  animation: hintFade 3.2s ease 1.8s both;
+}
+@keyframes hintFade {
+  0% {
+    opacity: 0;
+  }
+  25%,
+  70% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0.35;
+  }
 }
 @media (prefers-reduced-motion: reduce) {
+  .idle-dim,
   .idle-dim.on,
-  .idle-dim.on .idle-center {
-    transition-duration: 0.01s;
-    transition-delay: 0s;
+  .idle-center,
+  .idle-dim.on .idle-center,
+  .logger > .scroll,
+  .logger > .rest-pill {
+    transition-duration: 0.01s !important;
+    transition-delay: 0s !important;
+  }
+  .digits .dg {
+    animation: none;
   }
 }

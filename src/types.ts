@@ -107,6 +107,8 @@ export interface Profile {
   theme: Theme
   accent: Accent
   restSeconds: number
+  /** workout standby after this many idle seconds; 0 = off (default 15) */
+  idleSeconds?: number
   bodyModel: 'male' | 'female'
   /** set by onboarding */
   /** any accent colour picked on the hue bar; overrides the `accent` preset */

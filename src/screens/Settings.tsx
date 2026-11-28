@@ -1,6 +1,23 @@
 import { plural } from '../lib/format'
 import { useRef, useState } from 'react'
-import { Bot, Camera, Download, FileJson, FileSpreadsheet, Flame, Info, LayoutGrid, Moon, Palette, PersonStanding, ShieldAlert, Timer, Upload, UserX } from 'lucide-react'
+import {
+  Bot,
+  Camera,
+  Download,
+  FileJson,
+  FileSpreadsheet,
+  Flame,
+  Info,
+  LayoutGrid,
+  Moon,
+  MoonStar,
+  Palette,
+  PersonStanding,
+  ShieldAlert,
+  Timer,
+  Upload,
+  UserX,
+} from 'lucide-react'
 import { parseBackup, useExerciseMap, useStore } from '../store'
 import { useNav } from '../nav'
 import { NavHeader, Row, Segmented, Stepper, toast } from '../components/ui'
@@ -13,7 +30,6 @@ import { HueSlider } from '../components/HueSlider'
 import { isIOS, promptInstall, useInstall } from '../lib/install'
 import { ask } from '../components/Confirm'
 import { deleteAccountEverywhere } from '../lib/cloud'
-
 
 export function Settings() {
   const store = useStore()
@@ -71,16 +87,47 @@ export function Settings() {
 
       <div className="section-title">Training</div>
       <div className="group">
-        <Row tint={TILE.orange} icon={<Flame />} label="Weekly streak goal" sub="Workouts per week to keep the streak" value={<Stepper value={profile.weeklyGoal} min={1} max={7} onChange={(weeklyGoal) => setProfile({ weeklyGoal })} />} />
+        <Row
+          tint={TILE.orange}
+          icon={<Flame />}
+          label="Weekly streak goal"
+          sub="Workouts per week to keep the streak"
+          value={<Stepper value={profile.weeklyGoal} min={1} max={7} onChange={(weeklyGoal) => setProfile({ weeklyGoal })} />}
+        />
         <Row
           tint={TILE.cyan}
           icon={<Timer />}
           label="Rest timer"
           value={
-            <select className="field" style={{ height: 36, width: 96, padding: '0 10px', fontSize: 16 }} value={profile.restSeconds} onChange={(e) => setProfile({ restSeconds: Number(e.target.value) })}>
+            <select
+              className="field"
+              style={{ height: 36, width: 96, padding: '0 10px', fontSize: 16 }}
+              value={profile.restSeconds}
+              onChange={(e) => setProfile({ restSeconds: Number(e.target.value) })}
+            >
               {[45, 60, 90, 120, 150, 180, 240].map((s) => (
                 <option key={s} value={s}>
                   {s < 60 ? `${s}s` : `${Math.floor(s / 60)}m${s % 60 ? ` ${s % 60}s` : ''}`}
+                </option>
+              ))}
+            </select>
+          }
+        />
+        <Row
+          tint={TILE.violet}
+          icon={<MoonStar />}
+          label="Workout standby"
+          sub="Screen fades to black, timer stays"
+          value={
+            <select
+              className="field"
+              style={{ height: 36, width: 96, padding: '0 10px', fontSize: 16 }}
+              value={profile.idleSeconds ?? 15}
+              onChange={(e) => setProfile({ idleSeconds: Number(e.target.value) })}
+            >
+              {[0, 10, 15, 30, 60].map((s) => (
+                <option key={s} value={s}>
+                  {s === 0 ? 'Off' : s < 60 ? `${s}s` : '1m'}
                 </option>
               ))}
             </select>
@@ -92,7 +139,14 @@ export function Settings() {
           label="Body model"
           value={
             <div style={{ width: 150 }}>
-              <Segmented value={profile.bodyModel} onChange={(bodyModel) => setProfile({ bodyModel })} options={[['male', 'Male'], ['female', 'Female']]} />
+              <Segmented
+                value={profile.bodyModel}
+                onChange={(bodyModel) => setProfile({ bodyModel })}
+                options={[
+                  ['male', 'Male'],
+                  ['female', 'Female'],
+                ]}
+              />
             </div>
           }
         />
@@ -100,13 +154,27 @@ export function Settings() {
 
       <div className="section-title">AI Coach</div>
       <div className="group">
-        <Row tint={TILE.violet} icon={<Bot />} label="Send data to AI" sub="Get coaching from ChatGPT or Claude" chevron onClick={() => push({ kind: 'ai' }, 'sheet')} />
+        <Row
+          tint={TILE.violet}
+          icon={<Bot />}
+          label="Send data to AI"
+          sub="Get coaching from ChatGPT or Claude"
+          chevron
+          onClick={() => push({ kind: 'ai' }, 'sheet')}
+        />
       </div>
 
       <div className="section-title">Data</div>
       <div className="group">
         <Row tint={TILE.blue} icon={<FileJson />} label="Export dataset" sub="Everything, as JSON backup" chevron onClick={() => exportDataset(store)} />
-        <Row tint={TILE.green} icon={<FileSpreadsheet />} label="Export session data" sub={`${plural(store.sessions.length, 'session')} as CSV`} chevron onClick={() => exportSessionsCSV(store.sessions, exMap)} />
+        <Row
+          tint={TILE.green}
+          icon={<FileSpreadsheet />}
+          label="Export session data"
+          sub={`${plural(store.sessions.length, 'session')} as CSV`}
+          chevron
+          onClick={() => exportSessionsCSV(store.sessions, exMap)}
+        />
         <Row tint={TILE.mint} icon={<Upload />} label="Import backup" chevron onClick={() => file.current?.click()} />
         <Row
           tint={TILE.red}
@@ -232,7 +300,16 @@ export function WidgetInfo() {
   return (
     <div className="scroll">
       <NavHeader title="Widget" />
-      <div className="card" style={{ background: 'linear-gradient(145deg, var(--surface-2), var(--surface))', aspectRatio: '1', maxWidth: 190, margin: '10px auto 20px', borderRadius: 26 }}>
+      <div
+        className="card"
+        style={{
+          background: 'linear-gradient(145deg, var(--surface-2), var(--surface))',
+          aspectRatio: '1',
+          maxWidth: 190,
+          margin: '10px auto 20px',
+          borderRadius: 26,
+        }}
+      >
         <Flame size={26} color="var(--accent-text)" />
         <div className="bigstat num" style={{ fontSize: 44, marginTop: 10 }}>
           3/4
@@ -245,8 +322,8 @@ export function WidgetInfo() {
       <div className="card tiny" style={{ lineHeight: 1.6 }}>
         <b style={{ color: 'var(--text)', fontSize: 16 }}>How the widget will work</b>
         <p>
-          iOS doesn’t let home-screen web apps ship native widgets. Once the backend is live it will expose a small JSON endpoint (streak, this week’s count, next suggested workout),
-          and a free widget host such as <b>Scriptable</b> renders it as a real Home Screen widget like this preview.
+          iOS doesn’t let home-screen web apps ship native widgets. Once the backend is live it will expose a small JSON endpoint (streak, this week’s count,
+          next suggested workout), and a free widget host such as <b>Scriptable</b> renders it as a real Home Screen widget like this preview.
         </p>
         <p style={{ marginBottom: 0 }}>Nothing to set up yet — this unlocks with the backend.</p>
       </div>
@@ -289,8 +366,8 @@ export function DeleteAccount() {
         </span>
         <h2 style={{ margin: '16px 0 6px', fontSize: 24 }}>This can’t be undone</h2>
         <p className="muted" style={{ margin: '0 10px', lineHeight: 1.45 }}>
-          Your profile, {plural(store.sessions.length, 'session')}, {plural(store.routines.length, 'workout')} and custom exercises are erased from this device and the cloud.
-          This device then becomes free for a new account.
+          Your profile, {plural(store.sessions.length, 'session')}, {plural(store.routines.length, 'workout')} and custom exercises are erased from this device
+          and the cloud. This device then becomes free for a new account.
         </p>
       </div>
 

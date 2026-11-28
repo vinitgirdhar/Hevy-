@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { fmtClock } from '../lib/format'
 
-const IDLE_MS = 15000
 const R = 112
 const C = 2 * Math.PI * R
 
@@ -11,6 +10,9 @@ interface Props {
   restEnd: number | null
   restTotal: number
   status: string
+  /** idle time before standby; 0 turns it off */
+  idleMs: number
+  onChange: (idle: boolean) => void
 }
 
 /** Keeps the screen awake during a workout; Wake Lock is unsupported or refused on some devices, which is harmless. */
@@ -33,19 +35,36 @@ function useWakeLock(): void {
   }, [])
 }
 
+/** Clock text where only the digits that change roll in, like the iOS timer. */
+function Digits({ text, className }: { text: string; className?: string }) {
+  return (
+    <b className={`digits num ${className ?? ''}`} aria-label={text}>
+      {[...text].map((ch, i) => (
+        <span key={`${i}-${ch}`} className={ch === ':' ? 'colon' : 'dg'}>
+          {ch}
+        </span>
+      ))}
+    </b>
+  )
+}
+
 /**
- * Standby screen for the workout logger: after 15 s without a touch everything fades to pure black
- * (OLED pixels switch off) and only the rest timer / workout clock floats in the middle. Any tap wakes it.
+ * Standby screen for the workout logger: after a quiet spell the workout recedes, everything fades to
+ * pure black (OLED pixels switch off) and the timer glides up from the rest bar into the middle.
+ * Any tap wakes it.
  */
-export function IdleDim({ now, startedAt, restEnd, restTotal, status }: Props) {
+export function IdleDim({ now, startedAt, restEnd, restTotal, status, idleMs, onChange }: Props) {
   const [idle, setIdle] = useState(false)
   const timer = useRef<number>(undefined)
   useWakeLock()
 
+  useEffect(() => onChange(idle), [idle])
+
   useEffect(() => {
+    if (!idleMs) return
     const arm = () => {
       clearTimeout(timer.current)
-      timer.current = window.setTimeout(() => setIdle(true), IDLE_MS)
+      timer.current = window.setTimeout(() => setIdle(true), idleMs)
     }
     const events = ['pointerdown', 'keydown', 'scroll', 'input'] as const
     events.forEach((e) => document.addEventListener(e, arm, { capture: true, passive: true }))
@@ -54,7 +73,7 @@ export function IdleDim({ now, startedAt, restEnd, restTotal, status }: Props) {
       clearTimeout(timer.current)
       events.forEach((e) => document.removeEventListener(e, arm, { capture: true }))
     }
-  }, [])
+  }, [idleMs])
 
   // rest starting or ending wakes the screen, so the "rest over" moment is never missed
   const resting = restEnd !== null
@@ -62,6 +81,7 @@ export function IdleDim({ now, startedAt, restEnd, restTotal, status }: Props) {
 
   const left = restEnd ? Math.max(0, restEnd - now) : 0
   const frac = restEnd ? left / Math.max(1, restTotal) : 0
+  const clock = fmtClock(now - startedAt)
 
   return (
     <div
@@ -81,20 +101,22 @@ export function IdleDim({ now, startedAt, restEnd, restTotal, status }: Props) {
               <circle cx="120" cy="120" r={R} className="bar" strokeDasharray={C} strokeDashoffset={C * (1 - frac)} />
             </svg>
             <div className="idle-ring-text">
-              <span className="tiny">Rest</span>
-              <b className="num">{fmtClock(left)}</b>
+              <span className="idle-label">Rest</span>
+              <Digits text={fmtClock(left)} />
             </div>
           </div>
         ) : (
           <>
-            <span className="tiny">Workout</span>
-            <b className="idle-clock num">{fmtClock(now - startedAt)}</b>
+            <span className="idle-label">Workout</span>
+            <Digits text={clock} className="idle-clock" />
           </>
         )}
-        {restEnd && <span className="idle-sub num">Workout {fmtClock(now - startedAt)}</span>}
-        <span className="idle-sub">{status}</span>
+        <div className="idle-meta">
+          {restEnd && <span className="num">Workout {clock}</span>}
+          <span>{status}</span>
+        </div>
       </div>
-      <span className="idle-hint tiny">Tap to wake</span>
+      <span className="idle-hint">Tap to wake</span>
     </div>
   )
 }

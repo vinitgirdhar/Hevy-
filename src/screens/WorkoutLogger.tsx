@@ -46,6 +46,7 @@ export function WorkoutLogger() {
   const { openWorkout, push } = useNav()
   const now = useNow()
   const [closing, setClosing] = useState(false)
+  const [standby, setStandby] = useState(false)
   // rest timer lives on the session itself, so it survives closing / reopening the app
   const restEnd = active.restEnd ?? null
   const setRestEnd = (t: number | null) => updateActive((s) => ({ ...s, restEnd: t ?? undefined }))
@@ -176,7 +177,7 @@ export function WorkoutLogger() {
   }
 
   return (
-    <div className={`logger ${closing ? 'closing' : ''}`}>
+    <div className={`logger ${closing ? 'closing' : ''} ${standby ? 'standby' : ''}`}>
       <div className="scroll" style={{ paddingBottom: 'calc(var(--safe-bottom) + 120px)' }}>
         <div className="topbar">
           <button className="gbtn icon glass" aria-label="Minimize" onClick={() => close()}>
@@ -466,7 +467,15 @@ export function WorkoutLogger() {
         </div>
       </div>
 
-      <IdleDim now={now} startedAt={active.startedAt} restEnd={restEnd} restTotal={profile.restSeconds * 1000} status={idleStatus()} />
+      <IdleDim
+        now={now}
+        startedAt={active.startedAt}
+        restEnd={restEnd}
+        restTotal={profile.restSeconds * 1000}
+        status={idleStatus()}
+        idleMs={(profile.idleSeconds ?? 15) * 1000}
+        onChange={setStandby}
+      />
       {restEnd && (
         <div className="rest-pill glass">
           <div
