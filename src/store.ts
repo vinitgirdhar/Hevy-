@@ -16,6 +16,8 @@ interface Store extends AppData {
   deleteRoutine: (id: string) => void
   restoreRoutine: (r: Routine, index: number) => void
   moveRoutine: (id: string, dir: -1 | 1) => void
+  /** move a routine from one position to another (drag to reorder) */
+  reorderRoutine: (from: number, to: number) => void
   addRoutines: (rs: Routine[]) => void
   saveExercise: (e: Exercise) => void
   deleteExercise: (id: string) => void
@@ -65,6 +67,14 @@ export const useStore = create<Store>()(
           if (i < 0 || j < 0 || j >= s.routines.length) return s
           const next = [...s.routines]
           ;[next[i], next[j]] = [next[j], next[i]]
+          return { routines: next }
+        }),
+      reorderRoutine: (from, to) =>
+        set((s) => {
+          if (from === to || from < 0 || to < 0 || from >= s.routines.length || to >= s.routines.length) return s
+          const next = [...s.routines]
+          const [r] = next.splice(from, 1)
+          next.splice(to, 0, r)
           return { routines: next }
         }),
       addRoutines: (rs) => set((s) => ({ routines: [...s.routines, ...rs] })),

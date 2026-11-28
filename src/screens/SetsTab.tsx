@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { ArrowDown, ArrowUp, Flame, Library, Play, Plus, Sparkles, Trash2, WandSparkles } from 'lucide-react'
+import { Flame, Library, Play, Plus, Sparkles, Trash2, WandSparkles } from 'lucide-react'
 import { startRoutine } from './Routines'
 import { SwipeRow } from '../components/SwipeRow'
 import { toast } from '../components/ui'
@@ -10,7 +10,7 @@ import { RoutineIcon } from '../components/RoutineIcon'
 import { weeklyStreak } from '../brain/stats'
 import { haptic } from '../lib/haptics'
 import { TILE } from '../theme'
-import { ask } from '../components/Confirm'
+import { EditList } from '../components/EditList'
 import { useMyExerciseCount } from './Exercises'
 
 export function Avatar({ size = 48 }: { size?: number }) {
@@ -23,7 +23,7 @@ export function Avatar({ size = 48 }: { size?: number }) {
 }
 
 export function SetsTab() {
-  const { routines, sessions, profile, deleteRoutine, moveRoutine, restoreRoutine } = useStore()
+  const { routines, sessions, profile, deleteRoutine, reorderRoutine, restoreRoutine } = useStore()
   const myCount = useMyExerciseCount()
   const push = useNav((s) => s.push)
   const [editing, setEditing] = useState(false)
@@ -60,32 +60,27 @@ export function SetsTab() {
         <Row tone="accent" icon={<Plus size={24} />} label="New Workout…" onClick={() => push({ kind: 'routineEdit' }, 'sheet')} />
         <Row tone="accent" icon={<WandSparkles size={22} />} label="New Custom Plan…" onClick={() => push({ kind: 'plan' }, 'sheet')} />
         <Row tint={TILE.blue} icon={<Library />} label="My Exercises" value={myCount} chevron onClick={() => push({ kind: 'exercises' })} />
+        {editing && (
+          <EditList
+            items={routines}
+            label={(r) => r.name}
+            render={(r) => (
+              <>
+                <span className="ic">
+                  <RoutineIcon routine={r} />
+                </span>
+                <span className="label ellipsis">{r.name}</span>
+              </>
+            )}
+            onMove={reorderRoutine}
+            onDelete={(r, i) => {
+              deleteRoutine(r.id)
+              toast(`Deleted ${r.name}`, { label: 'Undo', onClick: () => restoreRoutine(r, i) })
+            }}
+          />
+        )}
         {routines.map((r, i) =>
-          editing ? (
-            <div key={r.id} className="row">
-              <span className="ic">
-                <RoutineIcon routine={r} />
-              </span>
-              <span className="label ellipsis">{r.name}</span>
-              <button aria-label="Move up" disabled={i === 0} onClick={() => moveRoutine(r.id, -1)} style={{ opacity: i === 0 ? 0.3 : 1 }}>
-                <ArrowUp size={20} />
-              </button>
-              <button
-                aria-label="Move down"
-                disabled={i === routines.length - 1}
-                onClick={() => moveRoutine(r.id, 1)}
-                style={{ opacity: i === routines.length - 1 ? 0.3 : 1 }}
-              >
-                <ArrowDown size={20} />
-              </button>
-              <button
-                aria-label={`Delete ${r.name}`}
-                onClick={async () => (await ask(`Delete "${r.name}"?`, { ok: 'Delete', destructive: true })) && deleteRoutine(r.id)}
-              >
-                <Trash2 size={20} color="var(--bad)" />
-              </button>
-            </div>
-          ) : (
+          editing ? null : (
             <SwipeRow
               key={r.id}
               start={{ label: 'Start', icon: <Play />, color: TILE.green, onTrigger: () => startRoutine(r.id) }}

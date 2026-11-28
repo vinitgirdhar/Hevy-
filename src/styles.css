@@ -3991,3 +3991,114 @@ select:focus-visible {
 .thumb-empty {
   background: var(--surface-2);
 }
+
+/* ---------- Edit list (home workouts): minus to delete, ≡ to drag ---------- */
+.edit-row {
+  gap: 12px;
+  padding-left: 14px;
+  padding-right: 6px;
+  background: var(--surface);
+  transition: transform 0.28s var(--ios), box-shadow 0.25s ease, scale 0.25s var(--ios);
+  animation: erIn 0.35s var(--ios) both;
+}
+.edit-row:active {
+  background: var(--surface);
+}
+.edit-row.lifted {
+  z-index: 5;
+  transition: box-shadow 0.25s ease, scale 0.25s var(--ios);
+  scale: 1.03;
+  border-radius: 14px;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+}
+.edit-row.lifted::before,
+.edit-row.lifted + .row::before {
+  opacity: 0;
+}
+@keyframes erIn {
+  from {
+    opacity: 0.4;
+  }
+}
+.er-minus {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--bad);
+  display: grid;
+  place-items: center;
+  animation: erPop 0.4s var(--ios) both;
+  transition: rotate 0.3s var(--ios);
+}
+.er-minus i {
+  width: 11px;
+  height: 2.5px;
+  border-radius: 2px;
+  background: #fff;
+}
+.edit-row.armed .er-minus {
+  rotate: -90deg;
+}
+@keyframes erPop {
+  from {
+    scale: 0;
+  }
+}
+.er-end {
+  flex: none;
+  display: flex;
+  align-items: center;
+  margin-left: auto;
+}
+.er-delete {
+  height: 34px;
+  padding: 0 14px;
+  border-radius: 999px;
+  background: var(--bad);
+  color: #fff;
+  font-size: 15px;
+  font-weight: 650;
+  max-width: 0;
+  opacity: 0;
+  overflow: hidden;
+  padding-inline: 0;
+  margin-right: 0;
+  transition: max-width 0.35s var(--ios), opacity 0.2s ease, padding 0.35s var(--ios), margin 0.35s var(--ios);
+}
+.edit-row.armed .er-delete {
+  max-width: 100px;
+  opacity: 1;
+  padding-inline: 14px;
+  margin-right: 6px;
+}
+.er-handle {
+  width: 44px;
+  height: 44px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  touch-action: none;
+  cursor: grab;
+  animation: erFade 0.4s var(--ios) both;
+}
+.er-handle i {
+  width: 20px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--text-3, var(--text-2));
+}
+.edit-row.lifted .er-handle {
+  cursor: grabbing;
+}
+.edit-row.lifted .er-handle i {
+  background: var(--text);
+}
+@keyframes erFade {
+  from {
+    opacity: 0;
+    translate: 8px 0;
+  }
+}
