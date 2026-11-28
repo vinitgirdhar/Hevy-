@@ -5,6 +5,44 @@
     <!-- maximum-scale=1 stops iOS auto-zooming into inputs; UI is scaled to 90% in CSS (see .scroll > * zoom) -->
     <meta id="vp" name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, user-scalable=no" />
     <script>
+      // Boot safety net: if the app's code fails to load (a file from an older build is gone) or hasn't
+      // started after 12 s, drop the saved page and reload once from the network instead of sitting on
+      // the launch logo. main.tsx cancels the timer once the app is up.
+      ;(function () {
+        function heal() {
+          if (window.__hevyUp || sessionStorage.getItem('hevy-healed')) return
+          sessionStorage.setItem('hevy-healed', '1')
+          var done = function () {
+            location.reload()
+          }
+          if (!('caches' in window)) return done()
+          caches
+            .keys()
+            .then(function (keys) {
+              return Promise.all(
+                keys
+                  .filter(function (k) {
+                    return k.indexOf('hevy-shell') === 0 || /^hevy-v\d+$/.test(k)
+                  })
+                  .map(function (k) {
+                    return caches.delete(k)
+                  }),
+              )
+            })
+            .then(done, done)
+        }
+        window.__hevyHeal = setTimeout(heal, 12000)
+        window.addEventListener(
+          'error',
+          function (e) {
+            var t = e.target
+            if (t && (t.tagName === 'SCRIPT' || t.tagName === 'LINK')) heal()
+          },
+          true,
+        )
+      })()
+    </script>
+    <script>
       // iOS ignores user-scalable=no for pinch; block the gesture itself.
       document.addEventListener('gesturestart', function (e) {
         e.preventDefault()
