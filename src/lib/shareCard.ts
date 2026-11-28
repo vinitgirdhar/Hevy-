@@ -1,6 +1,7 @@
 import type { Exercise, MuscleId, Session } from '../types'
 import { sessionPRs, summarize } from '../brain/stats'
-import { fmtDate, fmtNum } from './format'
+import { fmtDate } from './format'
+import { fmtVolume } from './units'
 
 /** Ink colour: white for dark photos, black for bright ones. Background is always transparent. */
 export type StickerInk = 'light' | 'dark'
@@ -58,7 +59,7 @@ export function stickerData(session: Session, all: Session[], exercises: Record<
     title: session.name,
     date: fmtDate(session.startedAt, { weekday: 'short', day: 'numeric', month: 'short' }),
     duration: mins >= 60 ? `${Math.floor(mins / 60)}h ${mins % 60}min` : `${mins}min`,
-    volume: `${fmtNum(sum.volume)} kg`,
+    volume: fmtVolume(sum.volume),
     records: sessionPRs(session, all).length,
     sets: sum.sets,
     split: muscleSplit(session, exercises),

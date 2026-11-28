@@ -1,5 +1,6 @@
 import type { Equipment, Exercise, Session } from '../types'
 import { e1rm } from './recovery'
+import { LB_PER_KG, fmtWeight, weightUnit } from '../lib/units'
 
 /**
  * Next-workout suggestions by double progression: keep the weight and add a rep per set until every
@@ -42,6 +43,12 @@ export function repRange(firstSetReps: number): Range {
 /** Smallest jump the equipment usually allows at this load. */
 export function weightStep(weight: number, equipment: Equipment): number {
   if (equipment === 'bodyweight') return 0
+  if (weightUnit() === 'lb') {
+    // pound gyms load in 5s (10s on a heavy barbell), 2.5 on very light dumbbells / pins
+    const lb = weight * LB_PER_KG
+    const step = equipment === 'barbell' ? (lb >= 135 ? 10 : 5) : lb < 20 ? 2.5 : 5
+    return step / LB_PER_KG
+  }
   if (equipment === 'barbell') return weight >= 60 ? 5 : 2.5
   if (equipment === 'dumbbell' || equipment === 'kettlebell') return weight < 10 ? 1 : 2
   return weight < 10 ? 1 : 2.5
@@ -49,7 +56,6 @@ export function weightStep(weight: number, equipment: Equipment): number {
 
 const best = (sets: PlannedSet[]) => Math.max(0, ...sets.map((s) => (s.weight > 0 ? e1rm(s.weight, s.reps) : s.reps)))
 const median = (xs: number[]) => [...xs].sort((a, b) => a - b)[Math.floor(xs.length / 2)]
-const fmt = (n: number) => String(Math.round(n * 100) / 100)
 
 /** Working sets of an exercise per session, newest first. */
 export function exerciseHistory(sessions: Session[], exerciseId: string, before: number): PlannedSet[][] {
@@ -74,13 +80,13 @@ export function suggest(history: PlannedSet[][], equipment: Equipment): Suggesti
   // falling two sessions running: lighten ~10% and rebuild
   if (older && step > 0 && best(last) < best(prev) && best(prev) < best(older)) {
     const w = Math.max(step, Math.round((top * 0.9) / step) * step)
-    return { kind: 'reset', sets: last.map(() => ({ weight: w, reps: low })), head: `${fmt(w)} kg`, detail: 'reset' }
+    return { kind: 'reset', sets: last.map(() => ({ weight: w, reps: low })), head: fmtWeight(w), detail: 'reset' }
   }
 
   const topSets = last.filter((s) => s.weight === top)
   if (step > 0 && topSets.every((s) => s.reps >= high)) {
     const w = top + step
-    return { kind: 'weight', sets: last.map(() => ({ weight: w, reps: low })), head: `+${fmt(step)} kg`, detail: `hit ${high} on all` }
+    return { kind: 'weight', sets: last.map(() => ({ weight: w, reps: low })), head: `+${fmtWeight(step)}`, detail: `hit ${high} on all` }
   }
 
   return {

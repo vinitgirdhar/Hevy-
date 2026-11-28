@@ -9,6 +9,7 @@ import { EffortDial } from '../components/EffortDial'
 import { EFFORT, type EffortLevel } from '../brain/effort'
 import { haptic } from '../lib/haptics'
 import { TILE } from '../theme'
+import { fromShown, toShown, weightSteps, weightUnit } from '../lib/units'
 
 type Field = 'reps' | 'kg' | 'effort'
 type Label = 'normal' | 'warmup' | 'drop' | 'failure'
@@ -49,7 +50,7 @@ export function RecordSet({ exerciseId }: { exerciseId: string }) {
   const [pad, setPad] = useState<PadState>({
     effort: prev?.effort,
     reps: prev?.reps ? String(prev.reps) : '',
-    kg: prev ? String(prev.weight) : '',
+    kg: prev ? String(toShown(prev.weight)) : '',
     field: failure ? 'effort' : 'reps',
     fresh: true, // first key press replaces the value, like a selected field
   })
@@ -101,7 +102,7 @@ export function RecordSet({ exerciseId }: { exerciseId: string }) {
 
   const save = () => {
     const r = failure ? 0 : Math.round(Number(reps))
-    const w = Number(kg || 0)
+    const w = fromShown(Number(kg || 0))
     if (failure && !pad.effort) {
       focus('effort')
       return toast('Pick how close to failure')
@@ -159,17 +160,17 @@ export function RecordSet({ exerciseId }: { exerciseId: string }) {
             {kg || '0'}
             {field === 'kg' && <i className="caret" />}
           </span>
-          <span className="rec-unit">kg</span>
+          <span className="rec-unit">{weightUnit()}</span>
           <div className="rec-steps col">
-            {[1, 5].map((d) => (
+            {weightSteps().map((d) => (
               <div key={d} className="hstack" style={{ gap: 2 }}>
-                <button aria-label={`Minus ${d} kg`} onClick={(e) => (e.stopPropagation(), bump('kg', -d))}>
+                <button aria-label={`Minus ${d} ${weightUnit()}`} onClick={(e) => (e.stopPropagation(), bump('kg', -d))}>
                   <Minus size={18} />
                 </button>
-                <span className="num tiny" style={{ width: 12, textAlign: 'center' }}>
+                <span className="num tiny" style={{ width: 18, textAlign: 'center' }}>
                   {d}
                 </span>
-                <button aria-label={`Plus ${d} kg`} onClick={(e) => (e.stopPropagation(), bump('kg', d))}>
+                <button aria-label={`Plus ${d} ${weightUnit()}`} onClick={(e) => (e.stopPropagation(), bump('kg', d))}>
                   <Plus size={18} />
                 </button>
               </div>
@@ -190,7 +191,7 @@ export function RecordSet({ exerciseId }: { exerciseId: string }) {
                 ...p,
                 reps: prev.reps ? String(prev.reps) : '',
                 effort: prev.effort ?? p.effort,
-                kg: String(prev.weight),
+                kg: String(toShown(prev.weight)),
                 fresh: true,
               }))
             }}

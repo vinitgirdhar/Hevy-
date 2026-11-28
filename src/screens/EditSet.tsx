@@ -9,6 +9,7 @@ import { loggedSets } from '../brain/history'
 import { haptic } from '../lib/haptics'
 import type { SetEntry } from '../types'
 import { ask } from '../components/Confirm'
+import { fromShown, toShown, weightUnit } from '../lib/units'
 
 type Label = 'normal' | 'warmup' | 'drop' | 'failure'
 const LABELS: Array<[Label, string]> = [
@@ -58,7 +59,7 @@ export function EditSet({ exerciseId, sessionId, setId }: Props) {
   })
   const [exId, setExId] = useState(exerciseId)
   const [reps, setReps] = useState(seed.set?.reps ? String(seed.set.reps) : '')
-  const [weight, setWeight] = useState(seed.set ? String(seed.set.weight) : '')
+  const [weight, setWeight] = useState(seed.set ? String(toShown(seed.set.weight)) : '')
   const [effort, setEffort] = useState<EffortLevel | undefined>(seed.set?.effort)
   const failure = !!exercises.find((e) => e.id === exId)?.toFailure || !!effort
   const [note, setNote] = useState(existing?.set.note ?? '')
@@ -70,7 +71,7 @@ export function EditSet({ exerciseId, sessionId, setId }: Props) {
 
   const save = () => {
     const r = Math.round(Number(reps || 0))
-    const w = Number(weight.replace(',', '.'))
+    const w = fromShown(Number(weight.replace(',', '.')))
     if (failure && !r && !effort) return toast('Pick how close to failure')
     if (!failure && (!Number.isFinite(r) || r < 1)) return toast('Enter at least 1 rep')
     if (!Number.isFinite(w) || w < 0) return toast('Weight must be 0 or more')
@@ -146,7 +147,7 @@ export function EditSet({ exerciseId, sessionId, setId }: Props) {
         </label>
         <label>
           <input inputMode="decimal" placeholder="0" value={weight} onChange={(e) => setWeight(e.target.value.replace(/[^\d.,]/g, ''))} />
-          <span>Weight (kg)</span>
+          <span>Weight ({weightUnit()})</span>
         </label>
       </div>
 

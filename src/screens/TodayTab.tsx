@@ -11,6 +11,7 @@ import { fmtDate, fmtDuration, fmtNum, fmtRest, fmtTime } from '../lib/format'
 import { haptic } from '../lib/haptics'
 import { shareText } from '../lib/exporters'
 import { TILE } from '../theme'
+import { fmtVolume, toShown, weightUnit } from '../lib/units'
 
 function dayTitle(day: number): string {
   const today = startOfDay(Date.now())
@@ -132,7 +133,7 @@ export function TodayTab() {
     const text = [
       `${dayTitle(day)} — HEVY`,
       daySessions.map((s) => `• ${s.name}`).join('\n') || 'Rest day',
-      `${sum.sets} sets · ${sum.reps} reps · ${fmtNum(sum.volume)} kg · ${sum.durationMs ? fmtDuration(sum.durationMs) : '0m'}`,
+      `${sum.sets} sets · ${sum.reps} reps · ${fmtVolume(sum.volume)} · ${sum.durationMs ? fmtDuration(sum.durationMs) : '0m'}`,
       `🔥 ${streak.current}-week streak`,
     ].join('\n')
     shareText(text).then((how) => how === 'copied' && toast('Summary copied'))
@@ -141,7 +142,7 @@ export function TodayTab() {
   const big: Array<[Metric, string, string, string]> = [
     ['sets', 'Sets', String(sum.sets), TILE.red],
     ['reps', 'Reps', String(sum.reps), TILE.orange],
-    ['volume', 'Volume', fmtNum(sum.volume), TILE.blue],
+    ['volume', 'Volume', fmtNum(toShown(sum.volume)), TILE.blue],
   ]
 
   return (
@@ -220,7 +221,7 @@ export function TodayTab() {
                   </div>
                   <div className="num" style={{ fontSize: 28, fontWeight: 700, letterSpacing: '-0.03em' }}>
                     {value}
-                    {metric === 'volume' && <small style={{ fontSize: 14, fontWeight: 500, color: 'var(--text-2)' }}> kg</small>}
+                    {metric === 'volume' && <small style={{ fontSize: 14, fontWeight: 500, color: 'var(--text-2)' }}> {weightUnit()}</small>}
                   </div>
                 </button>
               ))}
@@ -254,12 +255,16 @@ export function TodayTab() {
         <button className="card" style={{ textAlign: 'left', paddingBottom: 10 }} onClick={() => push({ kind: 'metric', metric: 'volume' })}>
           <div className="tiny">Volume this week</div>
           <div className="num" style={{ fontSize: 22, fontWeight: 700, margin: '2px 0 4px' }}>
-            {fmtNum(weeklyVol[7].value)} <small className="tiny">kg</small>
+            {fmtNum(toShown(weeklyVol[7].value))} <small className="tiny">{weightUnit()}</small>
           </div>
           <Sparkline points={weeklyVol.map((p) => p.value)} height={44} />
         </button>
         {ready ? (
-          <button className="card" style={{ textAlign: 'left' }} onClick={() => (ready.routineId ? push({ kind: 'routine', id: ready.routineId }) : setTab('body'))}>
+          <button
+            className="card"
+            style={{ textAlign: 'left' }}
+            onClick={() => (ready.routineId ? push({ kind: 'routine', id: ready.routineId }) : setTab('body'))}
+          >
             <span className="tile" style={{ background: TILE.green }}>
               <Compass />
             </span>
@@ -297,7 +302,13 @@ export function MetricDetail({ metric }: { metric: Metric }) {
   const [unit, setUnit] = useState<'week' | 'day'>('week')
   const data = useMemo(() => series(sessions, metric, unit === 'week' ? 8 : 14, unit, Date.now()), [sessions, metric, unit])
   const fmt = (v: number) =>
-    metric === 'volume' ? `${fmtNum(Math.round(v))} kg` : metric === 'duration' ? fmtDuration(v * 60000) : metric === 'rest' ? fmtRest(v * 1000) : fmtNum(Math.round(v))
+    metric === 'volume'
+      ? fmtVolume(Math.round(v))
+      : metric === 'duration'
+        ? fmtDuration(v * 60000)
+        : metric === 'rest'
+          ? fmtRest(v * 1000)
+          : fmtNum(Math.round(v))
   const nonZero = data.filter((d) => d.value > 0)
   const avg = nonZero.length ? nonZero.reduce((a, d) => a + d.value, 0) / nonZero.length : 0
   const all = summarize(sessions)
@@ -305,7 +316,14 @@ export function MetricDetail({ metric }: { metric: Metric }) {
   return (
     <div className="scroll">
       <NavHeader title={METRIC_LABEL[metric]} />
-      <Segmented value={unit} onChange={setUnit} options={[['week', 'Weekly'], ['day', 'Daily']]} />
+      <Segmented
+        value={unit}
+        onChange={setUnit}
+        options={[
+          ['week', 'Weekly'],
+          ['day', 'Daily'],
+        ]}
+      />
       <div className="card" style={{ marginTop: 14 }}>
         <div className="tiny">{unit === 'week' ? 'This week' : 'Today'}</div>
         <div className="bigstat num" style={{ fontSize: 40, margin: '4px 0 2px' }}>

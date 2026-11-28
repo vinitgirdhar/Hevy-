@@ -9,12 +9,15 @@ import { watchForUpdates } from './lib/update'
 import { lockStorageToDevice, syncProfile } from './lib/cloud'
 import { watchLiveWorkout } from './lib/liveWorkout'
 import { watchTaps } from './lib/haptics'
+import { setWeightUnit } from './lib/units'
 
 // Apply theme/accent synchronously on every store change, before React re-renders
 // (body-map colours read resolved CSS tokens during render).
 applyTheme(useStore.getState().profile)
 useStore.subscribe((s, prev) => s.profile !== prev.profile && applyTheme(s.profile))
 watchSystemTheme(() => useStore.getState().profile)
+setWeightUnit(useStore.getState().profile.weightUnit)
+useStore.subscribe((s) => setWeightUnit(s.profile.weightUnit))
 
 if ('serviceWorker' in navigator && import.meta.env.PROD) {
   navigator.serviceWorker.register('/sw.js').catch(() => {

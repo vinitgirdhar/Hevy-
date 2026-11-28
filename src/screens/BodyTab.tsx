@@ -9,6 +9,7 @@ import { MUSCLES } from '../brain/muscles'
 import { addDays, startOfDay } from '../brain/stats'
 import { ago, fmtDate, fmtNum } from '../lib/format'
 import type { MuscleId } from '../types'
+import { fmtVolume } from '../lib/units'
 
 type Filter = 'all' | Exclude<MuscleState, 'fresh'>
 
@@ -22,7 +23,7 @@ export function useMuscles(at: number): MuscleStatus[] {
 
 function metricText(s: MuscleStatus, mode: MapMode): string {
   if (mode === 'volume') return `${fmtNum(s.weeklySets)} sets / 7d`
-  if (mode === 'load') return `${fmtNum(s.weeklyLoad)} kg / 7d`
+  if (mode === 'load') return `${fmtVolume(s.weeklyLoad)} / 7d`
   return `${s.pct}%`
 }
 
@@ -116,7 +117,12 @@ export function BodyTab() {
       </div>
       <div className="stack" style={{ gap: 10 }}>
         {list.map((s) => (
-          <button key={s.id} className="card hstack" style={{ padding: '10px 16px', width: '100%', textAlign: 'left' }} onClick={() => push({ kind: 'muscle', id: s.id, at }, 'sheet')}>
+          <button
+            key={s.id}
+            className="card hstack"
+            style={{ padding: '10px 16px', width: '100%', textAlign: 'left' }}
+            onClick={() => push({ kind: 'muscle', id: s.id, at }, 'sheet')}
+          >
             <MiniBody status={s} mode={mode} />
             <div style={{ flex: 1, minWidth: 0 }}>
               <b style={{ fontSize: 18 }}>{s.name}</b>
@@ -206,7 +212,7 @@ export function MuscleDetail({ id, at }: { id: MuscleId; at: number }) {
       <div className="group">
         <Row label="Last trained" value={s.lastTrained ? ago(s.lastTrained, at) : 'Never'} />
         <Row label="Effective sets" value={fmtNum(s.weeklySets)} />
-        <Row label="Muscular load" value={`${fmtNum(s.weeklyLoad)} kg`} />
+        <Row label="Muscular load" value={fmtVolume(s.weeklyLoad)} />
         <Row label="Target volume" value="10–20 sets / week" />
       </div>
       <div className="section-title">How this is calculated</div>

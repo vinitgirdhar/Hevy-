@@ -109,6 +109,9 @@ export interface Profile {
   theme: Theme
   accent: Accent
   restSeconds: number
+  /** display units (data is always kg / cm) */
+  weightUnit?: 'kg' | 'lb'
+  heightUnit?: 'cm' | 'ft'
   /** colour finish: vivid neon (default) or soft matte */
   finish?: Finish
   /** workout standby after this many idle seconds; 0 = off (default 15) */

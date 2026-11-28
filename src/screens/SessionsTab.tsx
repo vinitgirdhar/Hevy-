@@ -14,6 +14,7 @@ import { TILE } from '../theme'
 import { SwipeRow } from '../components/SwipeRow'
 import { toast } from '../components/ui'
 import { ask } from '../components/Confirm'
+import { fmtVolume } from '../lib/units'
 
 function SessionCard({ s }: { s: Session }) {
   const push = useNav((n) => n.push)
@@ -40,7 +41,7 @@ function SessionCard({ s }: { s: Session }) {
         </span>
         <span className="hstack" style={{ gap: 4 }}>
           <Weight size={14} color={TILE.blue} />
-          {fmtNum(sum.volume)} kg
+          {fmtVolume(sum.volume)}
         </span>
         <span className="hstack" style={{ gap: 4 }}>
           <Dumbbell size={14} color={TILE.red} />
@@ -88,7 +89,7 @@ function CompactSession({ s }: { s: Session }) {
       <span className="tiny num" style={{ textAlign: 'right' }}>
         {fmtDuration(sum.durationMs)}
         <br />
-        {fmtNum(sum.volume)} kg
+        {fmtVolume(sum.volume)}
       </span>
     </button>
   )
@@ -145,87 +146,92 @@ export function SessionsTab() {
 
   return (
     <>
-    <div className="scroll">
-      <div className="sess-head">
-        <div>
-          <div className="large-title" style={{ margin: 0 }}>
-            Sessions
-          </div>
-          <div className="tiny">Sorted by {SORT_LABEL[sort].toLowerCase()}</div>
-        </div>
-        <div className="hstack" style={{ gap: 8 }}>
-          <button className="gbtn icon glass" aria-label={`Sort: ${SORT_LABEL[sort]}`} onClick={() => setSort(NEXT_SORT[sort])}>
-            <ArrowUpDown size={20} />
-          </button>
-          <button className="gbtn icon glass" aria-label={compact ? 'Card view' : 'Compact view'} onClick={() => setCompact(!compact)}>
-            {compact ? <LayoutGrid size={20} /> : <Rows3 size={20} />}
-          </button>
-        </div>
-      </div>
-      {allSessions.length > 0 && (
-        <div className="chips" style={{ margin: '4px -16px 14px' }}>
-          <button className={`chip ${filter === 'all' ? 'on accent-chip' : ''}`} onClick={() => setFilter('all')}>
-            All
-          </button>
-          {filters.map(([k, name]) => (
-            <button key={k} className={`chip ${filter === k ? 'on accent-chip' : ''}`} onClick={() => setFilter(k)}>
-              {name}
-            </button>
-          ))}
-        </div>
-      )}
-      {sessions.length > 0 && (
-        <div className="card" style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', marginBottom: 6 }}>
-          {[
-            ['Workouts', String(weekCount), TILE.red],
-            ['Time', fmtDuration(week.durationMs), TILE.green],
-            ['Volume', `${fmtNum(week.volume)} kg`, TILE.blue],
-          ].map(([k, v, c]) => (
-            <div key={k}>
-              <div className="tiny" style={{ color: c, fontWeight: 600 }}>
-                {k}
-              </div>
-              <b className="num" style={{ fontSize: 20 }}>
-                {v}
-              </b>
+      <div className="scroll">
+        <div className="sess-head">
+          <div>
+            <div className="large-title" style={{ margin: 0 }}>
+              Sessions
             </div>
-          ))}
-          <div className="tiny" style={{ gridColumn: '1 / -1', marginTop: 8 }}>
-            This week
+            <div className="tiny">Sorted by {SORT_LABEL[sort].toLowerCase()}</div>
+          </div>
+          <div className="hstack" style={{ gap: 8 }}>
+            <button className="gbtn icon glass" aria-label={`Sort: ${SORT_LABEL[sort]}`} onClick={() => setSort(NEXT_SORT[sort])}>
+              <ArrowUpDown size={20} />
+            </button>
+            <button className="gbtn icon glass" aria-label={compact ? 'Card view' : 'Compact view'} onClick={() => setCompact(!compact)}>
+              {compact ? <LayoutGrid size={20} /> : <Rows3 size={20} />}
+            </button>
           </div>
         </div>
-      )}
-      {!allSessions.length && <EmptySessions title="No Sessions" subtitle="Start a session to track the duration of your training." />}
-      {groups.map(([month, list]) => (
-        <div key={month}>
-          <div className="section-title">
-            <span>{month}</span>
-            <span>{list.length}</span>
-          </div>
-          <div className="stack">
-            {list.map((s) => (
-              <SwipeRow
-                key={s.id}
-                className="swipe-card"
-                start={{ label: 'Share', icon: <Share />, color: TILE.blue, onTrigger: () => useNav.getState().push({ kind: 'shareWorkout', id: s.id }, 'sheet') }}
-                end={{
-                  label: 'Delete',
-                  icon: <Trash2 />,
-                  color: TILE.red,
-                  destructive: true,
-                  onTrigger: () => {
-                    useStore.getState().deleteSession(s.id)
-                    toast('Session deleted', { label: 'Undo', onClick: () => useStore.getState().restoreSession(s) })
-                  },
-                }}
-              >
-                {compact ? <CompactSession s={s} /> : <SessionCard s={s} />}
-              </SwipeRow>
+        {allSessions.length > 0 && (
+          <div className="chips" style={{ margin: '4px -16px 14px' }}>
+            <button className={`chip ${filter === 'all' ? 'on accent-chip' : ''}`} onClick={() => setFilter('all')}>
+              All
+            </button>
+            {filters.map(([k, name]) => (
+              <button key={k} className={`chip ${filter === k ? 'on accent-chip' : ''}`} onClick={() => setFilter(k)}>
+                {name}
+              </button>
             ))}
           </div>
-        </div>
-      ))}
-    </div>
+        )}
+        {sessions.length > 0 && (
+          <div className="card" style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', marginBottom: 6 }}>
+            {[
+              ['Workouts', String(weekCount), TILE.red],
+              ['Time', fmtDuration(week.durationMs), TILE.green],
+              ['Volume', fmtVolume(week.volume), TILE.blue],
+            ].map(([k, v, c]) => (
+              <div key={k}>
+                <div className="tiny" style={{ color: c, fontWeight: 600 }}>
+                  {k}
+                </div>
+                <b className="num" style={{ fontSize: 20 }}>
+                  {v}
+                </b>
+              </div>
+            ))}
+            <div className="tiny" style={{ gridColumn: '1 / -1', marginTop: 8 }}>
+              This week
+            </div>
+          </div>
+        )}
+        {!allSessions.length && <EmptySessions title="No Sessions" subtitle="Start a session to track the duration of your training." />}
+        {groups.map(([month, list]) => (
+          <div key={month}>
+            <div className="section-title">
+              <span>{month}</span>
+              <span>{list.length}</span>
+            </div>
+            <div className="stack">
+              {list.map((s) => (
+                <SwipeRow
+                  key={s.id}
+                  className="swipe-card"
+                  start={{
+                    label: 'Share',
+                    icon: <Share />,
+                    color: TILE.blue,
+                    onTrigger: () => useNav.getState().push({ kind: 'shareWorkout', id: s.id }, 'sheet'),
+                  }}
+                  end={{
+                    label: 'Delete',
+                    icon: <Trash2 />,
+                    color: TILE.red,
+                    destructive: true,
+                    onTrigger: () => {
+                      useStore.getState().deleteSession(s.id)
+                      toast('Session deleted', { label: 'Undo', onClick: () => useStore.getState().restoreSession(s) })
+                    },
+                  }}
+                >
+                  {compact ? <CompactSession s={s} /> : <SessionCard s={s} />}
+                </SwipeRow>
+              ))}
+            </div>
+          </div>
+        ))}
+      </div>
       {!active && (
         <button className="sess-fab" aria-label="Start a session" onClick={() => useNav.getState().push({ kind: 'startSession' }, 'half')}>
           <Plus size={30} strokeWidth={2.6} />
@@ -264,7 +270,7 @@ export function SessionDetail({ id }: { id: string }) {
       <div className="card grid2">
         {[
           ['Duration', fmtDuration(sum.durationMs)],
-          ['Volume', `${fmtNum(sum.volume)} kg`],
+          ['Volume', fmtVolume(sum.volume)],
           ['Sets', sum.sets],
           ['Reps', sum.reps],
           ['Avg Rest', fmtRest(sum.avgRestMs)],
@@ -300,9 +306,7 @@ export function SessionDetail({ id }: { id: string }) {
                   <span className="tiny" style={{ width: 22 }}>
                     {set.warmup ? 'W' : i + 1}
                   </span>
-                  <span className="label">
-                    {fmtSet(set)}
-                  </span>
+                  <span className="label">{fmtSet(set)}</span>
                   <span className="value tiny" style={e1rm(set.weight, set.reps) === top && top > 0 ? { color: 'var(--accent-text)' } : undefined}>
                     {set.reps ? `e1RM ${fmtNum(Math.round(e1rm(set.weight, set.reps)))}` : set.effort ? `${set.effort}/5` : ''}
                   </span>

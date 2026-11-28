@@ -193,6 +193,8 @@ export function App() {
   const { tab, setTab, stack, workoutOpen } = useNav()
   const active = useStore((s) => s.active)
   const onboarded = useStore((s) => !!s.profile.onboarded)
+  // every weight on screen is formatted from the unit; remounting the tabs redraws them all at once
+  const unit = useStore((s) => s.profile.weightUnit ?? 'kg')
   const done = useCallback(() => setBooting(false), [])
 
   // Home-screen shortcuts / deep links: ?tab=body|today|sessions|sets, ?action=quick
@@ -209,7 +211,7 @@ export function App() {
 
   return (
     <div className="app">
-      <div className={`base ${behindClass(stack, -1)}`}>
+      <div key={unit} className={`base ${behindClass(stack, -1)}`}>
         {(['sets', 'sessions', 'body', 'today'] as const).map((t) => (
           <div key={t} hidden={tab !== t} className={`tab-panel ${mini ? 'with-mini' : ''}`}>
             {t === 'sets' && <SetsTab />}
@@ -221,7 +223,7 @@ export function App() {
         {mini && <MiniBar />}
         <TabBar tab={tab} onChange={setTab} />
       </div>
-      {workoutOpen && active && <WorkoutLogger />}
+      {workoutOpen && active && <WorkoutLogger key={unit} />}
       {stack.map((s, i) => (
         <ScreenLayer key={s.key} screen={s} z={50 + i * 2} behind={behindClass(stack, i)} />
       ))}

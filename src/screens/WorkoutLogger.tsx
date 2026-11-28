@@ -15,6 +15,7 @@ import { EffortBadge } from '../components/EffortDial'
 import { IdleDim } from '../components/IdleDim'
 import { plannedSets, suggestFor } from '../brain/progression'
 import type { EffortLevel } from '../brain/effort'
+import { fmtVolume, fromShown, toShown, weightUnit } from '../lib/units'
 
 function useNow(ms = 1000): number {
   const [now, setNow] = useState(Date.now())
@@ -38,6 +39,31 @@ const mapSet = (s: Session, exId: string, setId: string, patch: Partial<SetEntry
 function num(v: string): number {
   const n = parseFloat(v.replace(',', '.'))
   return Number.isFinite(n) && n >= 0 ? n : 0
+}
+
+/**
+ * Weight box: shows and takes the chosen unit, stores kg. Keeps what you typed while you're in it,
+ * so "22." or "45.0" don't get tidied away mid-entry.
+ */
+function WeightCell({ kg, hint, onChange }: { kg: number; hint?: number; onChange: (kg: number) => void }) {
+  const [draft, setDraft] = useState<string>()
+  const shown = kg ? String(toShown(kg)) : ''
+  return (
+    <input
+      className="cell"
+      inputMode="decimal"
+      placeholder={hint ? fmtNum(toShown(hint)) : '0'}
+      value={draft ?? shown}
+      onFocus={() => setDraft(shown)}
+      onBlur={() => setDraft(undefined)}
+      onChange={(ev) => {
+        const v = ev.target.value.replace(/[^\d.,]/g, '')
+        setDraft(v)
+        onChange(fromShown(num(v)))
+      }}
+      aria-label={`Weight in ${weightUnit()}`}
+    />
+  )
 }
 
 export function WorkoutLogger() {
@@ -212,7 +238,7 @@ export function WorkoutLogger() {
         <div className="hstack" style={{ gap: 22, margin: '6px 4px 18px' }}>
           <div>
             <div className="tiny">Volume</div>
-            <b className="num">{fmtNum(sum.volume)} kg</b>
+            <b className="num">{fmtVolume(sum.volume)}</b>
           </div>
           <div>
             <div className="tiny">Sets</div>
@@ -295,7 +321,7 @@ export function WorkoutLogger() {
                 <div className="set-grid head">
                   <span style={{ textAlign: 'center' }}>Set</span>
                   <span>Previous</span>
-                  <span style={{ textAlign: 'center' }}>kg</span>
+                  <span style={{ textAlign: 'center' }}>{weightUnit()}</span>
                   <span style={{ textAlign: 'center' }}>{e?.toFailure ? 'Effort' : 'Reps'}</span>
                   <span />
                 </div>
@@ -348,22 +374,9 @@ export function WorkoutLogger() {
                             )
                           }
                         >
-                          {p ? (p.reps ? `${fmtNum(p.weight)} × ${p.reps}` : `${fmtNum(p.weight)} · ${p.effort ?? '–'}/5`) : '—'}
+                          {p ? (p.reps ? `${fmtNum(toShown(p.weight))} × ${p.reps}` : `${fmtNum(toShown(p.weight))} · ${p.effort ?? '–'}/5`) : '—'}
                         </button>
-                        <input
-                          className="cell"
-                          inputMode="decimal"
-                          placeholder={hint?.weight ? fmtNum(hint.weight) : '0'}
-                          value={set.weight || ''}
-                          onChange={(ev) =>
-                            updateActive((s) =>
-                              mapSet(s, ex.id, set.id, {
-                                weight: num(ev.target.value),
-                              }),
-                            )
-                          }
-                          aria-label="Weight in kg"
-                        />
+                        <WeightCell kg={set.weight} hint={hint?.weight} onChange={(kg) => updateActive((s) => mapSet(s, ex.id, set.id, { weight: kg }))} />
                         {e?.toFailure ? (
                           <button className="cell effort-cell" aria-label="How close to failure" onClick={() => pickEffort(ex, set, i, false)}>
                             <EffortBadge value={set.effort} />

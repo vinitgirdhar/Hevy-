@@ -9,6 +9,7 @@ import type { Finish, Profile, Theme } from '../types'
 import { changeTheme, resolveAccent, reveal } from '../theme'
 import { HueSlider } from '../components/HueSlider'
 import { isIOS, promptInstall, useInstall } from '../lib/install'
+import { LB_PER_KG, cmToFtIn, ftInToCm, type HeightUnit, type WeightUnit } from '../lib/units'
 
 type Goal = NonNullable<Profile['goal']>
 type Xp = NonNullable<Profile['experience']>
@@ -136,6 +137,32 @@ function InstallHint() {
   )
 }
 
+// the US, Liberia and Myanmar use feet and pounds day to day
+const IMPERIAL = /-(US|LR|MM)$/i.test(navigator.language)
+
+/** Small two-option pill sitting at the end of a row (cm | ft, kg | lb). */
+function UnitToggle<T extends string>({ value, options, onChange }: { value: T; options: [T, T]; onChange: (v: T) => void }) {
+  return (
+    <span className="unit-toggle" role="radiogroup">
+      {options.map((o) => (
+        <button
+          key={o}
+          type="button"
+          role="radio"
+          aria-checked={value === o}
+          className={value === o ? 'on' : ''}
+          onClick={(e) => {
+            e.preventDefault()
+            onChange(o)
+          }}
+        >
+          {o}
+        </button>
+      ))}
+    </span>
+  )
+}
+
 export function Onboarding() {
   const profile = useStore((s) => s.profile)
   const setProfile = useStore((s) => s.setProfile)
@@ -143,22 +170,46 @@ export function Onboarding() {
   const [name, setName] = useState(profile.name === 'Athlete' ? '' : profile.name)
   const [age, setAge] = useState(profile.age ? String(profile.age) : '')
   const [sex, setSex] = useState<Profile['bodyModel']>(profile.bodyModel)
+  // imperial by default where people think in feet and pounds; switchable right on the row
+  const [hUnit, setHUnit] = useState<HeightUnit>(profile.heightUnit ?? (IMPERIAL ? 'ft' : 'cm'))
+  const [wUnit, setWUnit] = useState<WeightUnit>(profile.weightUnit ?? (IMPERIAL ? 'lb' : 'kg'))
   const [height, setHeight] = useState(profile.heightCm ? String(profile.heightCm) : '')
-  const [weight, setWeight] = useState(profile.weightKg ? String(profile.weightKg) : '')
+  const startFt = profile.heightCm ? cmToFtIn(profile.heightCm) : undefined
+  const [ft, setFt] = useState(startFt ? String(startFt.ft) : '')
+  const [inch, setInch] = useState(startFt ? String(startFt.inch) : '')
+  const [weight, setWeight] = useState(profile.weightKg ? String(Math.round((wUnit === 'lb' ? profile.weightKg * LB_PER_KG : profile.weightKg) * 10) / 10) : '')
   const [goal, setGoal] = useState<Goal>(profile.goal ?? 'muscle')
   const [xp, setXp] = useState<Xp>(profile.experience ?? 'intermediate')
   const [weekly, setWeekly] = useState(profile.weeklyGoal)
 
   const num = (v: string) => (v.trim() === '' ? undefined : Number(v.replace(',', '.')))
+  // everything is checked and saved in cm / kg whatever you typed in
+  const heightCm = hUnit === 'cm' ? num(height) : ft.trim() || inch.trim() ? ftInToCm(num(ft) ?? 0, num(inch) ?? 0) : undefined
+  const typedW = num(weight)
+  const weightKg = typedW === undefined ? undefined : Math.round((wUnit === 'lb' ? typedW / LB_PER_KG : typedW) * 10) / 10
   const bodyError = (() => {
     const a = num(age)
-    const h = num(height)
-    const w = num(weight)
     if (a !== undefined && !(a >= 10 && a <= 100)) return 'Age should be between 10 and 100'
-    if (h !== undefined && !(h >= 100 && h <= 250)) return 'Height should be 100–250 cm'
-    if (w !== undefined && !(w >= 25 && w <= 300)) return 'Weight should be 25–300 kg'
+    if (heightCm !== undefined && !(heightCm >= 100 && heightCm <= 250)) return hUnit === 'cm' ? 'Height should be 100–250 cm' : 'Height should be 3\'3"–8\'2"'
+    if (weightKg !== undefined && !(weightKg >= 25 && weightKg <= 300)) return wUnit === 'kg' ? 'Weight should be 25–300 kg' : 'Weight should be 55–660 lb'
     return undefined
   })()
+  // flipping a unit converts what's already typed
+  const switchH = (u: HeightUnit) => {
+    if (u === hUnit) return
+    if (u === 'ft' && heightCm) {
+      const f = cmToFtIn(heightCm)
+      setFt(String(f.ft))
+      setInch(String(f.inch))
+    }
+    if (u === 'cm' && heightCm) setHeight(String(heightCm))
+    setHUnit(u)
+  }
+  const switchW = (u: WeightUnit) => {
+    if (u === wUnit) return
+    if (weightKg) setWeight(String(Math.round((u === 'lb' ? weightKg * LB_PER_KG : weightKg) * 10) / 10))
+    setWUnit(u)
+  }
 
   const next = () => {
     if (step === 1 && !name.trim()) return toast('What should we call you?')
@@ -169,8 +220,10 @@ export function Onboarding() {
       name: name.trim().slice(0, 32),
       age: num(age),
       bodyModel: sex,
-      heightCm: num(height),
-      weightKg: num(weight),
+      heightCm,
+      weightKg,
+      heightUnit: hUnit,
+      weightUnit: wUnit,
       goal,
       experience: xp,
       weeklyGoal: weekly,
@@ -237,13 +290,34 @@ export function Onboarding() {
               </label>
               <label className="row plain ob-row">
                 <span className="label">Height</span>
-                <input inputMode="decimal" placeholder="—" value={height} onChange={(e) => setHeight(e.target.value.replace(/[^\d.,]/g, '').slice(0, 5))} />
-                <span className="unit">cm</span>
+                {hUnit === 'cm' ? (
+                  <input inputMode="decimal" placeholder="—" value={height} onChange={(e) => setHeight(e.target.value.replace(/[^\d.,]/g, '').slice(0, 5))} />
+                ) : (
+                  <span className="ob-ftin">
+                    <input
+                      inputMode="numeric"
+                      placeholder="—"
+                      aria-label="Feet"
+                      value={ft}
+                      onChange={(e) => setFt(e.target.value.replace(/\D/g, '').slice(0, 1))}
+                    />
+                    <i>ft</i>
+                    <input
+                      inputMode="numeric"
+                      placeholder="—"
+                      aria-label="Inches"
+                      value={inch}
+                      onChange={(e) => setInch(e.target.value.replace(/\D/g, '').slice(0, 2))}
+                    />
+                    <i>in</i>
+                  </span>
+                )}
+                <UnitToggle value={hUnit} options={['cm', 'ft']} onChange={switchH} />
               </label>
               <label className="row plain ob-row">
                 <span className="label">Weight</span>
                 <input inputMode="decimal" placeholder="—" value={weight} onChange={(e) => setWeight(e.target.value.replace(/[^\d.,]/g, '').slice(0, 5))} />
-                <span className="unit">kg</span>
+                <UnitToggle value={wUnit} options={['kg', 'lb']} onChange={switchW} />
               </label>
             </div>
             <div className="section-title">Body model</div>

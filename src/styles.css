@@ -4123,3 +4123,40 @@ select:focus-visible {
   flex: none;
   color: var(--text-2);
 }
+
+/* ---------- Unit toggle (cm | ft, kg | lb) ---------- */
+.unit-toggle {
+  flex: none;
+  display: inline-flex;
+  padding: 2px;
+  border-radius: 999px;
+  background: var(--surface-2);
+}
+.unit-toggle button {
+  min-width: 34px;
+  height: 26px;
+  padding: 0 8px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-2);
+  transition: background 0.25s var(--ios), color 0.25s var(--ios);
+}
+.unit-toggle button.on {
+  background: var(--surface-3);
+  color: var(--text);
+}
+.ob-ftin {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+}
+.ob-row .ob-ftin input {
+  width: 30px;
+}
+.ob-ftin i {
+  font-style: normal;
+  font-size: 14px;
+  color: var(--text-2);
+  margin-right: 4px;
+}

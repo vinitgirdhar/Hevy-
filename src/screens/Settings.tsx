@@ -12,6 +12,8 @@ import {
   Moon,
   MoonStar,
   Palette,
+  Ruler,
+  Weight,
   Sparkle,
   PersonStanding,
   ShieldAlert,
@@ -95,6 +97,44 @@ export function Settings() {
             ['vivid', 'Vivid'],
             ['matte', 'Matte'],
           ]}
+        />
+      </div>
+
+      <div className="section-title">Units</div>
+      <div className="group">
+        <Row
+          tint={TILE.orange}
+          icon={<Weight />}
+          label="Weight"
+          value={
+            <div style={{ width: 130 }}>
+              <Segmented<'kg' | 'lb'>
+                value={profile.weightUnit ?? 'kg'}
+                onChange={(weightUnit) => setProfile({ weightUnit })}
+                options={[
+                  ['kg', 'kg'],
+                  ['lb', 'lb'],
+                ]}
+              />
+            </div>
+          }
+        />
+        <Row
+          tint={TILE.mint}
+          icon={<Ruler />}
+          label="Height"
+          value={
+            <div style={{ width: 130 }}>
+              <Segmented<'cm' | 'ft'>
+                value={profile.heightUnit ?? 'cm'}
+                onChange={(heightUnit) => setProfile({ heightUnit })}
+                options={[
+                  ['cm', 'cm'],
+                  ['ft', 'ft'],
+                ]}
+              />
+            </div>
+          }
         />
       </div>
 
