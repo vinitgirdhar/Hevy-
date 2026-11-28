@@ -30,7 +30,11 @@ export function watchForUpdates(): void {
       navigator.serviceWorker?.getRegistration().then((r) => r?.update())
       const live = await latestBundle()
       if (live && live !== mine) {
-        if (resumed) location.reload()
+        // one reload per new build per session: if the saved copy somehow didn't refresh, never loop
+        if (resumed && sessionStorage.getItem('hevy-reloaded-for') !== live) {
+          sessionStorage.setItem('hevy-reloaded-for', live)
+          location.reload()
+        } else if (resumed) toast('New version ready', { label: 'Update', onClick: () => location.reload() })
         else toast('New version ready', { label: 'Update', onClick: () => location.reload() })
       }
     } catch {
@@ -40,6 +44,9 @@ export function watchForUpdates(): void {
     }
   }
 
+  // launch: the app opens instantly from the saved copy, so check right away and swap in a newer build
+  // (the probe refreshes the saved copy first, so the reload lands on the new version, once)
+  check(true)
   document.addEventListener('visibilitychange', () => document.visibilityState === 'visible' && check(true))
   window.addEventListener('pageshow', (e) => e.persisted && check(true))
   setInterval(() => document.visibilityState === 'visible' && check(false), CHECK_EVERY_MS)
