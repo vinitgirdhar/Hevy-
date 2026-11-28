@@ -25,7 +25,7 @@ import { Avatar } from './SetsTab'
 import { LogoMark } from '../components/Boot'
 import { exportDataset, exportSessionsCSV } from '../lib/exporters'
 import type { Theme } from '../types'
-import { TILE, resolveAccent } from '../theme'
+import { TILE, changeTheme, resolveAccent } from '../theme'
 import { HueSlider } from '../components/HueSlider'
 import { isIOS, promptInstall, useInstall } from '../lib/install'
 import { ask } from '../components/Confirm'
@@ -71,7 +71,7 @@ export function Settings() {
         </div>
         <Segmented<Theme>
           value={profile.theme}
-          onChange={(theme) => setProfile({ theme })}
+          onChange={(theme) => changeTheme(theme, (t) => setProfile({ theme: t }))}
           options={[
             ['dark', 'Dark'],
             ['light', 'Light'],

@@ -1469,7 +1469,8 @@ button.stat:active {
 .scroll {
   scrollbar-width: none;
 }
-.scroll::-webkit-scrollbar {
+.scroll::-webkit-scrollbar,
+.ob-body::-webkit-scrollbar {
   display: none;
 }
 @media (min-width: 700px) and (min-height: 640px) {
@@ -2848,7 +2849,9 @@ button:disabled.row {
 }
 .ob-body {
   flex: 1;
+  overflow-x: hidden;
   overflow-y: auto;
+  scrollbar-width: none;
   padding-top: 34px;
   animation: obIn 0.5s var(--ios) both;
 }
@@ -3083,34 +3086,86 @@ select:focus-visible {
 .swatch-grid {
   padding: 6px 6px;
 }
-.install-hint {
-  margin-top: 22px;
-  padding: 16px;
-  border-radius: var(--radius);
-  background: var(--accent-soft);
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 30%, transparent);
+.install-card {
+  margin-top: 24px;
+  padding: 14px;
+  border-radius: 22px;
+  background: var(--surface);
+  box-shadow: inset 0 0 0 0.5px var(--sep);
 }
-.ih-head {
+.ic-head {
   display: flex;
-  gap: 12px;
   align-items: center;
+  gap: 12px;
 }
-.ih-head b {
-  display: block;
-  font-size: 16px;
-  margin-bottom: 2px;
+.ic-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  flex: none;
+  box-shadow: 0 0 0 0.5px rgba(255, 255, 255, 0.12);
 }
-.ih-steps {
-  margin: 12px 0 0;
-  padding-left: 22px;
+.ic-text {
+  flex: 1;
+  min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 2px;
+}
+.ic-text b {
+  font-size: 16px;
+  font-weight: 650;
+}
+.ic-text span {
+  font-size: 13px;
+  color: var(--text-2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ic-btn {
+  flex: none;
+  height: 34px;
+  padding: 0 16px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-size: 15px;
+  font-weight: 650;
+}
+.ic-btn:active {
+  scale: 0.95;
+}
+.ic-steps {
+  list-style: none;
+  margin: 12px 0 0;
+  padding: 12px 0 0;
+  border-top: 0.5px solid var(--sep);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
   font-size: 15px;
 }
-.ih-steps li svg {
+.ic-steps li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.ic-steps li svg {
   vertical-align: -3px;
   margin: 0 2px;
+}
+.ic-num {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  border-radius: 22px;
+  display: grid;
+  place-items: center;
+  font-size: 12px;
+  font-weight: 700;
+  background: var(--surface-2);
+  color: var(--text-2);
 }
 
 /* ---------- Hue bar (any accent colour) ---------- */
@@ -3809,4 +3864,11 @@ select:focus-visible {
 }
 .sugg.reset b {
   color: var(--text);
+}
+
+/* ---------- Theme switch: circular reveal (animated from theme.ts) ---------- */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
 }

@@ -1,12 +1,12 @@
 import { useState } from 'react'
-import { ArrowRight, ChevronLeft, Download, Dumbbell, Ellipsis, HeartPulse, Minus, Plus, Share, SquarePlus, Trophy } from 'lucide-react'
+import { ArrowRight, ChevronLeft, Dumbbell, HeartPulse, Minus, Plus, Share, SquarePlus, Trophy } from 'lucide-react'
 import { useStore } from '../store'
 import { Segmented, toast } from '../components/ui'
 import { LogoMark } from '../components/Boot'
 import { syncProfile } from '../lib/cloud'
 import { haptic } from '../lib/haptics'
 import type { Profile, Theme } from '../types'
-import { resolveAccent } from '../theme'
+import { changeTheme, resolveAccent } from '../theme'
 import { HueSlider } from '../components/HueSlider'
 import { isIOS, promptInstall, useInstall } from '../lib/install'
 
@@ -91,41 +91,45 @@ function InstallHint() {
   const { deferred, installed } = useInstall()
   if (installed) return null
   const android = /android/i.test(navigator.userAgent)
+  const steps: React.ReactNode[] = isIOS
+    ? [
+        <>
+          Tap <Share size={15} /> <b>Share</b> in Safari
+        </>,
+        <>
+          Choose <SquarePlus size={15} /> <b>Add to Home Screen</b>
+        </>,
+      ]
+    : [
+        <>
+          Open the browser menu <b>{android ? '⋮' : '⋮ / ⋯'}</b>
+        </>,
+        <>
+          Tap <b>Install app</b> or <b>Add to Home screen</b>
+        </>,
+      ]
   return (
-    <div className="install-hint">
-      <div className="ih-head">
-        <span className="tile" style={{ background: 'var(--accent)', color: 'var(--on-accent)' }}>
-          <Download />
-        </span>
-        <div>
-          <b>Use HEVY as a real app</b>
-          <div className="tiny">Full screen, its own icon, opens instantly — free, no app store.</div>
+    <div className="install-card">
+      <div className="ic-head">
+        <img src="/icons/icon-192.png" alt="" className="ic-icon" />
+        <div className="ic-text">
+          <b>Get the HEVY app</b>
+          <span>Full screen · on your Home Screen · free</span>
         </div>
+        {deferred && (
+          <button className="ic-btn" onClick={() => promptInstall()}>
+            Install
+          </button>
+        )}
       </div>
-      {isIOS ? (
-        <ol className="ih-steps">
-          <li>
-            Tap <Ellipsis size={16} /> (or <Share size={15} />) in Safari
-          </li>
-          <li>
-            Tap <b>Share</b>
-          </li>
-          <li>
-            Choose <SquarePlus size={15} /> <b>Add to Home Screen</b>
-          </li>
-        </ol>
-      ) : deferred ? (
-        <button className="btn" style={{ height: 46, marginTop: 12 }} onClick={() => promptInstall()}>
-          <Download size={18} /> Install app
-        </button>
-      ) : (
-        <ol className="ih-steps">
-          <li>
-            Open the browser menu <b>{android ? '⋮' : '⋮ / ⋯'}</b>
-          </li>
-          <li>
-            Tap <b>Install app</b> (or <b>Add to Home screen</b>)
-          </li>
+      {!deferred && (
+        <ol className="ic-steps">
+          {steps.map((st, i) => (
+            <li key={i}>
+              <span className="ic-num num">{i + 1}</span>
+              <span>{st}</span>
+            </li>
+          ))}
         </ol>
       )}
     </div>
@@ -207,7 +211,15 @@ export function Onboarding() {
         {step === 1 && (
           <>
             <h2>What should we call you?</h2>
-            <input className="field ob-big" placeholder="Your name" value={name} maxLength={32} autoFocus onChange={(e) => setName(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && next()} />
+            <input
+              className="field ob-big"
+              placeholder="Your name"
+              value={name}
+              maxLength={32}
+              autoFocus
+              onChange={(e) => setName(e.target.value)}
+              onKeyDown={(e) => e.key === 'Enter' && next()}
+            />
           </>
         )}
 
@@ -235,7 +247,14 @@ export function Onboarding() {
               </label>
             </div>
             <div className="section-title">Body model</div>
-            <Segmented value={sex} onChange={setSex} options={[['male', 'Male'], ['female', 'Female']]} />
+            <Segmented
+              value={sex}
+              onChange={setSex}
+              options={[
+                ['male', 'Male'],
+                ['female', 'Female'],
+              ]}
+            />
           </>
         )}
 
@@ -286,11 +305,24 @@ export function Onboarding() {
               <div className="pp-ring">
                 <svg width="54" height="54" viewBox="0 0 54 54">
                   <circle cx="27" cy="27" r="22" fill="none" strokeWidth="5" className="pp-track" />
-                  <circle cx="27" cy="27" r="22" fill="none" strokeWidth="5" strokeLinecap="round" className="pp-fill" strokeDasharray="138" strokeDashoffset="40" transform="rotate(-90 27 27)" />
+                  <circle
+                    cx="27"
+                    cy="27"
+                    r="22"
+                    fill="none"
+                    strokeWidth="5"
+                    strokeLinecap="round"
+                    className="pp-fill"
+                    strokeDasharray="138"
+                    strokeDashoffset="40"
+                    transform="rotate(-90 27 27)"
+                  />
                 </svg>
               </div>
               <div style={{ flex: 1, minWidth: 0 }}>
-                <b className="ellipsis" style={{ display: 'block' }}>Hey {name.trim() || 'there'} 👋</b>
+                <b className="ellipsis" style={{ display: 'block' }}>
+                  Hey {name.trim() || 'there'} 👋
+                </b>
                 <span className="tiny">3 of {weekly} workouts this week</span>
               </div>
               <span className="pp-btn">Start</span>
@@ -300,7 +332,15 @@ export function Onboarding() {
             <HueSlider value={resolveAccent(profile).hex} onChange={(hex) => setProfile({ accentHex: hex })} />
 
             <div className="section-title">Appearance</div>
-            <Segmented<Theme> value={profile.theme} onChange={(theme) => setProfile({ theme })} options={[['dark', 'Dark'], ['light', 'Light'], ['system', 'Auto']]} />
+            <Segmented<Theme>
+              value={profile.theme}
+              onChange={(theme) => changeTheme(theme, (t) => setProfile({ theme: t }))}
+              options={[
+                ['dark', 'Dark'],
+                ['light', 'Light'],
+                ['system', 'Auto'],
+              ]}
+            />
 
             <InstallHint />
 
@@ -308,7 +348,12 @@ export function Onboarding() {
             <Segmented<string>
               value={String(profile.restSeconds)}
               onChange={(v) => setProfile({ restSeconds: Number(v) })}
-              options={[['60', '1 min'], ['90', '1.5 min'], ['120', '2 min'], ['180', '3 min']]}
+              options={[
+                ['60', '1 min'],
+                ['90', '1.5 min'],
+                ['120', '2 min'],
+                ['180', '3 min'],
+              ]}
             />
           </>
         )}

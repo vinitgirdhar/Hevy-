@@ -1,4 +1,5 @@
-import type { Accent, Profile } from './types'
+import { flushSync } from 'react-dom'
+import type { Accent, Profile, Theme } from './types'
 
 interface AccentDef {
   label: string
@@ -46,7 +47,10 @@ export function resolveAccent(p: Pick<Profile, 'accent' | 'accentHex'>): { hex: 
   if (p.accentHex && /^#[0-9a-f]{6}$/i.test(p.accentHex)) {
     const [r, g, b] = hexRgb(p.accentHex).split(',').map(Number)
     const lum = (0.299 * r + 0.587 * g + 0.114 * b) / 255
-    const dark = (v: number) => Math.round(v * 0.62).toString(16).padStart(2, '0')
+    const dark = (v: number) =>
+      Math.round(v * 0.62)
+        .toString(16)
+        .padStart(2, '0')
     return { hex: p.accentHex, on: lum > 0.6 ? '#0b0b0b' : '#ffffff', lightText: `#${dark(r)}${dark(g)}${dark(b)}` }
   }
   return ACCENTS[p.accent] ?? ACCENTS.yellow
@@ -59,11 +63,22 @@ export function hueToHex(h: number): string {
   const k = (n: number) => (n + h / 30) % 12
   const a = s * Math.min(l, 1 - l)
   const f = (n: number) => l - a * Math.max(-1, Math.min(k(n) - 3, Math.min(9 - k(n), 1)))
-  return '#' + [f(0), f(8), f(4)].map((x) => Math.round(x * 255).toString(16).padStart(2, '0')).join('')
+  return (
+    '#' +
+    [f(0), f(8), f(4)]
+      .map((x) =>
+        Math.round(x * 255)
+          .toString(16)
+          .padStart(2, '0'),
+      )
+      .join('')
+  )
 }
 
 export function hexToHue(hex: string): number {
-  const [r, g, b] = hexRgb(hex).split(',').map((v) => Number(v) / 255)
+  const [r, g, b] = hexRgb(hex)
+    .split(',')
+    .map((v) => Number(v) / 255)
   const max = Math.max(r, g, b)
   const min = Math.min(r, g, b)
   const d = max - min
@@ -87,4 +102,33 @@ export function applyTheme(p: Profile): void {
 
 export function watchSystemTheme(get: () => Profile): void {
   dark.addEventListener('change', () => applyTheme(get()))
+}
+
+// where the last tap landed, so a theme change can grow out of the button that made it
+let tapX = innerWidth / 2
+let tapY = innerHeight / 2
+addEventListener('pointerdown', (e) => ((tapX = e.clientX), (tapY = e.clientY)), { capture: true, passive: true })
+
+const resolve = (t: Theme) => (t === 'system' ? (dark.matches ? 'dark' : 'light') : t)
+
+/**
+ * Switch theme with a circular reveal from the tapped button (View Transitions: iOS 18+, Chrome 111+).
+ * Older browsers and Reduce Motion switch instantly.
+ */
+export function changeTheme(theme: Theme, apply: (t: Theme) => void): void {
+  const doc = document as Document & { startViewTransition?: (cb: () => void) => { ready: Promise<void> } }
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches
+  if (!doc.startViewTransition || still || resolve(theme) === document.documentElement.dataset.theme) return apply(theme)
+  const x = tapX
+  const y = tapY
+  const r = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y))
+  doc
+    .startViewTransition(() => flushSync(() => apply(theme)))
+    .ready.then(() =>
+      document.documentElement.animate(
+        { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${r}px at ${x}px ${y}px)`] },
+        { duration: 700, easing: 'cubic-bezier(0.32, 0.72, 0, 1)', pseudoElement: '::view-transition-new(root)' },
+      ),
+    )
+    .catch(() => undefined)
 }

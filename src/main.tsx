@@ -8,6 +8,7 @@ import './lib/install'
 import { watchForUpdates } from './lib/update'
 import { lockStorageToDevice, syncProfile } from './lib/cloud'
 import { watchLiveWorkout } from './lib/liveWorkout'
+import { watchTaps } from './lib/haptics'
 
 // Apply theme/accent synchronously on every store change, before React re-renders
 // (body-map colours read resolved CSS tokens during render).
@@ -25,6 +26,7 @@ watchForUpdates()
 
 lockStorageToDevice()
 watchLiveWorkout()
+watchTaps()
 
 // mirror the profile to Supabase on launch (covers a failed first sync); offline-safe, silent
 if (useStore.getState().profile.onboarded) syncProfile(useStore.getState().profile).catch(() => undefined)
