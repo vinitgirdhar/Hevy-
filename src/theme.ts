@@ -87,12 +87,39 @@ export function hexToHue(hex: string): number {
   return (h * 60 + 360) % 360
 }
 
+/** Matte finish: same hue, saturation cut and lightness pulled to the middle, so it reads soft, not neon. */
+export function matteAccent(hex: string): { hex: string; on: string; lightText: string } {
+  const [r, g, b] = hexRgb(hex)
+    .split(',')
+    .map((v) => Number(v) / 255)
+  const max = Math.max(r, g, b)
+  const min = Math.min(r, g, b)
+  const d = max - min
+  let h = 0
+  if (d) h = max === r ? ((g - b) / d) % 6 : max === g ? (b - r) / d + 2 : (r - g) / d + 4
+  h = (h * 60 + 360) % 360
+  const l0 = (max + min) / 2
+  const s0 = d ? d / (1 - Math.abs(2 * l0 - 1)) : 0
+  const s = s0 * 0.42
+  const l = 0.6 + (l0 - 0.6) * 0.3
+  const c = (1 - Math.abs(2 * l - 1)) * s
+  const x = c * (1 - Math.abs(((h / 60) % 2) - 1))
+  const [r1, g1, b1] = h < 60 ? [c, x, 0] : h < 120 ? [x, c, 0] : h < 180 ? [0, c, x] : h < 240 ? [0, x, c] : h < 300 ? [x, 0, c] : [c, 0, x]
+  const m = l - c / 2
+  const out = [r1, g1, b1].map((v) => Math.round((v + m) * 255))
+  const toHex = (vs: number[]) => '#' + vs.map((v) => v.toString(16).padStart(2, '0')).join('')
+  const lum = (0.299 * out[0] + 0.587 * out[1] + 0.114 * out[2]) / 255
+  return { hex: toHex(out), on: lum > 0.55 ? '#0b0b0b' : '#ffffff', lightText: toHex(out.map((v) => Math.round(v * 0.6))) }
+}
+
 export function applyTheme(p: Profile): void {
   const { theme } = p
   const resolved = theme === 'system' ? (dark.matches ? 'dark' : 'light') : theme
-  const a = resolveAccent(p)
+  const vivid = resolveAccent(p)
+  const a = p.finish === 'matte' ? matteAccent(vivid.hex) : vivid
   const el = document.documentElement
   el.dataset.theme = resolved
+  el.dataset.finish = p.finish ?? 'vivid'
   el.style.setProperty('--accent', a.hex)
   el.style.setProperty('--on-accent', a.on)
   el.style.setProperty('--accent-text', resolved === 'light' ? a.lightText : a.hex)
@@ -112,18 +139,17 @@ addEventListener('pointerdown', (e) => ((tapX = e.clientX), (tapY = e.clientY)),
 const resolve = (t: Theme) => (t === 'system' ? (dark.matches ? 'dark' : 'light') : t)
 
 /**
- * Switch theme with a circular reveal from the tapped button (View Transitions: iOS 18+, Chrome 111+).
- * Older browsers and Reduce Motion switch instantly.
+ * Apply a look change (theme, finish) with a circular reveal from the tapped button
+ * (View Transitions: iOS 18+, Chrome 111+). Older browsers and Reduce Motion switch instantly.
  */
-export function changeTheme(theme: Theme, apply: (t: Theme) => void): void {
+export function reveal(apply: () => void): void {
   const doc = document as Document & { startViewTransition?: (cb: () => void) => { ready: Promise<void> } }
-  const still = matchMedia('(prefers-reduced-motion: reduce)').matches
-  if (!doc.startViewTransition || still || resolve(theme) === document.documentElement.dataset.theme) return apply(theme)
+  if (!doc.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) return apply()
   const x = tapX
   const y = tapY
   const r = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y))
   doc
-    .startViewTransition(() => flushSync(() => apply(theme)))
+    .startViewTransition(() => flushSync(apply))
     .ready.then(() =>
       document.documentElement.animate(
         { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${r}px at ${x}px ${y}px)`] },
@@ -131,4 +157,9 @@ export function changeTheme(theme: Theme, apply: (t: Theme) => void): void {
       ),
     )
     .catch(() => undefined)
+}
+
+export function changeTheme(theme: Theme, apply: (t: Theme) => void): void {
+  if (resolve(theme) === document.documentElement.dataset.theme) return apply(theme)
+  reveal(() => apply(theme))
 }

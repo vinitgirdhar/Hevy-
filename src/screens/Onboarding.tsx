@@ -5,8 +5,8 @@ import { Segmented, toast } from '../components/ui'
 import { LogoMark } from '../components/Boot'
 import { syncProfile } from '../lib/cloud'
 import { haptic } from '../lib/haptics'
-import type { Profile, Theme } from '../types'
-import { changeTheme, resolveAccent } from '../theme'
+import type { Finish, Profile, Theme } from '../types'
+import { changeTheme, resolveAccent, reveal } from '../theme'
 import { HueSlider } from '../components/HueSlider'
 import { isIOS, promptInstall, useInstall } from '../lib/install'
 
@@ -353,6 +353,16 @@ export function Onboarding() {
                 ['90', '1.5 min'],
                 ['120', '2 min'],
                 ['180', '3 min'],
+              ]}
+            />
+
+            <div className="section-title">Finish</div>
+            <Segmented<Finish>
+              value={profile.finish ?? 'vivid'}
+              onChange={(finish) => reveal(() => setProfile({ finish }))}
+              options={[
+                ['vivid', 'Vivid'],
+                ['matte', 'Matte'],
               ]}
             />
           </>

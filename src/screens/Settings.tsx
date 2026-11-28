@@ -12,6 +12,7 @@ import {
   Moon,
   MoonStar,
   Palette,
+  Sparkle,
   PersonStanding,
   ShieldAlert,
   Timer,
@@ -24,8 +25,8 @@ import { NavHeader, Row, Segmented, Stepper, toast } from '../components/ui'
 import { Avatar } from './SetsTab'
 import { LogoMark } from '../components/Boot'
 import { exportDataset, exportSessionsCSV } from '../lib/exporters'
-import type { Theme } from '../types'
-import { TILE, changeTheme, resolveAccent } from '../theme'
+import type { Finish, Theme } from '../types'
+import { TILE, changeTheme, resolveAccent, reveal } from '../theme'
 import { HueSlider } from '../components/HueSlider'
 import { isIOS, promptInstall, useInstall } from '../lib/install'
 import { ask } from '../components/Confirm'
@@ -83,6 +84,18 @@ export function Settings() {
           <b style={{ flex: 1 }}>Accent</b>
         </div>
         <HueSlider value={resolveAccent(profile).hex} onChange={(hex) => setProfile({ accentHex: hex })} />
+        <div className="hstack" style={{ marginTop: 6 }}>
+          <Sparkle size={20} />
+          <b style={{ flex: 1 }}>Finish</b>
+        </div>
+        <Segmented<Finish>
+          value={profile.finish ?? 'vivid'}
+          onChange={(finish) => reveal(() => setProfile({ finish }))}
+          options={[
+            ['vivid', 'Vivid'],
+            ['matte', 'Matte'],
+          ]}
+        />
       </div>
 
       <div className="section-title">Training</div>

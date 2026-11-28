@@ -100,6 +100,8 @@ export interface Routine {
 export type Theme = 'dark' | 'light' | 'system'
 export type Accent = 'yellow' | 'red' | 'orange' | 'pink' | 'violet' | 'blue' | 'cyan'
 
+export type Finish = 'vivid' | 'matte'
+
 export interface Profile {
   name: string
   avatar?: string
@@ -107,6 +109,8 @@ export interface Profile {
   theme: Theme
   accent: Accent
   restSeconds: number
+  /** colour finish: vivid neon (default) or soft matte */
+  finish?: Finish
   /** workout standby after this many idle seconds; 0 = off (default 15) */
   idleSeconds?: number
   bodyModel: 'male' | 'female'
