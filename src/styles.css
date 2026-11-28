@@ -3608,3 +3608,103 @@ select:focus-visible {
     transform: translateX(5px);
   }
 }
+
+/* ---------- Workout standby (idle dim) ----------
+   Pure black so OLED pixels switch off; slow, soft fade in, quick fade out on tap. */
+.idle-dim {
+  position: absolute;
+  inset: 0;
+  z-index: 60;
+  background: #000;
+  display: grid;
+  place-items: center;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.35s var(--ios), visibility 0s linear 0.35s;
+}
+.idle-dim.on {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 1.6s cubic-bezier(0.4, 0, 0.2, 1), visibility 0s;
+}
+.idle-center {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  color: rgba(255, 255, 255, 0.86);
+  opacity: 0;
+  transform: scale(0.94);
+  filter: blur(8px);
+  transition: opacity 0.3s ease, transform 0.3s ease, filter 0.3s ease;
+}
+.idle-dim.on .idle-center {
+  opacity: 1;
+  transform: none;
+  filter: none;
+  transition: opacity 1.2s ease 0.7s, transform 1.6s var(--ios) 0.6s, filter 1.2s ease 0.6s;
+}
+.idle-center .tiny {
+  color: rgba(255, 255, 255, 0.45);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.idle-clock {
+  font-size: 76px;
+  font-weight: 300;
+  letter-spacing: -0.03em;
+  line-height: 1;
+}
+.idle-sub {
+  font-size: 15px;
+  color: rgba(255, 255, 255, 0.45);
+  text-align: center;
+  padding: 0 32px;
+}
+.idle-ring {
+  position: relative;
+  width: 240px;
+  height: 240px;
+  margin-bottom: 8px;
+}
+.idle-ring svg {
+  transform: rotate(-90deg);
+}
+.idle-ring circle {
+  fill: none;
+  stroke-width: 6;
+}
+.idle-ring .track {
+  stroke: rgba(255, 255, 255, 0.08);
+}
+.idle-ring .bar {
+  stroke: var(--accent);
+  stroke-linecap: round;
+  transition: stroke-dashoffset 1s linear;
+}
+.idle-ring-text {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 4px;
+}
+.idle-ring-text b {
+  font-size: 60px;
+  font-weight: 300;
+  letter-spacing: -0.03em;
+  line-height: 1;
+}
+.idle-hint {
+  position: absolute;
+  bottom: calc(var(--safe-bottom) + 28px);
+  color: rgba(255, 255, 255, 0.22);
+}
+@media (prefers-reduced-motion: reduce) {
+  .idle-dim.on,
+  .idle-dim.on .idle-center {
+    transition-duration: 0.01s;
+    transition-delay: 0s;
+  }
+}

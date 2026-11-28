@@ -12,6 +12,7 @@ import { haptic } from '../lib/haptics'
 import type { Session, SessionExercise, SetEntry } from '../types'
 import { ask } from '../components/Confirm'
 import { EffortBadge } from '../components/EffortDial'
+import { IdleDim } from '../components/IdleDim'
 import type { EffortLevel } from '../brain/effort'
 
 function useNow(ms = 1000): number {
@@ -78,8 +79,7 @@ export function WorkoutLogger() {
   const failureOf = (ex: SessionExercise) => !!exMap[ex.exerciseId]?.toFailure
   /** A set has its numbers in: reps typed (or carried from the plan), or an effort level on to-failure lifts. */
   const filled = (ex: SessionExercise, x: SetEntry) => (failureOf(ex) ? !!x.effort : x.reps > 0)
-  const setLabel = (ex: SessionExercise, j: number) =>
-    ex.sets[j].warmup ? 'the warm-up' : `set ${ex.sets.slice(0, j + 1).filter((x) => !x.warmup).length}`
+  const setLabel = (ex: SessionExercise, j: number) => (ex.sets[j].warmup ? 'the warm-up' : `set ${ex.sets.slice(0, j + 1).filter((x) => !x.warmup).length}`)
 
   /**
    * Sets lock in order. Ticking set N also locks any earlier unticked sets that already have their numbers;
@@ -121,7 +121,7 @@ export function WorkoutLogger() {
           const cur = useStore.getState().active?.exercises.find((e) => e.id === ex.id)
           if (!cur) return
           const j = blockedBy(cur, i)
-          if (j >= 0) return updateActive((s) => mapSet(s, ex.id, set.id, { effort: n })), pointAt(cur, j)
+          if (j >= 0) return (updateActive((s) => mapSet(s, ex.id, set.id, { effort: n })), pointAt(cur, j))
           completeThrough(cur, i, { effort: n, reps: 0 })
         },
       },
@@ -165,6 +165,14 @@ export function WorkoutLogger() {
       // offer the story sticker right away
       setTimeout(() => push({ kind: 'shareWorkout', id: saved.id }, 'sheet'), 650)
     })
+  }
+
+  const idleStatus = () => {
+    for (const ex of active.exercises) {
+      const i = ex.sets.findIndex((x) => !x.done)
+      if (i >= 0) return `${sum.sets} of ${totalSets} sets · Next: ${exMap[ex.exerciseId]?.name ?? 'Exercise'} set ${i + 1}`
+    }
+    return `${sum.sets} of ${totalSets} sets · all done`
   }
 
   return (
@@ -458,6 +466,7 @@ export function WorkoutLogger() {
         </div>
       </div>
 
+      <IdleDim now={now} startedAt={active.startedAt} restEnd={restEnd} restTotal={profile.restSeconds * 1000} status={idleStatus()} />
       {restEnd && (
         <div className="rest-pill glass">
           <div
