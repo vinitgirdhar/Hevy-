@@ -16,6 +16,7 @@ import { IdleDim } from '../components/IdleDim'
 import { plannedSets, suggestFor } from '../brain/progression'
 import type { EffortLevel } from '../brain/effort'
 import { fmtVolume, fromShown, toShown, weightUnit } from '../lib/units'
+import { GlassDiv } from '../components/GlassDiv'
 
 function useNow(ms = 1000): number {
   const [now, setNow] = useState(Date.now())
@@ -502,7 +503,7 @@ export function WorkoutLogger() {
         onChange={setStandby}
       />
       {restEnd && (
-        <div className="rest-pill glass">
+        <GlassDiv className="rest-pill glass">
           <div
             className="fill"
             style={{
@@ -520,7 +521,7 @@ export function WorkoutLogger() {
           <button className="gbtn accent" style={{ height: 44 }} onClick={() => setRestEnd(null)}>
             Skip
           </button>
-        </div>
+        </GlassDiv>
       )}
     </div>
   )

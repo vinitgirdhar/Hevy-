@@ -12,6 +12,7 @@ import { EQUIPMENT_LABEL } from '../data/exercises'
 import { ago, uid } from '../lib/format'
 import { haptic } from '../lib/haptics'
 import type { Equipment, Exercise, MuscleId } from '../types'
+import { GlassLabel } from '../components/GlassDiv'
 
 /** Exercises you've actually touched: logged, in a saved workout, made yourself, or set to failure mode. */
 function useMine(): Set<string> {
@@ -249,7 +250,7 @@ export function ExercisesScreen({ library = false }: { library?: boolean }) {
       )}
 
       <div className="dock search-dock" ref={dock}>
-        <label className="dock-search glass">
+        <GlassLabel className="dock-search glass">
           <Search size={18} />
           <input
             value={q}
@@ -258,7 +259,7 @@ export function ExercisesScreen({ library = false }: { library?: boolean }) {
             enterKeyHint="search"
             aria-label="Search or add an exercise"
           />
-        </label>
+        </GlassLabel>
       </div>
     </div>
   )

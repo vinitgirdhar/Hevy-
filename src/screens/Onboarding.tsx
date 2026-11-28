@@ -140,25 +140,11 @@ function InstallHint() {
 // the US, Liberia and Myanmar use feet and pounds day to day
 const IMPERIAL = /-(US|LR|MM)$/i.test(navigator.language)
 
-/** Small two-option pill sitting at the end of a row (cm | ft, kg | lb). */
+/** Small two-option glass switch at the end of a row (cm | ft, kg | lb). */
 function UnitToggle<T extends string>({ value, options, onChange }: { value: T; options: [T, T]; onChange: (v: T) => void }) {
   return (
-    <span className="unit-toggle" role="radiogroup">
-      {options.map((o) => (
-        <button
-          key={o}
-          type="button"
-          role="radio"
-          aria-checked={value === o}
-          className={value === o ? 'on' : ''}
-          onClick={(e) => {
-            e.preventDefault()
-            onChange(o)
-          }}
-        >
-          {o}
-        </button>
-      ))}
+    <span className="unit-toggle" onClick={(e) => e.preventDefault()}>
+      <Segmented<T> size="sm" value={value} onChange={onChange} options={options.map((o) => [o, o] as [T, string])} />
     </span>
   )
 }

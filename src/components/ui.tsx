@@ -1,8 +1,9 @@
-import { createContext, useContext, type ReactNode } from 'react'
+import { createContext, useContext, useRef, useState, type ReactNode } from 'react'
 import { create } from 'zustand'
 import { ChevronLeft, ChevronRight, Minus, Plus, X } from 'lucide-react'
 import { useNav, type Presentation } from '../nav'
 import { haptic } from '../lib/haptics'
+import { useLiquidGlass } from '../lib/liquidGlass'
 import type { RoutineColor } from '../types'
 
 export const ROUTINE_COLORS: Record<RoutineColor, string> = {
@@ -92,19 +93,84 @@ interface SegProps<T extends string> {
   value: T
   options: Array<[T, string]>
   onChange: (v: T) => void
+  /** compact pill for the end of a row (cm | ft, kg | lb) */
+  size?: 'md' | 'sm'
 }
 
-export function Segmented<T extends string>({ value, options, onChange }: SegProps<T>) {
+/**
+ * Segmented control with a liquid-glass thumb that slides to the choice. Tap a segment, or press and
+ * slide your finger along it: the thumb swells under your finger, follows it and settles on release.
+ */
+export function Segmented<T extends string>({ value, options, onChange, size = 'md' }: SegProps<T>) {
+  const n = options.length
+  const sel = Math.max(
+    0,
+    options.findIndex(([v]) => v === value),
+  )
+  const track = useRef<HTMLDivElement>(null)
+  const thumb = useRef<HTMLSpanElement>(null)
+  useLiquidGlass(thumb, { scale: -22, chroma: 0, border: 0.24, mapBlur: 4, blur: 0, saturate: 1.3, fallbackBlur: 0 })
+  // live finger position in segments (0 … n-1) while pressed
+  const [drag, setDrag] = useState<number | null>(null)
+  const down = useRef<{ x: number; moved: boolean } | null>(null)
+
+  const at = (clientX: number) => {
+    const r = track.current!.getBoundingClientRect()
+    const w = r.width / n
+    return Math.max(0, Math.min(n - 1, (clientX - r.left) / w - 0.5))
+  }
+  const pick = (i: number) => {
+    const v = options[i][0]
+    if (v !== value) {
+      haptic()
+      onChange(v)
+    }
+  }
+
   return (
-    <div className="seg">
-      {options.map(([v, label]) => (
+    <div
+      ref={track}
+      className={`seg seg-${size} ${drag !== null ? 'pressed' : ''}`}
+      role="radiogroup"
+      style={{ ['--n' as string]: n }}
+      onPointerDown={(e) => {
+        down.current = { x: e.clientX, moved: false }
+        e.currentTarget.setPointerCapture(e.pointerId)
+        setDrag(sel)
+      }}
+      onPointerMove={(e) => {
+        const d = down.current
+        if (!d) return
+        if (!d.moved && Math.abs(e.clientX - d.x) < 6) return
+        d.moved = true
+        setDrag(at(e.clientX))
+      }}
+      onPointerUp={(e) => {
+        const d = down.current
+        down.current = null
+        setDrag(null)
+        if (d) pick(Math.round(at(e.clientX)))
+      }}
+      onPointerCancel={() => {
+        down.current = null
+        setDrag(null)
+      }}
+    >
+      <span
+        ref={thumb}
+        className={`seg-thumb ${drag !== null && down.current?.moved ? 'dragging' : ''}`}
+        style={{ ['--pos' as string]: drag ?? sel }}
+        aria-hidden
+      />
+      {options.map(([v, label], i) => (
         <button
           key={v}
-          className={v === value ? 'on' : ''}
-          onClick={() => {
-            haptic()
-            onChange(v)
-          }}
+          type="button"
+          role="radio"
+          aria-checked={i === sel}
+          className={i === sel ? 'on' : ''}
+          // the track handles the pointer; keyboard users still get a working button
+          onClick={(e) => e.detail === 0 && pick(i)}
         >
           {label}
         </button>

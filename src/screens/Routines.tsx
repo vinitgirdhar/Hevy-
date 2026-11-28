@@ -14,7 +14,7 @@ import { SwipeRow } from '../components/SwipeRow'
 import { loggedSets } from '../brain/history'
 import { shareText } from '../lib/exporters'
 import { TILE } from '../theme'
-import { GlassDiv } from '../components/GlassDiv'
+import { GlassButton, GlassDiv } from '../components/GlassDiv'
 import type { MuscleId } from '../types'
 import { uid } from '../lib/format'
 import { haptic } from '../lib/haptics'
@@ -177,10 +177,10 @@ export function RoutineScreen({ id }: { id: string }) {
           <button className="gbtn icon glass" aria-label="Edit sets and reps" onClick={() => push({ kind: 'routineEdit', id }, 'sheet')}>
             <SquarePen size={21} />
           </button>
-          <button className="dock-search glass" onClick={addExercises}>
+          <GlassButton className="dock-search glass" onClick={addExercises}>
             <Search size={18} />
             <span className="ellipsis">Search or add exercises</span>
-          </button>
+          </GlassButton>
           <button className="gbtn icon glass" aria-label="Duplicate workout" onClick={duplicate}>
             <CopyPlus size={21} />
           </button>
