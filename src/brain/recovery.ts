@@ -1,5 +1,6 @@
 import type { Exercise, MuscleId, Routine, Session, SetEntry } from '../types'
 import { MUSCLES, MUSCLE_IDS, GROUP_LABEL, type MuscleGroup } from './muscles'
+import { EFFORT, hasWork } from './effort'
 
 export const HOUR = 36e5
 export const DAY = 24 * HOUR
@@ -68,7 +69,9 @@ export function bestE1RMs(sessions: Session[], before = Infinity): Map<string, n
  * Bodyweight sets: rep count proxy. Warm-ups don't count.
  */
 export function setEffort(set: SetEntry, bestE1RM: number): number {
-  if (set.warmup || set.reps <= 0) return 0
+  if (set.warmup || !hasWork(set)) return 0
+  // a logged closeness-to-failure beats any proxy
+  if (set.effort) return EFFORT[set.effort].factor
   if (set.weight > 0 && bestE1RM > 0) {
     return clamp(0.55 + 0.5 * (e1rm(set.weight, set.reps) / bestE1RM), 0.5, 1.1)
   }

@@ -11,6 +11,7 @@ export type Route =
   | { kind: 'exercise'; id: string }
   | { kind: 'editSet'; exerciseId: string; sessionId?: string; setId?: string }
   | { kind: 'record'; exerciseId: string }
+  | { kind: 'effort'; title: string; value?: 1 | 2 | 3 | 4 | 5; onPick: (n: 1 | 2 | 3 | 4 | 5) => void }
   | { kind: 'startSession' }
   | { kind: 'deleteAccount' }
   | { kind: 'exerciseNew' }

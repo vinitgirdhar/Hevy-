@@ -20,6 +20,7 @@ import { ExercisesScreen, ExerciseNew, ExercisePicker } from './screens/Exercise
 import { ExerciseDetail } from './screens/ExercisePage'
 import { EditSet } from './screens/EditSet'
 import { RecordSet } from './screens/RecordSet'
+import { EffortSheet } from './screens/EffortSheet'
 import { WorkoutLogger } from './screens/WorkoutLogger'
 import { Settings, Account, WidgetInfo, DeleteAccount } from './screens/Settings'
 import { StreakSheet } from './screens/StreakSheet'
@@ -46,6 +47,8 @@ function renderRoute(r: Route) {
       return <DeleteAccount />
     case 'startSession':
       return <StartSessionSheet />
+    case 'effort':
+      return <EffortSheet title={r.title} value={r.value} onPick={r.onPick} />
     case 'record':
       return <RecordSet exerciseId={r.exerciseId} />
     case 'exerciseNew':

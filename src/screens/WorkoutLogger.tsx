@@ -1,116 +1,209 @@
-import { useEffect, useMemo, useState } from 'react'
-import { Check, ChevronDown, Minus, Plus, Timer, Trash2 } from 'lucide-react'
-import { useExerciseMap, useStore } from '../store'
-import { useNav } from '../nav'
-import { toast } from '../components/ui'
-import { SwipeRow } from '../components/SwipeRow'
-import { TILE } from '../theme'
-import { previousSets, sessionPRs, summarize } from '../brain/stats'
-import { MUSCLES } from '../brain/muscles'
-import { fmtClock, fmtNum, uid } from '../lib/format'
-import { haptic } from '../lib/haptics'
-import type { Session, SessionExercise, SetEntry } from '../types'
-import { ask } from '../components/Confirm'
+import { useEffect, useMemo, useState } from "react";
+import {
+  Check,
+  ChevronDown,
+  Flame,
+  Hash,
+  Minus,
+  Plus,
+  Timer,
+  Trash2,
+} from "lucide-react";
+import { useExerciseMap, useStore } from "../store";
+import { useNav } from "../nav";
+import { toast } from "../components/ui";
+import { SwipeRow } from "../components/SwipeRow";
+import { TILE } from "../theme";
+import { previousSets, sessionPRs, summarize } from "../brain/stats";
+import { MUSCLES } from "../brain/muscles";
+import { fmtClock, fmtNum, uid } from "../lib/format";
+import { haptic } from "../lib/haptics";
+import type { Session, SessionExercise, SetEntry } from "../types";
+import { ask } from "../components/Confirm";
+import { EffortBadge } from "../components/EffortDial";
+import type { EffortLevel } from "../brain/effort";
 
 function useNow(ms = 1000): number {
-  const [now, setNow] = useState(Date.now())
+  const [now, setNow] = useState(Date.now());
   useEffect(() => {
-    const t = setInterval(() => setNow(Date.now()), ms)
-    return () => clearInterval(t)
-  }, [ms])
-  return now
+    const t = setInterval(() => setNow(Date.now()), ms);
+    return () => clearInterval(t);
+  }, [ms]);
+  return now;
 }
 
-const mapEx = (s: Session, exId: string, fn: (e: SessionExercise) => SessionExercise): Session => ({
+const mapEx = (
+  s: Session,
+  exId: string,
+  fn: (e: SessionExercise) => SessionExercise,
+): Session => ({
   ...s,
   exercises: s.exercises.map((e) => (e.id === exId ? fn(e) : e)),
-})
-const mapSet = (s: Session, exId: string, setId: string, patch: Partial<SetEntry>): Session =>
-  mapEx(s, exId, (e) => ({ ...e, sets: e.sets.map((x) => (x.id === setId ? { ...x, ...patch } : x)) }))
+});
+const mapSet = (
+  s: Session,
+  exId: string,
+  setId: string,
+  patch: Partial<SetEntry>,
+): Session =>
+  mapEx(s, exId, (e) => ({
+    ...e,
+    sets: e.sets.map((x) => (x.id === setId ? { ...x, ...patch } : x)),
+  }));
 
 function num(v: string): number {
-  const n = parseFloat(v.replace(',', '.'))
-  return Number.isFinite(n) && n >= 0 ? n : 0
+  const n = parseFloat(v.replace(",", "."));
+  return Number.isFinite(n) && n >= 0 ? n : 0;
 }
 
 export function WorkoutLogger() {
-  const active = useStore((s) => s.active)!
-  const { sessions, updateActive, finishWorkout, discardWorkout, profile } = useStore()
-  const exMap = useExerciseMap()
-  const { openWorkout, push } = useNav()
-  const now = useNow()
-  const [closing, setClosing] = useState(false)
+  const active = useStore((s) => s.active)!;
+  const { sessions, updateActive, finishWorkout, discardWorkout, profile } =
+    useStore();
+  const exMap = useExerciseMap();
+  const { openWorkout, push } = useNav();
+  const now = useNow();
+  const [closing, setClosing] = useState(false);
   // rest timer lives on the session itself, so it survives closing / reopening the app
-  const restEnd = active.restEnd ?? null
-  const setRestEnd = (t: number | null) => updateActive((s) => ({ ...s, restEnd: t ?? undefined }))
-  const restLeft = restEnd ? Math.max(0, restEnd - now) : 0
+  const restEnd = active.restEnd ?? null;
+  const setRestEnd = (t: number | null) =>
+    updateActive((s) => ({ ...s, restEnd: t ?? undefined }));
+  const restLeft = restEnd ? Math.max(0, restEnd - now) : 0;
 
   useEffect(() => {
     if (restEnd && now >= restEnd) {
-      haptic()
-      toast('Rest over — next set')
-      setRestEnd(null)
+      haptic();
+      toast("Rest over — next set");
+      setRestEnd(null);
     }
-  }, [now, restEnd])
+  }, [now, restEnd]);
 
   const prevByEx = useMemo(
-    () => Object.fromEntries(active.exercises.map((e) => [e.exerciseId, previousSets(sessions, e.exerciseId, active.startedAt)])),
+    () =>
+      Object.fromEntries(
+        active.exercises.map((e) => [
+          e.exerciseId,
+          previousSets(sessions, e.exerciseId, active.startedAt),
+        ]),
+      ),
     [sessions, active.exercises, active.startedAt],
-  )
-  const sum = summarize([{ ...active, endedAt: now }])
-  const totalSets = active.exercises.reduce((a, e) => a + e.sets.length, 0)
-  const progress = totalSets ? sum.sets / totalSets : 0
+  );
+  const sum = summarize([{ ...active, endedAt: now }]);
+  const totalSets = active.exercises.reduce((a, e) => a + e.sets.length, 0);
+  const progress = totalSets ? sum.sets / totalSets : 0;
 
   const close = (after?: () => void) => {
-    setClosing(true)
+    setClosing(true);
     setTimeout(() => {
-      openWorkout(false)
-      after?.()
-    }, 300)
-  }
+      openWorkout(false);
+      after?.();
+    }, 300);
+  };
 
-  const toggleDone = (ex: SessionExercise, set: SetEntry, i: number) => {
-    haptic()
-    if (set.done) return updateActive((s) => mapSet(s, ex.id, set.id, { done: false, completedAt: undefined }))
-    // empty cells take last time's numbers, else the set above (same as their placeholders)
-    const prev = prevByEx[ex.exerciseId]?.[i] ?? ex.sets[i - 1]
-    const reps = set.reps || prev?.reps || 0
-    if (!reps) return toast('Enter reps first')
+  const markDone = (
+    ex: SessionExercise,
+    set: SetEntry,
+    patch: Partial<SetEntry>,
+  ) => {
     updateActive((s) =>
       mapSet(s, ex.id, set.id, {
         done: true,
         completedAt: Date.now(),
-        weight: set.weight || prev?.weight || 0,
-        reps,
+        ...patch,
       }),
-    )
-    setRestEnd(Date.now() + profile.restSeconds * 1000)
-  }
+    );
+    setRestEnd(Date.now() + profile.restSeconds * 1000);
+  };
+  const pickEffort = (
+    ex: SessionExercise,
+    set: SetEntry,
+    i: number,
+    thenDone: boolean,
+  ) =>
+    push(
+      {
+        kind: "effort",
+        title: `${exMap[ex.exerciseId]?.name ?? "Set"} · set ${i + 1}`,
+        value: set.effort,
+        onPick: (n: EffortLevel) => {
+          const prev = prevByEx[ex.exerciseId]?.[i] ?? ex.sets[i - 1];
+          const weight = set.weight || prev?.weight || 0;
+          if (thenDone) markDone(ex, set, { effort: n, weight, reps: 0 });
+          else updateActive((s) => mapSet(s, ex.id, set.id, { effort: n }));
+        },
+      },
+      "half",
+    );
+
+  const toggleDone = (ex: SessionExercise, set: SetEntry, i: number) => {
+    haptic();
+    if (set.done)
+      return updateActive((s) =>
+        mapSet(s, ex.id, set.id, { done: false, completedAt: undefined }),
+      );
+    // to-failure exercises log an effort level instead of reps: ask for it first
+    if (exMap[ex.exerciseId]?.toFailure && !set.effort)
+      return pickEffort(ex, set, i, true);
+    // empty cells take last time's numbers, else the set above (same as their placeholders)
+    const prev = prevByEx[ex.exerciseId]?.[i] ?? ex.sets[i - 1];
+    const failure = exMap[ex.exerciseId]?.toFailure;
+    const reps = failure ? 0 : set.reps || prev?.reps || 0 // reps are hidden in failure mode;
+    if (!reps && !set.effort) return toast("Enter reps first");
+    markDone(ex, set, { weight: set.weight || prev?.weight || 0, reps });
+  };
 
   const finish = async () => {
     if (!sum.sets) {
-      if (await ask('No sets completed. Discard this workout?', { ok: 'Discard', destructive: true })) close(discardWorkout)
-      return
+      if (
+        await ask("No sets completed. Discard this workout?", {
+          ok: "Discard",
+          destructive: true,
+        })
+      )
+        close(discardWorkout);
+      return;
     }
-    const left = totalSets - sum.sets
-    if (!(await ask(left ? `Finish workout? ${left} unchecked set${left > 1 ? 's are' : ' is'} dropped.` : 'Finish workout?', { ok: 'Finish workout' }))) return
-    const saved = finishWorkout()
+    const left = totalSets - sum.sets;
+    if (
+      !(await ask(
+        left
+          ? `Finish workout? ${left} unchecked set${left > 1 ? "s are" : " is"} dropped.`
+          : "Finish workout?",
+        { ok: "Finish workout" },
+      ))
+    )
+      return;
+    const saved = finishWorkout();
     close(() => {
-      if (!saved) return
-      const prs = sessionPRs(saved, useStore.getState().sessions)
-      toast(prs.length ? `Workout saved · ${prs.length} new PR${prs.length > 1 ? 's' : ''} 🏆` : 'Workout saved 💪')
-      useNav.getState().setTab('sessions')
-      push({ kind: 'session', id: saved.id })
+      if (!saved) return;
+      const prs = sessionPRs(saved, useStore.getState().sessions);
+      toast(
+        prs.length
+          ? `Workout saved · ${prs.length} new PR${prs.length > 1 ? "s" : ""} 🏆`
+          : "Workout saved 💪",
+      );
+      useNav.getState().setTab("sessions");
+      push({ kind: "session", id: saved.id });
       // offer the story sticker right away
-      setTimeout(() => push({ kind: 'shareWorkout', id: saved.id }, 'sheet'), 650)
-    })
-  }
+      setTimeout(
+        () => push({ kind: "shareWorkout", id: saved.id }, "sheet"),
+        650,
+      );
+    });
+  };
 
   return (
-    <div className={`logger ${closing ? 'closing' : ''}`}>
-      <div className="scroll" style={{ paddingBottom: 'calc(var(--safe-bottom) + 120px)' }}>
+    <div className={`logger ${closing ? "closing" : ""}`}>
+      <div
+        className="scroll"
+        style={{ paddingBottom: "calc(var(--safe-bottom) + 120px)" }}
+      >
         <div className="topbar">
-          <button className="gbtn icon glass" aria-label="Minimize" onClick={() => close()}>
+          <button
+            className="gbtn icon glass"
+            aria-label="Minimize"
+            onClick={() => close()}
+          >
             <ChevronDown size={26} />
           </button>
           <h1 className="num">{fmtClock(now - active.startedAt)}</h1>
@@ -118,17 +211,28 @@ export function WorkoutLogger() {
             Finish
           </button>
         </div>
-        <div className="progress" aria-label={`${sum.sets} of ${totalSets} sets done`}>
+        <div
+          className="progress"
+          aria-label={`${sum.sets} of ${totalSets} sets done`}
+        >
           <i style={{ transform: `scaleX(${progress})` }} />
         </div>
         <input
           className="field"
-          style={{ fontSize: 26, fontWeight: 750, background: 'none', padding: '0 4px', height: 44 }}
+          style={{
+            fontSize: 26,
+            fontWeight: 750,
+            background: "none",
+            padding: "0 4px",
+            height: 44,
+          }}
           value={active.name}
-          onChange={(e) => updateActive((s) => ({ ...s, name: e.target.value }))}
+          onChange={(e) =>
+            updateActive((s) => ({ ...s, name: e.target.value }))
+          }
           aria-label="Workout name"
         />
-        <div className="hstack" style={{ gap: 22, margin: '6px 4px 18px' }}>
+        <div className="hstack" style={{ gap: 22, margin: "6px 4px 18px" }}>
           <div>
             <div className="tiny">Volume</div>
             <b className="num">{fmtNum(sum.volume)} kg</b>
@@ -145,112 +249,242 @@ export function WorkoutLogger() {
 
         <div className="stack">
           {active.exercises.map((ex) => {
-            const e = exMap[ex.exerciseId]
-            const prev = prevByEx[ex.exerciseId] ?? []
-            let working = 0
+            const e = exMap[ex.exerciseId];
+            const prev = prevByEx[ex.exerciseId] ?? [];
+            let working = 0;
             return (
-              <div key={ex.id} className="card" style={{ padding: '14px 12px' }}>
-                <div className="hstack" style={{ justifyContent: 'space-between', marginBottom: 8, padding: '0 4px' }}>
-                  <div style={{ minWidth: 0 }}>
-                    <b style={{ fontSize: 18, color: 'var(--accent-text)' }} className="ellipsis">
-                      {e?.name ?? 'Exercise'}
+              <div
+                key={ex.id}
+                className="card"
+                style={{ padding: "14px 12px" }}
+              >
+                <div
+                  className="hstack"
+                  style={{
+                    justifyContent: "space-between",
+                    marginBottom: 8,
+                    padding: "0 4px",
+                  }}
+                >
+                  <div style={{ minWidth: 0, flex: 1 }}>
+                    <b
+                      style={{
+                        fontSize: 18,
+                        color: "var(--accent-text)",
+                        display: "block",
+                      }}
+                      className="ellipsis"
+                    >
+                      {e?.name ?? "Exercise"}
                     </b>
-                    <div className="tiny">{e?.primary.map((m) => MUSCLES[m].name).join(', ')}</div>
+                    <div className="tiny">
+                      {e?.primary.map((m) => MUSCLES[m].name).join(", ")}
+                    </div>
                   </div>
                   <button
+                    className={`mode-chip ${e?.toFailure ? "on" : ""}`}
+                    aria-label={
+                      e?.toFailure
+                        ? "Logging to failure, switch to reps"
+                        : "Logging reps, switch to failure"
+                    }
+                    onClick={() => {
+                      if (!e) return;
+                      haptic();
+                      useStore
+                        .getState()
+                        .saveExercise({
+                          ...e,
+                          toFailure: !e.toFailure || undefined,
+                        });
+                      toast(
+                        e.toFailure
+                          ? `${e.name}: counting reps`
+                          : `${e.name}: logging how close to failure`,
+                      );
+                    }}
+                  >
+                    {e?.toFailure ? <Flame size={14} /> : <Hash size={14} />}
+                    {e?.toFailure ? "Failure" : "Reps"}
+                  </button>
+                  <button
                     aria-label="Remove exercise"
-                    onClick={async () => (await ask(`Remove ${e?.name ?? 'exercise'}?`, { ok: 'Remove', destructive: true })) && updateActive((s) => ({ ...s, exercises: s.exercises.filter((x) => x.id !== ex.id) }))}
+                    onClick={async () =>
+                      (await ask(`Remove ${e?.name ?? "exercise"}?`, {
+                        ok: "Remove",
+                        destructive: true,
+                      })) &&
+                      updateActive((s) => ({
+                        ...s,
+                        exercises: s.exercises.filter((x) => x.id !== ex.id),
+                      }))
+                    }
                   >
                     <Trash2 size={19} color="var(--text-2)" />
                   </button>
                 </div>
                 <div className="set-grid head">
-                  <span style={{ textAlign: 'center' }}>Set</span>
+                  <span style={{ textAlign: "center" }}>Set</span>
                   <span>Previous</span>
-                  <span style={{ textAlign: 'center' }}>kg</span>
-                  <span style={{ textAlign: 'center' }}>Reps</span>
+                  <span style={{ textAlign: "center" }}>kg</span>
+                  <span style={{ textAlign: "center" }}>
+                    {e?.toFailure ? "Effort" : "Reps"}
+                  </span>
                   <span />
                 </div>
                 {ex.sets.map((set, i) => {
-                  const p = prev[i]
-                  const hint = p ?? ex.sets[i - 1] // placeholder: last time, else the set above
-                  if (!set.warmup) working++
+                  const p = prev[i];
+                  const hint = p ?? ex.sets[i - 1]; // placeholder: last time, else the set above
+                  if (!set.warmup) working++;
                   return (
                     <SwipeRow
                       key={set.id}
                       className="swipe-set"
-                      start={{ label: set.done ? 'Undo' : 'Done', icon: <Check />, color: TILE.green, onTrigger: () => toggleDone(ex, set, i) }}
+                      start={{
+                        label: set.done ? "Undo" : "Done",
+                        icon: <Check />,
+                        color: TILE.green,
+                        onTrigger: () => toggleDone(ex, set, i),
+                      }}
                       end={{
-                        label: 'Delete',
+                        label: "Delete",
                         icon: <Trash2 />,
                         color: TILE.red,
                         destructive: true,
-                        onTrigger: () => updateActive((s) => mapEx(s, ex.id, (x) => ({ ...x, sets: x.sets.filter((y) => y.id !== set.id) }))),
+                        onTrigger: () =>
+                          updateActive((s) =>
+                            mapEx(s, ex.id, (x) => ({
+                              ...x,
+                              sets: x.sets.filter((y) => y.id !== set.id),
+                            })),
+                          ),
                       }}
                     >
-                    <div className={`set-grid set-row ${set.done ? 'done' : ''}`}>
-                      <button
-                        className={`set-num ${set.warmup ? 'w' : ''}`}
-                        aria-label="Toggle warm-up"
-                        onClick={() => updateActive((s) => mapSet(s, ex.id, set.id, { warmup: !set.warmup }))}
+                      <div
+                        className={`set-grid set-row ${set.done ? "done" : ""}`}
                       >
-                        {set.warmup ? 'W' : working}
-                      </button>
-                      <button
-                        className="prev num"
-                        style={{ textAlign: 'left' }}
-                        onClick={() => p && updateActive((s) => mapSet(s, ex.id, set.id, { weight: p.weight, reps: p.reps }))}
-                      >
-                        {p ? `${fmtNum(p.weight)} × ${p.reps}` : '—'}
-                      </button>
-                      <input
-                        className="cell"
-                        inputMode="decimal"
-                        placeholder={hint?.weight ? fmtNum(hint.weight) : '0'}
-                        value={set.weight || ''}
-                        onChange={(ev) => updateActive((s) => mapSet(s, ex.id, set.id, { weight: num(ev.target.value) }))}
-                        aria-label="Weight in kg"
-                      />
-                      <input
-                        className="cell"
-                        inputMode="numeric"
-                        placeholder={hint?.reps ? String(hint.reps) : '0'}
-                        value={set.reps || ''}
-                        onChange={(ev) => updateActive((s) => mapSet(s, ex.id, set.id, { reps: Math.round(num(ev.target.value)) }))}
-                        aria-label="Reps"
-                      />
-                      <button className={`check ${set.done ? 'on' : ''}`} aria-label="Complete set" onClick={() => toggleDone(ex, set, i)}>
-                        <Check size={22} strokeWidth={3} />
-                      </button>
-                    </div>
+                        <button
+                          className={`set-num ${set.warmup ? "w" : ""}`}
+                          aria-label="Toggle warm-up"
+                          onClick={() =>
+                            updateActive((s) =>
+                              mapSet(s, ex.id, set.id, { warmup: !set.warmup }),
+                            )
+                          }
+                        >
+                          {set.warmup ? "W" : working}
+                        </button>
+                        <button
+                          className="prev num"
+                          style={{ textAlign: "left" }}
+                          onClick={() =>
+                            p &&
+                            updateActive((s) =>
+                              mapSet(s, ex.id, set.id, {
+                                weight: p.weight,
+                                reps: p.reps,
+                              }),
+                            )
+                          }
+                        >
+                          {p
+                            ? p.reps
+                              ? `${fmtNum(p.weight)} × ${p.reps}`
+                              : `${fmtNum(p.weight)} · ${p.effort ?? "–"}/5`
+                            : "—"}
+                        </button>
+                        <input
+                          className="cell"
+                          inputMode="decimal"
+                          placeholder={hint?.weight ? fmtNum(hint.weight) : "0"}
+                          value={set.weight || ""}
+                          onChange={(ev) =>
+                            updateActive((s) =>
+                              mapSet(s, ex.id, set.id, {
+                                weight: num(ev.target.value),
+                              }),
+                            )
+                          }
+                          aria-label="Weight in kg"
+                        />
+                        {e?.toFailure ? (
+                          <button
+                            className="cell effort-cell"
+                            aria-label="How close to failure"
+                            onClick={() => pickEffort(ex, set, i, false)}
+                          >
+                            <EffortBadge value={set.effort} />
+                          </button>
+                        ) : (
+                          <input
+                            className="cell"
+                            inputMode="numeric"
+                            placeholder={hint?.reps ? String(hint.reps) : "0"}
+                            value={set.reps || ""}
+                            onChange={(ev) =>
+                              updateActive((s) =>
+                                mapSet(s, ex.id, set.id, {
+                                  reps: Math.round(num(ev.target.value)),
+                                }),
+                              )
+                            }
+                            aria-label="Reps"
+                          />
+                        )}
+                        <button
+                          className={`check ${set.done ? "on" : ""}`}
+                          aria-label="Complete set"
+                          onClick={() => toggleDone(ex, set, i)}
+                        >
+                          <Check size={22} strokeWidth={3} />
+                        </button>
+                      </div>
                     </SwipeRow>
-                  )
+                  );
                 })}
                 <div className="hstack" style={{ marginTop: 10 }}>
                   <button
                     className="btn secondary"
                     style={{ height: 40, fontSize: 15 }}
                     onClick={() => {
-                      const last = ex.sets[ex.sets.length - 1]
+                      const last = ex.sets[ex.sets.length - 1];
                       updateActive((s) =>
-                        mapEx(s, ex.id, (x) => ({ ...x, sets: [...x.sets, { id: uid(), weight: last?.weight ?? 0, reps: last?.reps ?? 10, done: false }] })),
-                      )
+                        mapEx(s, ex.id, (x) => ({
+                          ...x,
+                          sets: [
+                            ...x.sets,
+                            {
+                              id: uid(),
+                              weight: last?.weight ?? 0,
+                              reps: last?.reps ?? 10,
+                              done: false,
+                            },
+                          ],
+                        })),
+                      );
                     }}
                   >
                     <Plus size={18} /> Add Set
                   </button>
                   <button
                     className="btn secondary"
-                    style={{ height: 40, width: 64, flex: 'none' }}
+                    style={{ height: 40, width: 64, flex: "none" }}
                     aria-label="Remove last set"
                     disabled={!ex.sets.length}
-                    onClick={() => updateActive((s) => mapEx(s, ex.id, (x) => ({ ...x, sets: x.sets.slice(0, -1) })))}
+                    onClick={() =>
+                      updateActive((s) =>
+                        mapEx(s, ex.id, (x) => ({
+                          ...x,
+                          sets: x.sets.slice(0, -1),
+                        })),
+                      )
+                    }
                   >
                     <Minus size={18} />
                   </button>
                 </div>
               </div>
-            )
+            );
           })}
 
           <button
@@ -258,7 +492,7 @@ export function WorkoutLogger() {
             onClick={() =>
               push(
                 {
-                  kind: 'picker',
+                  kind: "picker",
                   onPick: (ids) =>
                     updateActive((s) => ({
                       ...s,
@@ -267,18 +501,31 @@ export function WorkoutLogger() {
                         ...ids.map((exerciseId) => ({
                           id: uid(),
                           exerciseId,
-                          sets: [0, 1, 2].map(() => ({ id: uid(), weight: 0, reps: 10, done: false })),
+                          sets: [0, 1, 2].map(() => ({
+                            id: uid(),
+                            weight: 0,
+                            reps: 10,
+                            done: false,
+                          })),
                         })),
                       ],
                     })),
                 },
-                'sheet',
+                "sheet",
               )
             }
           >
             <Plus size={20} /> Add Exercise
           </button>
-          <button className="btn danger" onClick={async () => (await ask('Discard this workout? Nothing will be saved.', { ok: 'Discard', destructive: true })) && close(discardWorkout)}>
+          <button
+            className="btn danger"
+            onClick={async () =>
+              (await ask("Discard this workout? Nothing will be saved.", {
+                ok: "Discard",
+                destructive: true,
+              })) && close(discardWorkout)
+            }
+          >
             Discard Workout
           </button>
         </div>
@@ -286,20 +533,37 @@ export function WorkoutLogger() {
 
       {restEnd && (
         <div className="rest-pill glass">
-          <div className="fill" style={{ transform: `scaleX(${restLeft / (profile.restSeconds * 1000)})` }} />
+          <div
+            className="fill"
+            style={{
+              transform: `scaleX(${restLeft / (profile.restSeconds * 1000)})`,
+            }}
+          />
           <Timer size={22} color="var(--accent-text)" />
           <b className="num">{fmtClock(restLeft)}</b>
-          <button className="gbtn glass" style={{ height: 44 }} onClick={() => setRestEnd(Math.max(Date.now(), restEnd - 15000))}>
+          <button
+            className="gbtn glass"
+            style={{ height: 44 }}
+            onClick={() => setRestEnd(Math.max(Date.now(), restEnd - 15000))}
+          >
             −15
           </button>
-          <button className="gbtn glass" style={{ height: 44 }} onClick={() => setRestEnd(restEnd + 15000)}>
+          <button
+            className="gbtn glass"
+            style={{ height: 44 }}
+            onClick={() => setRestEnd(restEnd + 15000)}
+          >
             +15
           </button>
-          <button className="gbtn accent" style={{ height: 44 }} onClick={() => setRestEnd(null)}>
+          <button
+            className="gbtn accent"
+            style={{ height: 44 }}
+            onClick={() => setRestEnd(null)}
+          >
             Skip
           </button>
         </div>
       )}
     </div>
-  )
+  );
 }

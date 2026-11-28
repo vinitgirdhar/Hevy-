@@ -916,9 +916,10 @@ textarea {
   padding: 4px 0;
 }
 .set-row {
-  padding: 5px 0;
-  border-radius: 12px;
-  transition: background 0.25s;
+  /* tiles sit 6px inside the highlight; radii are concentric (16 = 10 + 6) */
+  padding: 6px;
+  border-radius: 16px;
+  transition: background 0.3s var(--ios);
 }
 .set-row.done {
   background: var(--accent-soft);
@@ -950,7 +951,7 @@ textarea {
 .check {
   width: 40px;
   height: 40px;
-  border-radius: 12px;
+  border-radius: 10px;
   background: var(--surface-2);
   display: grid;
   place-items: center;
@@ -959,7 +960,12 @@ textarea {
 .check.on {
   background: var(--accent);
   color: var(--on-accent);
-  transform: scale(1.05);
+  animation: checkPop 0.4s var(--ios);
+}
+@keyframes checkPop {
+  50% {
+    transform: scale(0.88);
+  }
 }
 .prev {
   font-size: 14px;
@@ -1444,8 +1450,9 @@ button.stat:active {
   background: var(--accent-soft);
 }
 .swipe-set {
-  border-radius: 12px;
-  margin: 2px 0;
+  /* bleed into the card padding so the 6px inset doesn't shrink the columns */
+  border-radius: 16px;
+  margin: 2px -6px;
 }
 .group > .swipe .row.plain::before {
   left: 18px;
@@ -3453,4 +3460,101 @@ select:focus-visible {
 }
 .ex-page {
   padding-bottom: calc(var(--safe-bottom) + 130px) !important;
+}
+
+/* ---------- To-failure logging ---------- */
+.mode-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 30px;
+  padding: 0 11px;
+  margin: 0 12px 0 8px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 650;
+  color: var(--text-2);
+  background: var(--surface-2);
+  flex: none;
+  transition: background 0.3s var(--ios), color 0.3s var(--ios);
+}
+.mode-chip.on {
+  color: var(--accent-text);
+  background: var(--accent-soft);
+}
+.effort-cell {
+  display: grid;
+  place-items: center;
+  padding: 0;
+}
+.effort-badge {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+}
+.effort-badge svg {
+  position: absolute;
+  inset: 0;
+}
+.effort-badge .num {
+  font-size: 13px;
+  font-weight: 750;
+}
+.effort-seg {
+  stroke: color-mix(in srgb, var(--text) 14%, transparent);
+  transition: stroke 0.35s var(--ios), opacity 0.35s var(--ios);
+}
+.effort-seg.on {
+  stroke: var(--accent);
+}
+.effort-dial .effort-seg {
+  cursor: pointer;
+}
+.effort-sheet {
+  padding: 10px 20px calc(var(--safe-bottom) + 24px);
+}
+.effort-dial {
+  position: relative;
+  width: 236px;
+  margin: 8px auto 0;
+}
+.effort-dial svg {
+  display: block;
+}
+.effort-center {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  pointer-events: none;
+  text-align: center;
+}
+.effort-num {
+  font-size: 56px;
+  font-weight: 800;
+  line-height: 1;
+  animation: effortIn 0.35s var(--ios);
+}
+@keyframes effortIn {
+  from {
+    opacity: 0;
+    transform: scale(0.85);
+  }
+}
+.effort-ends {
+  display: flex;
+  justify-content: space-between;
+  padding: 0 34px;
+  margin-top: -26px;
+}
+.rec-dial {
+  height: 255px; /* same as the keypad, so switching fields doesn't resize the sheet */
+  display: grid;
+  place-items: center;
+  background: color-mix(in srgb, var(--bg) 55%, var(--surface));
 }

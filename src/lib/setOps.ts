@@ -1,7 +1,7 @@
 import type { Session, SessionExercise, SetEntry } from '../types'
 import { uid } from './format'
 
-export type SetPatch = Partial<Pick<SetEntry, 'weight' | 'reps' | 'note' | 'warmup' | 'tag' | 'completedAt'>>
+export type SetPatch = Partial<Pick<SetEntry, 'weight' | 'reps' | 'note' | 'warmup' | 'tag' | 'completedAt' | 'effort'>>
 
 /** Keep the session's time window covering its sets after an edit. */
 function refit(sess: Session, exercises: SessionExercise[]): Session {

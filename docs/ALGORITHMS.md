@@ -23,6 +23,24 @@ Effort is relative to **your own** best e1RM for that exercise (before that mome
 A set at your best ≈ 1.05 (a hard set); a light set at 50% ≈ 0.8. Bodyweight sets use reps:
 `clamp(0.4 + reps / 20, 0.4, 1)`. This is a stand-in for proximity to failure (RIR), which most people don't log.
 
+## To-failure sets (effort 1–5)
+
+Some exercises (lateral raises, abs) are taken to failure without counting reps. Switch an exercise to
+**Failure** in the workout and each set records how close to failure it went instead of reps, based on
+reps-in-reserve (RIR):
+
+| Level | Meaning | Effort used |
+|---|---|---|
+| 1 Easy | 4+ reps left | 0.6 |
+| 2 Moderate | 3 reps left | 0.8 |
+| 3 Hard | 2 reps left | 0.9 |
+| 4 Near failure | 1 rep left | 1.0 |
+| 5 Failure | nothing left | 1.1 |
+
+Sets 0–3 RIR from failure give similar growth (Refalo et al., 2023); going all the way adds fatigue more than
+stimulus, so level 5 only nudges above 1.0. A logged effort always replaces the e1RM-based estimate. These sets
+count as working sets for weekly volume and calibration, but not for kg volume or PRs (no reps to multiply).
+
 ## Fractional sets
 
 Primary movers get the full set, secondary movers half (0.5). This matches the "fractional set" counting used in

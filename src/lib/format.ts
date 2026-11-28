@@ -1,3 +1,4 @@
+import { EFFORT } from '../brain/effort'
 // crypto.randomUUID needs a secure context; LAN http testing on iPhone isn't one.
 export function uid(): string {
   return Math.random().toString(36).slice(2, 10) + Date.now().toString(36)
@@ -46,4 +47,11 @@ export function ago(t: number, now = Date.now()): string {
 /** "1 session" / "3 sessions" */
 export function plural(n: number, word: string): string {
   return `${n} ${word}${n === 1 ? '' : 's'}`
+}
+
+/** "40 kg × 10", "40 kg · Failure", "BW × 12" */
+export function fmtSet(set: { weight: number; reps: number; effort?: 1 | 2 | 3 | 4 | 5 }): string {
+  const w = set.weight > 0 ? `${fmtNum(set.weight)} kg` : 'BW'
+  if (set.reps > 0) return `${w} × ${set.reps}${set.effort ? ` · ${EFFORT[set.effort].label}` : ''}`
+  return set.effort ? `${w} · ${EFFORT[set.effort].label}` : w
 }

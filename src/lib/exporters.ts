@@ -51,7 +51,7 @@ const csvCell = (v: string | number) => {
 }
 
 export function sessionsCSV(sessions: Session[], exercises: Record<string, Exercise>): string {
-  const rows: Array<Array<string | number>> = [['date', 'session', 'exercise', 'set', 'warmup', 'weight_kg', 'reps', 'completed_at', 'duration_min']]
+  const rows: Array<Array<string | number>> = [['date', 'session', 'exercise', 'set', 'warmup', 'weight_kg', 'reps', 'effort_1to5', 'completed_at', 'duration_min']]
   for (const s of [...sessions].sort((a, b) => a.startedAt - b.startedAt)) {
     const dur = s.endedAt ? Math.round((s.endedAt - s.startedAt) / 60000) : ''
     for (const e of s.exercises) {
@@ -64,6 +64,7 @@ export function sessionsCSV(sessions: Session[], exercises: Record<string, Exerc
           set.warmup ? 'yes' : 'no',
           set.weight,
           set.reps,
+          set.effort ?? '',
           set.completedAt ? new Date(set.completedAt).toISOString() : '',
           dur,
         ]),
@@ -99,12 +100,12 @@ export function buildAIPrompt(d: AppData, days: number, ask: string = DEFAULT_AS
     'MUSCLE RECOVERY NOW (freshness %, effective sets last 7d):',
     muscles.map((m) => `${m.name} ${m.pct}% (${m.weeklySets} sets)`).join('; '),
     '',
-    'SESSIONS (exercise: weight×reps, ...):',
+    'SESSIONS (exercise: weight×reps, or weight@effort where effort is 1-5 closeness to failure, 5 = failure):',
   ]
   for (const s of recent) {
     lines.push(`## ${fmtDate(s.startedAt)} — ${s.name}${s.endedAt ? ` (${Math.round((s.endedAt - s.startedAt) / 60000)} min)` : ''}`)
     for (const e of s.exercises) {
-      const sets = e.sets.filter((x) => !x.warmup).map((x) => `${x.weight}×${x.reps}`)
+      const sets = e.sets.filter((x) => !x.warmup).map((x) => (x.reps ? `${x.weight}×${x.reps}` : `${x.weight}@${x.effort ?? '?'}`))
       lines.push(`- ${ex[e.exerciseId]?.name ?? e.exerciseId}: ${sets.join(', ')}`)
     }
   }

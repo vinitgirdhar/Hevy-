@@ -25,7 +25,7 @@ interface Store extends AppData {
   deleteSession: (id: string) => void
   restoreSession: (s: Session) => void
   /** Log one completed set right now (into the running workout, or today's Quick Log). Returns where it landed. */
-  logSet: (exerciseId: string, weight: number, reps: number) => { sessionId: string; setId: string }
+  logSet: (exerciseId: string, weight: number, reps: number, effort?: SetEntry['effort']) => { sessionId: string; setId: string }
   updateSet: (sessionId: string, setId: string, patch: SetPatch, exerciseId?: string) => void
   deleteSet: (sessionId: string, setId: string) => void
   importData: (d: AppData) => void
@@ -113,9 +113,9 @@ export const useStore = create<Store>()(
       deleteSession: (id) => set((s) => ({ sessions: s.sessions.filter((x) => x.id !== id) })),
       restoreSession: (x) => set((s) => (s.sessions.some((y) => y.id === x.id) ? s : { sessions: [...s.sessions, x] })),
 
-      logSet: (exerciseId, weight, reps) => {
+      logSet: (exerciseId, weight, reps, effort) => {
         const now = Date.now()
-        const entry: SetEntry = { id: uid(), weight, reps, done: true, completedAt: now }
+        const entry: SetEntry = { id: uid(), weight, reps, done: true, completedAt: now, ...(effort ? { effort } : {}) }
         const add = (sess: Session): Session => {
           const has = sess.exercises.some((e) => e.exerciseId === exerciseId)
           return {

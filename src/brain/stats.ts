@@ -1,4 +1,4 @@
-import type { Session } from '../types'
+import type { Session, SetEntry } from '../types'
 import { DAY, completedSets, e1rm } from './recovery'
 
 export function startOfDay(t: number): number {
@@ -196,7 +196,7 @@ export function sessionPRs(session: Session, all: Session[]): string[] {
 }
 
 /** Last completed working sets for an exercise, used as "previous" hints in the logger. */
-export function previousSets(sessions: Session[], exerciseId: string, before: number): Array<{ weight: number; reps: number }> {
+export function previousSets(sessions: Session[], exerciseId: string, before: number): Array<{ weight: number; reps: number; effort?: SetEntry['effort'] }> {
   const s = [...sessions]
     .filter((x) => x.startedAt < before)
     .sort((a, b) => b.startedAt - a.startedAt)
@@ -204,7 +204,7 @@ export function previousSets(sessions: Session[], exerciseId: string, before: nu
   if (!s) return []
   return s.exercises
     .filter((e) => e.exerciseId === exerciseId)
-    .flatMap((e) => e.sets.filter((st) => st.done && !st.warmup).map((st) => ({ weight: st.weight, reps: st.reps })))
+    .flatMap((e) => e.sets.filter((st) => st.done && !st.warmup).map((st) => ({ weight: st.weight, reps: st.reps, effort: st.effort })))
 }
 
 export { DAY }

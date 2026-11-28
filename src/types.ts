@@ -24,6 +24,8 @@ export interface Exercise {
   secondary: MuscleId[]
   equipment: Equipment
   custom?: boolean
+  /** Logged as "to failure": sets record a 1–5 effort level instead of counted reps */
+  toFailure?: boolean
 }
 
 export interface SetEntry {
@@ -36,6 +38,8 @@ export interface SetEntry {
   /** Set label beyond warm-up */
   tag?: 'drop' | 'failure'
   note?: string
+  /** 1–5 closeness to failure (5 = failure), used when reps aren't counted */
+  effort?: 1 | 2 | 3 | 4 | 5
 }
 
 export interface SessionExercise {

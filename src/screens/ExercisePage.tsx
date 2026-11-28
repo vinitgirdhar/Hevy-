@@ -11,7 +11,7 @@ import { useMuscles } from './BodyTab'
 import { MUSCLES } from '../brain/muscles'
 import { e1rm } from '../brain/recovery'
 import { EQUIPMENT_LABEL } from '../data/exercises'
-import { fmtDate, fmtNum, fmtTime } from '../lib/format'
+import { fmtDate, fmtNum, fmtTime, fmtSet } from '../lib/format'
 import { haptic } from '../lib/haptics'
 import { TILE } from '../theme'
 import type { Session, SetEntry } from '../types'
@@ -55,8 +55,8 @@ export function ExerciseDetail({ id }: { id: string }) {
   const repeat = (s?: SetEntry) => {
     if (!s) return toast('Log a set first')
     haptic()
-    useStore.getState().logSet(id, s.weight, s.reps)
-    toast(`Logged ${fmtNum(s.weight)} kg × ${s.reps}`)
+    useStore.getState().logSet(id, s.weight, s.reps, s.effort)
+    toast(`Logged ${fmtSet(s)}`)
   }
   const remove = (l: LoggedSet) => {
     const before = useStore.getState().sessions.find((x) => x.id === l.sessionId)
@@ -184,8 +184,8 @@ export function ExerciseDetail({ id }: { id: string }) {
                       {l.set.tag && <span className="tag">{l.set.tag === 'drop' ? 'Drop' : 'Fail'}</span>}
                       <span style={{ flex: 1 }} />
                       <span className="val num">
-                        {l.set.reps}
-                        <small> rep</small>
+                        {l.set.reps || !l.set.effort ? l.set.reps : `${l.set.effort}/5`}
+                        <small>{l.set.reps || !l.set.effort ? ' rep' : ' effort'}</small>
                       </span>
                       <span className="val num" style={{ minWidth: 86 }}>
                         {fmtNum(l.set.weight)}
@@ -286,7 +286,7 @@ function RecordsPane({ logged, days }: { logged: LoggedSet[]; days: DayGroup[] }
   const bestDay = days.reduce((b, d) => (d.volume > b.volume ? d : b))
   const rows: Array<[string, string, number, string]> = [
     ['Estimated 1RM', `${fmtNum(Math.round(e1rm(est.set.weight, est.set.reps)))} kg`, est.t, TILE.yellow],
-    ['Heaviest weight', `${fmtNum(heavy.set.weight)} kg × ${heavy.set.reps}`, heavy.t, TILE.orange],
+    ['Heaviest weight', fmtSet(heavy.set), heavy.t, TILE.orange],
     ['Most reps', `${reps.set.reps} reps @ ${fmtNum(reps.set.weight)} kg`, reps.t, TILE.red],
     ['Best set volume', `${fmtNum(vol.set.weight * vol.set.reps)} kg`, vol.t, TILE.blue],
     ['Best day volume', `${fmtNum(bestDay.volume)} kg`, bestDay.day, TILE.green],

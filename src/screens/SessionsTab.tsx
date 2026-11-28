@@ -8,7 +8,7 @@ import { useNav } from '../nav'
 import { NavHeader, ROUTINE_COLORS, Row } from '../components/ui'
 import { sessionPRs, startOfWeek, summarize } from '../brain/stats'
 import { e1rm } from '../brain/recovery'
-import { fmtDate, fmtDuration, fmtNum, fmtRest, fmtTime } from '../lib/format'
+import { fmtDate, fmtDuration, fmtNum, fmtRest, fmtTime, fmtSet } from '../lib/format'
 import type { Session } from '../types'
 import { TILE } from '../theme'
 import { SwipeRow } from '../components/SwipeRow'
@@ -301,10 +301,10 @@ export function SessionDetail({ id }: { id: string }) {
                     {set.warmup ? 'W' : i + 1}
                   </span>
                   <span className="label">
-                    {fmtNum(set.weight)} kg × {set.reps}
+                    {fmtSet(set)}
                   </span>
                   <span className="value tiny" style={e1rm(set.weight, set.reps) === top && top > 0 ? { color: 'var(--accent-text)' } : undefined}>
-                    e1RM {fmtNum(Math.round(e1rm(set.weight, set.reps)))}
+                    {set.reps ? `e1RM ${fmtNum(Math.round(e1rm(set.weight, set.reps)))}` : set.effort ? `${set.effort}/5` : ''}
                   </span>
                 </div>
               ))}
