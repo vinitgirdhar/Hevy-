@@ -1,5 +1,5 @@
-// Offline cache: network-first for pages, cache-first for hashed assets.
-const CACHE = 'hevy-v61'
+// Offline cache: cached app shell first (refreshed in the background), cache-first for hashed assets.
+const CACHE = 'hevy-v62'
 
 self.addEventListener('install', (e) => {
   self.skipWaiting()
@@ -18,18 +18,34 @@ self.addEventListener('fetch', (e) => {
   const req = e.request
   const url = new URL(req.url)
   if (req.method !== 'GET' || url.origin !== location.origin) return
-  if (url.searchParams.has('update-check')) return // version probe must hit the network
+  // version probe: always the network, and it refreshes the saved shell so the reload that follows gets the new build
+  if (url.searchParams.has('update-check')) {
+    e.respondWith(
+      fetch(req).then((res) =>
+        res.ok
+          ? caches
+              .open(CACHE)
+              .then((c) => c.put('/index.html', res.clone()))
+              .then(() => res)
+          : res,
+      ),
+    )
+    return
+  }
 
   if (req.mode === 'navigate') {
-    e.respondWith(
-      fetch(req)
-        .then((res) => {
-          const copy = res.clone()
-          caches.open(CACHE).then((c) => c.put('/index.html', copy))
-          return res
-        })
-        .catch(() => caches.match('/index.html')),
-    )
+    // Instant launch: serve the saved app shell right away and refresh it in the background
+    // (network-first made every Home Screen launch wait on the gym's Wi-Fi). New versions arrive
+    // through the in-app update check.
+    const fresh = fetch(req).then((res) => {
+      if (res.ok) {
+        const copy = res.clone()
+        caches.open(CACHE).then((c) => c.put('/index.html', copy))
+      }
+      return res
+    })
+    e.waitUntil(fresh.catch(() => undefined))
+    e.respondWith(caches.match('/index.html').then((hit) => hit || fresh))
     return
   }
 

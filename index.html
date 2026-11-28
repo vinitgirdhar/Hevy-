@@ -24,6 +24,13 @@
         window.addEventListener('orientationchange', fit)
       })()
     </script>
+    <!-- painted before any JS: no white flash on launch -->
+    <style>
+      html,
+      body {
+        background: #000;
+      }
+    </style>
     <meta name="theme-color" content="#000000" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="mobile-web-app-capable" content="yes" />

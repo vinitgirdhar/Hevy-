@@ -4,6 +4,7 @@ import { useNav, type Presentation, type Route, type Screen } from './nav'
 import { useStore } from './store'
 import { TabBar } from './components/TabBar'
 import { Boot } from './components/Boot'
+import { useInstall } from './lib/install'
 import { ModeCtx, Toast } from './components/ui'
 import { fmtClock } from './lib/format'
 import { haptic } from './lib/haptics'
@@ -143,7 +144,9 @@ function ScreenLayer({ screen, z, behind }: { screen: Screen; z: number; behind:
   const dragStyle = offset ? { transform: screen.mode === 'push' ? `translateX(${offset}px)` : `translateY(${offset}px)` } : undefined
   return (
     <ModeCtx.Provider value={screen.mode}>
-      {screen.mode !== 'push' && <div className={`sheet-backdrop ${closing}`} style={{ zIndex: z - 1, opacity: offset ? Math.max(0.2, 1 - offset / 400) : undefined }} onClick={pop} />}
+      {screen.mode !== 'push' && (
+        <div className={`sheet-backdrop ${closing}`} style={{ zIndex: z - 1, opacity: offset ? Math.max(0.2, 1 - offset / 400) : undefined }} onClick={pop} />
+      )}
       <div
         className={`${screen.mode === 'push' ? 'page' : screen.mode === 'half' ? 'sheet half' : 'sheet'} ${closing} ${offset ? 'dragging-layer' : ''} ${behind}`}
         style={{ zIndex: z, ...dragStyle }}
@@ -185,7 +188,8 @@ function MiniBar() {
 let launchHandled = false
 
 export function App() {
-  const [booting, setBooting] = useState(true)
+  // the Home Screen app opens straight in (the OS already showed the icon); the browser keeps the boot animation
+  const [booting, setBooting] = useState(() => !useInstall.getState().installed)
   const { tab, setTab, stack, workoutOpen } = useNav()
   const active = useStore((s) => s.active)
   const onboarded = useStore((s) => !!s.profile.onboarded)
