@@ -14,23 +14,30 @@ export function LogoMark({ size = 96, animate = false }: { size?: number; animat
 const HOLD_MS = 1500
 const EXIT_MS = 500
 
-/** Minimal launch: a single line draws itself into the mark, holds, then dissolves. Tap to skip. */
-export function Boot({ onDone }: { onDone: () => void }) {
+// Home Screen app: the mark just flashes, then the app is there
+const QUICK_HOLD_MS = 200
+const QUICK_EXIT_MS = 220
+
+/**
+ * Minimal launch: a single line draws itself into the mark, holds, then dissolves. Tap to skip.
+ * `quick` (installed app): the finished mark shows for a blink and fades straight into the app.
+ */
+export function Boot({ onDone, quick = false }: { onDone: () => void; quick?: boolean }) {
   const [out, setOut] = useState(false)
   useEffect(() => {
-    const a = setTimeout(() => setOut(true), HOLD_MS)
+    const a = setTimeout(() => setOut(true), quick ? QUICK_HOLD_MS : HOLD_MS)
     return () => clearTimeout(a)
-  }, [])
+  }, [quick])
   useEffect(() => {
     if (!out) return
-    const b = setTimeout(onDone, EXIT_MS)
+    const b = setTimeout(onDone, quick ? QUICK_EXIT_MS : EXIT_MS)
     return () => clearTimeout(b)
   }, [out, onDone])
 
   return (
-    <div className={`boot ${out ? 'out' : ''}`} onClick={() => setOut(true)}>
+    <div className={`boot ${quick ? 'quick' : ''} ${out ? 'out' : ''}`} onClick={() => setOut(true)}>
       <div className="boot-inner">
-        <LogoMark size={128} animate />
+        <LogoMark size={128} animate={!quick} />
       </div>
     </div>
   )

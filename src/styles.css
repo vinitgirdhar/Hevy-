@@ -759,6 +759,12 @@ textarea {
 .boot.out .boot-inner {
   transform: scale(1.08);
 }
+.boot.quick {
+  transition-duration: 0.22s;
+}
+.boot.quick .boot-inner {
+  transition-duration: 0.22s;
+}
 .mark path {
   fill: none;
   stroke: var(--accent);

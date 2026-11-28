@@ -188,8 +188,9 @@ function MiniBar() {
 let launchHandled = false
 
 export function App() {
-  // the Home Screen app opens straight in (the OS already showed the icon); the browser keeps the boot animation
-  const [booting, setBooting] = useState(() => !useInstall.getState().installed)
+  // the Home Screen app just flashes the logo (the OS already showed the icon); the browser keeps the full animation
+  const [booting, setBooting] = useState(true)
+  const quickBoot = useInstall.getState().installed
   const { tab, setTab, stack, workoutOpen } = useNav()
   const active = useStore((s) => s.active)
   const onboarded = useStore((s) => !!s.profile.onboarded)
@@ -228,7 +229,7 @@ export function App() {
       <Toast />
       <ConfirmHost />
       {!onboarded && <Onboarding />}
-      {booting && <Boot onDone={done} />}
+      {booting && <Boot onDone={done} quick={quickBoot} />}
     </div>
   )
 }
