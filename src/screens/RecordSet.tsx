@@ -131,15 +131,10 @@ export function RecordSet({ exerciseId }: { exerciseId: string }) {
         {failure ? (
           <div className={`rec-field ${field === 'effort' ? 'on' : ''}`} onClick={() => focus('effort')}>
             <span className="rec-num num">{pad.effort ?? '–'}</span>
-            <span className="rec-unit">{pad.effort ? EFFORT[pad.effort].label.toLowerCase() : 'effort'}</span>
-            <div className="rec-steps">
-              <button aria-label="Less effort" onClick={(e) => (e.stopPropagation(), bump('effort', -1))}>
-                <Minus size={20} />
-              </button>
-              <button aria-label="More effort" onClick={(e) => (e.stopPropagation(), bump('effort', 1))}>
-                <Plus size={20} />
-              </button>
-            </div>
+            <span className="rec-effort">
+              <b>{pad.effort ? EFFORT[pad.effort].label : 'Effort'}</b>
+              <span>{pad.effort ? EFFORT[pad.effort].sub : 'Tap the ring'}</span>
+            </span>
           </div>
         ) : (
           <div className={`rec-field ${field === 'reps' ? 'on' : ''}`} onClick={() => focus('reps')}>
@@ -200,11 +195,11 @@ export function RecordSet({ exerciseId }: { exerciseId: string }) {
               }))
             }}
           >
-            <History size={16} /> Last {fmtSet(prev)}
+            <History size={16} /> {fmtSet(prev)}
           </button>
         )}
         <span className="chip outline">
-          <Clock size={16} /> Now · {fmtTime(Date.now())}
+          <Clock size={16} /> {fmtTime(Date.now())}
         </span>
       </div>
 
