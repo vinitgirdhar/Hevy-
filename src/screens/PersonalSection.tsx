@@ -119,9 +119,9 @@ export function PersonalSection() {
               field(cm, setCm, saveHeight, 'Height in centimetres', 50)
             ) : (
               <>
-                {field(ft, setFt, saveHeight, 'Feet', 22, true)}
+                {field(ft, setFt, saveHeight, 'Feet', 34, true)}
                 <i>′</i>
-                {field(inch, setInch, saveHeight, 'Inches', 30, true)}
+                {field(inch, setInch, saveHeight, 'Inches', 40, true)}
                 <i>″</i>
               </>
             )}

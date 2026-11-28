@@ -4140,7 +4140,9 @@ select:focus-visible {
   gap: 4px;
 }
 .ob-row .ob-ftin input {
-  width: 30px;
+  width: 34px;
+  padding: 0;
+  box-sizing: border-box;
 }
 .ob-ftin i {
   font-style: normal;
@@ -4265,6 +4267,12 @@ select:focus-visible {
   margin-right: 4px;
 }
 .pers-input {
+  /* iOS pads inputs on its own; with that padding a 1–2 digit box clipped its digit */
+  padding: 0;
+  min-width: 0;
+  box-sizing: border-box;
+  -webkit-appearance: none;
+  appearance: none;
   height: 34px;
   border: 0;
   outline: 0;
