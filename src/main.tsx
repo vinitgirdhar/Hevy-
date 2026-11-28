@@ -39,6 +39,19 @@ document.addEventListener(
   { capture: true, passive: true },
 )
 
+// Number fields select their contents on focus, so typing replaces a prefilled value (a routine's
+// default 10 reps) instead of appending to it (8 typed into "10" became 108 / 810).
+document.addEventListener('focusin', (e) => {
+  const el = e.target
+  if (!(el instanceof HTMLInputElement) || (el.inputMode !== 'numeric' && el.inputMode !== 'decimal') || !el.value) return
+  const selectAll = () => document.activeElement === el && el.setSelectionRange(0, el.value.length)
+  selectAll()
+  // iOS places the caret after focus (on the tap's mouseup / click), which would undo the selection
+  setTimeout(selectAll, 0)
+  el.addEventListener('click', selectAll, { once: true })
+  el.addEventListener('blur', () => el.removeEventListener('click', selectAll), { once: true })
+})
+
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <App />
