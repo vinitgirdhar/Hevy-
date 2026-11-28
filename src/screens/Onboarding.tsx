@@ -114,7 +114,7 @@ function InstallHint() {
         <img src="/icons/icon-192.png" alt="" className="ic-icon" />
         <div className="ic-text">
           <b>Get the HEVY app</b>
-          <span>Full screen · on your Home Screen · free</span>
+          <span>Full screen, free</span>
         </div>
         {deferred && (
           <button className="ic-btn" onClick={() => promptInstall()}>
