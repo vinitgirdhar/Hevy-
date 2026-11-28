@@ -3972,3 +3972,22 @@ select:focus-visible {
   padding: 8px 12px;
   color: var(--accent-text);
 }
+
+/* ---------- My Exercises: floating search-or-add bar ---------- */
+.dock-search input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  border: 0;
+  outline: 0;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  font-size: 17px;
+}
+.dock-search input::placeholder {
+  color: var(--text-2);
+}
+.thumb-empty {
+  background: var(--surface-2);
+}

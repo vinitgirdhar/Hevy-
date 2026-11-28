@@ -179,3 +179,30 @@ export function MusclePickerMap({ picked, helpers, onToggle }: { picked: MuscleI
     </div>
   )
 }
+
+/** List thumbnail for an exercise: the figure zoomed onto its main muscle, prime movers lit, helpers faint. */
+export function ExerciseThumb({ exercise }: { exercise?: { primary: MuscleId[]; secondary: MuscleId[] } }) {
+  const { bodyModel } = useStore((s) => s.profile)
+  useStore((s) => s.profile.accentHex ?? s.profile.accent)
+  const main = exercise?.primary[0]
+  if (!exercise || !main) return <span className="mini-body thumb-empty" />
+  const accent = hexRgb(cssVar('--accent'))
+  const base = cssVar('--surface-3')
+  const colour = (slug: Slug) =>
+    exercise.primary.includes(slug as MuscleId) ? `rgb(${accent})` : exercise.secondary.includes(slug as MuscleId) ? `rgba(${accent},0.35)` : base
+  const [fx, fy] = FOCUS[main]
+  return (
+    <div className="mini-body">
+      <div style={{ transform: `translate(${22 - fx * MINI_W}px, ${26 - fy * MINI_W * 2}px)`, width: MINI_W }}>
+        <Body
+          data={ALL_SLUGS.map((slug) => ({ slug, color: colour(slug) }))}
+          gender={bodyModel}
+          side={MUSCLES[main].side}
+          border="none"
+          defaultStroke={cssVar('--surface')}
+          defaultStrokeWidth={6}
+        />
+      </div>
+    </div>
+  )
+}

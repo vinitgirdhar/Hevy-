@@ -41,7 +41,9 @@ export function ago(t: number, now = Date.now()): string {
   if (h < 1) return 'just now'
   if (h < 24) return `${Math.floor(h)}h ago`
   const d = Math.floor(h / 24)
-  return d === 1 ? 'yesterday' : `${d}d ago`
+  if (d < 30) return d === 1 ? 'yesterday' : `${d}d ago`
+  if (d < 365) return `${Math.floor(d / 30)}mo ago`
+  return `${Math.floor(d / 365)}y ago`
 }
 
 /** "1 session" / "3 sessions" */

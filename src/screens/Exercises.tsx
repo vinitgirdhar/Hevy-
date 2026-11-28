@@ -6,10 +6,10 @@ import { NavHeader, Row, toast } from '../components/ui'
 import { SwipeRow } from '../components/SwipeRow'
 import { TILE } from '../theme'
 import { MUSCLES, MUSCLE_IDS, inferSecondary } from '../brain/muscles'
-import { MusclePickerMap } from '../components/BodyMap'
+import { ExerciseThumb, MusclePickerMap } from '../components/BodyMap'
 import { guessExercise } from '../brain/guessExercise'
 import { EQUIPMENT_LABEL } from '../data/exercises'
-import { uid } from '../lib/format'
+import { ago, uid } from '../lib/format'
 import { haptic } from '../lib/haptics'
 import type { Equipment, Exercise, MuscleId } from '../types'
 
@@ -81,13 +81,104 @@ function useFiltered(only?: Set<string>): Filtered {
 
 const sub = (e: Exercise) => `${e.primary.map((m) => MUSCLES[m].name).join(', ')} · ${EQUIPMENT_LABEL[e.equipment]}`
 
+/** When each exercise was last logged (latest finished set, else the session start). */
+function useLastDone(): Record<string, number> {
+  const sessions = useStore((s) => s.sessions)
+  return useMemo(() => {
+    const last: Record<string, number> = {}
+    for (const s of sessions)
+      for (const e of s.exercises) for (const x of e.sets) if (x.done) last[e.exerciseId] = Math.max(last[e.exerciseId] ?? 0, x.completedAt ?? s.startedAt)
+    return last
+  }, [sessions])
+}
+
+/**
+ * My Exercises: only what you've used, most recent first, with a floating "Search or add" bar.
+ * Searching also shows library matches, and a name that isn't anywhere becomes "Add …" in one tap.
+ * `library` lists everything A–Z instead.
+ */
 export function ExercisesScreen({ library = false }: { library?: boolean }) {
   const push = useNav((s) => s.push)
+  const all = useStore((s) => s.exercises)
+  const saveExercise = useStore((s) => s.saveExercise)
   const mine = useMine()
-  const total = useStore((s) => s.exercises.length)
-  const { list, controls, q } = useFiltered(library ? undefined : mine)
+  const last = useLastDone()
+  const [q, setQ] = useState('')
+  const typed = q.trim().toLowerCase()
+
+  const yours = useMemo(() => {
+    const hit = (e: Exercise) => !typed || e.name.toLowerCase().includes(typed)
+    return library
+      ? all.filter(hit).sort((a, b) => a.name.localeCompare(b.name))
+      : all.filter((e) => mine.has(e.id) && hit(e)).sort((a, b) => (last[b.id] ?? 0) - (last[a.id] ?? 0) || a.name.localeCompare(b.name))
+  }, [all, mine, last, typed, library])
+  const more = useMemo(
+    () =>
+      library || !typed
+        ? []
+        : all
+            .filter((e) => !mine.has(e.id) && e.name.toLowerCase().includes(typed))
+            .sort((a, b) => a.name.localeCompare(b.name))
+            .slice(0, 25),
+    [all, mine, typed, library],
+  )
+  const exact = !!typed && all.some((e) => e.name.toLowerCase() === typed)
+  // matches first; "Add" leads only when nothing matched
+  const addRow = typed && !exact && (
+    <div className="group" style={{ margin: yours.length || more.length ? '18px 0 0' : '0 0 14px' }}>
+      <Row
+        tone="accent"
+        icon={<Plus size={22} />}
+        label={`Add “${q.trim()}”`}
+        sub="New exercise · muscles worked out from the name"
+        onClick={() => addTyped()}
+      />
+    </div>
+  )
+
+  const addTyped = () => {
+    const e = exerciseFromName(q, all)
+    saveExercise(e)
+    haptic()
+    setQ('')
+    toast(`${e.name} added`)
+    push({ kind: 'exercise', id: e.id })
+  }
+
+  const row = (e: Exercise) => {
+    const when = last[e.id]
+    return (
+      <SwipeRow
+        key={e.id}
+        start={{ label: 'Record', icon: <Plus />, color: TILE.green, onTrigger: () => push({ kind: 'record', exerciseId: e.id }, 'half') }}
+        end={
+          e.custom
+            ? {
+                label: 'Delete',
+                icon: <Trash2 />,
+                color: TILE.red,
+                destructive: true,
+                onTrigger: () => {
+                  useStore.getState().deleteExercise(e.id)
+                  toast(`Deleted ${e.name}`, { label: 'Undo', onClick: () => useStore.getState().saveExercise(e) })
+                },
+              }
+            : undefined
+        }
+      >
+        <button className="ex-row" onClick={() => push({ kind: 'exercise', id: e.id })}>
+          <ExerciseThumb exercise={e} />
+          <span className="label">
+            <b className="ellipsis">{e.name}</b>
+            <small>{when ? ago(when) : mine.has(e.id) ? 'Not logged yet' : sub(e)}</small>
+          </span>
+        </button>
+      </SwipeRow>
+    )
+  }
+
   return (
-    <div className="scroll">
+    <div className="scroll routine-page">
       <NavHeader
         title={library ? 'Exercise Library' : 'My Exercises'}
         right={
@@ -96,53 +187,52 @@ export function ExercisesScreen({ library = false }: { library?: boolean }) {
           </button>
         }
       />
-      {controls}
-      {!library && !list.length && (
-        <p className="empty tiny">{q ? `No “${q}” in your exercises yet.` : 'Exercises you log or add to a workout show up here.'}</p>
+
+      {yours.length > 0 ? (
+        <div className="group ex-list">{yours.map(row)}</div>
+      ) : (
+        !typed && (
+          <div className="empty">
+            <h3>No exercises yet</h3>
+            <div>Exercises you log or add to a workout show up here.</div>
+          </div>
+        )
       )}
-      <div className="group">
-        {list.map((e) => (
-          <SwipeRow
-            key={e.id}
-            start={{ label: 'Open', icon: <Search />, color: TILE.blue, onTrigger: () => push({ kind: 'exercise', id: e.id }) }}
-            end={
-              e.custom
-                ? {
-                    label: 'Delete',
-                    icon: <Trash2 />,
-                    color: TILE.red,
-                    destructive: true,
-                    onTrigger: () => {
-                      useStore.getState().deleteExercise(e.id)
-                      toast(`Deleted ${e.name}`, { label: 'Undo', onClick: () => useStore.getState().saveExercise(e) })
-                    },
-                  }
-                : undefined
-            }
-          >
-            <Row
-              className="plain"
-              label={e.name}
-              sub={sub(e)}
-              chevron
-              onClick={() => push({ kind: 'exercise', id: e.id })}
-              value={e.custom ? <span className="tag accent">Custom</span> : undefined}
-            />
-          </SwipeRow>
-        ))}
-      </div>
-      {!library && (
+
+      {more.length > 0 && (
+        <>
+          <div className="section-title">From the library</div>
+          <div className="group ex-list">{more.map(row)}</div>
+        </>
+      )}
+
+      {addRow}
+
+      {!library && !typed && (
         <div className="group" style={{ marginTop: 18 }}>
           <Row
             tint={TILE.blue}
             icon={<Library />}
             label="Browse exercise library"
-            value={total}
+            value={all.length}
             chevron
             onClick={() => push({ kind: 'exercises', library: true })}
           />
         </div>
       )}
+
+      <div className="dock">
+        <label className="dock-search glass">
+          <Search size={18} />
+          <input
+            value={q}
+            onChange={(e) => setQ(e.target.value)}
+            placeholder={library ? 'Search the library' : 'Search or add'}
+            enterKeyHint="search"
+            aria-label="Search or add an exercise"
+          />
+        </label>
+      </div>
     </div>
   )
 }
