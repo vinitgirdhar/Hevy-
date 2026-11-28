@@ -1,4 +1,4 @@
-import { useMemo, useState, type ReactElement } from 'react'
+import { useMemo, useRef, useState, type ReactElement } from 'react'
 import { Check, Plus, Search, Trash2 } from 'lucide-react'
 import { useStore } from '../store'
 import { useNav } from '../nav'
@@ -11,9 +11,11 @@ import { uid } from '../lib/format'
 import { haptic } from '../lib/haptics'
 import type { Equipment, Exercise, MuscleId } from '../types'
 
-function useFiltered(): [Exercise[], ReactElement] {
+/** Filtered list, its search + muscle controls, and `nextSearch` (clear the query and put the cursor back in the box). */
+function useFiltered(): [Exercise[], ReactElement, () => void] {
   const exercises = useStore((s) => s.exercises)
   const [q, setQ] = useState('')
+  const input = useRef<HTMLInputElement>(null)
   const [muscle, setMuscle] = useState<MuscleId | 'all'>('all')
   const list = useMemo(
     () =>
@@ -26,7 +28,7 @@ function useFiltered(): [Exercise[], ReactElement] {
     <>
       <div className="search">
         <Search size={18} />
-        <input className="field" placeholder="Search exercises" value={q} onChange={(e) => setQ(e.target.value)} />
+        <input ref={input} className="field" enterKeyHint="search" placeholder="Search exercises" value={q} onChange={(e) => setQ(e.target.value)} />
       </div>
       <div className="chips" style={{ marginBottom: 14 }}>
         {(['all', ...MUSCLE_IDS] as const).map((m) => (
@@ -37,7 +39,15 @@ function useFiltered(): [Exercise[], ReactElement] {
       </div>
     </>
   )
-  return [list, controls]
+  // only after a typed search: browsing the list shouldn't pop the keyboard up
+  const nextSearch = () => {
+    if (!q) return
+    setQ('')
+    // same tap as the pick, so iOS lets the keyboard come straight back
+    input.current?.focus({ preventScroll: true })
+    input.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' })
+  }
+  return [list, controls, nextSearch]
 }
 
 const sub = (e: Exercise) => `${e.primary.map((m) => MUSCLES[m].name).join(', ')} · ${EQUIPMENT_LABEL[e.equipment]}`
@@ -76,7 +86,14 @@ export function ExercisesScreen() {
                 : undefined
             }
           >
-            <Row className="plain" label={e.name} sub={sub(e)} chevron onClick={() => push({ kind: 'exercise', id: e.id })} value={e.custom ? <span className="tag accent">Custom</span> : undefined} />
+            <Row
+              className="plain"
+              label={e.name}
+              sub={sub(e)}
+              chevron
+              onClick={() => push({ kind: 'exercise', id: e.id })}
+              value={e.custom ? <span className="tag accent">Custom</span> : undefined}
+            />
           </SwipeRow>
         ))}
       </div>
@@ -86,45 +103,47 @@ export function ExercisesScreen() {
 
 export function ExercisePicker({ onPick }: { onPick: (ids: string[]) => void }) {
   const { pop, push } = useNav()
-  const [list, controls] = useFiltered()
+  const [list, controls, nextSearch] = useFiltered()
   const [picked, setPicked] = useState<string[]>([])
   const toggle = (id: string) => {
     haptic()
+    const adding = !picked.includes(id)
     setPicked((p) => (p.includes(id) ? p.filter((x) => x !== id) : [...p, id]))
+    if (adding) nextSearch() // picked from a search: ready for the next one
   }
   return (
     <>
-    <div className="scroll">
-      <NavHeader
-        title="Add Exercises"
-        right={
-          <button className="gbtn icon glass" aria-label="New exercise" onClick={() => push({ kind: 'exerciseNew' }, 'sheet')}>
-            <Plus size={22} />
-          </button>
-        }
-      />
-      {controls}
-      <div className="group" style={{ marginBottom: 90 }}>
-        {list.map((e) => (
-          <Row
-            key={e.id}
-            className="plain"
-            label={e.name}
-            sub={sub(e)}
-            onClick={() => toggle(e.id)}
-            value={
-              picked.includes(e.id) ? (
-                <span className="check on" style={{ width: 30, height: 30, borderRadius: 30 }}>
-                  <Check size={18} />
-                </span>
-              ) : (
-                <span className="check" style={{ width: 30, height: 30, borderRadius: 30 }} />
-              )
-            }
-          />
-        ))}
+      <div className="scroll">
+        <NavHeader
+          title="Add Exercises"
+          right={
+            <button className="gbtn icon glass" aria-label="New exercise" onClick={() => push({ kind: 'exerciseNew' }, 'sheet')}>
+              <Plus size={22} />
+            </button>
+          }
+        />
+        {controls}
+        <div className="group" style={{ marginBottom: 90 }}>
+          {list.map((e) => (
+            <Row
+              key={e.id}
+              className="plain"
+              label={e.name}
+              sub={sub(e)}
+              onClick={() => toggle(e.id)}
+              value={
+                picked.includes(e.id) ? (
+                  <span className="check on" style={{ width: 30, height: 30, borderRadius: 30 }}>
+                    <Check size={18} />
+                  </span>
+                ) : (
+                  <span className="check" style={{ width: 30, height: 30, borderRadius: 30 }} />
+                )
+              }
+            />
+          ))}
+        </div>
       </div>
-    </div>
       {/* pinned to the bottom of the sheet (outside the scroller), appears once something is picked */}
       {picked.length > 0 && (
         <div className="picker-cta">
@@ -197,7 +216,12 @@ export function ExerciseNew() {
           const p = primary.includes(m)
           const s = secondary.includes(m)
           return (
-            <button key={m} className={`chip ${p ? 'on' : ''}`} style={s ? { background: 'var(--accent-soft)', color: 'var(--accent-text)' } : undefined} onClick={() => cycle(m)}>
+            <button
+              key={m}
+              className={`chip ${p ? 'on' : ''}`}
+              style={s ? { background: 'var(--accent-soft)', color: 'var(--accent-text)' } : undefined}
+              onClick={() => cycle(m)}
+            >
               {MUSCLES[m].name}
               {s && ' ½'}
             </button>
