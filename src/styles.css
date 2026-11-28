@@ -4251,3 +4251,37 @@ select:focus-visible {
     background-color: var(--surface-2) !important;
   }
 }
+
+/* ---------- Settings › Personal ---------- */
+.pers-val {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.pers-val i {
+  font-style: normal;
+  font-size: 14px;
+  color: var(--text-2);
+  margin-right: 4px;
+}
+.pers-input {
+  height: 34px;
+  border: 0;
+  outline: 0;
+  border-radius: 9px;
+  background: var(--surface-2);
+  color: var(--text);
+  text-align: center;
+  font-size: 16px;
+  font-weight: 600;
+}
+.pers-input:focus {
+  box-shadow: inset 0 0 0 1.5px var(--accent);
+}
+.pers-unit {
+  width: 78px;
+  margin-left: 4px;
+}
+.row.static:active {
+  background: none;
+}

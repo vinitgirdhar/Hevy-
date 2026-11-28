@@ -58,16 +58,8 @@ interface RowProps {
 }
 
 export function Row({ icon, label, sub, value, chevron, onClick, tone, className = '', tint }: RowProps) {
-  return (
-    <button
-      className={`row ${tone ?? ''} ${icon ? '' : 'noicon'} ${className}`}
-      onClick={() => {
-        if (onClick) haptic()
-        onClick?.()
-      }}
-      disabled={!onClick}
-      style={!onClick ? { cursor: 'default' } : undefined}
-    >
+  const body = (
+    <>
       {icon && (
         <span className="ic">
           {tint ? (
@@ -85,6 +77,21 @@ export function Row({ icon, label, sub, value, chevron, onClick, tone, className
       </span>
       {value !== undefined && <span className="value num">{value}</span>}
       {chevron && <ChevronRight size={20} className="chev" />}
+    </>
+  )
+  const cls = `row ${tone ?? ''} ${icon ? '' : 'noicon'} ${className}`
+  // rows without an action hold controls (switches, steppers, inputs): a plain container, not a disabled
+  // <button>, which would swallow taps on its children (Android Chrome) and nest buttons invalidly
+  if (!onClick) return <div className={`${cls} static`}>{body}</div>
+  return (
+    <button
+      className={cls}
+      onClick={() => {
+        haptic()
+        onClick()
+      }}
+    >
+      {body}
     </button>
   )
 }

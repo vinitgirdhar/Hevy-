@@ -12,10 +12,8 @@ import {
   Moon,
   MoonStar,
   Palette,
-  Ruler,
-  Weight,
   Sparkle,
-  PersonStanding,
+  ChevronRight,
   ShieldAlert,
   Timer,
   Upload,
@@ -25,6 +23,7 @@ import { parseBackup, useExerciseMap, useStore } from '../store'
 import { useNav } from '../nav'
 import { NavHeader, Row, Segmented, Stepper, toast } from '../components/ui'
 import { Avatar } from './SetsTab'
+import { PersonalSection } from './PersonalSection'
 import { LogoMark } from '../components/Boot'
 import { exportDataset, exportSessionsCSV } from '../lib/exporters'
 import type { Finish, Theme } from '../types'
@@ -60,11 +59,14 @@ export function Settings() {
 
       <button className="card hstack" style={{ width: '100%', textAlign: 'left', gap: 14 }} onClick={() => push({ kind: 'account' })}>
         <Avatar size={60} />
-        <div style={{ flex: 1 }}>
-          <b style={{ fontSize: 21 }}>{profile.name}</b>
-          <div className="tiny">Account · name & profile photo</div>
-        </div>
+        <b style={{ flex: 1, fontSize: 21 }} className="ellipsis">
+          {profile.name}
+        </b>
+        <ChevronRight size={20} color="var(--text-3, var(--text-2))" />
       </button>
+
+      <div className="section-title">Personal</div>
+      <PersonalSection />
 
       <div className="section-title">Appearance</div>
       <div className="card stack">
@@ -97,44 +99,6 @@ export function Settings() {
             ['vivid', 'Vivid'],
             ['matte', 'Matte'],
           ]}
-        />
-      </div>
-
-      <div className="section-title">Units</div>
-      <div className="group">
-        <Row
-          tint={TILE.orange}
-          icon={<Weight />}
-          label="Weight"
-          value={
-            <div style={{ width: 130 }}>
-              <Segmented<'kg' | 'lb'>
-                value={profile.weightUnit ?? 'kg'}
-                onChange={(weightUnit) => setProfile({ weightUnit })}
-                options={[
-                  ['kg', 'kg'],
-                  ['lb', 'lb'],
-                ]}
-              />
-            </div>
-          }
-        />
-        <Row
-          tint={TILE.mint}
-          icon={<Ruler />}
-          label="Height"
-          value={
-            <div style={{ width: 130 }}>
-              <Segmented<'cm' | 'ft'>
-                value={profile.heightUnit ?? 'cm'}
-                onChange={(heightUnit) => setProfile({ heightUnit })}
-                options={[
-                  ['cm', 'cm'],
-                  ['ft', 'ft'],
-                ]}
-              />
-            </div>
-          }
         />
       </div>
 
@@ -184,23 +148,6 @@ export function Settings() {
                 </option>
               ))}
             </select>
-          }
-        />
-        <Row
-          tint={TILE.indigo}
-          icon={<PersonStanding />}
-          label="Body model"
-          value={
-            <div style={{ width: 150 }}>
-              <Segmented
-                value={profile.bodyModel}
-                onChange={(bodyModel) => setProfile({ bodyModel })}
-                options={[
-                  ['male', 'Male'],
-                  ['female', 'Female'],
-                ]}
-              />
-            </div>
           }
         />
       </div>
