@@ -87,7 +87,7 @@ export function hexToHue(hex: string): number {
   return (h * 60 + 360) % 360
 }
 
-/** Matte finish: same hue, saturation cut and lightness pulled to the middle, so it reads soft, not neon. */
+/** Matte finish: same hue as a soft pastel (lighter, gently saturated), so it reads calm, not neon or muddy. */
 export function matteAccent(hex: string): { hex: string; on: string; lightText: string } {
   const [r, g, b] = hexRgb(hex)
     .split(',')
@@ -100,8 +100,8 @@ export function matteAccent(hex: string): { hex: string; on: string; lightText: 
   h = (h * 60 + 360) % 360
   const l0 = (max + min) / 2
   const s0 = d ? d / (1 - Math.abs(2 * l0 - 1)) : 0
-  const s = s0 * 0.42
-  const l = 0.6 + (l0 - 0.6) * 0.3
+  const s = s0 * 0.72
+  const l = 0.78
   const c = (1 - Math.abs(2 * l - 1)) * s
   const x = c * (1 - Math.abs(((h / 60) % 2) - 1))
   const [r1, g1, b1] = h < 60 ? [c, x, 0] : h < 120 ? [x, c, 0] : h < 180 ? [0, c, x] : h < 240 ? [0, x, c] : h < 300 ? [x, 0, c] : [c, 0, x]
