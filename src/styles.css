@@ -4102,3 +4102,24 @@ select:focus-visible {
     translate: 8px 0;
   }
 }
+
+/* search-or-add bar: a solid, full-height pill (glass alone read as a thin outline on black) */
+.search-dock {
+  transition: transform 0.25s var(--ios), padding 0.25s var(--ios);
+}
+.search-dock.kb {
+  padding-bottom: 8px;
+  background: none;
+}
+.search-dock .dock-search {
+  flex: none; /* .dock is a column: flex: 1 there collapsed the bar to its text height */
+  height: 54px;
+  padding: 0 20px;
+  background: color-mix(in srgb, var(--surface-2) 88%, transparent);
+  border: 0.5px solid var(--glass-edge);
+  box-shadow: inset 0 1px 0 var(--glass-hi), 0 10px 30px rgba(0, 0, 0, 0.5);
+}
+.search-dock .dock-search svg {
+  flex: none;
+  color: var(--text-2);
+}

@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState, type ReactElement } from 'react'
+import { useEffect, useMemo, useRef, useState, type ReactElement } from 'react'
 import { Check, Library, Plus, Search, Trash2 } from 'lucide-react'
 import { useStore } from '../store'
 import { useNav } from '../nav'
@@ -81,6 +81,32 @@ function useFiltered(only?: Set<string>): Filtered {
 
 const sub = (e: Exercise) => `${e.primary.map((m) => MUSCLES[m].name).join(', ')} · ${EQUIPMENT_LABEL[e.equipment]}`
 
+/**
+ * Keeps a bottom-docked bar sitting right on top of the iOS keyboard: the layout doesn't shrink when the
+ * keyboard opens (the app is a fixed full-height page), so lift the bar by the part the keyboard covers.
+ */
+function useKeyboardDock() {
+  const ref = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    const vv = window.visualViewport
+    if (!vv) return
+    const place = () => {
+      const kb = Math.max(0, window.innerHeight - vv.height - vv.offsetTop)
+      const el = ref.current
+      if (!el) return
+      el.style.transform = kb > 60 ? `translateY(${-kb}px)` : ''
+      el.classList.toggle('kb', kb > 60)
+    }
+    vv.addEventListener('resize', place)
+    vv.addEventListener('scroll', place)
+    return () => {
+      vv.removeEventListener('resize', place)
+      vv.removeEventListener('scroll', place)
+    }
+  }, [])
+  return ref
+}
+
 /** When each exercise was last logged (latest finished set, else the session start). */
 function useLastDone(): Record<string, number> {
   const sessions = useStore((s) => s.sessions)
@@ -105,6 +131,7 @@ export function ExercisesScreen({ library = false }: { library?: boolean }) {
   const last = useLastDone()
   const [q, setQ] = useState('')
   const typed = q.trim().toLowerCase()
+  const dock = useKeyboardDock()
 
   const yours = useMemo(() => {
     const hit = (e: Exercise) => !typed || e.name.toLowerCase().includes(typed)
@@ -221,7 +248,7 @@ export function ExercisesScreen({ library = false }: { library?: boolean }) {
         </div>
       )}
 
-      <div className="dock">
+      <div className="dock search-dock" ref={dock}>
         <label className="dock-search glass">
           <Search size={18} />
           <input
