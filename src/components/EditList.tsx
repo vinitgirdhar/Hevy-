@@ -44,7 +44,11 @@ export function EditList<T extends Item>({ items, render, label, onMove, onDelet
   const down = (e: PointerEvent<HTMLButtonElement>, id: string, from: number) => {
     const el = rows.current[id]
     if (!el) return
-    e.currentTarget.setPointerCapture(e.pointerId)
+    try {
+      e.currentTarget.setPointerCapture(e.pointerId)
+    } catch {
+      // pointer already released: the drag still tracks without capture
+    }
     const h = el.getBoundingClientRect().height
     haptic()
     setArmed(undefined)

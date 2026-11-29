@@ -244,7 +244,7 @@ export function App() {
 
   return (
     <div className="app">
-      <div key={unit} className={`base ${behindClass(stack, -1)}`}>
+      <div key={`base-${unit}`} className={`base ${behindClass(stack, -1)}`}>
         {(['sets', 'sessions', 'body', 'today'] as const).map((t) => (
           <div key={t} hidden={tab !== t} className={`tab-panel ${mini ? 'with-mini' : ''}`}>
             {t === 'sets' && <SetsTab />}
@@ -256,7 +256,7 @@ export function App() {
         {mini && <MiniBar />}
         <TabBar tab={tab} onChange={setTab} />
       </div>
-      {workoutOpen && active && <WorkoutLogger key={unit} />}
+      {workoutOpen && active && <WorkoutLogger key={`logger-${unit}`} />}
       {stack.map((s, i) => (
         <ScreenLayer key={s.key} screen={s} z={50 + i * 2} behind={behindClass(stack, i)} />
       ))}

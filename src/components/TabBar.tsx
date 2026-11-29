@@ -64,7 +64,11 @@ export function TabBar({ tab, onChange }: Props) {
   }
 
   const down = (e: PointerEvent) => {
-    ref.current?.setPointerCapture(e.pointerId)
+    try {
+      ref.current?.setPointerCapture(e.pointerId) // keep the drag even when the finger leaves the bar
+    } catch {
+      // pointer already released (very quick taps on some phones): the tap still resolves on pointerup
+    }
     start.current = { x: e.clientX, moved: false, lastX: e.clientX, lastT: e.timeStamp, over: idx, stretch: 1 }
     setPressed(true)
   }
