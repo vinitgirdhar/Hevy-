@@ -71,3 +71,40 @@ for (const [name, size] of [['icon-192', 192], ['icon-512', 512], ['apple-touch-
   writeFileSync(`public/icons/${name}.png`, png(size))
 }
 console.log('icons written to public/icons')
+
+// ---------- iOS launch images ----------
+// iOS shows these while a Home Screen app cold-starts (otherwise: a blank black screen). Same picture as
+// the #splash in index.html — black, logo centred at 128 pt — so launch → splash → app is seamless.
+// [CSS width, CSS height, pixel ratio] per iPhone screen.
+export const SPLASH_SCREENS = [
+  [440, 956, 3], [402, 874, 3], [430, 932, 3], [393, 852, 3], [428, 926, 3], [390, 844, 3],
+  [375, 812, 3], [414, 896, 3], [414, 896, 2], [375, 667, 2], [360, 780, 3], [320, 568, 2],
+]
+
+function splash(w, h, logo) {
+  const row = w * 3 + 1
+  const raw = Buffer.alloc(h * row) // zero = black, filter byte 0
+  const x0 = Math.round((w - logo) / 2)
+  const y0 = Math.round((h - logo) / 2)
+  const r = 0.035 // stroke half-width as a fraction of the mark box (svg stroke-width 7 of 100)
+  for (let y = y0; y < y0 + logo; y++)
+    for (let x = x0; x < x0 + logo; x++) {
+      const u = (x - x0 + 0.5) / logo
+      const v = (y - y0 + 0.5) / logo
+      let a = 0
+      for (const s of SEGMENTS) a = Math.max(a, Math.min(1, Math.max(0, 0.5 - (distToSeg(u, v, s) - r) * logo)))
+      if (!a) continue
+      const o = y * row + 1 + x * 3
+      for (let i = 0; i < 3; i++) raw[o + i] = Math.round(ACCENT[i] * a)
+    }
+  const ihdr = Buffer.alloc(13)
+  ihdr.writeUInt32BE(w, 0)
+  ihdr.writeUInt32BE(h, 4)
+  ihdr[8] = 8
+  ihdr[9] = 2
+  return Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), chunk('IHDR', ihdr), chunk('IDAT', deflateSync(raw, { level: 9 })), chunk('IEND', Buffer.alloc(0))])
+}
+
+mkdirSync('public/splash', { recursive: true })
+for (const [cw, ch, dpr] of SPLASH_SCREENS) writeFileSync(`public/splash/${cw}x${ch}@${dpr}.png`, splash(cw * dpr, ch * dpr, 128 * dpr))
+console.log('launch images written to public/splash')

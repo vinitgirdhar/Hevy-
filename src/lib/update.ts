@@ -1,9 +1,8 @@
-import { toast } from '../components/ui'
-
 /**
- * Home Screen apps on iOS stay suspended in memory, so reopening them never reloads the page.
- * On every resume (and every few minutes) compare the live index.html's bundle hash with ours;
- * if a new build is out, reload — all data lives in localStorage, so nothing is lost.
+ * Offline-first updates. The app always opens from the copy saved on the phone (no network wait, no black
+ * screen); all data lives on the device. On launch, resume, reconnect and every few minutes we compare the
+ * live index.html's bundle hash with ours. A newer build is saved for next launch and, if the app is open,
+ * swapped in the moment it goes to the background, so an update is never a visible reload.
  */
 const CHECK_EVERY_MS = 5 * 60 * 1000
 
@@ -22,32 +21,30 @@ export function watchForUpdates(): void {
   const mine = currentBundle()
   if (!import.meta.env.PROD || !mine) return
 
+  // A new build never interrupts you: the probe below already saves the new page for next launch, and an
+  // open app switches over the moment you leave it (reloading while hidden), so you never see a reload.
+  let pending = false
   let busy = false
-  const check = async (resumed: boolean) => {
-    if (busy) return
+  const check = async () => {
+    if (busy || pending) return
     busy = true
     try {
       navigator.serviceWorker?.getRegistration().then((r) => r?.update())
       const live = await latestBundle()
-      if (live && live !== mine) {
-        // one reload per new build per session: if the saved copy somehow didn't refresh, never loop
-        if (resumed && sessionStorage.getItem('hevy-reloaded-for') !== live) {
-          sessionStorage.setItem('hevy-reloaded-for', live)
-          location.reload()
-        } else if (resumed) toast('New version ready', { label: 'Update', onClick: () => location.reload() })
-        else toast('New version ready', { label: 'Update', onClick: () => location.reload() })
-      }
+      if (live && live !== mine) pending = true
     } catch {
-      // offline or tunnel down: keep running the version we have
+      // offline: keep running the version we have; the next check will catch up
     } finally {
       busy = false
     }
   }
 
-  // launch: the app opens instantly from the saved copy, so check right away and swap in a newer build
-  // (the probe refreshes the saved copy first, so the reload lands on the new version, once)
-  check(true)
-  document.addEventListener('visibilitychange', () => document.visibilityState === 'visible' && check(true))
-  window.addEventListener('pageshow', (e) => e.persisted && check(true))
-  setInterval(() => document.visibilityState === 'visible' && check(false), CHECK_EVERY_MS)
+  check()
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') return void check()
+    // going to the background with a new build waiting: switch now, unseen (not mid-workout typing)
+    if (pending && !document.querySelector('input:focus, textarea:focus')) location.reload()
+  })
+  window.addEventListener('online', () => check())
+  setInterval(() => document.visibilityState === 'visible' && check(), CHECK_EVERY_MS)
 }
