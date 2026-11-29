@@ -126,14 +126,32 @@ export type AITarget = 'chatgpt' | 'claude'
 // Both services prefill the chat from ?q=. Long logs blow past URL limits, so those go via clipboard only.
 const MAX_URL_PROMPT = 6000
 
+// Android packages, so the installed app opens directly (website if it isn't installed)
+const ANDROID_APP: Record<AITarget, string> = { chatgpt: 'com.openai.chatgpt', claude: 'com.anthropic.claude' }
+
 /**
  * Must run synchronously inside the tap handler: iOS blocks window.open after an await.
  * Returns whether the prompt fitted in the URL (otherwise the user pastes from clipboard).
+ *
+ * From the installed (Home Screen) app we never open a new window: the phone would open an in-app
+ * browser, hand off to the Claude / ChatGPT app, and leave that browser behind as a blank white screen
+ * you had to close to get back. Android launches the app straight from an intent link; iOS navigates
+ * directly (the leftover blank window only happens with window.open). A browser tab keeps the new tab.
  */
 export function sendToAI(target: AITarget, prompt: string): boolean {
   navigator.clipboard?.writeText(prompt).catch(() => undefined)
   const base = target === 'chatgpt' ? 'https://chatgpt.com/' : 'https://claude.ai/new'
   const fits = prompt.length <= MAX_URL_PROMPT
-  window.open(fits ? `${base}?q=${encodeURIComponent(prompt)}` : base, '_blank', 'noopener')
+  const url = fits ? `${base}?q=${encodeURIComponent(prompt)}` : base
+  const ua = navigator.userAgent
+  const installed = matchMedia('(display-mode: standalone)').matches || (navigator as Navigator & { standalone?: boolean }).standalone === true
+  if (installed && /android/i.test(ua)) {
+    const u = new URL(url)
+    location.href = `intent://${u.host}${u.pathname}${u.search}#Intent;scheme=https;package=${ANDROID_APP[target]};S.browser_fallback_url=${encodeURIComponent(url)};end`
+  } else if (installed) {
+    location.href = url
+  } else {
+    window.open(url, '_blank', 'noopener')
+  }
   return fits
 }

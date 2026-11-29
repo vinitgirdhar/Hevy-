@@ -76,9 +76,9 @@ export function AISheet() {
   const send = (target: AITarget) => {
     if (intent === 'custom' && !custom.trim()) return toast('Type your question first')
     haptic()
-    const fitted = sendToAI(target, prompt)
-    // coming back to HEVY then pops up "Paste your new plan" (App.tsx)
+    // set before leaving: coming back to HEVY then pops up "Paste your new plan" (App.tsx)
     if (builds) awaitPlan()
+    const fitted = sendToAI(target, prompt)
     toast(fitted ? 'Opening chat with your log…' : 'Log copied — paste it into the chat')
   }
 
