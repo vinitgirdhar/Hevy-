@@ -358,6 +358,13 @@ export function CalendarSheet({ onPick }: { onPick: (day: number) => void }) {
   const daysIn = new Date(m.getFullYear(), m.getMonth() + 1, 0).getDate()
   const lead = m.getDay()
   const trained = new Set(sessions.map((s) => startOfDay(s.startedAt)))
+  // finished sets per day, for how bright that day's ring glows
+  const setsOn = new Map<number, number>()
+  for (const s of sessions) {
+    const d = startOfDay(s.startedAt)
+    setsOn.set(d, (setsOn.get(d) ?? 0) + s.exercises.reduce((n, e) => n + e.sets.filter((x) => x.done).length, 0))
+  }
+  const glow = (n: number) => (n >= 20 ? 3 : n >= 10 ? 2 : 1)
   const count = [...trained].filter((d) => new Date(d).getMonth() === m.getMonth() && new Date(d).getFullYear() === m.getFullYear()).length
   const shift = (n: number) => setMonth(new Date(m.getFullYear(), m.getMonth() + n, 1).getTime())
 
@@ -390,7 +397,8 @@ export function CalendarSheet({ onPick }: { onPick: (day: number) => void }) {
           return (
             <button
               key={d}
-              className={`num ${trained.has(d) ? 'has' : ''} ${d === today ? 'today' : ''}`}
+              className={`num ${trained.has(d) ? `has glow-${glow(setsOn.get(d) ?? 0)}` : ''} ${d === today ? 'today' : ''}`}
+              aria-label={trained.has(d) ? `${i + 1}, workout, ${setsOn.get(d) ?? 0} sets` : undefined}
               disabled={d > today}
               onClick={() => {
                 onPick(d)
@@ -398,7 +406,6 @@ export function CalendarSheet({ onPick }: { onPick: (day: number) => void }) {
               }}
             >
               <span>{i + 1}</span>
-              {trained.has(d) && <i />}
             </button>
           )
         })}
