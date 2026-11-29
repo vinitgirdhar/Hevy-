@@ -127,3 +127,18 @@ export function toRoutines(plan: Plan, resolved: Resolved[][]): Routine[] {
     exercises: resolved[i].map((r) => ({ exerciseId: r.exercise.id, sets: r.plan.sets, reps: r.plan.reps })),
   }))
 }
+
+// "We sent you to the AI for a plan": set when the chat opens, cleared once a plan is imported.
+// It lapses after a day, and "Not now" quiets the automatic pop-up for 30 minutes.
+const AWAITING = 'hevy-awaiting-plan'
+const SNOOZE = 'hevy-plan-snoozed'
+const DAY = 864e5
+export const awaitPlan = (): void => {
+  localStorage.setItem(AWAITING, String(Date.now()))
+  localStorage.removeItem(SNOOZE)
+}
+export const isAwaitingPlan = (): boolean => Date.now() - Number(localStorage.getItem(AWAITING) || 0) < DAY
+export const clearAwaitingPlan = (): void => localStorage.removeItem(AWAITING)
+export const snoozePlan = (): void => localStorage.setItem(SNOOZE, String(Date.now()))
+/** should the pop-up open by itself right now */
+export const shouldOfferPlan = (): boolean => isAwaitingPlan() && Date.now() - Number(localStorage.getItem(SNOOZE) || 0) > 30 * 60e3

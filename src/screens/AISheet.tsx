@@ -1,11 +1,11 @@
-import { useMemo, useRef, useState } from 'react'
-import { BarChart3, ChevronDown, ClipboardList, ClipboardPaste, Copy, HeartPulse, MessageCircle, PenLine, Sparkles, TrendingUp, Wand2, Zap } from 'lucide-react'
+import { useMemo, useState } from 'react'
+import { BarChart3, ChevronDown, ClipboardList, Copy, HeartPulse, MessageCircle, PenLine, Sparkles, TrendingUp, Wand2, Zap } from 'lucide-react'
 import { useStore } from '../store'
 import { NavHeader, Segmented, toast } from '../components/ui'
 import { buildAIPrompt, sendToAI, type AITarget } from '../lib/exporters'
 import { haptic } from '../lib/haptics'
 import { TILE } from '../theme'
-import { PLAN_FORMAT } from '../lib/planImport'
+import { PLAN_FORMAT, awaitPlan, isAwaitingPlan } from '../lib/planImport'
 import { useNav } from '../nav'
 
 type Intent = 'analysis' | 'plateau' | 'progress' | 'plan' | 'recovery' | 'custom'
@@ -57,18 +57,13 @@ const INTENTS: Array<{ id: Intent; title: string; sub: string; icon: typeof Zap;
 
 // plans come back as workouts: these intents ask for the importable format and show the paste-back step
 const BUILDS_WORKOUTS: Intent[] = ['plan', 'plateau']
-// remembers that a plan was requested, so coming back to AI Coach opens straight on "paste it here"
-const AWAITING = 'hevy-awaiting-plan'
 
 export function AISheet() {
   const { profile, exercises, routines, sessions } = useStore()
   const push = useNav((s) => s.push)
   const [days, setDays] = useState<'7' | '30' | '90'>('30')
-  const [intent, setIntent] = useState<Intent>(() => (localStorage.getItem(AWAITING) as Intent | null) ?? 'analysis')
-  const [reply, setReply] = useState('')
-  const pasteBox = useRef<HTMLTextAreaElement>(null)
+  const [intent, setIntent] = useState<Intent>(() => (isAwaitingPlan() ? 'plan' : 'analysis'))
   const builds = BUILDS_WORKOUTS.includes(intent)
-  const awaiting = builds && localStorage.getItem(AWAITING) === intent
   const [custom, setCustom] = useState('')
   const [showPreview, setShowPreview] = useState(false)
   const preset = INTENTS.find((i) => i.id === intent)!
@@ -82,60 +77,23 @@ export function AISheet() {
     if (intent === 'custom' && !custom.trim()) return toast('Type your question first')
     haptic()
     const fitted = sendToAI(target, prompt)
-    if (builds) localStorage.setItem(AWAITING, intent)
+    // coming back to HEVY then pops up "Paste your new plan" (App.tsx)
+    if (builds) awaitPlan()
     toast(fitted ? 'Opening chat with your log…' : 'Log copied — paste it into the chat')
   }
-
-  const pasteFromClipboard = async () => {
-    try {
-      const t = await navigator.clipboard.readText()
-      if (!t.trim()) return toast('Clipboard is empty — copy the AI’s reply first')
-      setReply(t)
-      build(t)
-    } catch {
-      // iOS / some browsers block reading the clipboard: fall back to the box
-      pasteBox.current?.focus()
-      toast('Long-press the box and choose Paste')
-    }
-  }
-  const build = (t = reply) => {
-    if (!t.trim()) return toast('Paste the AI’s reply first')
-    haptic()
-    localStorage.removeItem(AWAITING)
-    push({ kind: 'planImport', text: t }, 'sheet')
-  }
-
-  const importCard = builds && (
-    <div className={`card stack ai-import ${awaiting ? 'awaiting' : ''}`}>
-      <div className="hstack" style={{ gap: 10 }}>
-        <Wand2 size={20} color="var(--accent-text)" />
-        <b style={{ flex: 1 }}>{awaiting ? 'Got your plan? Paste it here' : 'Then paste the reply here'}</b>
-      </div>
-      <p className="tiny" style={{ margin: 0 }}>
-        Copy the AI’s whole answer (it ends with a plan code block) and HEVY turns it into ready-to-start workouts.
-      </p>
-      <textarea
-        ref={pasteBox}
-        className="field ai-ask"
-        placeholder="Paste the reply from ChatGPT or Claude"
-        value={reply}
-        onChange={(e) => setReply(e.target.value)}
-      />
-      <div className="hstack" style={{ gap: 10 }}>
-        <button className="btn secondary" style={{ flex: 1 }} onClick={pasteFromClipboard}>
-          <ClipboardPaste size={18} /> Paste
-        </button>
-        <button className="btn" style={{ flex: 1 }} onClick={() => build()}>
-          <Wand2 size={18} /> Build workouts
-        </button>
-      </div>
-    </div>
-  )
 
   return (
     <div className="scroll ai">
       <NavHeader title="AI Coach" />
-      {awaiting && importCard}
+      {isAwaitingPlan() && (
+        <button className="card ai-await" onClick={() => push({ kind: 'planPaste' }, 'half')}>
+          <Wand2 size={20} color="var(--accent-text)" />
+          <span>
+            <b>Got your plan from the AI?</b>
+            <small>Tap to paste it and build the workouts</small>
+          </span>
+        </button>
+      )}
       <div className="section-title">What do you want?</div>
       <div className="intent-grid">
         {INTENTS.map(({ id, title, sub, icon: Icon, color }) => (
@@ -197,7 +155,11 @@ export function AISheet() {
           <Copy size={18} /> Copy only
         </button>
       </div>
-      {builds && !awaiting && <div style={{ marginTop: 18 }}>{importCard}</div>}
+      {builds && (
+        <p className="tiny" style={{ margin: '14px 4px 0', textAlign: 'center' }}>
+          Copy the AI’s reply and come back: HEVY asks you to paste it and builds the workouts.
+        </p>
+      )}
 
       <button className="preview-toggle" onClick={() => setShowPreview(!showPreview)} aria-expanded={showPreview}>
         <span>Preview prompt</span>

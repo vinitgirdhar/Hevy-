@@ -16,7 +16,7 @@ const STEPS = ['Reading the plan', 'Matching exercises', 'Building your workouts
  */
 export function PlanImport({ text }: { text: string }) {
   const { exercises, routines, saveExercise, addRoutines, deleteRoutine } = useStore()
-  const { pop, setTab } = useNav()
+  const { clearStack } = useNav()
   const parsed = useMemo(() => {
     try {
       const plan = extractPlan(text)
@@ -68,9 +68,7 @@ export function PlanImport({ text }: { text: string }) {
     addRoutines(toRoutines(plan, resolved))
     haptic()
     toast(`${plan.days.length} workouts added`)
-    pop()
-    pop()
-    setTab('sets')
+    clearStack({ tab: 'sets' })
   }
 
   return (

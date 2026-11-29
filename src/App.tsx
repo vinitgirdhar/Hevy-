@@ -28,6 +28,8 @@ import { StreakSheet } from './screens/StreakSheet'
 import { AISheet } from './screens/AISheet'
 import { ShareWorkout } from './screens/ShareWorkout'
 import { PlanImport } from './screens/PlanImport'
+import { PlanPaste } from './screens/PlanPaste'
+import { shouldOfferPlan } from './lib/planImport'
 
 function renderRoute(r: Route) {
   switch (r.kind) {
@@ -75,6 +77,8 @@ function renderRoute(r: Route) {
       return <AISheet />
     case 'planImport':
       return <PlanImport text={r.text} />
+    case 'planPaste':
+      return <PlanPaste />
     case 'widget':
       return <WidgetInfo />
   }
@@ -210,6 +214,21 @@ export function App() {
     if (q.get('action') === 'quick') startRoutine()
     if (q.toString()) history.replaceState(history.state, '', location.pathname)
   }, [setTab])
+  // back from ChatGPT / Claude with a plan on the clipboard: ask for it right away, front and centre
+  useEffect(() => {
+    const offer = () => {
+      if (document.visibilityState !== 'visible' || !shouldOfferPlan()) return
+      if (document.querySelector('.boot, #splash')) return void setTimeout(offer, 300) // after the launch logo
+      const open = useNav.getState().stack.some((x) => !x.closing && (x.route.kind === 'planPaste' || x.route.kind === 'planImport'))
+      if (!open) useNav.getState().push({ kind: 'planPaste' }, 'half')
+    }
+    const t = setTimeout(offer, 700) // also on launch, after the splash
+    document.addEventListener('visibilitychange', offer)
+    return () => {
+      clearTimeout(t)
+      document.removeEventListener('visibilitychange', offer)
+    }
+  }, [])
   const mini = !!active && !workoutOpen
 
   return (

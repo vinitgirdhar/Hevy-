@@ -24,6 +24,7 @@ export type Route =
   | { kind: 'streak' }
   | { kind: 'ai' }
   | { kind: 'planImport'; text: string }
+  | { kind: 'planPaste' }
   | { kind: 'calendar'; onPick: (day: number) => void }
   | { kind: 'widget' }
 
