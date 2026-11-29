@@ -1,5 +1,5 @@
-import { describe, expect, it } from 'vitest'
-import { extractPlan, resolveExercises, toRoutines } from './planImport'
+import { describe, expect, it, vi } from 'vitest'
+import { awaitPlan, extractPlan, resolveExercises, shouldOfferPlan, snoozePlan, toRoutines } from './planImport'
 import { DEFAULT_EXERCISES } from '../data/exercises'
 
 const reply = `Here's your new split. Push focuses on…
@@ -40,5 +40,30 @@ describe('plan import', () => {
 
   it('explains a paste with no plan', () => {
     expect(() => extractPlan('just some advice')).toThrow(/No plan found/)
+  })
+})
+
+describe('plan pop-up', () => {
+  it('opens by itself once per request, then stays away until the AI is asked again', () => {
+    const store = new Map<string, string>()
+    vi.stubGlobal('localStorage', {
+      getItem: (k: string) => store.get(k) ?? null,
+      setItem: (k: string, v: string) => store.set(k, v),
+      removeItem: (k: string) => store.delete(k),
+    })
+    vi.useFakeTimers()
+    vi.setSystemTime(1_000_000)
+    awaitPlan()
+    expect(shouldOfferPlan()).toBe(false) // still heading to the AI
+    vi.setSystemTime(1_010_000)
+    expect(shouldOfferPlan()).toBe(true)
+    snoozePlan() // shown once
+    vi.setSystemTime(1_010_000 + 3 * 3600e3)
+    expect(shouldOfferPlan()).toBe(false) // hours later, still quiet
+    awaitPlan() // asked the AI again
+    vi.setSystemTime(1_010_000 + 3 * 3600e3 + 5000)
+    expect(shouldOfferPlan()).toBe(true)
+    vi.useRealTimers()
+    vi.unstubAllGlobals()
   })
 })

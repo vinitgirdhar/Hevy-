@@ -29,7 +29,7 @@ import { AISheet } from './screens/AISheet'
 import { ShareWorkout } from './screens/ShareWorkout'
 import { PlanImport } from './screens/PlanImport'
 import { PlanPaste } from './screens/PlanPaste'
-import { isAwaitingPlan, shouldOfferPlan } from './lib/planImport'
+import { isAwaitingPlan, shouldOfferPlan, snoozePlan } from './lib/planImport'
 
 function renderRoute(r: Route) {
   switch (r.kind) {
@@ -220,7 +220,9 @@ export function App() {
       if (document.visibilityState !== 'visible' || !shouldOfferPlan()) return
       if (document.querySelector('.boot, #splash')) return void setTimeout(offer, 300) // after the launch logo
       const open = useNav.getState().stack.some((x) => !x.closing && (x.route.kind === 'planPaste' || x.route.kind === 'planImport'))
-      if (!open) useNav.getState().push({ kind: 'planPaste' }, 'half')
+      if (open) return
+      snoozePlan() // pops up by itself once per request; AI Coach keeps a banner to reopen it
+      useNav.getState().push({ kind: 'planPaste' }, 'half')
     }
     const t = setTimeout(offer, 700) // also on launch, after the splash
     // phones don't reliably report "the app came back" after another app was in front (Android intent
