@@ -3,7 +3,7 @@
 // - ASSETS (never wiped on update): hashed JS/CSS/icons. Old builds' files must survive an update: a launch
 //   that started on the old page still loads them, and Vercel 404s an old hash, which used to leave the app
 //   stuck on the launch logo.
-const SHELL = 'hevy-shell-v89'
+const SHELL = 'hevy-shell-v90'
 const ASSETS = 'hevy-assets'
 const KEEP_ASSETS = 150
 

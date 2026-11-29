@@ -208,49 +208,50 @@ export function ExercisesScreen({ library = false }: { library?: boolean }) {
   }
 
   return (
-    <div className="scroll routine-page">
-      <NavHeader
-        title={library ? 'Exercise Library' : 'My Exercises'}
-        right={
-          <button className="gbtn icon glass" aria-label="New exercise" onClick={() => push({ kind: 'exerciseNew' }, 'sheet')}>
-            <Plus size={22} />
-          </button>
-        }
-      />
+    <>
+      <div className="scroll routine-page">
+        <NavHeader
+          title={library ? 'Exercise Library' : 'My Exercises'}
+          right={
+            <button className="gbtn icon glass" aria-label="New exercise" onClick={() => push({ kind: 'exerciseNew' }, 'sheet')}>
+              <Plus size={22} />
+            </button>
+          }
+        />
 
-      {yours.length > 0 ? (
-        <div className="group ex-list">{yours.map(row)}</div>
-      ) : (
-        !typed && (
-          <div className="empty">
-            <h3>No exercises yet</h3>
-            <div>Exercises you log or add to a workout show up here.</div>
+        {yours.length > 0 ? (
+          <div className="group ex-list">{yours.map(row)}</div>
+        ) : (
+          !typed && (
+            <div className="empty">
+              <h3>No exercises yet</h3>
+              <div>Exercises you log or add to a workout show up here.</div>
+            </div>
+          )
+        )}
+
+        {more.length > 0 && (
+          <>
+            <div className="section-title">From the library</div>
+            <div className="group ex-list">{more.map(row)}</div>
+          </>
+        )}
+
+        {addRow}
+
+        {!library && !typed && (
+          <div className="group" style={{ marginTop: 18 }}>
+            <Row
+              tint={TILE.blue}
+              icon={<Library />}
+              label="Browse exercise library"
+              value={all.length}
+              chevron
+              onClick={() => push({ kind: 'exercises', library: true })}
+            />
           </div>
-        )
-      )}
-
-      {more.length > 0 && (
-        <>
-          <div className="section-title">From the library</div>
-          <div className="group ex-list">{more.map(row)}</div>
-        </>
-      )}
-
-      {addRow}
-
-      {!library && !typed && (
-        <div className="group" style={{ marginTop: 18 }}>
-          <Row
-            tint={TILE.blue}
-            icon={<Library />}
-            label="Browse exercise library"
-            value={all.length}
-            chevron
-            onClick={() => push({ kind: 'exercises', library: true })}
-          />
-        </div>
-      )}
-
+        )}
+      </div>
       <div className="dock search-dock" ref={dock}>
         <GlassLabel className="dock-search glass">
           <Search size={18} />
@@ -263,7 +264,7 @@ export function ExercisesScreen({ library = false }: { library?: boolean }) {
           />
         </GlassLabel>
       </div>
-    </div>
+    </>
   )
 }
 
