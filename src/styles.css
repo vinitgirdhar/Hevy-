@@ -4542,3 +4542,15 @@ input.switch:checked::after {
 .chain-chips button svg {
   color: var(--text-2);
 }
+/* one line, always: long exercise names end in … instead of wrapping */
+.chain-chips button {
+  white-space: nowrap;
+}
+.chain-chips svg {
+  flex: none;
+}
+.cc-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}

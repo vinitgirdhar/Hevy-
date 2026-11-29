@@ -484,8 +484,9 @@ export function WorkoutLogger() {
                             <button onClick={() => addDrop(ex, set)}>
                               <Plus size={15} strokeWidth={2.6} /> Drop Set
                             </button>
-                            <button className="ellipsis" onClick={() => (partner ? addSuperset(ex, lastDone, partner.id) : pickSuperset(ex, lastDone))}>
-                              <Plus size={15} strokeWidth={2.6} /> {partner ? `Superset ${partner.name}` : 'Superset'}
+                            <button onClick={() => (partner ? addSuperset(ex, lastDone, partner.id) : pickSuperset(ex, lastDone))}>
+                              <Plus size={15} strokeWidth={2.6} />
+                              <span className="cc-label">{partner ? `Superset · ${partner.name}` : 'Superset'}</span>
                             </button>
                             {partner && (
                               <button className="change" onClick={() => pickSuperset(ex, lastDone)}>
