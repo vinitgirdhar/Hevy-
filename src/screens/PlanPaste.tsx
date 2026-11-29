@@ -54,7 +54,7 @@ export function PlanPaste() {
         </button>
       )}
       <button
-        className="pp-later tiny"
+        className="pp-later"
         onClick={() => {
           snoozePlan()
           pop()

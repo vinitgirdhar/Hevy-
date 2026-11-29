@@ -4456,8 +4456,28 @@ input.switch:checked::after {
   min-height: 72px;
 }
 .pp-later {
-  padding: 6px 12px;
-  color: var(--text-2);
+  width: 100%;
+  height: 50px;
+  border-radius: 999px;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--text);
+  background: var(--surface-2);
+  box-shadow: inset 0 0 0 0.5px var(--sep);
+  transition: background 0.2s ease, scale 0.2s var(--ios);
+}
+.pp-later:active {
+  background: var(--surface-3);
+  scale: 0.98;
+}
+.plan-paste .btn {
+  width: 100%;
+}
+.pp-box {
+  border-radius: 16px;
+  padding: 12px 14px;
+  font-size: 15px;
+  resize: none;
 }
 .ai-await {
   width: 100%;

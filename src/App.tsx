@@ -29,7 +29,7 @@ import { AISheet } from './screens/AISheet'
 import { ShareWorkout } from './screens/ShareWorkout'
 import { PlanImport } from './screens/PlanImport'
 import { PlanPaste } from './screens/PlanPaste'
-import { shouldOfferPlan } from './lib/planImport'
+import { isAwaitingPlan, shouldOfferPlan } from './lib/planImport'
 
 function renderRoute(r: Route) {
   switch (r.kind) {
@@ -223,10 +223,15 @@ export function App() {
       if (!open) useNav.getState().push({ kind: 'planPaste' }, 'half')
     }
     const t = setTimeout(offer, 700) // also on launch, after the splash
-    document.addEventListener('visibilitychange', offer)
+    // phones don't reliably report "the app came back" after another app was in front (Android intent
+    // launches, iOS in-app browser), so listen to every return signal and also check while a plan is awaited
+    const events = ['visibilitychange', 'focus', 'pageshow'] as const
+    for (const e of events) (e === 'visibilitychange' ? document : window).addEventListener(e, offer)
+    const poll = setInterval(() => isAwaitingPlan() && offer(), 1500)
     return () => {
       clearTimeout(t)
-      document.removeEventListener('visibilitychange', offer)
+      clearInterval(poll)
+      for (const e of events) (e === 'visibilitychange' ? document : window).removeEventListener(e, offer)
     }
   }, [])
   const mini = !!active && !workoutOpen

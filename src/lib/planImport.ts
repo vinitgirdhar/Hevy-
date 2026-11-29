@@ -140,5 +140,6 @@ export const awaitPlan = (): void => {
 export const isAwaitingPlan = (): boolean => Date.now() - Number(localStorage.getItem(AWAITING) || 0) < DAY
 export const clearAwaitingPlan = (): void => localStorage.removeItem(AWAITING)
 export const snoozePlan = (): void => localStorage.setItem(SNOOZE, String(Date.now()))
-/** should the pop-up open by itself right now */
-export const shouldOfferPlan = (): boolean => isAwaitingPlan() && Date.now() - Number(localStorage.getItem(SNOOZE) || 0) > 30 * 60e3
+/** should the pop-up open by itself right now (not in the first seconds, while you're still heading to the AI) */
+export const shouldOfferPlan = (): boolean =>
+  isAwaitingPlan() && Date.now() - Number(localStorage.getItem(AWAITING) || 0) > 4000 && Date.now() - Number(localStorage.getItem(SNOOZE) || 0) > 30 * 60e3
