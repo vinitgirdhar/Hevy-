@@ -68,32 +68,31 @@ export interface RoutineExercise {
 export type RoutineColor = 'yellow' | 'green' | 'red' | 'blue' | 'purple' | 'orange' | 'pink' | 'teal' | 'indigo' | 'lime'
 
 export type RoutineIconName =
-  | 'book'
   | 'dumbbell'
+  | 'barbell'
+  | 'kettlebell'
+  | 'plate'
+  | 'biceps'
+  | 'fist'
   | 'flame'
   | 'zap'
-  | 'heart'
-  | 'mountain'
-  | 'footprints'
-  | 'target'
+  | 'skull'
+  | 'trending'
   | 'trophy'
-  | 'rocket'
-  | 'activity'
-  | 'bike'
   | 'timer'
-  | 'star'
-  | 'crown'
-  | 'swords'
-  | 'shield'
-  | 'sun'
-  | 'moon'
-  | 'leaf'
+  | 'heart'
+  | 'footprints'
+  | 'bike'
+  | 'beef'
+
+/** icon names older versions saved; shown with the closest gym icon */
+export type LegacyRoutineIcon = 'book' | 'mountain' | 'target' | 'rocket' | 'activity' | 'star' | 'crown' | 'swords' | 'shield' | 'sun' | 'moon' | 'leaf'
 
 export interface Routine {
   id: string
   name: string
   color: RoutineColor
-  icon?: RoutineIconName
+  icon?: RoutineIconName | LegacyRoutineIcon
   exercises: RoutineExercise[]
 }
 

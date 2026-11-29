@@ -8,7 +8,7 @@ import { askWorkoutNotifications } from '../lib/liveWorkout'
 import { calibration } from '../brain/recovery'
 import { useMuscles } from './BodyTab'
 import { MiniBody, freshColor } from '../components/BodyMap'
-import { RoutineIcon } from '../components/RoutineIcon'
+import { ROUTINE_ICONS, RoutineIcon, gymIcon } from '../components/RoutineIcon'
 import { IconRing } from '../components/IconRing'
 import { SwipeRow } from '../components/SwipeRow'
 import { loggedSets } from '../brain/history'
@@ -219,7 +219,7 @@ export function RoutineEditor({ id }: { id?: string }) {
     setDraft((d) => ({ ...d, icon }))
     setIconPicked(true)
     clearTimeout(foldTimer.current)
-    foldTimer.current = window.setTimeout(() => setRingOpen(false), 650) // let the spin land first
+    foldTimer.current = window.setTimeout(() => setRingOpen(false), 900) // let the choice land before folding away
   }
 
   const update = (i: number, patch: Partial<Routine['exercises'][number]>) =>
@@ -287,7 +287,7 @@ export function RoutineEditor({ id }: { id?: string }) {
           <div>
             <button className="ir-compact" aria-expanded={ringOpen} onClick={() => (clearTimeout(foldTimer.current), setRingOpen(true))}>
               <RoutineIcon routine={draft} size={22} tile />
-              <b>{draft.icon ?? 'book'}</b>
+              <b>{ROUTINE_ICONS[gymIcon(draft.icon)][1]}</b>
               <span className="tiny">Change</span>
               <ChevronDown size={18} />
             </button>
@@ -295,7 +295,7 @@ export function RoutineEditor({ id }: { id?: string }) {
         </div>
         <div className="fold fold-ring">
           <div>
-            <IconRing value={draft.icon ?? 'book'} color={color} onChange={pickIcon} />
+            <IconRing value={gymIcon(draft.icon)} color={color} onChange={pickIcon} onGrab={() => clearTimeout(foldTimer.current)} />
           </div>
         </div>
       </div>

@@ -4,11 +4,21 @@ let last = 0
 
 export function haptic(): void {
   // one tick per tap even when a screen also calls haptic() for the same press
-  if (Date.now() - last < 60) return
+  buzz(60, 10)
+}
+
+/** A detent click for dials: fires on every step, even quick ones while spinning. */
+export function tick(): void {
+  buzz(28, 12)
+}
+
+// Android motors often skip pulses under ~10ms, so keep them just long enough to feel crisp
+function buzz(gap: number, ms: number): void {
+  if (Date.now() - last < gap) return
   last = Date.now()
   try {
     if (navigator.vibrate) {
-      navigator.vibrate(8)
+      navigator.vibrate(ms)
       return
     }
     if (!label) {
