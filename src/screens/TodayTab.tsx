@@ -346,6 +346,29 @@ export function MetricDetail({ metric }: { metric: Metric }) {
   )
 }
 
+/**
+ * Apple Fitness-style day ring: a faint track with a rounded arc that fills with that day's work
+ * (a full ring at 20 finished sets), drawn in on open.
+ */
+function DayRing({ sets, delay }: { sets: number; delay: number }) {
+  const r = 19
+  const c = 2 * Math.PI * r
+  const fill = Math.max(0.12, Math.min(1, sets / 20))
+  return (
+    <svg className="day-ring" viewBox="0 0 44 44" aria-hidden>
+      <circle cx="22" cy="22" r={r} className="track" />
+      <circle
+        cx="22"
+        cy="22"
+        r={r}
+        className="arc"
+        strokeDasharray={c}
+        style={{ ['--off' as string]: c * (1 - fill), ['--c' as string]: c, animationDelay: `${delay}ms` }}
+      />
+    </svg>
+  )
+}
+
 export function CalendarSheet({ onPick }: { onPick: (day: number) => void }) {
   const sessions = useStore((s) => s.sessions)
   const pop = useNav((s) => s.pop)
@@ -364,7 +387,6 @@ export function CalendarSheet({ onPick }: { onPick: (day: number) => void }) {
     const d = startOfDay(s.startedAt)
     setsOn.set(d, (setsOn.get(d) ?? 0) + s.exercises.reduce((n, e) => n + e.sets.filter((x) => x.done).length, 0))
   }
-  const glow = (n: number) => (n >= 20 ? 3 : n >= 10 ? 2 : 1)
   const count = [...trained].filter((d) => new Date(d).getMonth() === m.getMonth() && new Date(d).getFullYear() === m.getFullYear()).length
   const shift = (n: number) => setMonth(new Date(m.getFullYear(), m.getMonth() + n, 1).getTime())
 
@@ -397,7 +419,7 @@ export function CalendarSheet({ onPick }: { onPick: (day: number) => void }) {
           return (
             <button
               key={d}
-              className={`num ${trained.has(d) ? `has glow-${glow(setsOn.get(d) ?? 0)}` : ''} ${d === today ? 'today' : ''}`}
+              className={`num ${trained.has(d) ? 'has' : ''} ${d === today ? 'today' : ''}`}
               aria-label={trained.has(d) ? `${i + 1}, workout, ${setsOn.get(d) ?? 0} sets` : undefined}
               disabled={d > today}
               onClick={() => {
@@ -406,6 +428,7 @@ export function CalendarSheet({ onPick }: { onPick: (day: number) => void }) {
               }}
             >
               <span>{i + 1}</span>
+              {trained.has(d) && <DayRing sets={setsOn.get(d) ?? 0} delay={i * 18} />}
             </button>
           )
         })}

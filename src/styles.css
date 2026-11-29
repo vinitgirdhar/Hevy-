@@ -2803,41 +2803,48 @@ button:disabled.row {
   background: var(--accent);
   margin-top: -6px;
 }
-/* workout day: a glowing accent ring; brighter the more sets you did (glow-1 … glow-3) */
+/* workout day: Apple Fitness-style ring (svg .day-ring) around the date */
+.cal button {
+  position: relative;
+}
 .cal button.has span {
-  --g: 0.35;
-  color: var(--text);
-  font-weight: 700;
-  background: radial-gradient(circle, color-mix(in srgb, var(--accent) 14%, transparent) 55%, transparent 72%);
-  box-shadow: inset 0 0 0 2px var(--accent), 0 0 calc(6px + var(--g) * 14px) color-mix(in srgb, var(--accent) calc(var(--g) * 100%), transparent),
-    inset 0 0 8px color-mix(in srgb, var(--accent) calc(var(--g) * 60%), transparent);
-  animation: calGlow 0.6s var(--ios) both;
+  font-weight: 650;
 }
-.cal button.glow-2 span {
-  --g: 0.55;
+.day-ring {
+  position: absolute;
+  width: 44px;
+  height: 44px;
+  left: 50%;
+  top: 50%;
+  translate: -50% -50%;
+  rotate: -90deg;
+  pointer-events: none;
 }
-.cal button.glow-3 span {
-  --g: 0.8;
+.day-ring circle {
+  fill: none;
+  stroke-width: 3.2;
 }
-@keyframes calGlow {
+.day-ring .track {
+  stroke: color-mix(in srgb, var(--accent) 16%, transparent);
+}
+.day-ring .arc {
+  stroke: var(--accent);
+  stroke-linecap: round;
+  stroke-dashoffset: var(--off);
+  animation: ringDraw 0.9s cubic-bezier(0.32, 0.72, 0, 1) both;
+}
+@keyframes ringDraw {
   from {
-    box-shadow: inset 0 0 0 2px transparent;
-    scale: 0.8;
+    stroke-dashoffset: var(--c);
   }
 }
-[data-finish='matte'] .cal button.has span {
-  box-shadow: inset 0 0 0 2px var(--accent);
+.cal button.today .day-ring .track {
+  stroke: transparent;
 }
 .cal button.today span {
   background: var(--accent);
   color: var(--on-accent);
   font-weight: 700;
-}
-/* today + trained: filled, with the glow halo outside */
-.cal button.today.has span {
-  background: var(--accent);
-  color: var(--on-accent);
-  box-shadow: 0 0 0 3px var(--surface), 0 0 0 5px var(--accent), 0 0 calc(8px + var(--g) * 14px) color-mix(in srgb, var(--accent) calc(var(--g) * 100%), transparent);
 }
 .cal button.today i {
   display: none;
