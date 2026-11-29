@@ -4473,102 +4473,72 @@ input.switch:checked::after {
   color: var(--text-2);
 }
 
-/* ---------- Drop sets & supersets ---------- */
+/* ---------- Drop sets & supersets: quiet, iOS-style ---------- */
+/* follow-up rows keep the grid aligned; a hairline elbow in the set column ties them to the set above */
 .set-row.sub {
-  position: relative;
-  margin-left: 22px;
-  padding-top: 4px;
-  padding-bottom: 4px;
   animation: rise 0.35s var(--ios) both;
 }
-/* hairline elbow tying the row to the set above */
-.set-row.sub::before {
-  content: '';
-  position: absolute;
-  left: -13px;
-  top: -6px;
-  width: 9px;
-  height: 24px;
+/* stays inside the row, so the done highlight never has a line poking out of it */
+.sub-elbow {
+  justify-self: end;
+  align-self: start;
+  width: 12px;
+  height: 20px;
   border-left: 1.5px solid var(--sep);
   border-bottom: 1.5px solid var(--sep);
   border-bottom-left-radius: 8px;
 }
-.set-row.sub .set-num {
-  font-size: 13px;
-}
-.set-num.drop {
-  color: #ff9f0a;
-  background: color-mix(in srgb, #ff9f0a 16%, var(--surface-2));
-}
-.set-num.superset {
-  color: #64d2ff;
-  background: color-mix(in srgb, #64d2ff 16%, var(--surface-2));
-}
 .sub-name {
-  display: block;
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--text-2);
-}
-.set-row.superset .sub-name {
-  color: #64d2ff;
-}
-.chain-chips {
-  --drop: #ff9f0a;
-  --ss: #64d2ff;
-  display: grid;
-  grid-template-columns: 1fr 1fr auto;
-  gap: 8px;
-  margin: 6px 6px 8px;
-  animation: rise 0.3s var(--ios) both;
-}
-.chain-chips button {
   display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
+  flex-direction: column;
   min-width: 0;
-  height: 36px;
-  padding: 0 12px;
-  border-radius: 12px;
+  line-height: 1.2;
   font-size: 14px;
   font-weight: 600;
-  letter-spacing: -0.01em;
-  transition: scale 0.2s var(--ios), background 0.2s;
+  color: var(--text);
+}
+.sub-name small {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-2);
+}
+.chain-chips {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 4px 6px 8px;
+  animation: rise 0.3s var(--ios) both;
+}
+/* iOS gray buttons: quiet fill, plain label, capsule */
+.chain-chips button {
+  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-width: 0;
+  height: 36px;
+  padding: 0 14px;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 600;
+  /* neutral, like Add Set: the logger keeps colour for done sets only */
+  color: var(--text);
+  background: var(--surface-2);
+  transition: scale 0.2s var(--ios), opacity 0.15s;
 }
 .chain-chips button:active {
   scale: 0.96;
+  opacity: 0.7;
 }
-/* same colours and letter badges as the D / S rows they add */
-.chain-chips i {
+.chain-chips .change {
   flex: none;
-  display: grid;
-  place-items: center;
-  width: 20px;
-  height: 20px;
-  border-radius: 6px;
-  font-style: normal;
-  font-size: 11px;
-  font-weight: 800;
-  color: #000;
-}
-.chain-chips .drop {
-  color: var(--drop);
-  background: color-mix(in srgb, var(--drop) 12%, transparent);
-}
-.chain-chips .drop i {
-  background: var(--drop);
-}
-.chain-chips .ss {
-  color: var(--ss);
-  background: color-mix(in srgb, var(--ss) 12%, transparent);
-}
-.chain-chips .ss i {
-  background: var(--ss);
-}
-.chain-chips .more {
-  width: 36px;
-  padding: 0;
+  font-weight: 500;
   color: var(--text-2);
   background: var(--surface-2);
+}
+.chain-chips button svg {
+  color: var(--text-2);
 }

@@ -1,5 +1,5 @@
 import { Fragment, useEffect, useMemo, useState } from 'react'
-import { Check, ChevronDown, Flame, Hash, Minus, MoreHorizontal, Plus, Timer, Trash2 } from 'lucide-react'
+import { Check, ChevronDown, Flame, Hash, Minus, Plus, Timer, Trash2 } from 'lucide-react'
 import { useExerciseMap, useStore } from '../store'
 import { useNav } from '../nav'
 import { toast } from '../components/ui'
@@ -265,13 +265,17 @@ export function WorkoutLogger() {
         }}
       >
         <div className={`set-grid set-row ${set.done ? 'done' : ''} ${nudge === set.id ? 'nudge' : ''} ${kind !== 'main' ? `sub ${kind}` : ''}`}>
-          <button
-            className={`set-num ${set.warmup ? 'w' : ''} ${kind}`}
-            aria-label={kind === 'main' ? 'Toggle warm-up' : kind === 'drop' ? 'Drop set' : 'Superset'}
-            onClick={() => kind === 'main' && updateActive((s) => mapSet(s, ex.id, set.id, { warmup: !set.warmup }))}
-          >
-            {kind === 'drop' ? 'D' : kind === 'superset' ? 'S' : set.warmup ? 'W' : label}
-          </button>
+          {kind === 'main' ? (
+            <button
+              className={`set-num ${set.warmup ? 'w' : ''}`}
+              aria-label="Toggle warm-up"
+              onClick={() => updateActive((s) => mapSet(s, ex.id, set.id, { warmup: !set.warmup }))}
+            >
+              {set.warmup ? 'W' : label}
+            </button>
+          ) : (
+            <span className="sub-elbow" aria-hidden />
+          )}
           <button
             className="prev num"
             style={{ textAlign: 'left' }}
@@ -287,9 +291,14 @@ export function WorkoutLogger() {
             }
           >
             {kind === 'superset' ? (
-              <span className="sub-name ellipsis">{e?.name ?? 'Exercise'}</span>
+              <span className="sub-name">
+                <small>Superset</small>
+                <span className="ellipsis">{e?.name ?? 'Exercise'}</span>
+              </span>
             ) : kind === 'drop' ? (
-              <span className="sub-name">Drop set</span>
+              <span className="sub-name">
+                <small>Drop set</small>
+              </span>
             ) : p ? (
               p.reps ? (
                 `${fmtNum(toShown(p.weight))} × ${p.reps}`
@@ -457,6 +466,10 @@ export function WorkoutLogger() {
                 {(() => {
                   const own = ownSets(ex)
                   const lastDone = own.filter(({ set }) => set.done).at(-1)?.set
+                  // the buttons go under the whole chain: past any drop sets that follow the last done set
+                  let k = own.findIndex(({ set }) => set === lastDone)
+                  while (k >= 0 && own[k + 1]?.set.tag === 'drop') k++
+                  const chainEnd = own[k]?.set
                   const partner = ex.supersetWith ? exMap[ex.supersetWith] : undefined
                   let working = 0
                   return own.map(({ set, i }) => {
@@ -466,18 +479,17 @@ export function WorkoutLogger() {
                       <Fragment key={set.id}>
                         {renderSet(ex, set, i, kind, working)}
                         {pairedSets(active, set.id).map((x) => renderSet(x.ex, x.set, x.i, 'superset', 0))}
-                        {set === lastDone && (
+                        {lastDone && set === chainEnd && (
                           <div className="chain-chips">
-                            <button className="drop" onClick={() => addDrop(ex, set)}>
-                              <i>D</i> Drop set
+                            <button onClick={() => addDrop(ex, set)}>
+                              <Plus size={15} strokeWidth={2.6} /> Drop Set
                             </button>
-                            <button className="ss" onClick={() => (partner ? addSuperset(ex, set, partner.id) : pickSuperset(ex, set))}>
-                              <i>S</i>
-                              <span className="ellipsis">{partner ? partner.name : 'Superset'}</span>
+                            <button className="ellipsis" onClick={() => (partner ? addSuperset(ex, lastDone, partner.id) : pickSuperset(ex, lastDone))}>
+                              <Plus size={15} strokeWidth={2.6} /> {partner ? `Superset ${partner.name}` : 'Superset'}
                             </button>
                             {partner && (
-                              <button className="more" aria-label="Superset with another exercise" onClick={() => pickSuperset(ex, set)}>
-                                <MoreHorizontal size={18} />
+                              <button className="change" onClick={() => pickSuperset(ex, lastDone)}>
+                                Change
                               </button>
                             )}
                           </div>
