@@ -2031,8 +2031,9 @@ button.stat:active {
   padding-bottom: calc(var(--nav-bottom) + 170px) !important;
 }
 .dock {
-  position: fixed;
-  zoom: 1 !important;
+  /* pinned to the app frame (a sibling of the scroller), not the browser window:
+     on a wide screen the app is a phone-sized column and the dock must stay inside it */
+  position: absolute;
   left: 0;
   right: 0;
   bottom: 0;
