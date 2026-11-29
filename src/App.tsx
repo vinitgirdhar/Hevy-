@@ -25,6 +25,7 @@ import { EffortSheet } from './screens/EffortSheet'
 import { WorkoutLogger } from './screens/WorkoutLogger'
 import { Settings, Account, DeleteAccount } from './screens/Settings'
 import { About } from './screens/About'
+import { ExportData } from './screens/ExportData'
 import { StreakSheet } from './screens/StreakSheet'
 import { AISheet } from './screens/AISheet'
 import { ShareWorkout } from './screens/ShareWorkout'
@@ -82,6 +83,8 @@ function renderRoute(r: Route) {
       return <PlanPaste />
     case 'about':
       return <About />
+    case 'export':
+      return <ExportData format={r.format} />
   }
 }
 

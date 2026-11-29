@@ -2,6 +2,7 @@ import type { AppData, Exercise, Session } from '../types'
 import { analyzeMuscles } from '../brain/recovery'
 import { exerciseHistory, summarize, weeklyStreak } from '../brain/stats'
 import { fmtDate } from './format'
+import { LB_PER_KG } from './units'
 
 export async function shareText(text: string): Promise<'shared' | 'copied' | 'failed'> {
   try {
@@ -41,7 +42,7 @@ export async function saveFile(name: string, content: string, type: string): Pro
 
 const stamp = () => new Date().toISOString().slice(0, 10)
 
-export function exportDataset(d: AppData): Promise<void> {
+export function exportDataset(d: Partial<AppData>): Promise<void> {
   return saveFile(`hevy-backup-${stamp()}.json`, JSON.stringify({ ...d, exportedAt: new Date().toISOString(), version: 1 }, null, 2), 'application/json')
 }
 
@@ -50,8 +51,10 @@ const csvCell = (v: string | number) => {
   return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s
 }
 
-export function sessionsCSV(sessions: Session[], exercises: Record<string, Exercise>): string {
-  const rows: Array<Array<string | number>> = [['date', 'session', 'exercise', 'set', 'warmup', 'weight_kg', 'reps', 'effort_1to5', 'completed_at', 'duration_min']]
+export function sessionsCSV(sessions: Session[], exercises: Record<string, Exercise>, unit: 'kg' | 'lb' = 'kg'): string {
+  const rows: Array<Array<string | number>> = [
+    ['date', 'session', 'exercise', 'set', 'warmup', `weight_${unit}`, 'reps', 'effort_1to5', 'completed_at', 'duration_min'],
+  ]
   for (const s of [...sessions].sort((a, b) => a.startedAt - b.startedAt)) {
     const dur = s.endedAt ? Math.round((s.endedAt - s.startedAt) / 60000) : ''
     for (const e of s.exercises) {
@@ -62,7 +65,7 @@ export function sessionsCSV(sessions: Session[], exercises: Record<string, Exerc
           exercises[e.exerciseId]?.name ?? e.exerciseId,
           i + 1,
           set.warmup ? 'yes' : 'no',
-          set.weight,
+          unit === 'lb' ? Math.round(set.weight * LB_PER_KG * 10) / 10 : set.weight,
           set.reps,
           set.effort ?? '',
           set.completedAt ? new Date(set.completedAt).toISOString() : '',
@@ -74,12 +77,13 @@ export function sessionsCSV(sessions: Session[], exercises: Record<string, Exerc
   return rows.map((r) => r.map(csvCell).join(',')).join('\n')
 }
 
-export function exportSessionsCSV(sessions: Session[], exercises: Record<string, Exercise>): Promise<void> {
-  return saveFile(`hevy-sessions-${stamp()}.csv`, sessionsCSV(sessions, exercises), 'text/csv')
+export function exportSessionsCSV(sessions: Session[], exercises: Record<string, Exercise>, unit: 'kg' | 'lb' = 'kg'): Promise<void> {
+  return saveFile(`hevy-sessions-${stamp()}.csv`, sessionsCSV(sessions, exercises, unit), 'text/csv')
 }
 
 /** Compact, token-friendly training summary an LLM can reason over. */
-export const DEFAULT_ASK = 'Analyse progress, weak points, recovery and volume balance, then give me a concrete plan for next week with sets, reps and target weights.'
+export const DEFAULT_ASK =
+  'Analyse progress, weak points, recovery and volume balance, then give me a concrete plan for next week with sets, reps and target weights.'
 
 /** `ask` is the coaching request (preset or the user's own words); the log below it is always the same. */
 export function buildAIPrompt(d: AppData, days: number, ask: string = DEFAULT_ASK): string {

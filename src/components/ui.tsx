@@ -129,7 +129,9 @@ export function Segmented<T extends string>({ value, options, onChange, size = '
     return (clientX - r.left) / (r.width / n) - 0.5
   }
   // past either end the lens gives a little and pulls back (rubber band)
-  const band = (p: number) => (p < 0 ? p * 0.22 : p > n - 1 ? n - 1 + (p - (n - 1)) * 0.22 : p)
+  // soft cap: never more than 0.12 of a segment out, however far the finger goes
+  const give = (o: number) => 0.12 * (1 - Math.exp(-o / 0.5))
+  const band = (p: number) => (p < 0 ? -give(-p) : p > n - 1 ? n - 1 + give(p - (n - 1)) : p)
   const nearest = (p: number) => Math.max(0, Math.min(n - 1, Math.round(p)))
 
   const pick = (i: number) => {
@@ -164,7 +166,7 @@ export function Segmented<T extends string>({ value, options, onChange, size = '
         s.lastX = e.clientX
         s.lastT = e.timeStamp
         // stretch along the motion, eased so it breathes rather than jitters
-        s.stretch = s.stretch * 0.7 + (1 + Math.min(0.28, speed * 0.18)) * 0.3
+        s.stretch = s.stretch * 0.7 + (1 + Math.min(0.12, speed * 0.12)) * 0.3
         const pos = band(raw(e.clientX))
         const over = nearest(pos)
         if (over !== s.over) {

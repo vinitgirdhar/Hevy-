@@ -27,6 +27,7 @@ export type Route =
   | { kind: 'planPaste' }
   | { kind: 'calendar'; onPick: (day: number) => void }
   | { kind: 'about' }
+  | { kind: 'export'; format?: 'csv' | 'json' }
 
 /** push = page from the right, sheet = full card from the bottom, half = short bottom sheet */
 export type Presentation = 'push' | 'sheet' | 'half'

@@ -35,7 +35,6 @@ import { deleteAccountEverywhere } from '../lib/cloud'
 export function Settings() {
   const store = useStore()
   const { profile, setProfile } = store
-  const exMap = useExerciseMap()
   const { deferred, installed } = useInstall()
   const push = useNav((s) => s.push)
   const file = useRef<HTMLInputElement>(null)
@@ -165,14 +164,21 @@ export function Settings() {
 
       <div className="section-title">Data</div>
       <div className="group">
-        <Row tint={TILE.blue} icon={<FileJson />} label="Export dataset" sub="Everything, as JSON backup" chevron onClick={() => exportDataset(store)} />
+        <Row
+          tint={TILE.blue}
+          icon={<FileJson />}
+          label="Export dataset"
+          sub="Backup file: choose what to include"
+          chevron
+          onClick={() => push({ kind: 'export', format: 'json' })}
+        />
         <Row
           tint={TILE.green}
           icon={<FileSpreadsheet />}
           label="Export session data"
-          sub={`${plural(store.sessions.length, 'session')} as CSV`}
+          sub={`${plural(store.sessions.length, 'session')} as CSV: choose the months`}
           chevron
-          onClick={() => exportSessionsCSV(store.sessions, exMap)}
+          onClick={() => push({ kind: 'export', format: 'csv' })}
         />
         <Row tint={TILE.mint} icon={<Upload />} label="Import backup" chevron onClick={() => file.current?.click()} />
         <Row
@@ -288,7 +294,7 @@ export function Account() {
       <div className="section-title">Username</div>
       <input className="field" value={name} maxLength={32} onChange={(e) => setName(e.target.value)} />
       <p className="tiny" style={{ margin: '10px 6px' }}>
-        Stored on this device for now. It syncs once the backend is connected.
+        Your name and photo are backed up privately to your HEVY account.
       </p>
     </div>
   )

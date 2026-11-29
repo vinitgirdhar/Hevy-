@@ -683,7 +683,8 @@ textarea {
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.09);
   box-shadow: inset 0 0.5px 0 rgba(255, 255, 255, 0.18);
-  transition: transform 0.6s cubic-bezier(0.25, 1.1, 0.4, 1), background 0.35s, box-shadow 0.35s;
+  /* overshoot curve: the lens lands like jelly and settles */
+  transition: transform 0.55s cubic-bezier(0.3, 1.35, 0.4, 1), background 0.35s, box-shadow 0.35s;
   pointer-events: none;
 }
 [data-theme='light'] .lens {
@@ -696,7 +697,7 @@ textarea {
   box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.5), inset 0 -1px 1px rgba(255, 255, 255, 0.15), 0 6px 20px rgba(0, 0, 0, 0.35);
 }
 .lens.dragging {
-  transition: background 0.3s, box-shadow 0.3s;
+  transition: transform 0.06s linear, background 0.3s, box-shadow 0.3s;
 }
 
 /* Mini bar for workout in progress */
@@ -4122,7 +4123,7 @@ select:focus-visible {
 /* pressed: the lens swells and rounds out under your finger */
 .seg.pressed .seg-thumb {
   z-index: 2; /* lifts over the labels while held, like iOS: the text under the lens is magnified */
-  scale: 1.08 1.14;
+  scale: 1.05 1.08;
   border-radius: 999px;
 }
 .seg-sm {
@@ -4168,10 +4169,19 @@ select:focus-visible {
 [data-theme='light'] .seg-thumb.lg-fallback {
   background-image: linear-gradient(180deg, #fff, rgba(255, 255, 255, 0.85)) !important;
 }
+/* Safari cannot bend the backdrop, so fake the lens: brighter, more saturated glass with a prism rim
+   (faint blue/pink fringes like light splitting at the edge) and a curved highlight across the top */
 .lens.lg-fallback {
-  -webkit-backdrop-filter: brightness(1.2) saturate(1.5) !important;
-  backdrop-filter: brightness(1.2) saturate(1.5) !important;
-  box-shadow: inset 1px 1px 0 rgba(255, 255, 255, 0.4), inset -1px -1px 0 rgba(255, 255, 255, 0.08) !important;
+  -webkit-backdrop-filter: brightness(1.25) saturate(1.7) contrast(1.05) !important;
+  backdrop-filter: brightness(1.25) saturate(1.7) contrast(1.05) !important;
+  background-image: radial-gradient(120% 70% at 50% 0%, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0) 60%),
+    radial-gradient(90% 60% at 50% 120%, rgba(255, 255, 255, 0.1), transparent 70%) !important;
+  box-shadow: inset 1px 1px 0 rgba(255, 255, 255, 0.45), inset -1px -1px 0 rgba(255, 255, 255, 0.1), inset 2px 0 3px -1px rgba(110, 170, 255, 0.35),
+    inset -2px 0 3px -1px rgba(255, 110, 190, 0.3) !important;
+}
+.lens.lg-fallback.pressed {
+  box-shadow: inset 1px 1px 0 rgba(255, 255, 255, 0.6), inset -1px -1px 0 rgba(255, 255, 255, 0.15), inset 3px 0 5px -1px rgba(110, 170, 255, 0.45),
+    inset -3px 0 5px -1px rgba(255, 110, 190, 0.4), 0 8px 22px rgba(0, 0, 0, 0.35) !important;
 }
 /* Matte finish: frost stays, sheen and glow go */
 [data-finish='matte'] .lg-fallback,
