@@ -23,7 +23,8 @@ import { EditSet } from './screens/EditSet'
 import { RecordSet } from './screens/RecordSet'
 import { EffortSheet } from './screens/EffortSheet'
 import { WorkoutLogger } from './screens/WorkoutLogger'
-import { Settings, Account, WidgetInfo, DeleteAccount } from './screens/Settings'
+import { Settings, Account, DeleteAccount } from './screens/Settings'
+import { About } from './screens/About'
 import { StreakSheet } from './screens/StreakSheet'
 import { AISheet } from './screens/AISheet'
 import { ShareWorkout } from './screens/ShareWorkout'
@@ -79,8 +80,8 @@ function renderRoute(r: Route) {
       return <PlanImport text={r.text} />
     case 'planPaste':
       return <PlanPaste />
-    case 'widget':
-      return <WidgetInfo />
+    case 'about':
+      return <About />
   }
 }
 

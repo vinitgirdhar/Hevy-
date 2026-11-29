@@ -26,7 +26,7 @@ export type Route =
   | { kind: 'planImport'; text: string }
   | { kind: 'planPaste' }
   | { kind: 'calendar'; onPick: (day: number) => void }
-  | { kind: 'widget' }
+  | { kind: 'about' }
 
 /** push = page from the right, sheet = full card from the bottom, half = short bottom sheet */
 export type Presentation = 'push' | 'sheet' | 'half'

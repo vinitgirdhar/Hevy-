@@ -8,7 +8,6 @@ import {
   FileSpreadsheet,
   Flame,
   Info,
-  LayoutGrid,
   Moon,
   MoonStar,
   Palette,
@@ -203,8 +202,7 @@ export function Settings() {
             }}
           />
         )}
-        <Row tint={TILE.yellow} icon={<LayoutGrid />} label="Home Screen widget" chevron onClick={() => push({ kind: 'widget' })} />
-        <Row tint={TILE.gray} icon={<Info />} label="Version" value={`v${__BUILD__}`} onClick={() => location.reload()} />
+        <Row tint={TILE.gray} icon={<Info />} label="About HEVY" value={`v${__BUILD__.split(' ')[0]}`} chevron onClick={() => push({ kind: 'about' })} />
       </div>
 
       <div style={{ textAlign: 'center', marginTop: 34, opacity: 0.6 }} className="boot-static">
@@ -292,41 +290,6 @@ export function Account() {
       <p className="tiny" style={{ margin: '10px 6px' }}>
         Stored on this device for now. It syncs once the backend is connected.
       </p>
-    </div>
-  )
-}
-
-export function WidgetInfo() {
-  return (
-    <div className="scroll">
-      <NavHeader title="Widget" />
-      <div
-        className="card"
-        style={{
-          background: 'linear-gradient(145deg, var(--surface-2), var(--surface))',
-          aspectRatio: '1',
-          maxWidth: 190,
-          margin: '10px auto 20px',
-          borderRadius: 26,
-        }}
-      >
-        <Flame size={26} color="var(--accent-text)" />
-        <div className="bigstat num" style={{ fontSize: 44, marginTop: 10 }}>
-          3/4
-        </div>
-        <div className="tiny">workouts this week</div>
-        <div className="tiny" style={{ marginTop: 10, color: 'var(--accent-text)' }}>
-          Ready for Legs · 94%
-        </div>
-      </div>
-      <div className="card tiny" style={{ lineHeight: 1.6 }}>
-        <b style={{ color: 'var(--text)', fontSize: 16 }}>How the widget will work</b>
-        <p>
-          iOS doesn’t let home-screen web apps ship native widgets. Once the backend is live it will expose a small JSON endpoint (streak, this week’s count,
-          next suggested workout), and a free widget host such as <b>Scriptable</b> renders it as a real Home Screen widget like this preview.
-        </p>
-        <p style={{ marginBottom: 0 }}>Nothing to set up yet — this unlocks with the backend.</p>
-      </div>
     </div>
   )
 }

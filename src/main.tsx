@@ -6,7 +6,7 @@ import { useStore } from './store'
 import { applyTheme, watchSystemTheme } from './theme'
 import './lib/install'
 import { watchForUpdates } from './lib/update'
-import { lockStorageToDevice, syncProfile } from './lib/cloud'
+import { lockStorageToDevice, watchCloudBackup } from './lib/cloud'
 import { watchLiveWorkout } from './lib/liveWorkout'
 import { watchTaps } from './lib/haptics'
 import { setWeightUnit } from './lib/units'
@@ -31,8 +31,8 @@ lockStorageToDevice()
 watchLiveWorkout()
 watchTaps()
 
-// mirror the profile to Supabase on launch (covers a failed first sync); offline-safe, silent
-if (useStore.getState().profile.onboarded) syncProfile(useStore.getState().profile).catch(() => undefined)
+// mirror profile, photo, workouts and history to Supabase: on launch, then shortly after every change
+watchCloudBackup()
 
 // Show the status-bar fade only while a screen's content is scrolled under the clock.
 document.addEventListener(
