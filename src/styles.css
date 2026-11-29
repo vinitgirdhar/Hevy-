@@ -4472,3 +4472,73 @@ input.switch:checked::after {
   font-size: 13px;
   color: var(--text-2);
 }
+
+/* ---------- Drop sets & supersets ---------- */
+.set-row.sub {
+  position: relative;
+  margin-left: 22px;
+  padding-top: 4px;
+  padding-bottom: 4px;
+  animation: rise 0.35s var(--ios) both;
+}
+/* hairline elbow tying the row to the set above */
+.set-row.sub::before {
+  content: '';
+  position: absolute;
+  left: -13px;
+  top: -6px;
+  width: 9px;
+  height: 24px;
+  border-left: 1.5px solid var(--sep);
+  border-bottom: 1.5px solid var(--sep);
+  border-bottom-left-radius: 8px;
+}
+.set-row.sub .set-num {
+  font-size: 13px;
+}
+.set-num.drop {
+  color: #ff9f0a;
+  background: color-mix(in srgb, #ff9f0a 16%, var(--surface-2));
+}
+.set-num.superset {
+  color: #64d2ff;
+  background: color-mix(in srgb, #64d2ff 16%, var(--surface-2));
+}
+.sub-name {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-2);
+}
+.set-row.superset .sub-name {
+  color: #64d2ff;
+}
+.chain-chips {
+  display: flex;
+  gap: 8px;
+  margin: 4px 0 6px 6px;
+  animation: rise 0.3s var(--ios) both;
+}
+.chain-chips button {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  height: 30px;
+  padding: 0 12px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-2);
+  background: var(--surface-2);
+  box-shadow: inset 0 0 0 0.5px var(--sep);
+}
+.chain-chips button:first-child {
+  flex: none;
+}
+.chain-chips button:active {
+  scale: 0.95;
+}
+.chain-chips .more {
+  flex: none;
+}

@@ -40,12 +40,18 @@ export interface SetEntry {
   note?: string
   /** 1–5 closeness to failure (5 = failure), used when reps aren't counted */
   effort?: 1 | 2 | 3 | 4 | 5
+  /** superset: id of the set (in another exercise) this one was done straight after */
+  pairedWith?: string
 }
 
 export interface SessionExercise {
   id: string
   exerciseId: string
   sets: SetEntry[]
+  /** exercise last supersetted with this one (one tap repeats it) */
+  supersetWith?: string
+  /** only here as a superset partner of that session exercise: no card of its own */
+  supersetOf?: string
 }
 
 export interface Session {

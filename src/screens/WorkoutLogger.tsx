@@ -1,5 +1,5 @@
-import { useEffect, useMemo, useState } from 'react'
-import { Check, ChevronDown, Flame, Hash, Minus, Plus, Timer, Trash2 } from 'lucide-react'
+import { Fragment, useEffect, useMemo, useState } from 'react'
+import { Check, ChevronDown, ChevronsDown, Flame, Hash, Minus, Plus, Repeat2, Timer, Trash2 } from 'lucide-react'
 import { useExerciseMap, useStore } from '../store'
 import { useNav } from '../nav'
 import { toast } from '../components/ui'
@@ -15,7 +15,8 @@ import { EffortBadge } from '../components/EffortDial'
 import { IdleDim } from '../components/IdleDim'
 import { plannedSets, suggestFor } from '../brain/progression'
 import type { EffortLevel } from '../brain/effort'
-import { fmtVolume, fromShown, toShown, weightUnit } from '../lib/units'
+import { fmtVolume, fromShown, toShown, weightSteps, weightUnit } from '../lib/units'
+import { addDropSet, addSupersetSet, hasFollowUp, ownSets, pairedSets } from '../lib/setChains'
 import { GlassDiv } from '../components/GlassDiv'
 
 function useNow(ms = 1000): number {
@@ -112,13 +113,21 @@ export function WorkoutLogger() {
   const failureOf = (ex: SessionExercise) => !!exMap[ex.exerciseId]?.toFailure
   /** A set has its numbers in: reps typed (or carried from the plan), or an effort level on to-failure lifts. */
   const filled = (ex: SessionExercise, x: SetEntry) => (failureOf(ex) ? !!x.effort : x.reps > 0)
-  const setLabel = (ex: SessionExercise, j: number) => (ex.sets[j].warmup ? 'the warm-up' : `set ${ex.sets.slice(0, j + 1).filter((x) => !x.warmup).length}`)
+  const isMain = (x: SetEntry) => !x.warmup && x.tag !== 'drop' && !x.pairedWith
+  const setLabel = (ex: SessionExercise, j: number) => {
+    const x = ex.sets[j]
+    if (x.warmup) return 'the warm-up'
+    if (x.tag === 'drop') return 'the drop set'
+    if (x.pairedWith) return 'the superset'
+    return `set ${ex.sets.slice(0, j + 1).filter(isMain).length}`
+  }
 
   /**
    * Sets lock in order. Ticking set N also locks any earlier unticked sets that already have their numbers;
    * if one is still empty, nothing is locked and that set is pointed out instead.
    */
-  const blockedBy = (ex: SessionExercise, i: number): number => ex.sets.findIndex((x, j) => j < i && !x.done && !filled(ex, x))
+  const blockedBy = (ex: SessionExercise, i: number): number =>
+    ex.sets[i].pairedWith ? -1 : ex.sets.findIndex((x, j) => j < i && !x.done && !x.pairedWith && !filled(ex, x))
 
   const completeThrough = (ex: SessionExercise, i: number, patch: Partial<SetEntry>) => {
     const now = Date.now() // same stamp for catch-up sets, so they don't count as 0-second rests
@@ -126,15 +135,41 @@ export function WorkoutLogger() {
       mapEx(s, ex.id, (e) => ({
         ...e,
         sets: e.sets.map((x, j) => {
-          if (j > i || (x.done && j < i)) return x
+          if (j > i || (x.done && j < i) || (j < i && (x.pairedWith || e.sets[i].pairedWith))) return x
           const prev = prevByEx[e.exerciseId]?.[j] ?? e.sets[j - 1]
           const base = { ...x, done: true, completedAt: now, weight: x.weight || prev?.weight || 0 }
           return j === i ? { ...base, ...patch } : base
         }),
       })),
     )
-    setRestEnd(now + profile.restSeconds * 1000)
+    // straight into a drop set or the superset partner: rest starts after the last one
+    const cur = useStore.getState().active
+    const curEx = cur?.exercises.find((e) => e.id === ex.id)
+    setRestEnd(cur && curEx && hasFollowUp(cur, curEx, i) ? null : now + profile.restSeconds * 1000)
   }
+
+  const addDrop = (ex: SessionExercise, set: SetEntry) => {
+    haptic()
+    updateActive((s) => addDropSet(s, ex.id, set.id, fromShown(weightSteps()[0])))
+    setRestEnd(null)
+  }
+  const addSuperset = (ex: SessionExercise, set: SetEntry, partnerId: string) => {
+    haptic()
+    const guess = plannedSets(suggestFor(sessions, exMap[partnerId], active.startedAt), 1, 10)[0]
+    updateActive((s) => addSupersetSet(s, ex.id, set.id, partnerId, guess))
+    setRestEnd(null)
+  }
+  const pickSuperset = (ex: SessionExercise, set: SetEntry) =>
+    push(
+      {
+        kind: 'picker',
+        onPick: (ids) => {
+          const id = ids.find((x) => x !== ex.exerciseId && useStore.getState().exercises.some((y) => y.id === x))
+          if (id) addSuperset(ex, set, id)
+        },
+      },
+      'sheet',
+    )
 
   const pointAt = (ex: SessionExercise, j: number, self = false) => {
     toast(self ? `Enter reps for ${setLabel(ex, j)}` : `Fill in ${setLabel(ex, j)} first`)
@@ -200,6 +235,100 @@ export function WorkoutLogger() {
     })
   }
 
+  /** One set row. Drop and superset rows sit indented under the set they follow. */
+  const renderSet = (ex: SessionExercise, set: SetEntry, i: number, kind: 'main' | 'drop' | 'superset', label: number) => {
+    const e = exMap[ex.exerciseId]
+    const p = kind === 'main' ? (prevByEx[ex.exerciseId] ?? [])[i] : undefined
+    const hint = p ?? ex.sets[i - 1] // placeholder: last time, else the set above
+    return (
+      <SwipeRow
+        key={set.id}
+        className="swipe-set"
+        start={{
+          label: set.done ? 'Undo' : 'Done',
+          icon: <Check />,
+          color: TILE.green,
+          onTrigger: () => toggleDone(ex, set, i),
+        }}
+        end={{
+          label: 'Delete',
+          icon: <Trash2 />,
+          color: TILE.red,
+          destructive: true,
+          onTrigger: () =>
+            updateActive((s) =>
+              mapEx(s, ex.id, (x) => ({
+                ...x,
+                sets: x.sets.filter((y) => y.id !== set.id),
+              })),
+            ),
+        }}
+      >
+        <div className={`set-grid set-row ${set.done ? 'done' : ''} ${nudge === set.id ? 'nudge' : ''} ${kind !== 'main' ? `sub ${kind}` : ''}`}>
+          <button
+            className={`set-num ${set.warmup ? 'w' : ''} ${kind}`}
+            aria-label={kind === 'main' ? 'Toggle warm-up' : kind === 'drop' ? 'Drop set' : 'Superset'}
+            onClick={() => kind === 'main' && updateActive((s) => mapSet(s, ex.id, set.id, { warmup: !set.warmup }))}
+          >
+            {kind === 'drop' ? 'D' : kind === 'superset' ? 'S' : set.warmup ? 'W' : label}
+          </button>
+          <button
+            className="prev num"
+            style={{ textAlign: 'left' }}
+            onClick={() =>
+              kind === 'main' &&
+              p &&
+              updateActive((s) =>
+                mapSet(s, ex.id, set.id, {
+                  weight: p.weight,
+                  reps: p.reps,
+                }),
+              )
+            }
+          >
+            {kind === 'superset' ? (
+              <span className="sub-name ellipsis">{e?.name ?? 'Exercise'}</span>
+            ) : kind === 'drop' ? (
+              <span className="sub-name">Drop set</span>
+            ) : p ? (
+              p.reps ? (
+                `${fmtNum(toShown(p.weight))} × ${p.reps}`
+              ) : (
+                `${fmtNum(toShown(p.weight))} · ${p.effort ?? '–'}/5`
+              )
+            ) : (
+              '—'
+            )}
+          </button>
+          <WeightCell kg={set.weight} hint={hint?.weight} onChange={(kg) => updateActive((s) => mapSet(s, ex.id, set.id, { weight: kg }))} />
+          {e?.toFailure ? (
+            <button className="cell effort-cell" aria-label="How close to failure" onClick={() => pickEffort(ex, set, i, false)}>
+              <EffortBadge value={set.effort} />
+            </button>
+          ) : (
+            <input
+              className="cell"
+              inputMode="numeric"
+              placeholder={hint?.reps ? String(hint.reps) : '0'}
+              value={set.reps || ''}
+              onChange={(ev) =>
+                updateActive((s) =>
+                  mapSet(s, ex.id, set.id, {
+                    reps: Math.round(num(ev.target.value)),
+                  }),
+                )
+              }
+              aria-label="Reps"
+            />
+          )}
+          <button className={`check ${set.done ? 'on' : ''}`} aria-label="Complete set" onClick={() => toggleDone(ex, set, i)}>
+            <Check size={22} strokeWidth={3} />
+          </button>
+        </div>
+      </SwipeRow>
+    )
+  }
+
   const idleStatus = () => {
     for (const ex of active.exercises) {
       const i = ex.sets.findIndex((x) => !x.done)
@@ -254,8 +383,7 @@ export function WorkoutLogger() {
         <div className="stack">
           {active.exercises.map((ex) => {
             const e = exMap[ex.exerciseId]
-            const prev = prevByEx[ex.exerciseId] ?? []
-            let working = 0
+            if (ex.supersetOf && !ownSets(ex).length) return null // shown under its partner's sets
             return (
               <div key={ex.id} className="card" style={{ padding: '14px 12px' }}>
                 <div
@@ -326,85 +454,43 @@ export function WorkoutLogger() {
                   <span style={{ textAlign: 'center' }}>{e?.toFailure ? 'Effort' : 'Reps'}</span>
                   <span />
                 </div>
-                {ex.sets.map((set, i) => {
-                  const p = prev[i]
-                  const hint = p ?? ex.sets[i - 1] // placeholder: last time, else the set above
-                  if (!set.warmup) working++
-                  return (
-                    <SwipeRow
-                      key={set.id}
-                      className="swipe-set"
-                      start={{
-                        label: set.done ? 'Undo' : 'Done',
-                        icon: <Check />,
-                        color: TILE.green,
-                        onTrigger: () => toggleDone(ex, set, i),
-                      }}
-                      end={{
-                        label: 'Delete',
-                        icon: <Trash2 />,
-                        color: TILE.red,
-                        destructive: true,
-                        onTrigger: () =>
-                          updateActive((s) =>
-                            mapEx(s, ex.id, (x) => ({
-                              ...x,
-                              sets: x.sets.filter((y) => y.id !== set.id),
-                            })),
-                          ),
-                      }}
-                    >
-                      <div className={`set-grid set-row ${set.done ? 'done' : ''} ${nudge === set.id ? 'nudge' : ''}`}>
-                        <button
-                          className={`set-num ${set.warmup ? 'w' : ''}`}
-                          aria-label="Toggle warm-up"
-                          onClick={() => updateActive((s) => mapSet(s, ex.id, set.id, { warmup: !set.warmup }))}
-                        >
-                          {set.warmup ? 'W' : working}
-                        </button>
-                        <button
-                          className="prev num"
-                          style={{ textAlign: 'left' }}
-                          onClick={() =>
-                            p &&
-                            updateActive((s) =>
-                              mapSet(s, ex.id, set.id, {
-                                weight: p.weight,
-                                reps: p.reps,
-                              }),
-                            )
-                          }
-                        >
-                          {p ? (p.reps ? `${fmtNum(toShown(p.weight))} × ${p.reps}` : `${fmtNum(toShown(p.weight))} · ${p.effort ?? '–'}/5`) : '—'}
-                        </button>
-                        <WeightCell kg={set.weight} hint={hint?.weight} onChange={(kg) => updateActive((s) => mapSet(s, ex.id, set.id, { weight: kg }))} />
-                        {e?.toFailure ? (
-                          <button className="cell effort-cell" aria-label="How close to failure" onClick={() => pickEffort(ex, set, i, false)}>
-                            <EffortBadge value={set.effort} />
-                          </button>
-                        ) : (
-                          <input
-                            className="cell"
-                            inputMode="numeric"
-                            placeholder={hint?.reps ? String(hint.reps) : '0'}
-                            value={set.reps || ''}
-                            onChange={(ev) =>
-                              updateActive((s) =>
-                                mapSet(s, ex.id, set.id, {
-                                  reps: Math.round(num(ev.target.value)),
-                                }),
-                              )
-                            }
-                            aria-label="Reps"
-                          />
+                {(() => {
+                  const own = ownSets(ex)
+                  const lastDone = own.filter(({ set }) => set.done).at(-1)?.set
+                  const partner = ex.supersetWith ? exMap[ex.supersetWith] : undefined
+                  let working = 0
+                  return own.map(({ set, i }) => {
+                    const kind = set.tag === 'drop' ? 'drop' : 'main'
+                    if (kind === 'main' && !set.warmup) working++
+                    return (
+                      <Fragment key={set.id}>
+                        {renderSet(ex, set, i, kind, working)}
+                        {pairedSets(active, set.id).map((x) => renderSet(x.ex, x.set, x.i, 'superset', 0))}
+                        {set === lastDone && (
+                          <div className="chain-chips">
+                            <button onClick={() => addDrop(ex, set)}>
+                              <ChevronsDown size={15} /> Drop set
+                            </button>
+                            {partner ? (
+                              <>
+                                <button onClick={() => addSuperset(ex, set, partner.id)}>
+                                  <Repeat2 size={15} /> <span className="ellipsis">Superset · {partner.name}</span>
+                                </button>
+                                <button className="more" aria-label="Superset with another exercise" onClick={() => pickSuperset(ex, set)}>
+                                  Other…
+                                </button>
+                              </>
+                            ) : (
+                              <button onClick={() => pickSuperset(ex, set)}>
+                                <Repeat2 size={15} /> Superset
+                              </button>
+                            )}
+                          </div>
                         )}
-                        <button className={`check ${set.done ? 'on' : ''}`} aria-label="Complete set" onClick={() => toggleDone(ex, set, i)}>
-                          <Check size={22} strokeWidth={3} />
-                        </button>
-                      </div>
-                    </SwipeRow>
-                  )
-                })}
+                      </Fragment>
+                    )
+                  })
+                })()}
                 <div className="hstack" style={{ marginTop: 10 }}>
                   <button
                     className="btn secondary"
