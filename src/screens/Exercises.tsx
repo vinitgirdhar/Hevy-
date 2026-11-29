@@ -42,6 +42,20 @@ interface Filtered {
   muscle: MuscleId | 'all'
 }
 
+/**
+ * Long lists mount a screenful first and the rest once the open animation has played: mounting 500+ rows
+ * in one go blocks the main thread for a few hundred ms, and the sheet would just appear without sliding.
+ */
+const FIRST_ROWS = 24
+function useAfterOpen(ms = 650): boolean {
+  const [ready, setReady] = useState(false)
+  useEffect(() => {
+    const t = setTimeout(() => setReady(true), ms)
+    return () => clearTimeout(t)
+  }, [ms])
+  return ready
+}
+
 /** Filtered list (optionally only `only`) with its search + muscle controls. */
 function useFiltered(only?: Set<string>): Filtered {
   const all = useStore((s) => s.exercises)
@@ -128,6 +142,7 @@ function useLastDone(): Record<string, number> {
  */
 export function ExercisesScreen({ library = false }: { library?: boolean }) {
   const push = useNav((s) => s.push)
+  const opened = useAfterOpen()
   const all = useStore((s) => s.exercises)
   const saveExercise = useStore((s) => s.saveExercise)
   const mine = useMine()
@@ -220,7 +235,7 @@ export function ExercisesScreen({ library = false }: { library?: boolean }) {
         />
 
         {yours.length > 0 ? (
-          <div className="group ex-list">{yours.map(row)}</div>
+          <div className="group ex-list">{(opened ? yours : yours.slice(0, FIRST_ROWS)).map(row)}</div>
         ) : (
           !typed && (
             <div className="empty">
@@ -233,7 +248,7 @@ export function ExercisesScreen({ library = false }: { library?: boolean }) {
         {more.length > 0 && (
           <>
             <div className="section-title">From the library</div>
-            <div className="group ex-list">{more.map(row)}</div>
+            <div className="group ex-list">{(opened ? more : more.slice(0, FIRST_ROWS)).map(row)}</div>
           </>
         )}
 
@@ -278,6 +293,7 @@ interface PickerProps {
 export function ExercisePicker({ onPick, title = 'Add Exercises', suggest, single }: PickerProps) {
   const { pop, push } = useNav()
   const { list, controls, nextSearch, q, muscle } = useFiltered()
+  const opened = useAfterOpen()
   const byId = useMemo(() => new Map(useStore.getState().exercises.map((e) => [e.id, e])), [])
   const choose = (id: string) => {
     haptic()
@@ -350,7 +366,7 @@ export function ExercisePicker({ onPick, title = 'Add Exercises', suggest, singl
           </>
         )}
         <div className="group" style={{ marginBottom: 90 }}>
-          {list.map((e) => (
+          {(opened ? list : list.slice(0, FIRST_ROWS)).map((e) => (
             <Row
               key={e.id}
               className="plain"
