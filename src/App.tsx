@@ -44,7 +44,7 @@ function renderRoute(r: Route) {
     case 'exercises':
       return <ExercisesScreen library={r.library} />
     case 'picker':
-      return <ExercisePicker onPick={r.onPick} />
+      return <ExercisePicker onPick={r.onPick} title={r.title} suggest={r.suggest} single={r.single} />
     case 'exercise':
       return <ExerciseDetail id={r.id} />
     case 'editSet':

@@ -80,6 +80,9 @@ const CORE: Exercise[] = ROWS.map(([id, name, equipment, primary, secondary = []
   secondary,
 }))
 
+/** The well-known gym staples (the hand-picked core list): what most people actually train with. */
+export const STAPLE_IDS: ReadonlySet<string> = new Set(ROWS.map((r) => r[0]))
+
 /** Core list first (its ids are in people's logs), then the wider library minus anything already named. */
 export const DEFAULT_EXERCISES: Exercise[] = (() => {
   const ids = new Set(CORE.map((e) => e.id))

@@ -17,6 +17,7 @@ import { plannedSets, suggestFor } from '../brain/progression'
 import type { EffortLevel } from '../brain/effort'
 import { fmtVolume, fromShown, toShown, weightSteps, weightUnit } from '../lib/units'
 import { addDropSet, addSupersetSet, hasFollowUp, ownSets, pairedSets } from '../lib/setChains'
+import { supersetPicks } from '../brain/superset'
 import { GlassDiv } from '../components/GlassDiv'
 
 function useNow(ms = 1000): number {
@@ -163,6 +164,14 @@ export function WorkoutLogger() {
     push(
       {
         kind: 'picker',
+        title: `Superset with ${exMap[ex.exerciseId]?.name ?? 'exercise'}`,
+        single: true,
+        suggest: exMap[ex.exerciseId]
+          ? supersetPicks(exMap[ex.exerciseId], useStore.getState().exercises, {
+              sessions,
+              inWorkout: active.exercises.map((e) => e.exerciseId),
+            })
+          : undefined,
         onPick: (ids) => {
           const id = ids.find((x) => x !== ex.exerciseId && useStore.getState().exercises.some((y) => y.id === x))
           if (id) addSuperset(ex, set, id)

@@ -985,7 +985,7 @@ textarea {
   z-index: 45;
   left: 16px;
   right: 16px;
-  bottom: calc(var(--safe-bottom) + 14px);
+  bottom: var(--nav-bottom); /* exactly where the tab bar sits */
   height: 64px;
   border-radius: 999px;
   display: flex;
@@ -4553,4 +4553,15 @@ input.switch:checked::after {
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+
+/* superset suggestions: the reason reads as a quiet second line */
+.pick-suggest .row small,
+.pick-suggest .row .sub {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.pick-suggest {
+  animation: rise 0.35s var(--ios) both;
 }

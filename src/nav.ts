@@ -7,7 +7,16 @@ export type Route =
   | { kind: 'routineEdit'; id?: string }
   | { kind: 'plan' }
   | { kind: 'exercises'; library?: boolean }
-  | { kind: 'picker'; onPick: (ids: string[]) => void }
+  | {
+      kind: 'picker'
+      onPick: (ids: string[]) => void
+      /** sheet title (default "Add Exercises") */
+      title?: string
+      /** ranked picks shown above the library while not searching; one tap adds */
+      suggest?: Array<{ id: string; reason: string }>
+      /** pick exactly one: a tap adds it and closes */
+      single?: boolean
+    }
   | { kind: 'exercise'; id: string }
   | { kind: 'editSet'; exerciseId: string; sessionId?: string; setId?: string }
   | { kind: 'record'; exerciseId: string }

@@ -38,6 +38,8 @@ interface Filtered {
   /** clear the query and put the cursor back in the box */
   nextSearch: () => void
   q: string
+  /** muscle chip chosen ('all' when none) */
+  muscle: MuscleId | 'all'
 }
 
 /** Filtered list (optionally only `only`) with its search + muscle controls. */
@@ -77,7 +79,7 @@ function useFiltered(only?: Set<string>): Filtered {
     input.current?.focus({ preventScroll: true })
     input.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' })
   }
-  return { list, controls, nextSearch, q }
+  return { list, controls, nextSearch, q, muscle }
 }
 
 const sub = (e: Exercise) => `${e.primary.map((m) => MUSCLES[m].name).join(', ')} · ${EQUIPMENT_LABEL[e.equipment]}`
@@ -265,9 +267,22 @@ export function ExercisesScreen({ library = false }: { library?: boolean }) {
   )
 }
 
-export function ExercisePicker({ onPick }: { onPick: (ids: string[]) => void }) {
+interface PickerProps {
+  onPick: (ids: string[]) => void
+  title?: string
+  suggest?: Array<{ id: string; reason: string }>
+  single?: boolean
+}
+
+export function ExercisePicker({ onPick, title = 'Add Exercises', suggest, single }: PickerProps) {
   const { pop, push } = useNav()
-  const { list, controls, nextSearch, q } = useFiltered()
+  const { list, controls, nextSearch, q, muscle } = useFiltered()
+  const byId = useMemo(() => new Map(useStore.getState().exercises.map((e) => [e.id, e])), [])
+  const choose = (id: string) => {
+    haptic()
+    onPick([id])
+    pop()
+  }
   const all = useStore((s) => s.exercises)
   const saveExercise = useStore((s) => s.saveExercise)
   const [picked, setPicked] = useState<string[]>([])
@@ -279,11 +294,13 @@ export function ExercisePicker({ onPick }: { onPick: (ids: string[]) => void }) 
     const e = exerciseFromName(typed, all)
     saveExercise(e)
     haptic()
+    if (single) return choose(e.id)
     setPicked((p) => [...p, e.id])
     toast(`${e.name} added`)
     nextSearch()
   }
   const toggle = (id: string) => {
+    if (single) return choose(id)
     haptic()
     const adding = !picked.includes(id)
     setPicked((p) => (p.includes(id) ? p.filter((x) => x !== id) : [...p, id]))
@@ -293,7 +310,7 @@ export function ExercisePicker({ onPick }: { onPick: (ids: string[]) => void }) 
     <>
       <div className="scroll">
         <NavHeader
-          title="Add Exercises"
+          title={title}
           right={
             <button className="gbtn icon glass" aria-label="New exercise" onClick={() => push({ kind: 'exerciseNew' }, 'sheet')}>
               <Plus size={22} />
@@ -318,6 +335,18 @@ export function ExercisePicker({ onPick }: { onPick: (ids: string[]) => void }) 
               onClick={addTyped}
             />
           </div>
+        )}
+        {suggest && suggest.length > 0 && !typed && muscle === 'all' && (
+          <>
+            <div className="section-title">Suggested</div>
+            <div className="group pick-suggest" style={{ marginBottom: 18 }}>
+              {suggest.map(({ id, reason }) => {
+                const e = byId.get(id)
+                return e ? <Row key={id} className="plain" label={e.name} sub={reason} chevron onClick={() => choose(id)} /> : null
+              })}
+            </div>
+            <div className="section-title">All exercises</div>
+          </>
         )}
         <div className="group" style={{ marginBottom: 90 }}>
           {list.map((e) => (
