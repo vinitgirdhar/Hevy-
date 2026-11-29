@@ -4514,31 +4514,61 @@ input.switch:checked::after {
   color: #64d2ff;
 }
 .chain-chips {
-  display: flex;
+  --drop: #ff9f0a;
+  --ss: #64d2ff;
+  display: grid;
+  grid-template-columns: 1fr 1fr auto;
   gap: 8px;
-  margin: 4px 0 6px 6px;
+  margin: 6px 6px 8px;
   animation: rise 0.3s var(--ios) both;
 }
 .chain-chips button {
-  display: inline-flex;
+  display: flex;
   align-items: center;
-  gap: 5px;
+  justify-content: center;
+  gap: 8px;
   min-width: 0;
-  height: 30px;
+  height: 36px;
   padding: 0 12px;
-  border-radius: 999px;
-  font-size: 13px;
+  border-radius: 12px;
+  font-size: 14px;
   font-weight: 600;
-  color: var(--text-2);
-  background: var(--surface-2);
-  box-shadow: inset 0 0 0 0.5px var(--sep);
-}
-.chain-chips button:first-child {
-  flex: none;
+  letter-spacing: -0.01em;
+  transition: scale 0.2s var(--ios), background 0.2s;
 }
 .chain-chips button:active {
-  scale: 0.95;
+  scale: 0.96;
+}
+/* same colours and letter badges as the D / S rows they add */
+.chain-chips i {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 6px;
+  font-style: normal;
+  font-size: 11px;
+  font-weight: 800;
+  color: #000;
+}
+.chain-chips .drop {
+  color: var(--drop);
+  background: color-mix(in srgb, var(--drop) 12%, transparent);
+}
+.chain-chips .drop i {
+  background: var(--drop);
+}
+.chain-chips .ss {
+  color: var(--ss);
+  background: color-mix(in srgb, var(--ss) 12%, transparent);
+}
+.chain-chips .ss i {
+  background: var(--ss);
 }
 .chain-chips .more {
-  flex: none;
+  width: 36px;
+  padding: 0;
+  color: var(--text-2);
+  background: var(--surface-2);
 }

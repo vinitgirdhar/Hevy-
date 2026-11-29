@@ -1,5 +1,5 @@
 import { Fragment, useEffect, useMemo, useState } from 'react'
-import { Check, ChevronDown, ChevronsDown, Flame, Hash, Minus, Plus, Repeat2, Timer, Trash2 } from 'lucide-react'
+import { Check, ChevronDown, Flame, Hash, Minus, MoreHorizontal, Plus, Timer, Trash2 } from 'lucide-react'
 import { useExerciseMap, useStore } from '../store'
 import { useNav } from '../nav'
 import { toast } from '../components/ui'
@@ -468,21 +468,16 @@ export function WorkoutLogger() {
                         {pairedSets(active, set.id).map((x) => renderSet(x.ex, x.set, x.i, 'superset', 0))}
                         {set === lastDone && (
                           <div className="chain-chips">
-                            <button onClick={() => addDrop(ex, set)}>
-                              <ChevronsDown size={15} /> Drop set
+                            <button className="drop" onClick={() => addDrop(ex, set)}>
+                              <i>D</i> Drop set
                             </button>
-                            {partner ? (
-                              <>
-                                <button onClick={() => addSuperset(ex, set, partner.id)}>
-                                  <Repeat2 size={15} /> <span className="ellipsis">Superset · {partner.name}</span>
-                                </button>
-                                <button className="more" aria-label="Superset with another exercise" onClick={() => pickSuperset(ex, set)}>
-                                  Other…
-                                </button>
-                              </>
-                            ) : (
-                              <button onClick={() => pickSuperset(ex, set)}>
-                                <Repeat2 size={15} /> Superset
+                            <button className="ss" onClick={() => (partner ? addSuperset(ex, set, partner.id) : pickSuperset(ex, set))}>
+                              <i>S</i>
+                              <span className="ellipsis">{partner ? partner.name : 'Superset'}</span>
+                            </button>
+                            {partner && (
+                              <button className="more" aria-label="Superset with another exercise" onClick={() => pickSuperset(ex, set)}>
+                                <MoreHorizontal size={18} />
                               </button>
                             )}
                           </div>
