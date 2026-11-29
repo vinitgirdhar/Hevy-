@@ -31,7 +31,7 @@ const RULES: Array<[RegExp, MuscleId[]]> = [
   [/\b(leg curls?|hamstring curls?|nordic|rdl|romanian|stiff[- ]?leg|good ?mornings?)\b/, ['hamstring', 'gluteal']],
   [/\b(back extensions?|hyper ?extensions?|hypers?|lower back|superman)\b/, ['lower-back']],
   [/\b(deadlifts?|rack pulls?)\b/, ['lower-back', 'hamstring', 'gluteal']],
-  [/\b(leg extensions?|quads?|sissy)\b/, ['quadriceps']],
+  [/\b(leg extensions?|quads?|sissy|sleds?|prowler)\b/, ['quadriceps']],
   [/\b(squats?|leg press|lunges?|step ?ups?|split squats?|hack)\b/, ['quadriceps', 'gluteal']],
   [/\b(hip thrusts?|glutes?|bridges?|kickbacks?|abduct(ion|or)s?)\b/, ['gluteal']],
   [/\b(adduct(ion|or)s?|inner thighs?)\b/, ['adductors']],

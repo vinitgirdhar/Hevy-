@@ -56,7 +56,6 @@ export function SetsTab() {
 
       <div className="section-title">My Workouts</div>
       <div className="group">
-        <Row tint={TILE.green} icon={<Play />} label="Quick Start" sub="Empty workout, add exercises as you go" onClick={() => startRoutine()} />
         <Row tone="accent" icon={<Plus size={24} />} label="New Workout…" onClick={() => push({ kind: 'routineEdit' }, 'sheet')} />
         <Row tone="accent" icon={<WandSparkles size={22} />} label="New Custom Plan…" onClick={() => push({ kind: 'plan' }, 'sheet')} />
         <Row tint={TILE.blue} icon={<Library />} label="My Exercises" value={myCount} chevron onClick={() => push({ kind: 'exercises' })} />

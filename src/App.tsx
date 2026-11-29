@@ -27,6 +27,7 @@ import { Settings, Account, WidgetInfo, DeleteAccount } from './screens/Settings
 import { StreakSheet } from './screens/StreakSheet'
 import { AISheet } from './screens/AISheet'
 import { ShareWorkout } from './screens/ShareWorkout'
+import { PlanImport } from './screens/PlanImport'
 
 function renderRoute(r: Route) {
   switch (r.kind) {
@@ -72,6 +73,8 @@ function renderRoute(r: Route) {
       return <StreakSheet />
     case 'ai':
       return <AISheet />
+    case 'planImport':
+      return <PlanImport text={r.text} />
     case 'widget':
       return <WidgetInfo />
   }

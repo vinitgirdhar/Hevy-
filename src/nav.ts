@@ -23,6 +23,7 @@ export type Route =
   | { kind: 'account' }
   | { kind: 'streak' }
   | { kind: 'ai' }
+  | { kind: 'planImport'; text: string }
   | { kind: 'calendar'; onPick: (day: number) => void }
   | { kind: 'widget' }
 
