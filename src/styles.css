@@ -5277,48 +5277,6 @@ input.switch:checked::after {
 .recap-tile:nth-child(3) {
   animation-delay: 120ms;
 }
-.recap-best {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  width: 100%;
-  margin-top: 10px;
-  text-align: left;
-  padding: 14px 16px;
-}
-.recap-best-ic {
-  flex: none;
-  width: 40px;
-  height: 40px;
-  border-radius: 12px;
-  display: grid;
-  place-items: center;
-  color: #ffc400;
-  background: rgba(255, 196, 0, 0.12);
-}
-.recap-best-txt {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  min-width: 0;
-}
-.recap-best-txt b {
-  font-size: 17px;
-  font-weight: 700;
-}
-.recap-best-num {
-  flex: none;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  line-height: 1.1;
-}
-.recap-best-num b {
-  font-size: 26px;
-  font-weight: 800;
-  letter-spacing: -0.02em;
-}
 .recap-muscles {
   display: flex;
   flex-direction: column;
@@ -5440,33 +5398,207 @@ input.switch:checked::after {
     transform: scaleX(0);
   }
 }
-.recap-ex {
-  padding: 6px 6px 8px;
-  margin-bottom: 10px;
+/* ---- hero: scrub the bars, the header swaps to that set ---- */
+.recap-hero-top {
+  position: relative;
+  min-height: 62px;
 }
-.recap-ex-head {
+.hero-face {
+  transition:
+    opacity 0.28s var(--ios),
+    transform 0.4s var(--ios),
+    filter 0.28s var(--ios);
+}
+.hero-face.detail {
+  position: absolute;
+  inset: 0 0 auto 0;
+  opacity: 0;
+  transform: translateY(6px);
+  pointer-events: none;
+}
+.hero-face.detail .recap-k {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.hero-face.detail em {
+  font-style: normal;
+  color: #ffc400;
+}
+.recap-hero-top.scrub .hero-face.total,
+.recap-hero-top.scrub .hero-face.total-delta {
+  opacity: 0;
+  transform: translateY(-6px);
+  filter: blur(4px);
+}
+.recap-hero-top.scrub .hero-face.detail {
+  opacity: 1;
+  transform: none;
+}
+.rhythm {
+  touch-action: pan-y;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.rhythm-bar {
+  transition:
+    opacity 0.25s var(--ios),
+    filter 0.25s var(--ios);
+}
+.rhythm.scrubbing .rhythm-bar:not(.sel) {
+  opacity: 0.28;
+}
+.rhythm-bar.sel {
+  filter: brightness(1.25) drop-shadow(0 0 6px color-mix(in srgb, var(--accent) 60%, transparent));
+}
+.rhythm-hint {
+  margin: -8px 0 12px;
+  transition: opacity 0.25s var(--ios);
+}
+.rhythm-hint.hide {
+  opacity: 0;
+}
+
+/* ---- top set: one calm card, number on the right, a meter against your best ---- */
+.top-set {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: end;
+  gap: 4px 16px;
+  width: 100%;
+  margin-top: 10px;
+  padding: 16px 18px;
+  text-align: left;
+  animation: rise 0.5s var(--ios) both 0.1s;
+  transition: transform 0.3s var(--ios);
+}
+.top-set:active {
+  transform: scale(0.985);
+}
+.ts-main {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+.ts-dot {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin: 0 6px 1px 0;
+  border-radius: 50%;
+  vertical-align: middle;
+  background: #ffc400;
+  box-shadow: 0 0 6px rgba(255, 196, 0, 0.7);
+}
+.ts-name {
+  font-size: 19px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+.ts-set {
+  font-size: 14px;
+  color: var(--text-2);
+}
+.ts-side {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  line-height: 1;
+}
+.ts-num {
+  font-size: 40px;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+}
+.ts-side .tiny {
+  margin-top: 6px;
+}
+.ts-meter {
+  grid-column: 1 / -1;
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
+  margin-top: 12px;
+}
+.ts-track {
+  flex: 1;
+  height: 4px;
+  border-radius: 4px;
+  background: var(--surface-2);
+  overflow: hidden;
+}
+.ts-track i {
+  display: block;
+  height: 100%;
+  width: calc(var(--w) * 100%);
+  border-radius: inherit;
+  background: #ffc400;
+  transform-origin: left;
+  animation: recapBar 1s var(--ios) both 0.35s;
+}
+.ts-new {
+  color: #ffc400;
+  font-weight: 650;
+}
+
+/* ---- exercise cards ---- */
+.exc {
+  padding: 4px 16px 12px;
+  margin-bottom: 10px;
+  animation: rise 0.5s var(--ios) both;
+}
+.exc-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
   width: 100%;
-  padding: 8px 10px 6px;
+  padding: 12px 0 10px;
   text-align: left;
   color: var(--text);
 }
-.recap-ex-head b {
-  font-size: 17px;
+.exc-title {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
   min-width: 0;
 }
-.recap-set {
-  display: grid;
-  grid-template-columns: 28px 1fr auto;
-  align-items: center;
-  min-height: 38px;
-  padding: 0 10px;
-  border-radius: 12px;
-  font-size: 15px;
+.exc-title b {
+  font-size: 17px;
+  font-weight: 700;
 }
-.recap-set-n {
+.exc-delta {
+  flex: none;
+  padding: 4px 9px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 650;
+  color: var(--text-2);
+  background: var(--surface-2);
+}
+.exc-delta:empty {
+  display: none;
+}
+.exc-delta.up {
+  color: var(--accent-text);
+  background: var(--accent-soft);
+}
+.exc-delta.new {
+  color: var(--text);
+}
+.exc-set {
+  display: grid;
+  grid-template-columns: 26px minmax(0, auto) 1fr 40px;
+  align-items: center;
+  gap: 12px;
+  min-height: 36px;
+  border-top: 0.5px solid var(--surface-2);
+  font-size: 15px;
+  animation: rise 0.45s var(--ios) both;
+}
+.exc-n {
   width: 22px;
   height: 22px;
   border-radius: 50%;
@@ -5477,23 +5609,53 @@ input.switch:checked::after {
   color: var(--text-2);
   background: var(--surface-2);
 }
-.recap-set.best {
+.exc-set.top .exc-n {
+  color: var(--accent-text);
   background: var(--accent-soft);
 }
-.recap-set.best .recap-set-n {
-  color: var(--accent-text);
-}
-.recap-set-n.pr {
+.exc-n.pr {
   color: #1a1400 !important;
-  background: #ffc400;
+  background: #ffc400 !important;
 }
-.recap-set.best .tiny {
-  color: var(--accent-text);
+.exc-v {
+  white-space: nowrap;
+}
+.exc-meter {
+  height: 4px;
+  border-radius: 4px;
+  background: var(--surface-2);
+  overflow: hidden;
+}
+.exc-meter i {
+  display: block;
+  height: 100%;
+  width: calc(var(--w) * 100%);
+  border-radius: inherit;
+  background: color-mix(in srgb, var(--text) 35%, transparent);
+  transform-origin: left;
+  animation: recapBar 0.8s var(--ios) both;
+}
+.exc-set.top .exc-meter i {
+  background: var(--accent);
+}
+.exc-1rm {
+  text-align: right;
+  font-size: 13px;
   font-weight: 650;
+  color: var(--text-2);
+}
+.exc-set.top .exc-1rm {
+  color: var(--accent-text);
+}
+.exc-foot {
+  margin: 8px 0 0;
+  opacity: 0.7;
 }
 @media (prefers-reduced-motion: reduce) {
   .rhythm-bar,
-  .mus-track i {
+  .mus-track i,
+  .ts-track i,
+  .exc-meter i {
     animation: none;
   }
 }

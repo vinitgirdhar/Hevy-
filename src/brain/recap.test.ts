@@ -55,4 +55,12 @@ describe('workout recap', () => {
     const r = workoutRecap(b, [a, b], ex)
     expect(r.muscles[0].weekBefore).toBe(1)
   })
+  it('knows last time and the best before, per exercise', () => {
+    const a = sess('a', 1, [['curl', 20, 10]])
+    const b = sess('b', 2, [['curl', 10, 10]])
+    const c = sess('c', 3, [['curl', 15, 10]])
+    const h = workoutRecap(c, [a, b, c], ex).history.curl
+    expect(h.lastTop).toBeCloseTo(10 * (1 + 10 / 30))
+    expect(h.bestBefore).toBeCloseTo(20 * (1 + 10 / 30))
+  })
 })

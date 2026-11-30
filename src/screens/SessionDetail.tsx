@@ -1,50 +1,96 @@
 import { useMemo } from 'react'
-import { Clock, Share, Timer, Trophy, Zap } from 'lucide-react'
+import { Clock, Share, Timer, Trophy } from 'lucide-react'
 import { useExerciseMap, useStore } from '../store'
 import { useNav } from '../nav'
 import { NavHeader } from '../components/ui'
 import { ask } from '../components/Confirm'
 import { sessionPRs, summarize } from '../brain/stats'
-import { e1rm } from '../brain/recovery'
 import { load } from '../brain/bodyweight'
-import { WEEKLY_TARGET, workoutRecap, type RecapRing } from '../brain/recap'
+import { setE1rm, WEEKLY_TARGET, workoutRecap, type WorkoutRecap } from '../brain/recap'
+import { RecapHero } from '../components/RecapHero'
 import { fmtDate, fmtDuration, fmtNum, fmtRest, fmtSet, fmtTime } from '../lib/format'
 import { fmtVolume, toShown, weightUnit } from '../lib/units'
 import { TILE } from '../theme'
-import type { Session } from '../types'
+import type { SetEntry } from '../types'
 
-/**
- * The workout's rhythm: one bar per set in the order you did them, grouped by exercise, taller = more work
- * (weight × reps, body weight included). Every workout draws its own shape. The top set carries a dot.
- */
-function Rhythm({ s, topSetId }: { s: Session; topSetId?: string }) {
-  const groups = s.exercises
-    .map((e) => e.sets.filter((x) => x.done).map((x) => ({ id: x.id, work: load(x) > 0 ? load(x) * x.reps : x.reps, warm: !!x.warmup })))
-    .filter((g) => g.length)
-  const max = Math.max(1, ...groups.flat().map((x) => x.work))
-  let n = 0
+type History = WorkoutRecap['history'][string] | undefined
+const pctOf = (a: number, b: number) => Math.round((a / b - 1) * 100)
+
+/** Today's strongest set: the exercise and set on the left, its estimated 1RM on the right, and how it sits against your best. */
+function TopSet({ best, history, name, onOpen }: { best: NonNullable<WorkoutRecap['best']>; history: History; name?: string; onOpen: () => void }) {
+  const before = history?.bestBefore ?? 0
+  const isNew = best.e1rm > before
+  const fill = before ? Math.min(1, best.e1rm / before) : 1
   return (
-    <div className="rhythm" aria-hidden>
-      {groups.map((g, gi) => (
-        <div key={gi} className="rhythm-group">
-          {g.map((x) => (
-            <span
-              key={x.id}
-              className={`rhythm-bar ${x.warm ? 'warm' : ''} ${x.id === topSetId ? 'top' : ''}`}
-              style={{ ['--h' as string]: Math.max(0.08, x.work / max), animationDelay: `${120 + n++ * 22}ms` }}
-            />
-          ))}
-        </div>
-      ))}
-    </div>
+    <button className="card top-set" onClick={onOpen}>
+      <div className="ts-main">
+        <span className="recap-k">
+          <i className="ts-dot" />
+          Top set
+        </span>
+        <b className="ts-name ellipsis">{name ?? 'Exercise'}</b>
+        <span className="ts-set num">{fmtSet(best.set)}</span>
+      </div>
+      <div className="ts-side">
+        <b className="ts-num num">{fmtNum(Math.round(toShown(best.e1rm)))}</b>
+        <span className="tiny">{weightUnit()} · est. 1RM</span>
+      </div>
+      <div className="ts-meter">
+        <span className="ts-track">
+          <i style={{ ['--w' as string]: fill }} />
+        </span>
+        <span className={`tiny num ${isNew ? 'ts-new' : ''}`}>
+          {!before ? 'First time logged' : isNew ? `New best · +${pctOf(best.e1rm, before)}%` : `${Math.round(fill * 100)}% of your best`}
+        </span>
+      </div>
+    </button>
   )
 }
 
-function Delta({ r }: { r: RecapRing }) {
-  if (r.ratio === null) return <span className="recap-delta first">First time</span>
-  const d = Math.round((r.ratio - 1) * 100)
+/** One exercise: name, sets and volume, change vs last time, then each set with a strength bar. */
+function ExerciseCard({ name, sets, pr, history, onOpen }: { name: string; sets: SetEntry[]; pr: boolean; history: History; onOpen: () => void }) {
+  const ests = sets.map(setE1rm)
+  const top = Math.max(0, ...ests)
+  const topAt = ests.indexOf(top) // first best set only, even on ties
+  const vol = sets.reduce((a, x) => a + load(x) * x.reps, 0)
+  // bars start at 70% of the top set, so a few kilos' difference is visible instead of every bar looking full
+  const meter = (v: number) => (top ? Math.max(0.04, (v - top * 0.7) / (top * 0.3)) : 0)
+  const last = history?.lastTop ?? null
+  const d = last && top ? pctOf(top, last) : null
+  let n = 0
   return (
-    <span className={`recap-delta ${d > 0 ? 'up' : d < 0 ? 'down' : ''}`}>{d === 0 ? 'Same as last' : `${d > 0 ? '↑' : '↓'} ${Math.abs(d)}% vs last`}</span>
+    <div className="card exc">
+      <button className="exc-head" onClick={onOpen}>
+        <span className="exc-title">
+          <b className="ellipsis">{name}</b>
+          <span className="tiny num">
+            {sets.length} {sets.length === 1 ? 'set' : 'sets'}
+            {vol > 0 && ` · ${fmtVolume(vol)}`}
+          </span>
+        </span>
+        <span className={`exc-delta ${last === null ? 'new' : d! > 0 ? 'up' : ''}`}>
+          {last === null ? 'New' : !top ? '' : d === 0 ? 'Same as last' : `${d! > 0 ? '↑' : '↓'} ${Math.abs(d!)}%`}
+        </span>
+      </button>
+      {sets.map((set, i) => {
+        if (!set.warmup) n++
+        const isTop = i === topAt && top > 0
+        return (
+          <div key={set.id} className={`exc-set num ${isTop ? 'top' : ''}`} style={{ animationDelay: `${i * 40}ms` }}>
+            {/* the record-setting set wears a trophy in place of its number */}
+            <span className={`exc-n ${isTop && pr ? 'pr' : ''}`} aria-label={isTop && pr ? 'Personal record' : undefined}>
+              {isTop && pr ? <Trophy size={12} strokeWidth={2.6} /> : set.warmup ? 'W' : n}
+            </span>
+            <span className="exc-v">{fmtSet(set)}</span>
+            <span className="exc-meter">
+              <i style={{ ['--w' as string]: meter(ests[i]), animationDelay: `${150 + i * 50}ms` }} />
+            </span>
+            <span className="exc-1rm">{ests[i] ? fmtNum(Math.round(toShown(ests[i]))) : set.effort ? `${set.effort}/5` : ''}</span>
+          </div>
+        )
+      })}
+      {top > 0 && <p className="exc-foot tiny">Each set's estimated 1-rep max</p>}
+    </div>
   )
 }
 
@@ -67,7 +113,6 @@ export function SessionDetail({ id }: { id: string }) {
   if (!s || !recap) return <NavHeader title="Session" />
   const sum = summarize([s])
   const prs = sessionPRs(s, all)
-  const est = (set: { weight: number; reps: number; bw?: number }) => (set.reps ? e1rm(load(set), set.reps) : 0)
 
   return (
     <div className="scroll recap">
@@ -86,33 +131,7 @@ export function SessionDetail({ id }: { id: string }) {
         {s.name}
       </div>
 
-      {/* hero: total work, how it compares, and the rhythm of every set */}
-      <div className="card recap-hero">
-        <div className="recap-hero-top">
-          <div>
-            <span className="recap-k">Total volume</span>
-            <b className="recap-big num">{fmtVolume(recap.volume.value)}</b>
-          </div>
-          <Delta r={recap.volume} />
-        </div>
-        <Rhythm s={s} topSetId={recap.best?.set.id} />
-        <div className="recap-hero-foot">
-          <div>
-            <b className="num">{recap.sets.value}</b>
-            <span>sets</span>
-            <Delta r={recap.sets} />
-          </div>
-          <div>
-            <b className="num">{recap.reps.value}</b>
-            <span>reps</span>
-            <Delta r={recap.reps} />
-          </div>
-          <div>
-            <b className="num">{s.exercises.filter((e) => e.sets.some((x) => x.done)).length}</b>
-            <span>exercises</span>
-          </div>
-        </div>
-      </div>
+      <RecapHero s={s} recap={recap} exMap={exMap} />
       <p className="recap-nth tiny">{recap.nth === 1 ? `Your first ${s.name} workout` : `${s.name} workout #${recap.nth}`}</p>
 
       <div className="recap-tiles">
@@ -134,20 +153,12 @@ export function SessionDetail({ id }: { id: string }) {
       </div>
 
       {recap.best && recap.best.e1rm > 0 && (
-        <button className="card recap-best" onClick={() => push({ kind: 'exercise', id: recap.best!.exerciseId })}>
-          <span className="recap-best-ic">
-            <Zap size={18} strokeWidth={2.4} />
-          </span>
-          <span className="recap-best-txt">
-            <span className="recap-k">Top set</span>
-            <b className="ellipsis">{exMap[recap.best.exerciseId]?.name ?? 'Exercise'}</b>
-            <span className="tiny num">{fmtSet(recap.best.set)}</span>
-          </span>
-          <span className="recap-best-num">
-            <b className="num">{fmtNum(Math.round(toShown(recap.best.e1rm)))}</b>
-            <span className="tiny">{weightUnit()} est. 1RM</span>
-          </span>
-        </button>
+        <TopSet
+          best={recap.best}
+          history={recap.history[recap.best.exerciseId]}
+          name={exMap[recap.best.exerciseId]?.name}
+          onOpen={() => push({ kind: 'exercise', id: recap.best!.exerciseId })}
+        />
       )}
 
       {recap.muscles.length > 0 && (
@@ -187,32 +198,15 @@ export function SessionDetail({ id }: { id: string }) {
         const ex = exMap[e.exerciseId]
         const done = e.sets.filter((x) => x.done)
         if (!done.length) return null
-        const ests = done.map(est)
-        const topAt = ests.indexOf(Math.max(...ests)) // first best set only, even on ties
-        const isPR = prs.includes(e.exerciseId)
         return (
-          <div key={e.id} className="card recap-ex">
-            <button className="recap-ex-head" onClick={() => ex && push({ kind: 'exercise', id: ex.id })}>
-              <b className="ellipsis">{ex?.name ?? 'Exercise'}</b>
-              <span className="tiny num" style={{ marginLeft: 'auto' }}>
-                {done.length} {done.length === 1 ? 'set' : 'sets'}
-              </span>
-            </button>
-            {done.map((set, i) => {
-              const v = ests[i]
-              const best = i === topAt && v > 0
-              return (
-                <div key={set.id} className={`recap-set num ${best ? 'best' : ''}`}>
-                  {/* the record-setting set wears a trophy in place of its number */}
-                  <span className={`recap-set-n ${best && isPR ? 'pr' : ''}`} aria-label={best && isPR ? 'Personal record' : undefined}>
-                    {best && isPR ? <Trophy size={12} strokeWidth={2.6} /> : set.warmup ? 'W' : i + 1}
-                  </span>
-                  <span className="recap-set-v">{fmtSet(set)}</span>
-                  <span className="tiny">{v ? `1RM ${fmtNum(Math.round(toShown(v)))}` : set.effort ? `${set.effort}/5` : ''}</span>
-                </div>
-              )
-            })}
-          </div>
+          <ExerciseCard
+            key={e.id}
+            name={ex?.name ?? 'Exercise'}
+            sets={done}
+            pr={prs.includes(e.exerciseId)}
+            history={recap.history[e.exerciseId]}
+            onOpen={() => ex && push({ kind: 'exercise', id: ex.id })}
+          />
         )
       })}
 

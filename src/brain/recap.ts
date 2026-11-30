@@ -25,9 +25,17 @@ export interface WorkoutRecap {
    * same week, and when the muscle is ready again by the recovery model (0 = already)
    */
   muscles: Array<{ id: MuscleId; name: string; today: number; weekBefore: number; readyAt: number }>
+  /**
+   * per exercise, by estimated 1RM with body weight included: the top set the last time you did it
+   * (null if never) and your best ever before this workout
+   */
+  history: Record<string, { lastTop: number | null; bestBefore: number }>
   /** heaviest single effort of the day by estimated 1RM, body weight included */
   best: { exerciseId: string; set: SetEntry; e1rm: number } | null
 }
+
+/** estimated 1RM of one set, body weight included (0 for effort-only sets) */
+export const setE1rm = (set: Pick<SetEntry, 'weight' | 'reps' | 'bw'>): number => (set.reps ? e1rm(load(set), set.reps) : 0)
 
 const same = (a: Session, b: Session) => (a.routineId ? a.routineId === b.routineId : a.name.trim().toLowerCase() === b.name.trim().toLowerCase())
 
@@ -63,9 +71,25 @@ export function workoutRecap(s: Session, all: Session[], exercises: Record<strin
   for (const ex of s.exercises) {
     for (const set of ex.sets) {
       if (!set.done) continue
-      const est = set.reps ? e1rm(load(set), set.reps) : 0
+      const est = setE1rm(set)
       if (est > (best?.e1rm ?? 0)) best = { exerciseId: ex.exerciseId, set, e1rm: est }
     }
+  }
+  // earlier sessions, newest first: last time per exercise and the best before today
+  const history: WorkoutRecap['history'] = {}
+  const before = all.filter((x) => x.id !== s.id && x.startedAt < s.startedAt).sort((a, b) => b.startedAt - a.startedAt)
+  for (const ex of s.exercises) {
+    if (history[ex.exerciseId]) continue
+    let lastTop: number | null = null
+    let bestBefore = 0
+    for (const x of before) {
+      const tops = x.exercises.filter((y) => y.exerciseId === ex.exerciseId).flatMap((y) => y.sets.filter((z) => z.done && !z.warmup).map(setE1rm))
+      if (!tops.length) continue
+      const top = Math.max(...tops)
+      if (lastTop === null) lastTop = top
+      bestBefore = Math.max(bestBefore, top)
+    }
+    history[ex.exerciseId] = { lastTop, bestBefore }
   }
   const ranked = [...tally].filter(([, n]) => n >= 1).sort((a, b) => b[1] - a[1])
   return {
@@ -80,6 +104,7 @@ export function workoutRecap(s: Session, all: Session[], exercises: Record<strin
       weekBefore: week.get(id) ?? 0,
       readyAt: end + (status.get(id)?.readyInH ?? 0) * HOUR,
     })),
+    history,
     best,
   }
 }
