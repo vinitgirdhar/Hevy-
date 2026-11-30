@@ -4838,8 +4838,13 @@ input.switch:checked::after {
 }
 
 /* ---------- Form (beginners): how to do an exercise ---------- */
-.form-chip {
-  margin-right: 6px;
+.form-btn {
+  flex: none;
+  width: auto;
+  height: 40px;
+  padding: 0 16px;
+  font-size: 15px;
+  gap: 6px;
 }
 .form-sheet {
   padding: 8px 20px calc(var(--safe-bottom) + 28px) !important;

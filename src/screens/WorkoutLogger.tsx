@@ -444,20 +444,6 @@ export function WorkoutLogger() {
                       </div>
                     )}
                   </div>
-                  {/* beginners only: how to do it (demo photo + steps) */}
-                  {profile.experience === 'beginner' && e && EXERCISE_IMAGES.has(e.id) && (
-                    <button
-                      className="mode-chip form-chip"
-                      aria-label={`How to do ${e.name}`}
-                      onClick={() => {
-                        haptic()
-                        push({ kind: 'form', id: e.id }, 'half')
-                      }}
-                    >
-                      <PlayCircle size={14} />
-                      Form
-                    </button>
-                  )}
                   <button
                     className={`mode-chip ${e?.toFailure ? 'on' : ''}`}
                     aria-label={e?.toFailure ? 'Logging to failure, switch to reps' : 'Logging reps, switch to failure'}
@@ -557,6 +543,19 @@ export function WorkoutLogger() {
                   >
                     <Plus size={18} /> Add Set
                   </button>
+                  {/* beginners only: how to do it (demo photo + steps); sits in the bottom row so the header stays as it was */}
+                  {profile.experience === 'beginner' && e && EXERCISE_IMAGES.has(e.id) && (
+                    <button
+                      className="btn secondary form-btn"
+                      aria-label={`How to do ${e.name}`}
+                      onClick={() => {
+                        haptic()
+                        push({ kind: 'form', id: e.id }, 'half')
+                      }}
+                    >
+                      <PlayCircle size={17} /> Form
+                    </button>
+                  )}
                   <button
                     className="btn secondary"
                     style={{ height: 40, width: 64, flex: 'none' }}
