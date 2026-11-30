@@ -4570,6 +4570,9 @@ input.switch:checked::after {
 /* bodyweight moves: one quiet line on how the load is counted */
 .bw-note {
   margin-top: 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
   color: var(--text-2);
   opacity: 0.8;
 }

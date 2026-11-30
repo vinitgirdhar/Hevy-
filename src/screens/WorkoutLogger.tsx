@@ -438,8 +438,8 @@ export function WorkoutLogger() {
                     {bodyweightShare(e) > 0 && (
                       <div className="bw-note tiny">
                         {profile.weightKg
-                          ? `Body weight counts: ${Math.round(bodyweightShare(e) * 100)}% of ${fmtNum(toShown(profile.weightKg))} ${weightUnit()} + what you add`
-                          : 'Add your body weight in Settings › Personal to count it in volume'}
+                          ? `Counts ${fmtNum(Math.round(toShown(bodyweightShare(e) * profile.weightKg)))} ${weightUnit()} of body weight`
+                          : 'Set body weight in Settings to count it'}
                       </div>
                     )}
                   </div>
