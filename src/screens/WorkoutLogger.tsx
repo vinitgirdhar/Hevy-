@@ -19,6 +19,7 @@ import { fmtVolume, fromShown, toShown, weightSteps, weightUnit } from '../lib/u
 import { addDropSet, addSupersetSet, hasFollowUp, ownSets, pairedSets } from '../lib/setChains'
 import { supersetPicks } from '../brain/superset'
 import { EXERCISE_IMAGES } from '../data/exerciseImages'
+import { FORM_CUES } from '../data/formCues'
 import { bodyweightShare, stampBodyweight } from '../brain/bodyweight'
 import { GlassDiv } from '../components/GlassDiv'
 
@@ -544,7 +545,7 @@ export function WorkoutLogger() {
                     <Plus size={18} /> Add Set
                   </button>
                   {/* beginners only: how to do it (demo photo + steps); sits in the bottom row so the header stays as it was */}
-                  {profile.experience === 'beginner' && e && EXERCISE_IMAGES.has(e.id) && (
+                  {profile.experience === 'beginner' && e && EXERCISE_IMAGES.has(e.id) && FORM_CUES[e.id] && (
                     <button
                       className="btn secondary form-btn"
                       aria-label={`How to do ${e.name}`}
