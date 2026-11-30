@@ -1,7 +1,7 @@
 """
 Match HEVY's exercises to the public-domain Free Exercise DB (github.com/yuhonas/free-exercise-db,
 Unlicense) and write public/ex/<id>-0.webp / -1.webp (start and end position) plus
-src/data/exerciseImages.ts listing which exercises have pictures.
+src/data/exerciseImages.ts listing which exercises have pictures, and public/ex/<id>.json with form steps.
 
 Usage: python scripts/match-exercise-images.py <exercises.json from free-exercise-db> <ours.json> [--download] [--force]
 ours.json: [{id, name, equipment, staple}] dumped from DEFAULT_EXERCISES.
@@ -156,6 +156,10 @@ if DOWNLOAD:
                 ok = False
         if ok and os.path.exists(f'public/ex/{eid}-0.webp'):
             done.append(eid)
+            # step-by-step form cues, loaded on demand by the Form sheet
+            steps = [t.strip() for t in f.get('instructions') or [] if t.strip()]
+            with open(f'public/ex/{eid}.json', 'w', encoding='utf-8') as fh:
+                json.dump({'steps': steps, 'level': f.get('level'), 'source': f['id']}, fh, ensure_ascii=False)
         if i % 25 == 0:
             print(f'{i}/{len(matches)}')
     two = [eid for eid in done if os.path.exists(f'public/ex/{eid}-1.webp')]

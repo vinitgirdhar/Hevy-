@@ -1,5 +1,5 @@
 import { Fragment, useEffect, useMemo, useState } from 'react'
-import { Check, ChevronDown, Flame, Hash, Minus, Plus, Timer, Trash2 } from 'lucide-react'
+import { Check, ChevronDown, Flame, Hash, Minus, PlayCircle, Plus, Timer, Trash2 } from 'lucide-react'
 import { useExerciseMap, useStore } from '../store'
 import { useNav } from '../nav'
 import { toast } from '../components/ui'
@@ -18,6 +18,7 @@ import type { EffortLevel } from '../brain/effort'
 import { fmtVolume, fromShown, toShown, weightSteps, weightUnit } from '../lib/units'
 import { addDropSet, addSupersetSet, hasFollowUp, ownSets, pairedSets } from '../lib/setChains'
 import { supersetPicks } from '../brain/superset'
+import { EXERCISE_IMAGES } from '../data/exerciseImages'
 import { bodyweightShare, stampBodyweight } from '../brain/bodyweight'
 import { GlassDiv } from '../components/GlassDiv'
 
@@ -443,6 +444,20 @@ export function WorkoutLogger() {
                       </div>
                     )}
                   </div>
+                  {/* beginners only: how to do it (demo photo + steps) */}
+                  {profile.experience === 'beginner' && e && EXERCISE_IMAGES.has(e.id) && (
+                    <button
+                      className="mode-chip form-chip"
+                      aria-label={`How to do ${e.name}`}
+                      onClick={() => {
+                        haptic()
+                        push({ kind: 'form', id: e.id }, 'half')
+                      }}
+                    >
+                      <PlayCircle size={14} />
+                      Form
+                    </button>
+                  )}
                   <button
                     className={`mode-chip ${e?.toFailure ? 'on' : ''}`}
                     aria-label={e?.toFailure ? 'Logging to failure, switch to reps' : 'Logging reps, switch to failure'}

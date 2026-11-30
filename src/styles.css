@@ -4836,3 +4836,56 @@ input.switch:checked::after {
     transition: none;
   }
 }
+
+/* ---------- Form (beginners): how to do an exercise ---------- */
+.form-chip {
+  margin-right: 6px;
+}
+.form-sheet {
+  padding: 8px 20px calc(var(--safe-bottom) + 28px) !important;
+}
+.form-sheet h2 {
+  margin: 8px 0 2px;
+  font-size: 22px;
+  font-weight: 750;
+  letter-spacing: -0.02em;
+}
+.form-muscles {
+  margin-bottom: 14px;
+}
+.form-steps {
+  margin: 4px 0 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.form-steps li {
+  position: relative;
+  padding-left: 36px;
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--text-2);
+  counter-increment: step;
+  animation: rise 0.4s var(--ios) both;
+}
+.form-steps li::before {
+  content: counter(step);
+  position: absolute;
+  left: 0;
+  top: 1px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--text);
+  background: var(--surface-2);
+}
+.form-loading {
+  height: 120px;
+}
