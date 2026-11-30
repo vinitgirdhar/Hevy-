@@ -6,6 +6,7 @@ import { editSessionSet, removeSessionSet, type SetPatch } from './lib/setOps'
 import { DEFAULT_EXERCISES } from './data/exercises'
 import { DEFAULT_PROFILE, demoSessions, starterRoutines } from './data/seed'
 import { uid } from './lib/format'
+import { bodyweightFor, stampBodyweight } from './brain/bodyweight'
 import { plannedSets, suggestFor } from './brain/progression'
 
 // ponytail: localStorage is the whole "backend" for now. Swap these actions for API calls later; UI only talks to the store.
@@ -128,8 +129,9 @@ export const useStore = create<Store>()(
           endedAt: Date.now(),
           exercises: a.exercises.map((e) => ({ ...e, sets: e.sets.filter((st) => st.done) })).filter((e) => e.sets.length),
         }
-        set((s) => ({ active: undefined, sessions: cleaned.exercises.length ? [...s.sessions, cleaned] : s.sessions }))
-        return cleaned.exercises.length ? cleaned : undefined
+        const saved = stampBodyweight(cleaned, Object.fromEntries(get().exercises.map((e) => [e.id, e])), get().profile.weightKg)
+        set((s) => ({ active: undefined, sessions: saved.exercises.length ? [...s.sessions, saved] : s.sessions }))
+        return saved.exercises.length ? saved : undefined
       },
       discardWorkout: () => set({ active: undefined }),
       deleteSession: (id) => set((s) => ({ sessions: s.sessions.filter((x) => x.id !== id) })),
@@ -137,7 +139,9 @@ export const useStore = create<Store>()(
 
       logSet: (exerciseId, weight, reps, effort) => {
         const now = Date.now()
-        const entry: SetEntry = { id: uid(), weight, reps, done: true, completedAt: now, ...(effort ? { effort } : {}) }
+        const ex = get().exercises.find((e) => e.id === exerciseId)
+        const bw = bodyweightFor(ex, get().profile.weightKg)
+        const entry: SetEntry = { id: uid(), weight, reps, done: true, completedAt: now, ...(effort ? { effort } : {}), ...(bw ? { bw } : {}) }
         const add = (sess: Session): Session => {
           const has = sess.exercises.some((e) => e.exerciseId === exerciseId)
           return {
@@ -195,7 +199,11 @@ export const useStore = create<Store>()(
         const s = (saved ?? {}) as Partial<typeof current>
         const mine = s.exercises ?? []
         const have = new Set(mine.map((e) => e.id))
-        return { ...current, ...s, exercises: s.exercises ? [...mine, ...DEFAULT_EXERCISES.filter((e) => !have.has(e.id))] : current.exercises }
+        const exercises = s.exercises ? [...mine, ...DEFAULT_EXERCISES.filter((e) => !have.has(e.id))] : current.exercises
+        // bodyweight sets logged before body weight counted toward load get it now (no-op once stamped)
+        const byId = Object.fromEntries(exercises.map((e) => [e.id, e]))
+        const sessions = s.sessions?.map((x) => stampBodyweight(x, byId, s.profile?.weightKg))
+        return { ...current, ...s, exercises, ...(sessions ? { sessions } : {}) }
       },
     }, // storage key kept so existing logs survive the rename,
   ),

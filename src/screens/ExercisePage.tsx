@@ -32,6 +32,7 @@ import { TILE } from '../theme'
 import type { Session, SetEntry } from '../types'
 import { groupByDay, loggedSets, type DayGroup, type LoggedSet } from '../brain/history'
 import { ask } from '../components/Confirm'
+import { load } from '../brain/bodyweight'
 import { fmtVolume, fmtWeight, toShown, weightUnit } from '../lib/units'
 
 function gap(ms: number): string {
@@ -301,13 +302,13 @@ function RecordsPane({ logged, days }: { logged: LoggedSet[]; days: DayGroup[] }
   const est = by((l) => e1rm(l.set.weight, l.set.reps))
   const heavy = by((l) => l.set.weight)
   const reps = by((l) => l.set.reps)
-  const vol = by((l) => l.set.weight * l.set.reps)
+  const vol = by((l) => load(l.set) * l.set.reps)
   const bestDay = days.reduce((b, d) => (d.volume > b.volume ? d : b))
   const rows: Array<[string, string, number, string]> = [
     ['Estimated 1RM', fmtWeight(Math.round(e1rm(est.set.weight, est.set.reps))), est.t, TILE.yellow],
     ['Heaviest weight', fmtSet(heavy.set), heavy.t, TILE.orange],
     ['Most reps', `${reps.set.reps} reps @ ${fmtWeight(reps.set.weight)}`, reps.t, TILE.red],
-    ['Best set volume', fmtVolume(vol.set.weight * vol.set.reps), vol.t, TILE.blue],
+    ['Best set volume', fmtVolume(load(vol.set) * vol.set.reps), vol.t, TILE.blue],
     ['Best day volume', fmtVolume(bestDay.volume), bestDay.day, TILE.green],
   ]
   return (

@@ -1,5 +1,6 @@
 import type { Session, SetEntry } from '../types'
 import { e1rm } from './recovery'
+import { load } from './bodyweight'
 import { startOfDay } from './stats'
 
 export interface LoggedSet {
@@ -60,7 +61,7 @@ export function groupByDay(sets: LoggedSet[]): DayGroup[] {
   }
   let bestVol = 0
   return [...map.entries()].map(([day, list]) => {
-    const volume = list.reduce((a, l) => a + (l.set.warmup ? 0 : l.set.weight * l.set.reps), 0)
+    const volume = list.reduce((a, l) => a + (l.set.warmup ? 0 : load(l.set) * l.set.reps), 0)
     const volumePR = bestVol > 0 && volume > bestVol // first day is the baseline
     bestVol = Math.max(bestVol, volume)
     return { day, sets: list, volume, volumePR }

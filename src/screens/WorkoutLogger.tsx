@@ -18,6 +18,7 @@ import type { EffortLevel } from '../brain/effort'
 import { fmtVolume, fromShown, toShown, weightSteps, weightUnit } from '../lib/units'
 import { addDropSet, addSupersetSet, hasFollowUp, ownSets, pairedSets } from '../lib/setChains'
 import { supersetPicks } from '../brain/superset'
+import { bodyweightShare, stampBodyweight } from '../brain/bodyweight'
 import { GlassDiv } from '../components/GlassDiv'
 
 function useNow(ms = 1000): number {
@@ -48,14 +49,14 @@ function num(v: string): number {
  * Weight box: shows and takes the chosen unit, stores kg. Keeps what you typed while you're in it,
  * so "22." or "45.0" don't get tidied away mid-entry.
  */
-function WeightCell({ kg, hint, onChange }: { kg: number; hint?: number; onChange: (kg: number) => void }) {
+function WeightCell({ kg, hint, onChange, bw }: { kg: number; hint?: number; onChange: (kg: number) => void; bw?: boolean }) {
   const [draft, setDraft] = useState<string>()
   const shown = kg ? String(toShown(kg)) : ''
   return (
     <input
       className="cell"
       inputMode="decimal"
-      placeholder={hint ? fmtNum(toShown(hint)) : '0'}
+      placeholder={hint ? (bw ? '+' : '') + fmtNum(toShown(hint)) : bw ? 'BW' : '0'}
       value={draft ?? shown}
       onFocus={() => setDraft(shown)}
       onBlur={() => setDraft(undefined)}
@@ -64,7 +65,7 @@ function WeightCell({ kg, hint, onChange }: { kg: number; hint?: number; onChang
         setDraft(v)
         onChange(fromShown(num(v)))
       }}
-      aria-label={`Weight in ${weightUnit()}`}
+      aria-label={bw ? `Added weight in ${weightUnit()} (body weight counts on its own)` : `Weight in ${weightUnit()}`}
     />
   )
 }
@@ -98,7 +99,8 @@ export function WorkoutLogger() {
     () => Object.fromEntries(active.exercises.map((e) => [e.exerciseId, suggestFor(sessions, exMap[e.exerciseId], active.startedAt)])),
     [sessions, active.exercises, active.startedAt, exMap],
   )
-  const sum = summarize([{ ...active, endedAt: now }])
+  // live volume already counts body weight on bodyweight moves (stamped for real when the workout is saved)
+  const sum = summarize([stampBodyweight({ ...active, endedAt: now }, exMap, profile.weightKg)])
   const totalSets = active.exercises.reduce((a, e) => a + e.sets.length, 0)
   const progress = totalSets ? sum.sets / totalSets : 0
 
@@ -247,6 +249,7 @@ export function WorkoutLogger() {
   /** One set row. Drop and superset rows sit indented under the set they follow. */
   const renderSet = (ex: SessionExercise, set: SetEntry, i: number, kind: 'main' | 'drop' | 'superset', label: number) => {
     const e = exMap[ex.exerciseId]
+    const bwOn = bodyweightShare(e) > 0
     const p = kind === 'main' ? (prevByEx[ex.exerciseId] ?? [])[i] : undefined
     const hint = p ?? ex.sets[i - 1] // placeholder: last time, else the set above
     return (
@@ -310,7 +313,7 @@ export function WorkoutLogger() {
               </span>
             ) : p ? (
               p.reps ? (
-                `${fmtNum(toShown(p.weight))} × ${p.reps}`
+                `${bwOn ? (p.weight ? `BW+${fmtNum(toShown(p.weight))}` : 'BW') : fmtNum(toShown(p.weight))} × ${p.reps}`
               ) : (
                 `${fmtNum(toShown(p.weight))} · ${p.effort ?? '–'}/5`
               )
@@ -318,7 +321,7 @@ export function WorkoutLogger() {
               '—'
             )}
           </button>
-          <WeightCell kg={set.weight} hint={hint?.weight} onChange={(kg) => updateActive((s) => mapSet(s, ex.id, set.id, { weight: kg }))} />
+          <WeightCell kg={set.weight} hint={hint?.weight} bw={bwOn} onChange={(kg) => updateActive((s) => mapSet(s, ex.id, set.id, { weight: kg }))} />
           {e?.toFailure ? (
             <button className="cell effort-cell" aria-label="How close to failure" onClick={() => pickEffort(ex, set, i, false)}>
               <EffortBadge value={set.effort} />
@@ -432,6 +435,13 @@ export function WorkoutLogger() {
                         </span>
                       )}
                     </div>
+                    {bodyweightShare(e) > 0 && (
+                      <div className="bw-note tiny">
+                        {profile.weightKg
+                          ? `Body weight counts: ${Math.round(bodyweightShare(e) * 100)}% of ${fmtNum(toShown(profile.weightKg))} ${weightUnit()} + what you add`
+                          : 'Add your body weight in Settings › Personal to count it in volume'}
+                      </div>
+                    )}
                   </div>
                   <button
                     className={`mode-chip ${e?.toFailure ? 'on' : ''}`}
@@ -468,7 +478,7 @@ export function WorkoutLogger() {
                 <div className="set-grid head">
                   <span style={{ textAlign: 'center' }}>Set</span>
                   <span>Previous</span>
-                  <span style={{ textAlign: 'center' }}>{weightUnit()}</span>
+                  <span style={{ textAlign: 'center' }}>{bodyweightShare(e) > 0 ? `+${weightUnit()}` : weightUnit()}</span>
                   <span style={{ textAlign: 'center' }}>{e?.toFailure ? 'Effort' : 'Reps'}</span>
                   <span />
                 </div>

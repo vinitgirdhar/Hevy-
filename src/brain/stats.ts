@@ -1,4 +1,5 @@
 import type { Session, SetEntry } from '../types'
+import { load } from './bodyweight'
 import { DAY, completedSets, e1rm } from './recovery'
 
 export function startOfDay(t: number): number {
@@ -48,7 +49,7 @@ export function summarize(sessions: Session[]): SessionSummary {
         if (!set.done) continue
         sets++
         reps += set.reps
-        volume += set.weight * set.reps
+        volume += load(set) * set.reps
         exercises.add(ex.exerciseId)
         if (set.completedAt) times.push(set.completedAt)
       }
@@ -171,7 +172,7 @@ export function exerciseHistory(sessions: Session[], exerciseId: string): Array<
         for (const set of ex.sets) {
           if (!set.done || set.warmup) continue
           sets++
-          const v = e1rm(set.weight, set.reps)
+          const v = e1rm(load(set), set.reps)
           if (!best || v > best.e1rm || (v === best.e1rm && set.reps > best.reps)) {
             best = { e1rm: v, weight: set.weight, reps: set.reps, at: set.completedAt ?? session.startedAt }
           }
@@ -188,8 +189,13 @@ export function sessionPRs(session: Session, all: Session[]): string[] {
   const earlier = all.filter((s) => s.startedAt < session.startedAt)
   const prs: string[] = []
   for (const ex of session.exercises) {
-    const prev = Math.max(0, ...completedSets(earlier).filter((c) => c.exerciseId === ex.exerciseId && !c.set.warmup).map((c) => e1rm(c.set.weight, c.set.reps)))
-    const now = Math.max(0, ...ex.sets.filter((s) => s.done && !s.warmup).map((s) => e1rm(s.weight, s.reps)))
+    const prev = Math.max(
+      0,
+      ...completedSets(earlier)
+        .filter((c) => c.exerciseId === ex.exerciseId && !c.set.warmup)
+        .map((c) => e1rm(load(c.set), c.set.reps)),
+    )
+    const now = Math.max(0, ...ex.sets.filter((s) => s.done && !s.warmup).map((s) => e1rm(load(s), s.reps)))
     if (now > 0 && prev > 0 && now > prev && !prs.includes(ex.exerciseId)) prs.push(ex.exerciseId)
   }
   return prs

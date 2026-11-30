@@ -1,5 +1,6 @@
 import type { Exercise, MuscleId, Routine, Session, SetEntry } from '../types'
 import { MUSCLES, MUSCLE_IDS, GROUP_LABEL, type MuscleGroup } from './muscles'
+import { load } from './bodyweight'
 import { EFFORT, hasWork } from './effort'
 
 export const HOUR = 36e5
@@ -167,7 +168,7 @@ export function analyzeMuscles(sessions: Session[], exercises: Record<string, Ex
     if (t <= at - LOOKBACK) continue
     for (const [m, w] of roles(ex)) {
       weeklySets[m] += w
-      weeklyLoad[m] += w * (set.weight > 0 ? set.weight : BODYWEIGHT_KG) * set.reps
+      weeklyLoad[m] += w * (load(set) > 0 ? load(set) : BODYWEIGHT_KG) * set.reps
     }
   }
 

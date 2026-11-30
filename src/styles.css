@@ -4566,3 +4566,10 @@ input.switch:checked::after {
 .pick-suggest {
   animation: rise 0.35s var(--ios) both;
 }
+
+/* bodyweight moves: one quiet line on how the load is counted */
+.bw-note {
+  margin-top: 2px;
+  color: var(--text-2);
+  opacity: 0.8;
+}

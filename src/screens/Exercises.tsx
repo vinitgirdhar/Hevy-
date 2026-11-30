@@ -11,6 +11,7 @@ import { guessExercise } from '../brain/guessExercise'
 import { EQUIPMENT_LABEL } from '../data/exercises'
 import { ago, uid } from '../lib/format'
 import { haptic } from '../lib/haptics'
+import { searchExercises } from '../lib/search'
 import type { Equipment, Exercise, MuscleId } from '../types'
 import { GlassLabel } from '../components/GlassDiv'
 
@@ -65,9 +66,10 @@ function useFiltered(only?: Set<string>): Filtered {
   const [muscle, setMuscle] = useState<MuscleId | 'all'>('all')
   const list = useMemo(
     () =>
-      exercises
-        .filter((e) => (muscle === 'all' || e.primary.includes(muscle)) && e.name.toLowerCase().includes(q.trim().toLowerCase()))
-        .sort((a, b) => a.name.localeCompare(b.name)),
+      searchExercises(
+        q,
+        exercises.filter((e) => muscle === 'all' || e.primary.includes(muscle)),
+      ).sort(q.trim() ? () => 0 : (a, b) => a.name.localeCompare(b.name)), // typed: keep search ranking
     [exercises, q, muscle],
   )
   const controls = (
@@ -152,19 +154,20 @@ export function ExercisesScreen({ library = false }: { library?: boolean }) {
   const dock = useKeyboardDock()
 
   const yours = useMemo(() => {
-    const hit = (e: Exercise) => !typed || e.name.toLowerCase().includes(typed)
+    const pool = library ? all : all.filter((e) => mine.has(e.id))
+    if (typed) return searchExercises(typed, pool) // best match first
     return library
-      ? all.filter(hit).sort((a, b) => a.name.localeCompare(b.name))
-      : all.filter((e) => mine.has(e.id) && hit(e)).sort((a, b) => (last[b.id] ?? 0) - (last[a.id] ?? 0) || a.name.localeCompare(b.name))
+      ? [...pool].sort((a, b) => a.name.localeCompare(b.name))
+      : pool.sort((a, b) => (last[b.id] ?? 0) - (last[a.id] ?? 0) || a.name.localeCompare(b.name))
   }, [all, mine, last, typed, library])
   const more = useMemo(
     () =>
       library || !typed
         ? []
-        : all
-            .filter((e) => !mine.has(e.id) && e.name.toLowerCase().includes(typed))
-            .sort((a, b) => a.name.localeCompare(b.name))
-            .slice(0, 25),
+        : searchExercises(
+            typed,
+            all.filter((e) => !mine.has(e.id)),
+          ).slice(0, 25),
     [all, mine, typed, library],
   )
   const exact = !!typed && all.some((e) => e.name.toLowerCase() === typed)

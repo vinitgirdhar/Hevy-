@@ -14,7 +14,13 @@ function raises(effort: 1 | 2 | 3 | 4 | 5, n = 4): Session {
     name: 'Shoulders',
     startedAt: T0,
     endedAt: T0 + 1800e3,
-    exercises: [{ id: 'e', exerciseId: lateral, sets: Array.from({ length: n }, (_, i) => ({ id: `x${i}`, weight: 10, reps: 0, effort, done: true, completedAt: T0 + i * 60e3 })) }],
+    exercises: [
+      {
+        id: 'e',
+        exerciseId: lateral,
+        sets: Array.from({ length: n }, (_, i) => ({ id: `x${i}`, weight: 10, reps: 0, effort, done: true, completedAt: T0 + i * 60e3 })),
+      },
+    ],
   }
 }
 
