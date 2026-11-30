@@ -46,7 +46,7 @@ function renderRoute(r: Route) {
     case 'picker':
       return <ExercisePicker onPick={r.onPick} title={r.title} suggest={r.suggest} single={r.single} />
     case 'exercise':
-      return <ExerciseDetail id={r.id} />
+      return <ExerciseDetail id={r.id} pane={r.pane} />
     case 'editSet':
       return <EditSet exerciseId={r.exerciseId} sessionId={r.sessionId} setId={r.setId} />
     case 'deleteAccount':

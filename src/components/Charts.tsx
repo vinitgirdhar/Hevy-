@@ -1,10 +1,13 @@
 import type { SeriesPoint } from '../brain/stats'
 
-export function Sparkline({ points, height = 70 }: { points: number[]; height?: number }) {
+/** `fit` scales to the points' own range (shows a 10% strength gain), instead of from zero (totals). */
+export function Sparkline({ points, height = 70, fit = false }: { points: number[]; height?: number; fit?: boolean }) {
   const w = 160
   const max = Math.max(1, ...points)
+  const min = fit ? Math.min(...points) : 0
+  const span = max - min || 1
   const step = points.length > 1 ? w / (points.length - 1) : w
-  const xy = points.map((v, i) => [i * step, height - 6 - (v / max) * (height - 14)] as const)
+  const xy = points.map((v, i) => [i * step, height - 6 - ((v - min) / span) * (height - 14)] as const)
   const d = xy.map(([x, y], i) => `${i ? 'L' : 'M'}${x.toFixed(1)},${y.toFixed(1)}`).join(' ')
   const [lx, ly] = xy[xy.length - 1] ?? [0, height]
   return (

@@ -11,6 +11,7 @@ import { fmtDate, fmtDuration, fmtNum, fmtRest, fmtTime } from '../lib/format'
 import { haptic } from '../lib/haptics'
 import { shareText } from '../lib/exporters'
 import { TILE } from '../theme'
+import { topLifts } from '../brain/progress'
 import { fmtVolume, toShown, weightUnit } from '../lib/units'
 
 function dayTitle(day: number): string {
@@ -128,6 +129,7 @@ export function TodayTab() {
   const ready = suggestNext(statuses, routines, exMap, cal.calibrated)
   const weeklyVol = useMemo(() => series(sessions, 'volume', 8, 'week', Date.now()), [sessions])
   const left = streak.goal - streak.thisWeek
+  const lifts = useMemo(() => topLifts(sessions, Date.now()), [sessions])
 
   const share = () => {
     const text = [
@@ -293,6 +295,39 @@ export function TodayTab() {
           </button>
         )}
       </div>
+
+      {lifts.length > 0 && (
+        <>
+          <div className="section-title">Your lifts</div>
+          <div className="group lifts">
+            {lifts.map((l) => {
+              const e = exMap[l.exerciseId]
+              const up = l.change >= 0.005
+              const down = l.change <= -0.005
+              return (
+                <button key={l.exerciseId} className="row lift-row" onClick={() => push({ kind: 'exercise', id: l.exerciseId, pane: 'chart' })}>
+                  <span className="label">
+                    <b className="ellipsis">{e?.name ?? 'Exercise'}</b>
+                    <small className="num">
+                      {l.metric === 'e1rm' ? `${fmtNum(Math.round(toShown(l.latest)))} ${weightUnit()} 1RM` : `${l.latest} reps`}
+                      {(up || down) && (
+                        <span className={`prog-delta ${up ? 'up' : 'down'}`}>
+                          {up ? '+' : ''}
+                          {Math.round(l.change * 100)}%
+                        </span>
+                      )}
+                    </small>
+                  </span>
+                  <span className="lift-spark">
+                    <Sparkline points={l.points.map((p) => p.v)} height={34} fit />
+                  </span>
+                  <ChevronRight size={18} color="var(--text-3)" />
+                </button>
+              )
+            })}
+          </div>
+        </>
+      )}
     </div>
   )
 }

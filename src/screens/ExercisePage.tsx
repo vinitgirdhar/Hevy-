@@ -20,7 +20,7 @@ import { useNav } from '../nav'
 import { toast } from '../components/ui'
 import { SwipeRow } from '../components/SwipeRow'
 import { EmptySets } from '../components/EmptySets'
-import { Bars, Sparkline } from '../components/Charts'
+import { ExerciseProgress } from '../components/ExerciseProgress'
 import { Bars5, MiniBody, STATE_COLOR, STATE_LABEL } from '../components/BodyMap'
 import { useMuscles } from './BodyTab'
 import { MUSCLES } from '../brain/muscles'
@@ -40,7 +40,7 @@ function gap(ms: number): string {
   return `+ ${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`
 }
 
-type Pane = 'sets' | 'chart' | 'muscles' | 'records'
+export type Pane = 'sets' | 'chart' | 'muscles' | 'records'
 const PANES: Array<{ id: Pane; label: string; Icon: typeof Dumbbell }> = [
   { id: 'sets', label: 'Sets', Icon: Dumbbell },
   { id: 'chart', label: 'Chart', Icon: LineChart },
@@ -56,11 +56,11 @@ function useAllSessions(): Session[] {
 }
 
 /** Exercise page: full set history by day, rest gaps, PRs, charts, muscles and records. */
-export function ExerciseDetail({ id }: { id: string }) {
+export function ExerciseDetail({ id, pane: initialPane = 'sets' }: { id: string; pane?: Pane }) {
   const ex = useStore((s) => s.exercises.find((e) => e.id === id))
   const all = useAllSessions()
   const { push, pop } = useNav()
-  const [pane, setPane] = useState<Pane>('sets')
+  const [pane, setPane] = useState<Pane>(initialPane)
   const [newestFirst, setNewestFirst] = useState(true)
   const [menu, setMenu] = useState(false)
   const [tip, setTip] = useState(() => !localStorage.getItem(TIP_KEY))
@@ -216,7 +216,7 @@ export function ExerciseDetail({ id }: { id: string }) {
           </>
         )}
 
-        {pane === 'chart' && <ChartPane logged={logged} days={days} />}
+        {pane === 'chart' && <ChartPane days={days} />}
         {pane === 'muscles' && <MusclesPane id={id} />}
         {pane === 'records' && <RecordsPane logged={logged} days={days} />}
 
@@ -236,29 +236,8 @@ export function ExerciseDetail({ id }: { id: string }) {
   )
 }
 
-function ChartPane({ logged, days }: { logged: LoggedSet[]; days: DayGroup[] }) {
-  const working = logged.filter((l) => !l.set.warmup)
-  if (!working.length) return <div className="empty">Charts appear after your first sets.</div>
-  const recent = days.slice(-10)
-  const bestPerDay = recent.map((d) => Math.max(0, ...d.sets.map((l) => e1rm(l.set.weight, l.set.reps))))
-  const best = Math.max(...working.map((l) => e1rm(l.set.weight, l.set.reps)))
-  return (
-    <div className="stack">
-      <div className="card">
-        <div className="tiny">Estimated 1RM</div>
-        <div className="bigstat num" style={{ fontSize: 38, margin: '4px 0 10px' }}>
-          {fmtNum(Math.round(toShown(best)))} <small className="tiny">{weightUnit()}</small>
-        </div>
-        {bestPerDay.length > 1 ? <Sparkline points={bestPerDay} height={80} /> : <div className="tiny">Log another day to see a trend.</div>}
-      </div>
-      <div className="card">
-        <div className="tiny" style={{ marginBottom: 12 }}>
-          Volume per day
-        </div>
-        <Bars data={recent.map((d) => ({ start: d.day, value: d.volume }))} label={(p) => fmtDate(p.start, { day: 'numeric', month: 'numeric' })} />
-      </div>
-    </div>
-  )
+function ChartPane({ days }: { days: DayGroup[] }) {
+  return <ExerciseProgress days={days} />
 }
 
 function MusclesPane({ id }: { id: string }) {

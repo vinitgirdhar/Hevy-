@@ -17,10 +17,10 @@ export interface DayGroup {
   volumePR: boolean
 }
 
-/** PR score of a set: estimated 1RM for weighted sets, rep count for bodyweight (weight 0) sets. */
+/** PR score of a set: estimated 1RM on its load (body weight counts on bodyweight moves), else rep count. */
 export function prScore(set: SetEntry): number {
   if (set.warmup || set.reps <= 0) return 0
-  return set.weight > 0 ? e1rm(set.weight, set.reps) : set.reps / 1000
+  return load(set) > 0 ? e1rm(load(set), set.reps) : set.reps / 1000
 }
 
 /**

@@ -4576,3 +4576,182 @@ input.switch:checked::after {
   color: var(--text-2);
   opacity: 0.8;
 }
+
+/* ---------- Exercise progress chart ---------- */
+.prog {
+  padding: 18px 16px 14px;
+}
+.prog-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+.prog-value {
+  font-size: 34px;
+  font-weight: 750;
+  letter-spacing: -0.03em;
+  line-height: 1.05;
+}
+.prog-value small {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text-2);
+  letter-spacing: 0;
+}
+.prog-date {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 3px;
+  font-size: 13px;
+  color: var(--text-2);
+}
+.prog-delta {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  margin-left: 8px;
+  font-size: 12.5px;
+  font-weight: 650;
+}
+.prog-date .prog-delta {
+  margin-left: 0;
+}
+.prog-delta.up {
+  color: var(--good, #30d158);
+}
+.prog-delta.down {
+  color: var(--text-2);
+}
+.pchart {
+  display: block;
+  width: 100%;
+  height: auto;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.pchart .grid {
+  stroke: var(--sep);
+  stroke-width: 1;
+}
+.pchart .ylab,
+.pchart .xlab {
+  fill: var(--text-2);
+  font-size: 10.5px;
+  font-weight: 500;
+}
+.pchart .line {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2.4;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  animation: pchartDraw 0.9s var(--ios) both;
+}
+.pchart .area {
+  animation: pchartFade 0.9s ease both;
+}
+.pchart .dot {
+  fill: var(--surface);
+  stroke: var(--accent);
+  stroke-width: 1.6;
+  animation: pchartFade 0.6s 0.35s ease both;
+}
+.pchart .hot {
+  fill: var(--accent);
+  stroke: var(--surface);
+  stroke-width: 2.5;
+}
+.pchart .guide {
+  stroke: var(--text-2);
+  stroke-width: 1;
+  stroke-dasharray: 3 3;
+}
+@keyframes pchartDraw {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+@keyframes pchartFade {
+  from {
+    opacity: 0;
+  }
+}
+/* one row that scrolls inside the card's padding; the right edge fades instead of cutting a chip */
+.prog-chips {
+  display: flex;
+  gap: 6px;
+  margin-top: 14px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  -webkit-mask-image: linear-gradient(to right, #000 88%, transparent);
+  mask-image: linear-gradient(to right, #000 88%, transparent);
+}
+.prog-chips::-webkit-scrollbar {
+  display: none;
+}
+.prog-chips button:last-child {
+  margin-right: 24px;
+}
+.prog-chips button {
+  flex: none;
+  height: 30px;
+  padding: 0 12px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--text-2);
+  background: var(--surface-2);
+  transition: background 0.25s var(--ios), color 0.25s var(--ios), scale 0.2s var(--ios);
+}
+.prog-chips button.on {
+  color: var(--text);
+  background: var(--surface-3);
+  box-shadow: inset 0 0 0 1px var(--sep);
+}
+.prog-chips button:active {
+  scale: 0.95;
+}
+/* Today: your lifts */
+.lift-row {
+  gap: 12px;
+}
+.lift-row .label small {
+  display: flex;
+  align-items: center;
+}
+.lift-spark {
+  flex: none;
+  width: 84px;
+  pointer-events: none;
+}
+
+/* time range: compact iOS-style pill group */
+.prog-range {
+  flex: none;
+  display: inline-flex;
+  padding: 3px;
+  gap: 2px;
+  border-radius: 999px;
+  background: var(--surface-2);
+}
+.prog-range button {
+  min-width: 38px;
+  height: 28px;
+  padding: 0 8px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-weight: 650;
+  color: var(--text-2);
+  transition: background 0.25s var(--ios), color 0.25s var(--ios);
+}
+.prog-range button.on {
+  color: var(--text);
+  background: var(--surface-3);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+}

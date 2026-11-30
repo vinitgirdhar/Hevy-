@@ -17,7 +17,7 @@ export type Route =
       /** pick exactly one: a tap adds it and closes */
       single?: boolean
     }
-  | { kind: 'exercise'; id: string }
+  | { kind: 'exercise'; id: string; pane?: 'sets' | 'chart' | 'muscles' | 'records' }
   | { kind: 'editSet'; exerciseId: string; sessionId?: string; setId?: string }
   | { kind: 'record'; exerciseId: string }
   | { kind: 'effort'; title: string; value?: 1 | 2 | 3 | 4 | 5; onPick: (n: 1 | 2 | 3 | 4 | 5) => void }
