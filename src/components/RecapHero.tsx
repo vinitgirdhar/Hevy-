@@ -4,7 +4,7 @@ import type { RecapRing, WorkoutRecap } from '../brain/recap'
 import { load } from '../brain/bodyweight'
 import { fmtNum, fmtSet } from '../lib/format'
 import { fmtVolume } from '../lib/units'
-import { tick } from '../lib/haptics'
+import { haptic, tick } from '../lib/haptics'
 
 interface Bar {
   set: SetEntry
@@ -32,7 +32,7 @@ interface Props {
 /**
  * Summary hero: total volume over the workout's rhythm (one bar per set, in order, grouped by exercise;
  * taller = more work). Touch and slide across the bars: the header turns into that set's details, the bar
- * lights up and the rest dim. Let go and it eases back to the total.
+ * lights up and the rest dim. Let go and it eases straight back to the total.
  */
 export function RecapHero({ s, recap, exMap }: Props) {
   const bars: Bar[] = []
@@ -50,21 +50,21 @@ export function RecapHero({ s, recap, exMap }: Props) {
   const [sel, setSel] = useState<number | null>(null)
   const wrap = useRef<HTMLDivElement>(null)
   const centers = useRef<number[]>([])
-  const fade = useRef<number>(undefined)
   const held = useRef(false)
+  const last = useRef<number | null>(null)
 
   const pick = (clientX: number) => {
     const cs = centers.current
     let best = 0
     for (let i = 1; i < cs.length; i++) if (Math.abs(cs[i] - clientX) < Math.abs(cs[best] - clientX)) best = i
-    setSel((prev) => {
-      if (prev !== best) tick()
-      return best
-    })
+    if (best === last.current) return
+    if (last.current !== null) tick() // a click per bar as the finger crosses it (Android vibrates, iOS ignores)
+    last.current = best
+    setSel(best)
   }
   const down = (e: PointerEvent) => {
-    clearTimeout(fade.current)
     held.current = true
+    haptic() // light tap as the finger lands
     try {
       ;(e.currentTarget as HTMLElement).setPointerCapture(e.pointerId) // keep scrubbing past the chart edges
     } catch {
@@ -80,11 +80,11 @@ export function RecapHero({ s, recap, exMap }: Props) {
     if (!held.current) return
     pick(e.clientX)
   }
-  // let go: hold the details a moment, then ease back to the total
+  // finger up (or the page took the touch for a scroll): cross-fade straight back to the total
   const up = () => {
     held.current = false
-    clearTimeout(fade.current)
-    fade.current = window.setTimeout(() => setSel(null), 1400)
+    last.current = null
+    setSel(null)
   }
 
   const b = sel !== null ? bars[sel] : null
@@ -113,7 +113,15 @@ export function RecapHero({ s, recap, exMap }: Props) {
         </div>
       </div>
 
-      <div ref={wrap} className={`rhythm ${b ? 'scrubbing' : ''}`} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}>
+      <div
+        ref={wrap}
+        className={`rhythm ${b ? 'scrubbing' : ''}`}
+        onPointerDown={down}
+        onPointerMove={move}
+        onPointerUp={up}
+        onPointerCancel={up}
+        onLostPointerCapture={up}
+      >
         {groups.map((g) => (
           <div key={g} className="rhythm-group">
             {bars.map((x, i) =>
