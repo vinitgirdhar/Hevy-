@@ -5258,18 +5258,29 @@ input.switch:checked::after {
   grid-template-columns: repeat(3, 1fr);
   gap: 10px;
 }
+/* slim tiles: icon beside the number, label underneath */
 .recap-tile {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  padding: 14px;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  column-gap: 7px;
+  row-gap: 2px;
+  padding: 11px 12px;
   margin: 0;
   animation: rise 0.5s var(--ios) both;
 }
+.recap-tile svg {
+  width: 17px;
+  height: 17px;
+}
 .recap-tile b {
-  font-size: 20px;
+  font-size: 18px;
   font-weight: 750;
-  margin-top: 4px;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+.recap-tile .tiny {
+  grid-column: 1 / -1;
 }
 .recap-tile:nth-child(2) {
   animation-delay: 60ms;
