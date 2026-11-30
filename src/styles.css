@@ -5322,39 +5322,118 @@ input.switch:checked::after {
 .recap-muscles {
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  padding: 16px;
+  gap: 16px;
+  padding: 16px 16px 12px;
 }
-.recap-mus {
+/* one muscle: name, today's sets, when it's ready; then the week's sets against the goal line */
+.mus-row {
   display: grid;
-  grid-template-columns: 112px 1fr 54px;
+  grid-template-columns: 1fr auto;
+  grid-template-areas: 'top top' 'track count';
   align-items: center;
-  gap: 10px;
+  column-gap: 12px;
+  row-gap: 8px;
+  animation: rise 0.5s var(--ios) both;
 }
-.recap-mus-name {
-  font-size: 14px;
+.mus-top {
+  grid-area: top;
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  min-width: 0;
+}
+.mus-top b {
+  font-size: 15px;
+  font-weight: 650;
+  white-space: nowrap;
+}
+.mus-ready {
+  margin-left: auto;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 12px;
   font-weight: 600;
   white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.recap-mus-n {
-  text-align: right;
-}
-.recap-bar {
-  height: 8px;
-  border-radius: 8px;
+  color: var(--text-2);
   background: var(--surface-2);
-  overflow: hidden;
 }
-.recap-bar i {
-  display: block;
-  height: 100%;
-  width: calc(var(--w) * 100%);
-  border-radius: inherit;
-  background: var(--accent);
+.mus-ready.now {
+  color: var(--accent-text);
+  background: var(--accent-soft);
+}
+.mus-track {
+  grid-area: track;
+  position: relative;
+  height: 10px;
+  border-radius: 10px;
+  background: var(--surface-2);
+}
+.mus-track i {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  border-radius: 10px;
   transform-origin: left;
   animation: recapBar 0.9s var(--ios) both;
+}
+.mus-before {
+  left: 0;
+  width: calc(var(--w) * 100%);
+  background: color-mix(in srgb, var(--accent) 38%, transparent);
+}
+.mus-today {
+  left: calc(var(--x) * 100%);
+  width: calc(var(--w) * 100%);
+  background: var(--accent);
+  animation-delay: 0.25s !important;
+}
+.mus-goal {
+  position: absolute;
+  top: -4px;
+  bottom: -4px;
+  width: 2px;
+  margin-left: -1px;
+  border-radius: 2px;
+  background: var(--text-2);
+}
+.mus-count {
+  grid-area: count;
+  min-width: 40px;
+  text-align: right;
+  font-size: 13px;
+  font-weight: 650;
+  color: var(--text-2);
+}
+.mus-count.hit {
+  color: var(--accent-text);
+}
+.mus-key {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 6px;
+  margin: 2px 0 0;
+}
+.mus-key i {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+}
+.mus-key i:not(:first-child) {
+  margin-left: 6px;
+}
+.k-before {
+  background: color-mix(in srgb, var(--accent) 38%, transparent);
+}
+.k-today {
+  background: var(--accent);
+}
+.k-goal {
+  width: 2px !important;
+  height: 12px !important;
+  border-radius: 2px !important;
+  background: var(--text-2);
 }
 @keyframes recapBar {
   from {
@@ -5414,7 +5493,7 @@ input.switch:checked::after {
 }
 @media (prefers-reduced-motion: reduce) {
   .rhythm-bar,
-  .recap-bar i {
+  .mus-track i {
     animation: none;
   }
 }

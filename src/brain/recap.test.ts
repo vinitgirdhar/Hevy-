@@ -44,6 +44,15 @@ describe('workout recap', () => {
     expect(r.best?.exerciseId).toBe('pu')
     expect(r.best!.e1rm).toBeGreaterThan(80)
     expect(r.muscles[0].name).toBe('Biceps') // curl 1 + pull-up ½
-    expect(r.muscles[0].share).toBe(1)
+    expect(r.muscles[0].today).toBe(1.5)
+    expect(r.muscles[0].readyAt).toBeGreaterThanOrEqual(a.endedAt!)
+  })
+  it('adds up the same week before this workout', () => {
+    const day = 864e5
+    const mon = new Date(2026, 10, 30).getTime() // a Monday
+    const a = sess('a', mon, [['curl', 10, 10]])
+    const b = sess('b', mon + 2 * day, [['curl', 10, 10]])
+    const r = workoutRecap(b, [a, b], ex)
+    expect(r.muscles[0].weekBefore).toBe(1)
   })
 })

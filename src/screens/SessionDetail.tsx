@@ -7,7 +7,7 @@ import { ask } from '../components/Confirm'
 import { sessionPRs, summarize } from '../brain/stats'
 import { e1rm } from '../brain/recovery'
 import { load } from '../brain/bodyweight'
-import { workoutRecap, type RecapRing } from '../brain/recap'
+import { WEEKLY_TARGET, workoutRecap, type RecapRing } from '../brain/recap'
 import { fmtDate, fmtDuration, fmtNum, fmtRest, fmtSet, fmtTime } from '../lib/format'
 import { fmtVolume, toShown, weightUnit } from '../lib/units'
 import { TILE } from '../theme'
@@ -46,6 +46,14 @@ function Delta({ r }: { r: RecapRing }) {
   return (
     <span className={`recap-delta ${d > 0 ? 'up' : d < 0 ? 'down' : ''}`}>{d === 0 ? 'Same as last' : `${d > 0 ? '↑' : '↓'} ${Math.abs(d)}% vs last`}</span>
   )
+}
+
+/** "Ready now" / "Ready in 9h" / "Ready Thu": when a muscle is fresh enough to train hard again */
+function readyLabel(at: number): string {
+  const h = (at - Date.now()) / 36e5
+  if (h <= 0) return 'Ready now'
+  if (h < 20) return `Ready in ${Math.ceil(h)}h`
+  return `Ready ${new Date(at).toLocaleDateString('en-US', { weekday: 'short' })}`
 }
 
 /** The workout summary: what you did, how it compares, what it worked and your best moments. */
@@ -146,15 +154,30 @@ export function SessionDetail({ id }: { id: string }) {
         <>
           <div className="section-title">Muscles worked</div>
           <div className="card recap-muscles">
-            {recap.muscles.map((m, i) => (
-              <div key={m.id} className="recap-mus">
-                <span className="recap-mus-name">{m.name}</span>
-                <span className="recap-bar">
-                  <i style={{ ['--w' as string]: m.share, animationDelay: `${200 + i * 70}ms` }} />
-                </span>
-                <span className="tiny num recap-mus-n">{fmtNum(m.sets)} sets</span>
-              </div>
-            ))}
+            {recap.muscles.map((m, i) => {
+              const week = m.weekBefore + m.today
+              const scale = Math.max(WEEKLY_TARGET * 1.6, week) // room past the goal line so it reads as a goal
+              return (
+                <div key={m.id} className="mus-row" style={{ animationDelay: `${120 + i * 60}ms` }}>
+                  <div className="mus-top">
+                    <b>{m.name}</b>
+                    <span className="tiny num">+{Math.round(m.today)} today</span>
+                    <span className={`mus-ready ${m.readyAt <= Date.now() ? 'now' : ''}`}>{readyLabel(m.readyAt)}</span>
+                  </div>
+                  <div className="mus-track">
+                    <i className="mus-before" style={{ ['--w' as string]: m.weekBefore / scale }} />
+                    <i className="mus-today" style={{ ['--x' as string]: m.weekBefore / scale, ['--w' as string]: m.today / scale }} />
+                    <span className="mus-goal" style={{ left: `${(WEEKLY_TARGET / scale) * 100}%` }} />
+                  </div>
+                  <span className={`mus-count num ${week >= WEEKLY_TARGET ? 'hit' : ''}`}>
+                    {Math.round(week)}/{WEEKLY_TARGET}
+                  </span>
+                </div>
+              )
+            })}
+            <p className="mus-key tiny">
+              <i className="k-before" /> Earlier this week <i className="k-today" /> Today <i className="k-goal" /> {WEEKLY_TARGET} sets a week grows muscle
+            </p>
           </div>
         </>
       )}
