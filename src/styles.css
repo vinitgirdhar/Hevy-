@@ -5285,26 +5285,39 @@ input.switch:checked::after {
   margin-top: 10px;
   text-align: left;
   padding: 14px 16px;
-  background: linear-gradient(120deg, rgba(255, 196, 0, 0.14), transparent 60%), var(--surface);
 }
 .recap-best-ic {
   flex: none;
-  width: 42px;
-  height: 42px;
-  border-radius: 50%;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
   display: grid;
   place-items: center;
-  color: #1a1400;
-  background: #ffc400;
+  color: #ffc400;
+  background: rgba(255, 196, 0, 0.12);
 }
 .recap-best-txt {
+  flex: 1;
   display: flex;
   flex-direction: column;
-  gap: 1px;
+  gap: 2px;
   min-width: 0;
 }
 .recap-best-txt b {
   font-size: 17px;
+  font-weight: 700;
+}
+.recap-best-num {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  line-height: 1.1;
+}
+.recap-best-num b {
+  font-size: 26px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
 }
 .recap-muscles {
   display: flex;
@@ -5390,6 +5403,10 @@ input.switch:checked::after {
 }
 .recap-set.best .recap-set-n {
   color: var(--accent-text);
+}
+.recap-set-n.pr {
+  color: #1a1400 !important;
+  background: #ffc400;
 }
 .recap-set.best .tiny {
   color: var(--accent-text);

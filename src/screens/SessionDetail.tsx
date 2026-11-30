@@ -128,14 +128,16 @@ export function SessionDetail({ id }: { id: string }) {
       {recap.best && recap.best.e1rm > 0 && (
         <button className="card recap-best" onClick={() => push({ kind: 'exercise', id: recap.best!.exerciseId })}>
           <span className="recap-best-ic">
-            <Zap size={20} />
+            <Zap size={18} strokeWidth={2.4} />
           </span>
           <span className="recap-best-txt">
-            <span className="tiny">Top set</span>
-            <b>{exMap[recap.best.exerciseId]?.name ?? 'Exercise'}</b>
-            <span className="tiny num">
-              {fmtSet(recap.best.set)} · est. 1RM {fmtNum(Math.round(toShown(recap.best.e1rm)))} {weightUnit()}
-            </span>
+            <span className="recap-k">Top set</span>
+            <b className="ellipsis">{exMap[recap.best.exerciseId]?.name ?? 'Exercise'}</b>
+            <span className="tiny num">{fmtSet(recap.best.set)}</span>
+          </span>
+          <span className="recap-best-num">
+            <b className="num">{fmtNum(Math.round(toShown(recap.best.e1rm)))}</b>
+            <span className="tiny">{weightUnit()} est. 1RM</span>
           </span>
         </button>
       )}
@@ -169,11 +171,6 @@ export function SessionDetail({ id }: { id: string }) {
           <div key={e.id} className="card recap-ex">
             <button className="recap-ex-head" onClick={() => ex && push({ kind: 'exercise', id: ex.id })}>
               <b className="ellipsis">{ex?.name ?? 'Exercise'}</b>
-              {isPR && (
-                <span className="tag accent">
-                  <Trophy size={11} /> PR
-                </span>
-              )}
               <span className="tiny num" style={{ marginLeft: 'auto' }}>
                 {done.length} {done.length === 1 ? 'set' : 'sets'}
               </span>
@@ -183,7 +180,10 @@ export function SessionDetail({ id }: { id: string }) {
               const best = i === topAt && v > 0
               return (
                 <div key={set.id} className={`recap-set num ${best ? 'best' : ''}`}>
-                  <span className="recap-set-n">{set.warmup ? 'W' : i + 1}</span>
+                  {/* the record-setting set wears a trophy in place of its number */}
+                  <span className={`recap-set-n ${best && isPR ? 'pr' : ''}`} aria-label={best && isPR ? 'Personal record' : undefined}>
+                    {best && isPR ? <Trophy size={12} strokeWidth={2.6} /> : set.warmup ? 'W' : i + 1}
+                  </span>
                   <span className="recap-set-v">{fmtSet(set)}</span>
                   <span className="tiny">{v ? `1RM ${fmtNum(Math.round(toShown(v)))}` : set.effort ? `${set.effort}/5` : ''}</span>
                 </div>
