@@ -5120,3 +5120,230 @@ input.switch:checked::after {
   color: var(--text);
   font-weight: 650;
 }
+
+/* ---------- Workout summary (session detail) ---------- */
+.recap-date {
+  margin: 4px 6px 0;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--text-2);
+}
+.recap-hero {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 18px;
+  animation: rise 0.55s var(--ios) both;
+}
+.recap-rings {
+  flex: none;
+  transform: rotate(-90deg);
+}
+.recap-rings circle {
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+}
+.recap-rings .track {
+  opacity: 0.18;
+}
+.recap-rings .bar {
+  stroke-dasharray: var(--c);
+  stroke-dashoffset: var(--off);
+  animation: recapRing 1.3s var(--ios) both;
+}
+.recap-rings .bar.over {
+  filter: drop-shadow(0 0 4px currentColor);
+}
+@keyframes recapRing {
+  from {
+    stroke-dashoffset: var(--c);
+  }
+}
+.recap-legend {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+.recap-leg {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.15;
+  animation: rise 0.5s var(--ios) both;
+}
+.recap-leg .tiny {
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  font-size: 11px;
+}
+.recap-leg b {
+  font-size: 22px;
+  font-weight: 750;
+  letter-spacing: -0.01em;
+}
+.recap-delta {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-2);
+}
+.recap-delta.up {
+  color: var(--accent-text);
+}
+.recap-nth {
+  margin: 8px 6px 14px;
+}
+.recap-tiles {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+.recap-tile {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 14px;
+  margin: 0;
+  animation: rise 0.5s var(--ios) both;
+}
+.recap-tile b {
+  font-size: 20px;
+  font-weight: 750;
+  margin-top: 4px;
+}
+.recap-tile:nth-child(2) {
+  animation-delay: 60ms;
+}
+.recap-tile:nth-child(3) {
+  animation-delay: 120ms;
+}
+.recap-best {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  margin-top: 10px;
+  text-align: left;
+  padding: 14px 16px;
+  background: linear-gradient(120deg, rgba(255, 196, 0, 0.14), transparent 60%), var(--surface);
+}
+.recap-best-ic {
+  flex: none;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: #1a1400;
+  background: #ffc400;
+}
+.recap-best-txt {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+.recap-best-txt b {
+  font-size: 17px;
+}
+.recap-muscles {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+}
+.recap-mus {
+  display: grid;
+  grid-template-columns: 112px 1fr 54px;
+  align-items: center;
+  gap: 10px;
+}
+.recap-mus-name {
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.recap-mus-n {
+  text-align: right;
+}
+.recap-bar {
+  height: 8px;
+  border-radius: 8px;
+  background: var(--surface-2);
+  overflow: hidden;
+}
+.recap-bar i {
+  display: block;
+  height: 100%;
+  width: calc(var(--w) * 100%);
+  border-radius: inherit;
+  background: var(--accent);
+  transform-origin: left;
+  animation: recapBar 0.9s var(--ios) both;
+}
+@keyframes recapBar {
+  from {
+    transform: scaleX(0);
+  }
+}
+.recap-ex {
+  padding: 6px 6px 8px;
+  margin-bottom: 10px;
+}
+.recap-ex-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 8px 10px 6px;
+  text-align: left;
+  color: var(--text);
+}
+.recap-ex-head b {
+  font-size: 17px;
+  min-width: 0;
+}
+.recap-set {
+  display: grid;
+  grid-template-columns: 28px 1fr auto;
+  align-items: center;
+  min-height: 38px;
+  padding: 0 10px;
+  border-radius: 12px;
+  font-size: 15px;
+}
+.recap-set-n {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-2);
+  background: var(--surface-2);
+}
+.recap-set.best {
+  background: var(--accent-soft);
+}
+.recap-set.best .recap-set-n {
+  color: var(--accent-text);
+}
+.recap-set.best .tiny {
+  color: var(--accent-text);
+  font-weight: 650;
+}
+@media (prefers-reduced-motion: reduce) {
+  .recap-rings .bar,
+  .recap-bar i {
+    animation: none;
+  }
+}
+.recap-tiles > .card {
+  margin: 0;
+}

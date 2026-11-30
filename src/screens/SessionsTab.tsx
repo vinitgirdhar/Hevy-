@@ -5,16 +5,14 @@ import { RoutineIcon } from '../components/RoutineIcon'
 import { startRoutine } from './Routines'
 import { useExerciseMap, useStore } from '../store'
 import { useNav } from '../nav'
-import { NavHeader, ROUTINE_COLORS, Row } from '../components/ui'
+import { ROUTINE_COLORS, Row } from '../components/ui'
 import { sessionPRs, startOfWeek, summarize } from '../brain/stats'
-import { e1rm } from '../brain/recovery'
-import { fmtDate, fmtDuration, fmtNum, fmtRest, fmtTime, fmtSet } from '../lib/format'
+import { fmtDate, fmtDuration, fmtTime } from '../lib/format'
 import type { Session } from '../types'
 import { TILE } from '../theme'
 import { SwipeRow } from '../components/SwipeRow'
 import { toast } from '../components/ui'
-import { ask } from '../components/Confirm'
-import { fmtVolume, toShown } from '../lib/units'
+import { fmtVolume } from '../lib/units'
 
 function SessionCard({ s }: { s: Session }) {
   const push = useNav((n) => n.push)
@@ -238,96 +236,5 @@ export function SessionsTab() {
         </button>
       )}
     </>
-  )
-}
-
-export function SessionDetail({ id }: { id: string }) {
-  const s = useStore((st) => st.sessions.find((x) => x.id === id))
-  const all = useStore((st) => st.sessions)
-  const deleteSession = useStore((st) => st.deleteSession)
-  const exMap = useExerciseMap()
-  const { pop, push } = useNav()
-  if (!s) return <NavHeader title="Session" />
-  const sum = summarize([s])
-  const prs = sessionPRs(s, all)
-
-  return (
-    <div className="scroll">
-      <NavHeader
-        title=""
-        right={
-          <button className="gbtn glass" onClick={() => push({ kind: 'shareWorkout', id: s.id }, 'sheet')}>
-            <Share size={19} /> Share
-          </button>
-        }
-      />
-      <div className="large-title" style={{ marginBottom: 2 }}>
-        {s.name}
-      </div>
-      <p className="tiny" style={{ margin: '0 6px 16px' }}>
-        {fmtDate(s.startedAt, { weekday: 'long', day: 'numeric', month: 'long' })} · {fmtTime(s.startedAt)}
-      </p>
-      <div className="card grid2">
-        {[
-          ['Duration', fmtDuration(sum.durationMs)],
-          ['Volume', fmtVolume(sum.volume)],
-          ['Sets', sum.sets],
-          ['Reps', sum.reps],
-          ['Avg Rest', fmtRest(sum.avgRestMs)],
-          ['PRs', prs.length],
-        ].map(([k, v]) => (
-          <div key={k} className="stat">
-            <div className="k">{k}</div>
-            <div className="v num" style={{ fontSize: 24 }}>
-              {v}
-            </div>
-          </div>
-        ))}
-      </div>
-
-      {s.exercises.map((e) => {
-        const ex = exMap[e.exerciseId]
-        const top = Math.max(...e.sets.map((x) => e1rm(x.weight, x.reps)))
-        return (
-          <div key={e.id}>
-            <div className="section-title">
-              <button style={{ color: 'var(--text)', fontWeight: 650, fontSize: 17 }} onClick={() => ex && push({ kind: 'exercise', id: ex.id })}>
-                {ex?.name ?? 'Exercise'}
-              </button>
-              {prs.includes(e.exerciseId) && (
-                <span className="tag accent">
-                  <Trophy size={11} /> PR
-                </span>
-              )}
-            </div>
-            <div className="group">
-              {e.sets.map((set, i) => (
-                <div key={set.id} className="row plain num" style={{ minHeight: 46 }}>
-                  <span className="tiny" style={{ width: 22 }}>
-                    {set.warmup ? 'W' : i + 1}
-                  </span>
-                  <span className="label">{fmtSet(set)}</span>
-                  <span className="value tiny" style={e1rm(set.weight, set.reps) === top && top > 0 ? { color: 'var(--accent-text)' } : undefined}>
-                    {set.reps ? `e1RM ${fmtNum(Math.round(toShown(e1rm(set.weight, set.reps))))}` : set.effort ? `${set.effort}/5` : ''}
-                  </span>
-                </div>
-              ))}
-            </div>
-          </div>
-        )
-      })}
-
-      <div style={{ height: 24 }} />
-      <button
-        className="btn danger"
-        onClick={async () => {
-          if (!(await ask('Delete this session permanently? This cannot be undone.', { ok: 'Delete', destructive: true }))) return
-          deleteSession(s.id)
-          pop()
-        }}
-      >
-        Delete Session
-      </button>
-    </div>
   )
 }

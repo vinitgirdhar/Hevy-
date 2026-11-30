@@ -64,9 +64,14 @@ export function IdleDim({ now, startedAt, restEnd, restTotal, status, idleMs, on
     if (!idleMs) return
     const arm = () => {
       clearTimeout(timer.current)
-      timer.current = window.setTimeout(() => setIdle(true), idleMs)
+      timer.current = window.setTimeout(() => {
+        // keyboard open (a box is focused): you're mid-entry, so stay awake and check again later
+        const el = document.activeElement
+        if (el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement || (el as HTMLElement | null)?.isContentEditable) return arm()
+        setIdle(true)
+      }, idleMs)
     }
-    const events = ['pointerdown', 'keydown', 'scroll', 'input'] as const
+    const events = ['pointerdown', 'keydown', 'scroll', 'input', 'focusin'] as const
     events.forEach((e) => document.addEventListener(e, arm, { capture: true, passive: true }))
     arm()
     return () => {
