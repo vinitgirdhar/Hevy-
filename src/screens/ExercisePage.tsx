@@ -21,6 +21,7 @@ import { toast } from '../components/ui'
 import { SwipeRow } from '../components/SwipeRow'
 import { EmptySets } from '../components/EmptySets'
 import { ExerciseProgress } from '../components/ExerciseProgress'
+import { ExerciseMedia } from '../components/ExerciseMedia'
 import { Bars5, MiniBody, STATE_COLOR, STATE_LABEL } from '../components/BodyMap'
 import { useMuscles } from './BodyTab'
 import { MUSCLES } from '../brain/muscles'
@@ -216,7 +217,7 @@ export function ExerciseDetail({ id, pane: initialPane = 'sets' }: { id: string;
           </>
         )}
 
-        {pane === 'chart' && <ChartPane days={days} />}
+        {pane === 'chart' && <ChartPane days={days} id={id} name={ex.name} />}
         {pane === 'muscles' && <MusclesPane id={id} />}
         {pane === 'records' && <RecordsPane logged={logged} days={days} />}
 
@@ -236,8 +237,13 @@ export function ExerciseDetail({ id, pane: initialPane = 'sets' }: { id: string;
   )
 }
 
-function ChartPane({ days }: { days: DayGroup[] }) {
-  return <ExerciseProgress days={days} />
+function ChartPane({ days, id, name }: { days: DayGroup[]; id: string; name: string }) {
+  return (
+    <>
+      <ExerciseMedia id={id} name={name} />
+      <ExerciseProgress days={days} />
+    </>
+  )
 }
 
 function MusclesPane({ id }: { id: string }) {

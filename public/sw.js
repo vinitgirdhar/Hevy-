@@ -3,9 +3,13 @@
 // - ASSETS (never wiped on update): hashed JS/CSS/icons. Old builds' files must survive an update: a launch
 //   that started on the old page still loads them, and Vercel 404s an old hash, which used to leave the app
 //   stuck on the launch logo.
-const SHELL = 'hevy-shell-v94'
+// - MEDIA: exercise demo photos (/ex/), cached as you view them and capped on their own, so they can
+//   never push the app's code out of ASSETS.
+const SHELL = 'hevy-shell-v95'
 const ASSETS = 'hevy-assets'
+const MEDIA = 'hevy-media'
 const KEEP_ASSETS = 150
+const KEEP_MEDIA = 160
 
 self.addEventListener('install', (e) => {
   self.skipWaiting()
@@ -17,7 +21,7 @@ self.addEventListener('activate', (e) => {
     (async () => {
       const assets = await caches.open(ASSETS)
       for (const key of await caches.keys()) {
-        if (key === SHELL || key === ASSETS) continue
+        if (key === SHELL || key === ASSETS || key === MEDIA) continue
         // carry hashed files over from older caches before dropping them
         const old = await caches.open(key)
         for (const req of await old.keys()) {
@@ -67,6 +71,30 @@ self.addEventListener('fetch', (e) => {
     })
     e.waitUntil(fresh.catch(() => undefined))
     e.respondWith(caches.match('/index.html', { cacheName: SHELL }).then((hit) => hit || fresh))
+    return
+  }
+
+  if (url.pathname.startsWith('/ex/')) {
+    e.respondWith(
+      caches.open(MEDIA).then((media) =>
+        media.match(req).then(
+          (hit) =>
+            hit ||
+            fetch(req).then((res) => {
+              if (res.ok) {
+                const copy = res.clone()
+                e.waitUntil(
+                  media
+                    .put(req, copy)
+                    .then(() => media.keys())
+                    .then((keys) => Promise.all(keys.slice(0, Math.max(0, keys.length - KEEP_MEDIA)).map((k) => media.delete(k)))),
+                )
+              }
+              return res
+            }),
+        ),
+      ),
+    )
     return
   }
 

@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { TrendingDown, TrendingUp } from 'lucide-react'
+import { Check, ChevronsUpDown, TrendingDown, TrendingUp } from 'lucide-react'
 import { ProgressChart } from './ProgressChart'
 import { PROGRESS_METRICS, availableMetrics, progressSeries, type ProgressMetric, type ProgressPoint, type ProgressRange } from '../brain/progress'
 import type { DayGroup } from '../brain/history'
@@ -33,6 +33,7 @@ export function ExerciseProgress({ days, initial = 'e1rm' }: { days: DayGroup[];
   const [metric, setMetric] = useState<ProgressMetric>(metrics.includes(initial) ? initial : (metrics[0] ?? 'heaviest'))
   const [range, setRange] = useState<ProgressRange>('3m')
   const [scrub, setScrub] = useState<ProgressPoint>()
+  const [menu, setMenu] = useState(false)
   const now = useMemo(() => Date.now(), [])
   const series = useMemo(() => progressSeries(days, metric, range, now), [days, metric, range, now])
   // nothing in the last few months: show everything rather than an empty chart
@@ -50,6 +51,44 @@ export function ExerciseProgress({ days, initial = 'e1rm' }: { days: DayGroup[];
     <div className="card prog">
       <div className="prog-head">
         <div>
+          {/* iOS pull-down menu: the metric's name is the button */}
+          <div className="prog-metric">
+            <button
+              className="prog-metric-btn"
+              aria-haspopup="menu"
+              aria-expanded={menu}
+              disabled={metrics.length < 2}
+              onClick={() => {
+                haptic()
+                setMenu(!menu)
+              }}
+            >
+              {PROGRESS_METRICS.find((x) => x.id === metric)!.label}
+              {metrics.length > 1 && <ChevronsUpDown size={14} />}
+            </button>
+            {menu && (
+              <>
+                <div className="prog-menu-scrim" onClick={() => setMenu(false)} />
+                <div className="prog-menu glass" role="menu">
+                  {PROGRESS_METRICS.filter((x) => metrics.includes(x.id)).map((x) => (
+                    <button
+                      key={x.id}
+                      role="menuitemradio"
+                      aria-checked={x.id === metric}
+                      onClick={() => {
+                        if (x.id !== metric) haptic()
+                        setMetric(x.id)
+                        setMenu(false)
+                      }}
+                    >
+                      <span className="tick">{x.id === metric && <Check size={16} strokeWidth={2.6} />}</span>
+                      {x.label}
+                    </button>
+                  ))}
+                </div>
+              </>
+            )}
+          </div>
           <div className="prog-value num">
             {value} <small>{unit}</small>
           </div>
@@ -88,22 +127,6 @@ export function ExerciseProgress({ days, initial = 'e1rm' }: { days: DayGroup[];
         onScrub={setScrub}
         axis={(v) => (kind === 'count' ? String(Math.round(v)) : kind === 'volume' ? compact(toShown(v)) : fmtNum(Math.round(toShown(v))))}
       />
-
-      <div className="prog-chips">
-        {PROGRESS_METRICS.filter((x) => metrics.includes(x.id)).map((x) => (
-          <button
-            key={x.id}
-            className={x.id === metric ? 'on' : ''}
-            onClick={() => {
-              if (x.id === metric) return
-              haptic()
-              setMetric(x.id)
-            }}
-          >
-            {x.label}
-          </button>
-        ))}
-      </div>
     </div>
   )
 }

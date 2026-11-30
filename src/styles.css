@@ -4681,41 +4681,73 @@ input.switch:checked::after {
     opacity: 0;
   }
 }
-/* one row that scrolls inside the card's padding; the right edge fades instead of cutting a chip */
-.prog-chips {
-  display: flex;
-  gap: 6px;
-  margin-top: 14px;
-  overflow-x: auto;
-  scrollbar-width: none;
-  -webkit-mask-image: linear-gradient(to right, #000 88%, transparent);
-  mask-image: linear-gradient(to right, #000 88%, transparent);
+/* metric picker: iOS pull-down menu anchored to the metric name */
+.prog-metric {
+  position: relative;
+  margin-bottom: 2px;
 }
-.prog-chips::-webkit-scrollbar {
-  display: none;
-}
-.prog-chips button:last-child {
-  margin-right: 24px;
-}
-.prog-chips button {
-  flex: none;
-  height: 30px;
-  padding: 0 12px;
-  border-radius: 999px;
-  font-size: 13px;
+.prog-metric-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: -2px;
+  padding: 2px;
+  font-size: 14px;
   font-weight: 600;
-  white-space: nowrap;
   color: var(--text-2);
-  background: var(--surface-2);
-  transition: background 0.25s var(--ios), color 0.25s var(--ios), scale 0.2s var(--ios);
+  transition: opacity 0.15s;
 }
-.prog-chips button.on {
+.prog-metric-btn:active {
+  opacity: 0.5;
+}
+.prog-metric-btn:disabled {
+  opacity: 1;
+}
+.prog-menu-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+}
+.prog-menu {
+  position: absolute;
+  z-index: 21;
+  top: 28px;
+  left: -6px;
+  min-width: 220px;
+  padding: 6px;
+  border-radius: 16px;
+  display: flex;
+  flex-direction: column;
+  transform-origin: top left;
+  animation: progMenu 0.28s var(--spring) both;
+  box-shadow: inset 0 1px 0 var(--glass-hi), 0 18px 40px rgba(0, 0, 0, 0.5);
+}
+@keyframes progMenu {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+}
+.prog-menu button {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 42px;
+  padding: 0 12px 0 6px;
+  border-radius: 10px;
+  font-size: 15.5px;
+  font-weight: 500;
+  text-align: left;
   color: var(--text);
-  background: var(--surface-3);
-  box-shadow: inset 0 0 0 1px var(--sep);
 }
-.prog-chips button:active {
-  scale: 0.95;
+.prog-menu button:active {
+  background: var(--surface-2);
+}
+.prog-menu .tick {
+  width: 22px;
+  display: grid;
+  place-items: center;
+  color: var(--text);
 }
 /* Today: your lifts */
 .lift-row {
@@ -4754,4 +4786,53 @@ input.switch:checked::after {
   color: var(--text);
   background: var(--surface-3);
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+}
+
+/* exercise demo photo: start / end position crossfading like the movement.
+   Fills the frame edge to edge (no letterbox slivers); the hairline and the bottom fade sit on an
+   overlay above the photo, inside the same rounded mask, so the corners stay clean */
+.ex-media {
+  position: relative;
+  margin: 0 0 12px;
+  aspect-ratio: 3 / 2;
+  border-radius: 24px;
+  overflow: hidden;
+  isolation: isolate; /* clips the crossfading layers to the radius on iOS Safari too */
+  background: var(--surface);
+  opacity: 0;
+  transform: scale(0.985);
+  transition: opacity 0.5s ease, transform 0.6s var(--ios);
+}
+.ex-media.ready {
+  opacity: 1;
+  transform: none;
+}
+.ex-media::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  border-radius: inherit;
+  pointer-events: none;
+  box-shadow: inset 0 0 0 0.5px rgba(255, 255, 255, 0.1);
+  background: linear-gradient(to bottom, transparent 62%, rgba(0, 0, 0, 0.28));
+}
+.ex-media img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity 0.45s ease;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.ex-media img.on {
+  opacity: 1;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ex-media img {
+    transition: none;
+  }
 }
