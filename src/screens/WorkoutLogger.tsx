@@ -84,6 +84,16 @@ export function WorkoutLogger() {
   const restEnd = active.restEnd ?? null
   const setRestEnd = (t: number | null) => updateActive((s) => ({ ...s, restEnd: t ?? undefined }))
   const restLeft = restEnd ? Math.max(0, restEnd - now) : 0
+  // the pill stays on screen for a short exit animation after rest ends or is skipped
+  const [shownRest, setShownRest] = useState(restEnd)
+  useEffect(() => {
+    if (restEnd) {
+      setShownRest(restEnd)
+      return
+    }
+    const t = setTimeout(() => setShownRest(null), 320)
+    return () => clearTimeout(t)
+  }, [restEnd])
 
   useEffect(() => {
     if (restEnd && now >= restEnd) {
@@ -630,8 +640,8 @@ export function WorkoutLogger() {
         idleMs={(profile.idleSeconds ?? 15) * 1000}
         onChange={setStandby}
       />
-      {restEnd && (
-        <GlassDiv className="rest-pill glass">
+      {shownRest && (
+        <GlassDiv className={`rest-pill glass ${restEnd ? '' : 'closing'}`}>
           <div
             className="fill"
             style={{
@@ -640,10 +650,10 @@ export function WorkoutLogger() {
           />
           <Timer size={22} color="var(--accent-text)" />
           <b className="num">{fmtClock(restLeft)}</b>
-          <button className="gbtn glass" style={{ height: 44 }} onClick={() => setRestEnd(Math.max(Date.now(), restEnd - 15000))}>
+          <button className="gbtn glass" style={{ height: 44 }} onClick={() => restEnd && setRestEnd(Math.max(Date.now(), restEnd - 15000))}>
             −15
           </button>
-          <button className="gbtn glass" style={{ height: 44 }} onClick={() => setRestEnd(restEnd + 15000)}>
+          <button className="gbtn glass" style={{ height: 44 }} onClick={() => restEnd && setRestEnd(restEnd + 15000)}>
             +15
           </button>
           <button className="gbtn accent" style={{ height: 44 }} onClick={() => setRestEnd(null)}>
