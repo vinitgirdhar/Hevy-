@@ -5,7 +5,7 @@
 //   stuck on the launch logo.
 // - MEDIA: exercise demo photos (/ex/), cached as you view them and capped on their own, so they can
 //   never push the app's code out of ASSETS.
-const SHELL = 'hevy-shell-v102'
+const SHELL = 'hevy-shell-v103'
 const ASSETS = 'hevy-assets'
 const MEDIA = 'hevy-media'
 const KEEP_ASSETS = 150

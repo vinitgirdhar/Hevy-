@@ -4257,9 +4257,9 @@ select:focus-visible {
   width: calc((100% - 6px) / var(--n));
   border-radius: 9px;
   pointer-events: none;
-  transform: translateX(calc(var(--pos) * 100%)) scaleX(var(--stretch, 1));
+  /* position and stretch come from the spring in useSpringLens, frame by frame */
+  will-change: transform;
   transition:
-    transform 0.5s cubic-bezier(0.3, 1.25, 0.4, 1),
     scale 0.35s var(--ios),
     border-radius 0.35s var(--ios);
   background: rgba(255, 255, 255, 0.1);
@@ -4275,13 +4275,6 @@ select:focus-visible {
     inset 0 1px 0.5px #fff,
     inset 0 0 0 0.5px rgba(0, 0, 0, 0.06),
     0 3px 10px rgba(0, 0, 0, 0.12);
-}
-.seg-thumb.dragging {
-  /* follows the finger almost directly; the tiny ease smooths 60 Hz touch updates */
-  transition:
-    transform 0.07s linear,
-    scale 0.35s var(--ios),
-    border-radius 0.35s var(--ios);
 }
 /* the option the held lens is over lights up and lifts a touch */
 .seg button {

@@ -1,9 +1,10 @@
-import { createContext, useContext, useRef, useState, type ReactNode } from 'react'
+import { createContext, useContext, useRef, type ReactNode } from 'react'
 import { create } from 'zustand'
 import { ChevronLeft, ChevronRight, Minus, Plus, X } from 'lucide-react'
 import { useNav, type Presentation } from '../nav'
 import { haptic } from '../lib/haptics'
 import { useLiquidGlass } from '../lib/liquidGlass'
+import { useSpringLens } from '../lib/springLens'
 import type { RoutineColor } from '../types'
 
 export const ROUTINE_COLORS: Record<RoutineColor, string> = {
@@ -120,88 +121,48 @@ export function Segmented<T extends string>({ value, options, onChange, size = '
   const track = useRef<HTMLDivElement>(null)
   const thumb = useRef<HTMLSpanElement>(null)
   useLiquidGlass(thumb, { scale: -22, chroma: 0, border: 0.24, mapBlur: 4, blur: 0, saturate: 1.3, fallbackBlur: 0 })
-  // live lens while pressed: position in segments, the option it's over, and a speed stretch
-  const [lens, setLens] = useState<{ pos: number; over: number; stretch: number; moving: boolean } | null>(null)
-  const g = useRef<{ x: number; lastX: number; lastT: number; over: number; moved: boolean; stretch: number } | null>(null)
-
-  const raw = (clientX: number) => {
-    const r = track.current!.getBoundingClientRect()
-    return (clientX - r.left) / (r.width / n) - 0.5
-  }
-  // past either end the lens gives a little and pulls back (rubber band)
-  // soft cap: never more than 0.12 of a segment out, however far the finger goes
-  const give = (o: number) => 0.12 * (1 - Math.exp(-o / 0.5))
-  const band = (p: number) => (p < 0 ? -give(-p) : p > n - 1 ? n - 1 + give(p - (n - 1)) : p)
-  const nearest = (p: number) => Math.max(0, Math.min(n - 1, Math.round(p)))
-
-  const pick = (i: number) => {
-    const v = options[i][0]
-    if (v !== value) onChange(v)
-  }
+  // same spring lens as the tab bar: glides under the finger on touch, follows, settles; no jitter on a boundary
+  const { pressed, hover, handlers } = useSpringLens({
+    count: n,
+    index: sel,
+    slot: () => thumb.current?.offsetWidth ?? 0,
+    observe: track,
+    at: (clientX) => {
+      const r = track.current!.getBoundingClientRect()
+      return (clientX - r.left) / (r.width / n) - 0.5
+    },
+    paint: ({ x, stretch }) => {
+      if (thumb.current) thumb.current.style.transform = `translate3d(${x}px,0,0) scaleX(${stretch})`
+    },
+    onCross: haptic,
+    onCommit: (i) => {
+      const v = options[i][0]
+      if (v !== value) onChange(v)
+    },
+  })
 
   return (
     <div
       ref={track}
-      className={`seg seg-${size} ${lens ? 'pressed' : ''}`}
+      className={`seg seg-${size} ${pressed ? 'pressed' : ''}`}
       role="radiogroup"
       style={{ ['--n' as string]: n }}
+      {...handlers}
       onPointerDown={(e) => {
-        try {
-          e.currentTarget.setPointerCapture(e.pointerId) // keep the slide even when the finger leaves the track
-        } catch {
-          // pointer already released; the slide still works inside the track
-        }
-        g.current = { x: e.clientX, lastX: e.clientX, lastT: e.timeStamp, over: sel, moved: false, stretch: 1 }
         haptic()
-        // the lens swells where it is; a tap elsewhere is decided on release
-        setLens({ pos: sel, over: sel, stretch: 1, moving: false })
-      }}
-      onPointerMove={(e) => {
-        const s = g.current
-        if (!s) return
-        if (!s.moved && Math.abs(e.clientX - s.x) < 4) return
-        s.moved = true
-        const dt = Math.max(1, e.timeStamp - s.lastT)
-        const speed = Math.abs(e.clientX - s.lastX) / dt // px per ms
-        s.lastX = e.clientX
-        s.lastT = e.timeStamp
-        // stretch along the motion, eased so it breathes rather than jitters
-        s.stretch = s.stretch * 0.7 + (1 + Math.min(0.12, speed * 0.12)) * 0.3
-        const pos = band(raw(e.clientX))
-        const over = nearest(pos)
-        if (over !== s.over) {
-          s.over = over
-          haptic() // tick as the lens crosses onto another option
-        }
-        setLens({ pos, over, stretch: s.stretch, moving: true })
-      }}
-      onPointerUp={(e) => {
-        const s = g.current
-        g.current = null
-        setLens(null)
-        if (!s) return
-        pick(s.moved ? s.over : nearest(raw(e.clientX)))
-      }}
-      onPointerCancel={() => {
-        g.current = null
-        setLens(null)
+        handlers.onPointerDown(e)
       }}
     >
-      <span
-        ref={thumb}
-        className={`seg-thumb ${lens?.moving ? 'dragging' : ''}`}
-        style={{ ['--pos' as string]: lens?.pos ?? sel, ['--stretch' as string]: lens?.stretch ?? 1 }}
-        aria-hidden
-      />
+      <span ref={thumb} className="seg-thumb" aria-hidden />
       {options.map(([v, label], i) => (
         <button
           key={v}
           type="button"
           role="radio"
           aria-checked={i === sel}
-          className={`${i === sel && !lens ? 'on' : ''} ${lens && i === lens.over ? 'over' : ''}`}
+          className={`${i === sel && !pressed ? 'on' : ''} ${pressed && i === hover ? 'over' : ''}`}
           // the track handles the pointer; keyboard users still get a working button
-          onClick={(e) => e.detail === 0 && pick(i)}
+          onClick={(e) => e.detail === 0 && onChange(v)}
         >
           {label}
         </button>
