@@ -3,7 +3,7 @@ import { useStore } from '../store'
 import { ExerciseMedia } from '../components/ExerciseMedia'
 import { MUSCLES } from '../brain/muscles'
 
-/** How to do an exercise: the moving demo photo plus numbered form steps (beginners open it from the logger). */
+/** How to do an exercise (half sheet, sized by its content and scrolling inside when the steps run long): the moving demo photo plus numbered form steps (beginners open it from the logger). */
 export function FormSheet({ id }: { id: string }) {
   const ex = useStore((s) => s.exercises.find((e) => e.id === id))
   const [steps, setSteps] = useState<string[] | null>(null)
@@ -20,7 +20,7 @@ export function FormSheet({ id }: { id: string }) {
   if (!ex) return null
 
   return (
-    <div className="scroll form-sheet">
+    <div className="form-sheet">
       <div className="grabber" />
       <h2>{ex.name}</h2>
       <div className="tiny form-muscles">{ex.primary.map((m) => MUSCLES[m].name).join(', ')}</div>

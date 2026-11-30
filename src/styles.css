@@ -4846,8 +4846,13 @@ input.switch:checked::after {
   font-size: 15px;
   gap: 6px;
 }
+/* not .scroll (absolute, no height): a half sheet takes its height from its content */
 .form-sheet {
-  padding: 8px 20px calc(var(--safe-bottom) + 28px) !important;
+  max-height: calc(var(--app-h, 100dvh) - var(--safe-top) - 40px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  padding: 8px 20px calc(var(--safe-bottom) + 28px);
 }
 .form-sheet h2 {
   margin: 8px 0 2px;
