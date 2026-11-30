@@ -11,44 +11,41 @@ import { workoutRecap, type RecapRing } from '../brain/recap'
 import { fmtDate, fmtDuration, fmtNum, fmtRest, fmtSet, fmtTime } from '../lib/format'
 import { fmtVolume, toShown, weightUnit } from '../lib/units'
 import { TILE } from '../theme'
+import type { Session } from '../types'
 
-const RINGS = [
-  { key: 'volume', label: 'Volume', color: TILE.pink },
-  { key: 'sets', label: 'Sets', color: TILE.green },
-  { key: 'reps', label: 'Reps', color: TILE.cyan },
-] as const
-const STROKE = 14
-const RADII = [66, 49, 32]
-
-/** Three Activity-style rings: each fills to how this workout compares with the last time you did it. */
-function Rings({ rings }: { rings: RecapRing[] }) {
+/**
+ * The workout's rhythm: one bar per set in the order you did them, grouped by exercise, taller = more work
+ * (weight × reps, body weight included). Every workout draws its own shape. The top set carries a dot.
+ */
+function Rhythm({ s, topSetId }: { s: Session; topSetId?: string }) {
+  const groups = s.exercises
+    .map((e) => e.sets.filter((x) => x.done).map((x) => ({ id: x.id, work: load(x) > 0 ? load(x) * x.reps : x.reps, warm: !!x.warmup })))
+    .filter((g) => g.length)
+  const max = Math.max(1, ...groups.flat().map((x) => x.work))
+  let n = 0
   return (
-    <svg className="recap-rings" viewBox="0 0 156 156" width="156" height="156" aria-hidden>
-      {rings.map((r, i) => {
-        const c = 2 * Math.PI * RADII[i]
-        const fill = r.ratio === null ? 1 : Math.min(1, r.ratio)
-        return (
-          <g key={i} style={{ color: RINGS[i].color }}>
-            <circle cx="78" cy="78" r={RADII[i]} className="track" strokeWidth={STROKE} />
-            <circle
-              cx="78"
-              cy="78"
-              r={RADII[i]}
-              className={`bar ${r.ratio !== null && r.ratio > 1 ? 'over' : ''}`}
-              strokeWidth={STROKE}
-              style={{ ['--c' as string]: c, ['--off' as string]: c * (1 - fill), animationDelay: `${i * 120}ms` }}
+    <div className="rhythm" aria-hidden>
+      {groups.map((g, gi) => (
+        <div key={gi} className="rhythm-group">
+          {g.map((x) => (
+            <span
+              key={x.id}
+              className={`rhythm-bar ${x.warm ? 'warm' : ''} ${x.id === topSetId ? 'top' : ''}`}
+              style={{ ['--h' as string]: Math.max(0.08, x.work / max), animationDelay: `${120 + n++ * 22}ms` }}
             />
-          </g>
-        )
-      })}
-    </svg>
+          ))}
+        </div>
+      ))}
+    </div>
   )
 }
 
 function Delta({ r }: { r: RecapRing }) {
   if (r.ratio === null) return <span className="recap-delta first">First time</span>
   const d = Math.round((r.ratio - 1) * 100)
-  return <span className={`recap-delta ${d >= 0 ? 'up' : 'down'}`}>{d === 0 ? 'Same as last' : `${d > 0 ? '+' : ''}${d}% vs last`}</span>
+  return (
+    <span className={`recap-delta ${d > 0 ? 'up' : d < 0 ? 'down' : ''}`}>{d === 0 ? 'Same as last' : `${d > 0 ? '↑' : '↓'} ${Math.abs(d)}% vs last`}</span>
+  )
 }
 
 /** The workout summary: what you did, how it compares, what it worked and your best moments. */
@@ -63,7 +60,6 @@ export function SessionDetail({ id }: { id: string }) {
   const sum = summarize([s])
   const prs = sessionPRs(s, all)
   const est = (set: { weight: number; reps: number; bw?: number }) => (set.reps ? e1rm(load(set), set.reps) : 0)
-  const ringVals = [fmtVolume(recap.volume.value), String(recap.sets.value), String(recap.reps.value)]
 
   return (
     <div className="scroll recap">
@@ -82,19 +78,31 @@ export function SessionDetail({ id }: { id: string }) {
         {s.name}
       </div>
 
-      {/* hero: rings against last time, with the numbers beside them */}
+      {/* hero: total work, how it compares, and the rhythm of every set */}
       <div className="card recap-hero">
-        <Rings rings={[recap.volume, recap.sets, recap.reps]} />
-        <div className="recap-legend">
-          {RINGS.map((r, i) => (
-            <div key={r.key} className="recap-leg" style={{ animationDelay: `${150 + i * 80}ms` }}>
-              <span className="tiny" style={{ color: r.color }}>
-                {r.label}
-              </span>
-              <b className="num">{ringVals[i]}</b>
-              <Delta r={recap[r.key]} />
-            </div>
-          ))}
+        <div className="recap-hero-top">
+          <div>
+            <span className="recap-k">Total volume</span>
+            <b className="recap-big num">{fmtVolume(recap.volume.value)}</b>
+          </div>
+          <Delta r={recap.volume} />
+        </div>
+        <Rhythm s={s} topSetId={recap.best?.set.id} />
+        <div className="recap-hero-foot">
+          <div>
+            <b className="num">{recap.sets.value}</b>
+            <span>sets</span>
+            <Delta r={recap.sets} />
+          </div>
+          <div>
+            <b className="num">{recap.reps.value}</b>
+            <span>reps</span>
+            <Delta r={recap.reps} />
+          </div>
+          <div>
+            <b className="num">{s.exercises.filter((e) => e.sets.some((x) => x.done)).length}</b>
+            <span>exercises</span>
+          </div>
         </div>
       </div>
       <p className="recap-nth tiny">{recap.nth === 1 ? `Your first ${s.name} workout` : `${s.name} workout #${recap.nth}`}</p>
