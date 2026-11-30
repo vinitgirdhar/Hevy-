@@ -696,11 +696,11 @@ textarea {
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.09);
   box-shadow: inset 0 0.5px 0 rgba(255, 255, 255, 0.18);
-  /* overshoot curve: the lens lands like jelly and settles */
+  /* position and squash are driven by a spring in TabBar.tsx, frame by frame */
   transition:
-    transform 0.55s cubic-bezier(0.3, 1.35, 0.4, 1),
     background 0.35s,
     box-shadow 0.35s;
+  will-change: transform;
   pointer-events: none;
 }
 [data-theme='light'] .lens {
@@ -714,12 +714,6 @@ textarea {
     inset 0 1px 1px rgba(255, 255, 255, 0.5),
     inset 0 -1px 1px rgba(255, 255, 255, 0.15),
     0 6px 20px rgba(0, 0, 0, 0.35);
-}
-.lens.dragging {
-  transition:
-    transform 0.06s linear,
-    background 0.3s,
-    box-shadow 0.3s;
 }
 
 /* Mini bar for workout in progress */
