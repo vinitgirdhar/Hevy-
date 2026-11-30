@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Cake, PersonStanding, Ruler, Weight } from 'lucide-react'
+import { Cake, PersonStanding, Ruler, Scale, Weight } from 'lucide-react'
 import { useStore } from '../store'
 import { Row, Segmented, toast } from '../components/ui'
 import { TILE } from '../theme'
@@ -143,22 +143,30 @@ export function PersonalSection() {
         tint={TILE.orange}
         icon={<Weight />}
         label="Body weight"
-        sub={wUnit === 'lb' ? 'Lifts show in lb too' : undefined}
         value={
           <span className="pers-val">
             {field(w, setW, saveWeight, 'Body weight', 56)}
-            <span className="pers-unit">
-              <Segmented<WeightUnit>
-                size="sm"
-                value={wUnit}
-                onChange={switchW}
-                options={[
-                  ['kg', 'kg'],
-                  ['lb', 'lb'],
-                ]}
-              />
-            </span>
+            <i>{wUnit}</i>
           </span>
+        }
+      />
+      {/* one unit for everything: body weight, every lift, volume and charts */}
+      <Row
+        tint={TILE.blue}
+        icon={<Scale />}
+        label="Weight unit"
+        sub="Body weight and all lifts"
+        value={
+          <div style={{ width: 110 }}>
+            <Segmented<WeightUnit>
+              value={wUnit}
+              onChange={switchW}
+              options={[
+                ['kg', 'kg'],
+                ['lb', 'lbs'],
+              ]}
+            />
+          </div>
         }
       />
     </div>

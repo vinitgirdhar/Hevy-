@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useMemo, useState } from 'react'
+import { Fragment, useEffect, useMemo, useState, type MouseEvent } from 'react'
 import { Check, ChevronDown, Flame, Hash, Minus, PlayCircle, Plus, Timer, Trash2 } from 'lucide-react'
 import { useExerciseMap, useStore } from '../store'
 import { useNav } from '../nav'
@@ -16,7 +16,7 @@ import { IdleDim } from '../components/IdleDim'
 import { plannedSets, suggestFor } from '../brain/progression'
 import type { EffortLevel } from '../brain/effort'
 import { fmtVolume, fromShown, toShown, weightSteps, weightUnit } from '../lib/units'
-import { addDropSet, addSupersetSet, hasFollowUp, ownSets, pairedSets } from '../lib/setChains'
+import { addDropSet, addSupersetSet, editSetCatchUp, hasFollowUp, ownSets, pairedSets } from '../lib/setChains'
 import { supersetPicks } from '../brain/superset'
 import { EXERCISE_IMAGES } from '../data/exerciseImages'
 import { FORM_CUES } from '../data/formCues'
@@ -72,6 +72,15 @@ function WeightCell({ kg, hint, onChange, bw }: { kg: number; hint?: number; onC
   )
 }
 
+// scroll spot carried across the remount that a unit switch causes (App keys the logger by unit)
+let keptScroll = 0
+const restoreScroll = (el: HTMLDivElement | null) => {
+  if (el && keptScroll) {
+    el.scrollTop = keptScroll
+    keptScroll = 0
+  }
+}
+
 export function WorkoutLogger() {
   const active = useStore((s) => s.active)!
   const { sessions, updateActive, finishWorkout, discardWorkout, profile } = useStore()
@@ -84,6 +93,14 @@ export function WorkoutLogger() {
   const restEnd = active.restEnd ?? null
   const setRestEnd = (t: number | null) => updateActive((s) => ({ ...s, restEnd: t ?? undefined }))
   const restLeft = restEnd ? Math.max(0, restEnd - now) : 0
+  // tap KG / LB above the weights to switch units; the logger redraws in the new unit at the same scroll spot
+  const flipUnit = (ev: MouseEvent) => {
+    haptic()
+    keptScroll = ev.currentTarget.closest('.scroll')?.scrollTop ?? 0
+    const u = weightUnit() === 'kg' ? 'lb' : 'kg'
+    useStore.getState().setProfile({ weightUnit: u })
+    toast(u === 'lb' ? 'Weights in lbs' : 'Weights in kg')
+  }
   // the pill stays on screen for a short exit animation after rest ends or is skipped
   const [shownRest, setShownRest] = useState(restEnd)
   useEffect(() => {
@@ -161,6 +178,12 @@ export function WorkoutLogger() {
     const cur = useStore.getState().active
     const curEx = cur?.exercises.find((e) => e.id === ex.id)
     setRestEnd(cur && curEx && hasFollowUp(cur, curEx, i) ? null : now + profile.restSeconds * 1000)
+  }
+
+  // typing into a later set ticks the filled sets above it (see editSetCatchUp)
+  const editSet = (ex: SessionExercise, set: SetEntry, patch: Partial<SetEntry>) => {
+    const now = Date.now()
+    updateActive((s) => mapEx(s, ex.id, (e) => ({ ...e, sets: editSetCatchUp(e.sets, set.id, patch, (x) => filled(e, x), now) })))
   }
 
   const addDrop = (ex: SessionExercise, set: SetEntry) => {
@@ -333,7 +356,7 @@ export function WorkoutLogger() {
               '—'
             )}
           </button>
-          <WeightCell kg={set.weight} hint={hint?.weight} bw={bwOn} onChange={(kg) => updateActive((s) => mapSet(s, ex.id, set.id, { weight: kg }))} />
+          <WeightCell kg={set.weight} hint={hint?.weight} bw={bwOn} onChange={(kg) => editSet(ex, set, { weight: kg })} />
           {e?.toFailure ? (
             <button className="cell effort-cell" aria-label="How close to failure" onClick={() => pickEffort(ex, set, i, false)}>
               <EffortBadge value={set.effort} />
@@ -344,13 +367,7 @@ export function WorkoutLogger() {
               inputMode="numeric"
               placeholder={hint?.reps ? String(hint.reps) : '0'}
               value={set.reps || ''}
-              onChange={(ev) =>
-                updateActive((s) =>
-                  mapSet(s, ex.id, set.id, {
-                    reps: Math.round(num(ev.target.value)),
-                  }),
-                )
-              }
+              onChange={(ev) => editSet(ex, set, { reps: Math.round(num(ev.target.value)) })}
               aria-label="Reps"
             />
           )}
@@ -372,7 +389,7 @@ export function WorkoutLogger() {
 
   return (
     <div className={`logger ${closing ? 'closing' : ''} ${standby ? 'standby' : ''}`}>
-      <div className="scroll" style={{ paddingBottom: 'calc(var(--safe-bottom) + 120px)' }}>
+      <div className="scroll" ref={restoreScroll} style={{ paddingBottom: 'calc(var(--safe-bottom) + 120px)' }}>
         <div className="topbar">
           <button className="gbtn icon glass" aria-label="Minimize" onClick={() => close()}>
             <ChevronDown size={26} />
@@ -490,7 +507,9 @@ export function WorkoutLogger() {
                 <div className="set-grid head">
                   <span style={{ textAlign: 'center' }}>Set</span>
                   <span>Previous</span>
-                  <span style={{ textAlign: 'center' }}>{bodyweightShare(e) > 0 ? `+${weightUnit()}` : weightUnit()}</span>
+                  <button className="unit-flip" aria-label={`Weights in ${weightUnit()}, tap to switch`} onClick={flipUnit}>
+                    {bodyweightShare(e) > 0 ? `+${weightUnit()}` : weightUnit()}
+                  </button>
                   <span style={{ textAlign: 'center' }}>{e?.toFailure ? 'Effort' : 'Reps'}</span>
                   <span />
                 </div>

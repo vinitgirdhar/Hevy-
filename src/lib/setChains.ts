@@ -68,3 +68,17 @@ export function hasFollowUp(s: Session, ex: SessionExercise, i: number): boolean
 
 /** A card shows its own sets; superset partners are drawn under the set they follow instead. */
 export const ownSets = (ex: SessionExercise): Array<{ set: SetEntry; i: number }> => ex.sets.map((set, i) => ({ set, i })).filter(({ set }) => !set.pairedWith)
+
+/**
+ * Change one set. Typing into a later set also ticks the filled, unticked sets above it (moving on means
+ * those were done). A set that's already ticked, or a superset partner row, changes on its own.
+ */
+export function editSetCatchUp(sets: SetEntry[], setId: string, patch: Partial<SetEntry>, filled: (x: SetEntry) => boolean, now: number): SetEntry[] {
+  const i = sets.findIndex((x) => x.id === setId)
+  const catchUp = i >= 0 && !sets[i].done && !sets[i].pairedWith
+  return sets.map((x, j) => {
+    if (j === i) return { ...x, ...patch }
+    if (catchUp && j < i && !x.done && !x.pairedWith && filled(x)) return { ...x, done: true, completedAt: now }
+    return x
+  })
+}

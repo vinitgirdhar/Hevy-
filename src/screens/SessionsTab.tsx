@@ -14,7 +14,7 @@ import { TILE } from '../theme'
 import { SwipeRow } from '../components/SwipeRow'
 import { toast } from '../components/ui'
 import { ask } from '../components/Confirm'
-import { fmtVolume } from '../lib/units'
+import { fmtVolume, toShown } from '../lib/units'
 
 function SessionCard({ s }: { s: Session }) {
   const push = useNav((n) => n.push)
@@ -308,7 +308,7 @@ export function SessionDetail({ id }: { id: string }) {
                   </span>
                   <span className="label">{fmtSet(set)}</span>
                   <span className="value tiny" style={e1rm(set.weight, set.reps) === top && top > 0 ? { color: 'var(--accent-text)' } : undefined}>
-                    {set.reps ? `e1RM ${fmtNum(Math.round(e1rm(set.weight, set.reps)))}` : set.effort ? `${set.effort}/5` : ''}
+                    {set.reps ? `e1RM ${fmtNum(Math.round(toShown(e1rm(set.weight, set.reps))))}` : set.effort ? `${set.effort}/5` : ''}
                   </span>
                 </div>
               ))}

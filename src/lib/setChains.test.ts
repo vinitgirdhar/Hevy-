@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { addDropSet, addSupersetSet, dropWeight, hasFollowUp, ownSets, pairedSets } from './setChains'
+import { addDropSet, addSupersetSet, dropWeight, editSetCatchUp, hasFollowUp, ownSets, pairedSets } from './setChains'
 import type { Session } from '../types'
 
 const base = (): Session => ({
@@ -56,5 +56,30 @@ describe('supersets', () => {
   })
   it('never pairs an exercise with itself', () => {
     expect(addSupersetSet(base(), 'bench', 'b1', 'bench-press')).toEqual(base())
+  })
+})
+
+describe('typing into a later set', () => {
+  const sets = () => [
+    { id: 'a', weight: 60, reps: 10, done: false },
+    { id: 'b', weight: 55, reps: 10, done: false },
+    { id: 'c', weight: 0, reps: 0, done: false },
+    { id: 'd', weight: 50, reps: 10, done: false },
+  ]
+  const filled = (x: { reps: number }) => x.reps > 0
+  it('ticks the filled sets above it', () => {
+    const out = editSetCatchUp(sets(), 'd', { weight: 52 }, filled, 7)
+    expect(out.map((x) => x.done)).toEqual([true, true, false, false])
+    expect(out[0].completedAt).toBe(7)
+    expect(out[3].weight).toBe(52)
+  })
+  it('leaves sets below and the edited set unticked', () => {
+    const out = editSetCatchUp(sets(), 'b', { reps: 12 }, filled, 7)
+    expect(out.map((x) => x.done)).toEqual([true, false, false, false])
+  })
+  it('editing a ticked set changes only that set', () => {
+    const s = sets().map((x) => (x.id === 'b' ? { ...x, done: true } : x))
+    const out = editSetCatchUp(s, 'b', { reps: 8 }, filled, 7)
+    expect(out.map((x) => x.done)).toEqual([false, true, false, false])
   })
 })
