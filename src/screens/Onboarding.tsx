@@ -1,5 +1,5 @@
-import { useState } from 'react'
-import { ArrowRight, ChevronLeft, Dumbbell, HeartPulse, Minus, Plus, Share, SquarePlus, Trophy } from 'lucide-react'
+import { useRef, useState } from 'react'
+import { ArrowRight, Check, ChevronLeft, Dumbbell, HeartPulse, Menu, Minus, Plus, Share, SquarePlus, Trophy } from 'lucide-react'
 import { useStore } from '../store'
 import { Segmented, toast } from '../components/ui'
 import { LogoMark } from '../components/Boot'
@@ -14,9 +14,13 @@ import { LB_PER_KG, cmToFtIn, ftInToCm, type HeightUnit, type WeightUnit } from 
 type Goal = NonNullable<Profile['goal']>
 type Xp = NonNullable<Profile['experience']>
 
-const STEPS = 5
+type StepKey = 'welcome' | 'app' | 'name' | 'body' | 'goal' | 'style'
 
-/** Four quick screens: welcome → name → body → goal. Everything stays editable in Settings. */
+/**
+ * Quick screens: welcome → get the app (browser only) → name → body → goal → style.
+ * Getting the app comes first: on iPhone the Home Screen app keeps its own storage, so a setup done in
+ * Safari would be lost after installing. Everything stays editable in Settings.
+ */
 const GOALS: Array<{ id: Goal; label: string; Icon: typeof Dumbbell }> = [
   { id: 'muscle', label: 'Build muscle', Icon: Dumbbell },
   { id: 'strength', label: 'Strength', Icon: Trophy },
@@ -87,18 +91,23 @@ function WeekRing({ value }: { value: number }) {
   )
 }
 
-/** "Use it like a real app": platform-specific steps; hidden once installed. */
-function InstallHint() {
+/** Get-the-app step: platform steps to add HEVY to the Home Screen (one-tap Install where the browser allows). */
+function GetApp() {
   const { deferred, installed } = useInstall()
-  if (installed) return null
   const android = /android/i.test(navigator.userAgent)
   const steps: React.ReactNode[] = isIOS
     ? [
         <>
-          Tap <Share size={15} /> <b>Share</b> in Safari
+          Tap <Menu size={16} strokeWidth={2.4} /> in the Safari address bar
+        </>,
+        <>
+          Tap <Share size={15} /> <b>Share</b>
         </>,
         <>
           Choose <SquarePlus size={15} /> <b>Add to Home Screen</b>
+        </>,
+        <>
+          Open <b>HEVY</b> from your Home Screen
         </>,
       ]
     : [
@@ -108,32 +117,45 @@ function InstallHint() {
         <>
           Tap <b>Install app</b> or <b>Add to Home screen</b>
         </>,
+        <>
+          Open <b>HEVY</b> from your home screen
+        </>,
       ]
   return (
-    <div className="install-card">
-      <div className="ic-head">
-        <img src="/icons/icon-192.png" alt="" className="ic-icon" />
-        <div className="ic-text">
-          <b>Get the HEVY app</b>
-          <span>Full screen, free</span>
+    <>
+      <h2>Get the app first</h2>
+      <p className="tiny" style={{ margin: '-6px 0 18px' }}>
+        Full screen, works offline, free. Your setup and workouts then live in the app.
+      </p>
+      <div className="install-card">
+        <div className="ic-head">
+          <img src="/icons/icon-192.png" alt="" className="ic-icon" />
+          <div className="ic-text">
+            <b>HEVY</b>
+            <span>{installed ? 'Installed' : 'Gym tracker'}</span>
+          </div>
+          {deferred && !installed && (
+            <button className="ic-btn" onClick={() => promptInstall()}>
+              Install
+            </button>
+          )}
+          {installed && <Check size={22} color="var(--accent-text)" />}
         </div>
-        {deferred && (
-          <button className="ic-btn" onClick={() => promptInstall()}>
-            Install
-          </button>
+        {installed ? (
+          <p className="ic-done">Done! Open HEVY from your home screen to finish setting up there.</p>
+        ) : (
+          <ol className="ic-steps">
+            {(deferred ? steps.slice(-1) : steps).map((st, i) => (
+              <li key={i}>
+                <span className="ic-num num">{deferred ? 2 : i + 1}</span>
+                <span>{st}</span>
+              </li>
+            ))}
+          </ol>
         )}
       </div>
-      {!deferred && (
-        <ol className="ic-steps">
-          {steps.map((st, i) => (
-            <li key={i}>
-              <span className="ic-num num">{i + 1}</span>
-              <span>{st}</span>
-            </li>
-          ))}
-        </ol>
-      )}
-    </div>
+      <p className="tiny ob-note">{isIOS ? 'Setup continues in the app. ' : ''}Prefer the browser? Continue below.</p>
+    </>
   )
 }
 
@@ -152,7 +174,11 @@ function UnitToggle<T extends string>({ value, options, onChange }: { value: T; 
 export function Onboarding() {
   const profile = useStore((s) => s.profile)
   const setProfile = useStore((s) => s.setProfile)
+  // the app step only shows in the browser; inside the installed app it's skipped
+  const inApp = useRef(useInstall.getState().installed).current
+  const STEPS: StepKey[] = inApp ? ['welcome', 'name', 'body', 'goal', 'style'] : ['welcome', 'app', 'name', 'body', 'goal', 'style']
   const [step, setStep] = useState(0)
+  const at = STEPS[step]
   const [name, setName] = useState(profile.name === 'Athlete' ? '' : profile.name)
   const [age, setAge] = useState(profile.age ? String(profile.age) : '')
   const [sex, setSex] = useState<Profile['bodyModel']>(profile.bodyModel)
@@ -198,10 +224,10 @@ export function Onboarding() {
   }
 
   const next = () => {
-    if (step === 1 && !name.trim()) return toast('What should we call you?')
-    if (step === 2 && bodyError) return toast(bodyError)
+    if (at === 'name' && !name.trim()) return toast('What should we call you?')
+    if (at === 'body' && bodyError) return toast(bodyError)
     haptic()
-    if (step < STEPS - 1) return setStep(step + 1)
+    if (step < STEPS.length - 1) return setStep(step + 1)
     const p: Partial<Profile> = {
       name: name.trim().slice(0, 32),
       age: num(age),
@@ -231,7 +257,7 @@ export function Onboarding() {
           <span style={{ width: 48 }} />
         )}
         <div className="ob-dots">
-          {Array.from({ length: STEPS }, (_, i) => (
+          {STEPS.map((_, i) => (
             <i key={i} className={i <= step ? 'on' : ''} />
           ))}
         </div>
@@ -239,7 +265,7 @@ export function Onboarding() {
       </div>
 
       <div className="ob-body" key={step}>
-        {step === 0 && (
+        {at === 'welcome' && (
           <div className="ob-welcome">
             <LogoMark size={96} animate />
             <h1>Train smarter.</h1>
@@ -247,7 +273,9 @@ export function Onboarding() {
           </div>
         )}
 
-        {step === 1 && (
+        {at === 'app' && <GetApp />}
+
+        {at === 'name' && (
           <>
             <h2>What should we call you?</h2>
             <input
@@ -262,7 +290,7 @@ export function Onboarding() {
           </>
         )}
 
-        {step === 2 && (
+        {at === 'body' && (
           <>
             <h2>About you</h2>
             <p className="tiny" style={{ margin: '-6px 0 18px' }}>
@@ -318,7 +346,7 @@ export function Onboarding() {
           </>
         )}
 
-        {step === 3 && (
+        {at === 'goal' && (
           <>
             <h2>Your goal</h2>
             <div className="ring-pick">
@@ -354,7 +382,7 @@ export function Onboarding() {
             </div>
           </>
         )}
-        {step === 4 && (
+        {at === 'style' && (
           <>
             <h2>Make it yours</h2>
             <p className="tiny" style={{ margin: '-6px 0 16px' }}>
@@ -402,8 +430,6 @@ export function Onboarding() {
               ]}
             />
 
-            <InstallHint />
-
             <div className="section-title">Rest between sets</div>
             <Segmented<string>
               value={String(profile.restSeconds)}
@@ -430,10 +456,10 @@ export function Onboarding() {
       </div>
 
       <div className="ob-cta">
-        <button className="btn" onClick={next}>
-          {step === 0 ? 'Get started' : step === STEPS - 1 ? "Let's go" : 'Continue'} <ArrowRight size={19} />
+        <button className={`btn ${at === 'app' ? 'secondary' : ''}`} onClick={next}>
+          {at === 'welcome' ? 'Get started' : at === 'app' ? 'Continue in browser' : at === 'style' ? "Let's go" : 'Continue'} <ArrowRight size={19} />
         </button>
-        {step === STEPS - 1 && (
+        {at === 'style' && (
           <button className="ob-skip" onClick={next}>
             Skip for now
           </button>

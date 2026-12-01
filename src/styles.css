@@ -5673,3 +5673,18 @@ input.switch:checked::after {
 .recap-tiles > .card {
   margin: 0;
 }
+
+/* onboarding: get-the-app step */
+.ic-done {
+  margin: 12px 0 2px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--accent-text);
+}
+.ob-note {
+  margin: 14px 4px 0;
+  text-align: center;
+}
+.ic-steps li svg {
+  vertical-align: -3px;
+}
