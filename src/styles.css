@@ -6038,3 +6038,16 @@ input.switch:checked::after {
     animation: none;
   }
 }
+
+/* muscle page: exercise rows lead with the demo photo */
+.md-ex-photo {
+  flex: none;
+  width: 54px;
+  height: 54px;
+  border-radius: 14px;
+  object-fit: cover;
+  background: var(--surface-2);
+}
+.md-ex .ex-row + .ex-row::before {
+  left: 80px;
+}

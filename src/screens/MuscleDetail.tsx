@@ -7,10 +7,12 @@ import { ExerciseThumb, STATE_LABEL, freshColor } from '../components/BodyMap'
 import { analyzeMuscles, calibration, DAY, HOUR } from '../brain/recovery'
 import { MUSCLES } from '../brain/muscles'
 import { startOfDay } from '../brain/stats'
-import { ago, fmtNum } from '../lib/format'
+import { ago, fmtNum, fmtSet } from '../lib/format'
+import { EXERCISE_IMAGES } from '../data/exerciseImages'
+import { STAPLE_IDS } from '../data/exercises'
 import { fmtVolume } from '../lib/units'
 import { useMuscles } from './BodyTab'
-import type { MuscleId, Session } from '../types'
+import type { MuscleId, Session, SetEntry } from '../types'
 
 const TARGET: [number, number] = [10, 20] // hard sets a week that grow most people
 const SPAN_H = 72 // the curve shows 3 days back and 3 days ahead
@@ -129,7 +131,25 @@ export function MuscleDetail({ id, at }: { id: MuscleId; at: number }) {
   const readyAt = at + s.readyInH * HOUR
   const week = s.weeklySets
   const scale = TARGET[1] * 1.25
-  const suggestions = exercises.filter((e) => e.primary.includes(id)).slice(0, 6)
+  // your latest top set per exercise that trains this muscle
+  const lastDone = useMemo(() => {
+    const m = new Map<string, { set: SetEntry; t: number }>()
+    for (const x of all)
+      for (const e of x.exercises) {
+        if (!exMap[e.exerciseId]?.primary.includes(id)) continue
+        const done = e.sets.filter((y) => y.done && !y.warmup)
+        if (!done.length || (m.get(e.exerciseId)?.t ?? 0) > x.startedAt) continue
+        const top = done.reduce((a, b) => (b.weight > a.weight || (b.weight === a.weight && b.reps > a.reps) ? b : a))
+        m.set(e.exerciseId, { set: top, t: x.startedAt })
+      }
+    return m
+  }, [all, exMap, id])
+  // the ones you do first (most recent on top), then the main lifts for it
+  const trains = exercises.filter((e) => e.primary.includes(id))
+  const suggestions = [
+    ...trains.filter((e) => lastDone.has(e.id)).sort((a, b) => lastDone.get(b.id)!.t - lastDone.get(a.id)!.t),
+    ...trains.filter((e) => !lastDone.has(e.id) && STAPLE_IDS.has(e.id)),
+  ].slice(0, 6)
 
   return (
     <div className="scroll md">
@@ -202,15 +222,24 @@ export function MuscleDetail({ id, at }: { id: MuscleId; at: number }) {
       </div>
 
       <div className="section-title">Train {s.name}</div>
-      <div className="group pick-list">
-        {suggestions.map((e) => (
-          <button key={e.id} className="ex-row" onClick={() => push({ kind: 'exercise', id: e.id })}>
-            <ExerciseThumb exercise={e} />
-            <span className="label">
-              <b className="ellipsis">{e.name}</b>
-            </span>
-          </button>
-        ))}
+      {/* every row here trains this muscle, so show what tells them apart: the movement and your last go at it */}
+      <div className="group pick-list md-ex">
+        {suggestions.map((e) => {
+          const l = lastDone.get(e.id)
+          return (
+            <button key={e.id} className="ex-row" onClick={() => push({ kind: 'exercise', id: e.id })}>
+              {EXERCISE_IMAGES.has(e.id) ? (
+                <img className="md-ex-photo" src={`/ex/${e.id}-0.webp`} alt="" loading="lazy" decoding="async" />
+              ) : (
+                <ExerciseThumb exercise={e} />
+              )}
+              <span className="label">
+                <b className="ellipsis">{e.name}</b>
+                <small className="ellipsis">{l ? `Last: ${fmtSet(l.set)} · ${ago(l.t, at)}` : 'Not done yet'}</small>
+              </span>
+            </button>
+          )
+        })}
       </div>
 
       <details className="md-how">
