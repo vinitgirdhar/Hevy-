@@ -4,6 +4,8 @@ import { MUSCLES } from '../brain/muscles'
 import type { MuscleId } from '../types'
 import { hexRgb } from '../theme'
 import { useStore } from '../store'
+import { useMemo, useRef } from 'react'
+import { useMuscleDetail } from './muscleDetail'
 
 const ALL_SLUGS: Slug[] = [
   'abs',
@@ -85,8 +87,10 @@ export function BodyMap({ statuses, mode, visible = () => true, onPick }: Props)
   const press = (b: ExtendedBodyPart) => b.slug && b.slug in MUSCLES && onPick?.(b.slug as MuscleId)
   // thin strokes in the stage colour carve visible separations between muscles
   const common = { data, gender: bodyModel, border: 'none', defaultStroke: cssVar('--body-line'), defaultStrokeWidth: 4, onBodyPartPress: press } as const
+  const ref = useRef<HTMLDivElement>(null)
+  useMuscleDetail(ref, [bodyModel, statuses, mode])
   return (
-    <div className="bodymap">
+    <div className="bodymap" ref={ref}>
       <div className="fig">
         <Body {...common} side="front" />
       </div>
@@ -123,8 +127,11 @@ export function MiniBody({ status, mode }: { status: MuscleStatus; mode: MapMode
   useStore((s) => s.profile.accentHex ?? s.profile.accent)
   const color = muscleColor(status, mode, status.weeklyLoad || 1) ?? cssVar('--text-3')
   const [fx, fy] = FOCUS[status.id]
+  const ref = useRef<HTMLDivElement>(null)
+  const only = useMemo(() => new Set([status.id]), [status.id])
+  useMuscleDetail(ref, [bodyModel, status.id, color], only)
   return (
-    <div className="mini-body">
+    <div className="mini-body" ref={ref}>
       <div style={{ transform: `translate(${22 - fx * MINI_W}px, ${26 - fy * MINI_W * 2}px)`, width: MINI_W }}>
         <Body
           data={ALL_SLUGS.map((slug) => ({ slug, color: slug === status.id ? color : cssVar('--surface-3') }))}
@@ -166,8 +173,10 @@ export function MusclePickerMap({ picked, helpers, onToggle }: { picked: MuscleI
   const data: ExtendedBodyPart[] = ALL_SLUGS.map((slug) => ({ slug, color: colour(slug) }))
   const press = (b: ExtendedBodyPart) => b.slug && b.slug in MUSCLES && onToggle(b.slug as MuscleId)
   const common = { data, gender: bodyModel, border: 'none', defaultStroke: cssVar('--body-line'), defaultStrokeWidth: 4, onBodyPartPress: press } as const
+  const ref = useRef<HTMLDivElement>(null)
+  useMuscleDetail(ref, [bodyModel, picked, helpers])
   return (
-    <div className="bodymap picker-map">
+    <div className="bodymap picker-map" ref={ref}>
       <div className="fig">
         <Body {...common} side="front" />
         <span className="tiny">Front</span>
@@ -185,6 +194,10 @@ export function ExerciseThumb({ exercise }: { exercise?: { primary: MuscleId[]; 
   const { bodyModel } = useStore((s) => s.profile)
   useStore((s) => s.profile.accentHex ?? s.profile.accent)
   const main = exercise?.primary[0]
+  const ref = useRef<HTMLDivElement>(null)
+  const lit = [...(exercise?.primary ?? []), ...(exercise?.secondary ?? [])].join(',')
+  const only = useMemo(() => new Set(lit.split(',').filter(Boolean)), [lit])
+  useMuscleDetail(ref, [bodyModel, lit], only)
   if (!exercise || !main) return <span className="mini-body thumb-empty" />
   const accent = hexRgb(cssVar('--accent'))
   const base = cssVar('--surface-3')
@@ -192,7 +205,7 @@ export function ExerciseThumb({ exercise }: { exercise?: { primary: MuscleId[]; 
     exercise.primary.includes(slug as MuscleId) ? `rgb(${accent})` : exercise.secondary.includes(slug as MuscleId) ? `rgba(${accent},0.35)` : base
   const [fx, fy] = FOCUS[main]
   return (
-    <div className="mini-body">
+    <div className="mini-body" ref={ref}>
       <div style={{ transform: `translate(${22 - fx * MINI_W}px, ${26 - fy * MINI_W * 2}px)`, width: MINI_W }}>
         <Body
           data={ALL_SLUGS.map((slug) => ({ slug, color: colour(slug) }))}
