@@ -5,6 +5,7 @@ import { useNav } from '../nav'
 import { NavHeader, ROUTINE_COLORS, Row, Stepper, toast } from '../components/ui'
 import { MUSCLES } from '../brain/muscles'
 import { askWorkoutNotifications } from '../lib/liveWorkout'
+import { enterWorkoutFullscreen } from '../lib/workoutFullscreen'
 import { calibration } from '../brain/recovery'
 import { useMuscles } from './BodyTab'
 import { MiniBody, freshColor } from '../components/BodyMap'
@@ -25,6 +26,7 @@ export async function startRoutine(routineId?: string): Promise<void> {
   const { active, startWorkout } = useStore.getState()
   if (active && !(await ask('A workout is already in progress. Resume it?', { ok: 'Resume workout' }))) return
   startWorkout(routineId)
+  enterWorkoutFullscreen() // Android: hide the status and navigation bars while you train
   haptic()
   askWorkoutNotifications() // one-time permission so it can show "Workout in progress" when you leave the app
   useNav.getState().clearStack({ workoutOpen: true })
