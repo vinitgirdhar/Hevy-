@@ -33,6 +33,8 @@ interface Store extends AppData {
   updateSet: (sessionId: string, setId: string, patch: SetPatch, exerciseId?: string) => void
   deleteSet: (sessionId: string, setId: string) => void
   importData: (d: AppData) => void
+  /** Add workouts brought in from another app (and any exercises they need), oldest first. */
+  importSessions: (sessions: Session[], exercises: Exercise[]) => void
   loadDemo: () => void
   resetAll: () => void
 }
@@ -136,6 +138,13 @@ export const useStore = create<Store>()(
       discardWorkout: () => set({ active: undefined }),
       deleteSession: (id) => set((s) => ({ sessions: s.sessions.filter((x) => x.id !== id) })),
       restoreSession: (x) => set((s) => (s.sessions.some((y) => y.id === x.id) ? s : { sessions: [...s.sessions, x] })),
+      importSessions: (incoming, newExercises) =>
+        set((s) => {
+          const exercises = [...s.exercises, ...newExercises.filter((e) => !s.exercises.some((x) => x.id === e.id))]
+          const byId = Object.fromEntries(exercises.map((e) => [e.id, e]))
+          const added = incoming.map((x) => stampBodyweight(x, byId, s.profile.weightKg))
+          return { exercises, sessions: [...s.sessions, ...added].sort((a, b) => a.startedAt - b.startedAt) }
+        }),
 
       logSet: (exerciseId, weight, reps, effort) => {
         const now = Date.now()

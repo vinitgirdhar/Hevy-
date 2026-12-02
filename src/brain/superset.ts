@@ -103,7 +103,7 @@ export function supersetPicks(base: Exercise, library: Exercise[], ctx: Context 
       }
       if (c.equipment === 'barbell') score -= 35 // heavy barbell setups make poor fillers
       if (STAPLE_IDS.has(c.id)) score += 25 // proven, everyday gym lifts first
-      if (/^band/i.test(c.name)) score -= 12 // bands are rarely what's to hand in a gym
+      if (/^band\b/i.test(c.name)) score -= 12 // bands are rarely what's to hand in a gym
       score += Math.min(12, (used.get(c.id) ?? 0) * 2)
       return { id: c.id, reason, score, name: c.name }
     })

@@ -6,6 +6,7 @@ import {
   Download,
   FileJson,
   FileSpreadsheet,
+  FileUp,
   Flame,
   Info,
   Moon,
@@ -179,6 +180,14 @@ export function Settings() {
           sub={`${plural(store.sessions.length, 'session')} as CSV: choose the months`}
           chevron
           onClick={() => push({ kind: 'export', format: 'csv' })}
+        />
+        <Row
+          tint={TILE.orange}
+          icon={<FileUp />}
+          label="Import from other apps"
+          sub="Hevy, Strong, FitNotes and more (CSV)"
+          chevron
+          onClick={() => push({ kind: 'importApps' })}
         />
         <Row tint={TILE.mint} icon={<Upload />} label="Import backup" chevron onClick={() => file.current?.click()} />
         <Row

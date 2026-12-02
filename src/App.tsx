@@ -28,6 +28,7 @@ import { Settings, Account, DeleteAccount } from './screens/Settings'
 import { About } from './screens/About'
 import { FormSheet } from './screens/FormSheet'
 import { ExportData } from './screens/ExportData'
+import { ImportWorkouts } from './screens/ImportWorkouts'
 import { StreakSheet } from './screens/StreakSheet'
 import { AISheet } from './screens/AISheet'
 import { ShareWorkout } from './screens/ShareWorkout'
@@ -89,6 +90,8 @@ function renderRoute(r: Route) {
       return <FormSheet id={r.id} />
     case 'export':
       return <ExportData format={r.format} />
+    case 'importApps':
+      return <ImportWorkouts />
   }
 }
 

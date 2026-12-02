@@ -38,6 +38,7 @@ export type Route =
   | { kind: 'about' }
   | { kind: 'form'; id: string }
   | { kind: 'export'; format?: 'csv' | 'json' }
+  | { kind: 'importApps' }
 
 /** push = page from the right, sheet = full card from the bottom, half = short bottom sheet */
 export type Presentation = 'push' | 'sheet' | 'half'
