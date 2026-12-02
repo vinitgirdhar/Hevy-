@@ -2,12 +2,10 @@ import { useMemo, useState } from 'react'
 import { ArrowDownUp, CalendarDays, ChevronLeft, ChevronRight, Compass } from 'lucide-react'
 import { useExerciseMap, useStore } from '../store'
 import { useNav } from '../nav'
-import { NavHeader, Row } from '../components/ui'
-import { BodyMap, Bars5, MiniBody, STATE_COLOR, STATE_LABEL, freshColor, type MapMode } from '../components/BodyMap'
+import { BodyMap, Bars5, MiniBody, STATE_COLOR, STATE_LABEL, type MapMode } from '../components/BodyMap'
 import { analyzeMuscles, calibration, suggestNext, type MuscleState, type MuscleStatus } from '../brain/recovery'
-import { MUSCLES } from '../brain/muscles'
 import { addDays, startOfDay } from '../brain/stats'
-import { ago, fmtDate, fmtNum } from '../lib/format'
+import { fmtDate, fmtNum } from '../lib/format'
 import type { MuscleId } from '../types'
 import { fmtVolume } from '../lib/units'
 
@@ -168,64 +166,6 @@ export function BodyTab() {
           </span>
         </div>
       )}
-    </div>
-  )
-}
-
-export function MuscleDetail({ id, at }: { id: MuscleId; at: number }) {
-  const statuses = useMuscles(at)
-  const s = statuses.find((x) => x.id === id)!
-  const exercises = useStore((st) => st.exercises)
-  const push = useNav((n) => n.push)
-  const suggestions = exercises.filter((e) => e.primary.includes(id)).slice(0, 6)
-  const { halfLife, capacity } = MUSCLES[id]
-  const cal = calibration(useStore((st) => st.sessions))
-  const tint = !cal.calibrated ? 'var(--text-2)' : s.state === 'fresh' ? 'var(--good)' : freshColor(s.pct)
-
-  return (
-    <div className="scroll">
-      <NavHeader title={s.name} />
-      <div className="card" style={{ textAlign: 'center', padding: 24 }}>
-        {cal.calibrated ? (
-          <>
-            <div className="bigstat num" style={{ color: tint }}>
-              {s.pct}%
-            </div>
-            <div style={{ marginTop: 6, fontWeight: 600, color: tint }}>{s.state === 'fresh' ? 'Fully recovered' : STATE_LABEL[s.state]}</div>
-            <div className="tiny" style={{ marginTop: 8 }}>
-              {s.readyInH > 0 ? `Ready to train hard in ~${s.readyInH}h` : 'Ready to train'}
-            </div>
-          </>
-        ) : (
-          <>
-            <div className="bigstat num" style={{ color: tint, fontSize: 40 }}>
-              {cal.done}/{cal.needed}
-            </div>
-            <div style={{ marginTop: 6, fontWeight: 600 }}>Calibrating</div>
-            <div className="tiny" style={{ marginTop: 8 }}>
-              Recovery shows after {cal.needed} logged workouts, once HEVY knows your usual training.
-            </div>
-          </>
-        )}
-      </div>
-      <div className="section-title">Last 7 days</div>
-      <div className="group">
-        <Row label="Last trained" value={s.lastTrained ? ago(s.lastTrained, at) : 'Never'} />
-        <Row label="Effective sets" value={fmtNum(s.weeklySets)} />
-        <Row label="Muscular load" value={fmtVolume(s.weeklyLoad)} />
-        <Row label="Target volume" value="10–20 sets / week" />
-      </div>
-      <div className="section-title">How this is calculated</div>
-      <div className="card tiny" style={{ lineHeight: 1.55 }}>
-        Each working set adds fatigue scaled by how close it was to your best (est. 1RM) — primary movers take full load, helpers half. Fatigue halves every{' '}
-        <b>{halfLife}h</b> for {s.name.toLowerCase()}, and about <b>{capacity}</b> hard sets fully drain it. Warm-ups are ignored.
-      </div>
-      <div className="section-title">Train {s.name}</div>
-      <div className="group">
-        {suggestions.map((e) => (
-          <Row key={e.id} className="plain" label={e.name} chevron onClick={() => push({ kind: 'exercise', id: e.id })} />
-        ))}
-      </div>
     </div>
   )
 }

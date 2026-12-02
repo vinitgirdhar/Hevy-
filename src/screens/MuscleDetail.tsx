@@ -1,0 +1,227 @@
+import { useMemo } from 'react'
+import { ChevronDown } from 'lucide-react'
+import { useExerciseMap, useStore } from '../store'
+import { useNav } from '../nav'
+import { NavHeader } from '../components/ui'
+import { ExerciseThumb, STATE_LABEL, freshColor } from '../components/BodyMap'
+import { analyzeMuscles, calibration, DAY, HOUR } from '../brain/recovery'
+import { MUSCLES } from '../brain/muscles'
+import { startOfDay } from '../brain/stats'
+import { ago, fmtNum } from '../lib/format'
+import { fmtVolume } from '../lib/units'
+import { useMuscles } from './BodyTab'
+import type { MuscleId, Session } from '../types'
+
+const TARGET: [number, number] = [10, 20] // hard sets a week that grow most people
+const SPAN_H = 72 // the curve shows 3 days back and 3 days ahead
+const STEP_H = 4
+
+/** Big freshness gauge: the arc fills to the %, the muscle itself sits in the middle. */
+function RecoveryRing({ pct, color, children }: { pct: number; color: string; children: React.ReactNode }) {
+  const r = 84
+  const c = 2 * Math.PI * r
+  return (
+    <div className="md-ring">
+      <svg viewBox="0 0 200 200" width="200" height="200" aria-hidden>
+        <circle cx="100" cy="100" r={r} className="md-ring-track" />
+        <circle
+          cx="100"
+          cy="100"
+          r={r}
+          className="md-ring-bar"
+          stroke={color}
+          strokeDasharray={c}
+          style={{ ['--c' as string]: c, ['--off' as string]: c * (1 - pct / 100) }}
+        />
+      </svg>
+      <div className="md-ring-in">{children}</div>
+    </div>
+  )
+}
+
+/** Freshness from 3 days ago to 3 days ahead by the recovery model, with "now" and the ready line. */
+function RecoveryCurve({ points, color }: { points: Array<{ h: number; pct: number }>; color: string }) {
+  const W = 320
+  const H = 120
+  const x = (h: number) => ((h + SPAN_H) / (2 * SPAN_H)) * W
+  const y = (p: number) => H - (p / 100) * (H - 8) - 4
+  const path = (ps: typeof points) => ps.map((p, i) => `${i ? 'L' : 'M'}${x(p.h).toFixed(1)},${y(p.pct).toFixed(1)}`).join('')
+  const line = path(points)
+  const area = `${line}L${W},${H}L0,${H}Z`
+  const past = path(points.filter((p) => p.h <= 0))
+  const future = path(points.filter((p) => p.h >= 0))
+  const now = points.find((p) => p.h === 0)
+  return (
+    <svg className="md-curve" viewBox={`0 0 ${W} ${H + 18}`} preserveAspectRatio="none" aria-hidden>
+      <defs>
+        <linearGradient id="md-fill" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor={color} stopOpacity="0.35" />
+          <stop offset="1" stopColor={color} stopOpacity="0" />
+        </linearGradient>
+      </defs>
+      <line x1="0" x2={W} y1={y(80)} y2={y(80)} className="md-ready-line" />
+      <text x="2" y={y(80) - 5} className="md-axis">
+        Ready
+      </text>
+      <path d={area} fill="url(#md-fill)" className="md-area" />
+      {/* what happened: solid; the forecast from now on: dashed */}
+      <path d={past} fill="none" stroke={color} strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="md-line" />
+      <path d={future} fill="none" stroke={color} strokeWidth="2.5" strokeLinecap="round" strokeDasharray="5 6" className="md-future" />
+      <line x1={x(0)} x2={x(0)} y1="0" y2={H} className="md-now-line" />
+      {now && <circle cx={x(0)} cy={y(now.pct)} r="5.5" fill={color} className="md-now-dot" />}
+      {[-72, -48, -24, 0, 24, 48, 72].map((h) => (
+        <text key={h} x={Math.min(W - 10, Math.max(10, x(h)))} y={H + 14} textAnchor="middle" className="md-axis">
+          {h === 0 ? 'now' : `${h > 0 ? '+' : ''}${h / 24}d`}
+        </text>
+      ))}
+    </svg>
+  )
+}
+
+/** Hard sets for one muscle per day over the last week (helpers count half). */
+function setsByDay(sessions: Session[], ex: ReturnType<typeof useExerciseMap>, id: MuscleId, at: number) {
+  const days = Array.from({ length: 7 }, (_, i) => ({ start: startOfDay(at) - (6 - i) * DAY, sets: 0 }))
+  for (const s of sessions)
+    for (const e of s.exercises) {
+      const x = ex[e.exerciseId]
+      const w = x?.primary.includes(id) ? 1 : x?.secondary.includes(id) ? 0.5 : 0
+      if (!w) continue
+      for (const set of e.sets) {
+        if (!set.done || set.warmup) continue
+        const t = set.completedAt ?? s.startedAt
+        const d = days.find((d) => t >= d.start && t < d.start + DAY)
+        if (d) d.sets += w
+      }
+    }
+  return days
+}
+
+/** One muscle: how recovered, when it's ready, how much it's had this week and what to train it with. */
+export function MuscleDetail({ id, at }: { id: MuscleId; at: number }) {
+  const statuses = useMuscles(at)
+  const s = statuses.find((x) => x.id === id)!
+  const exercises = useStore((st) => st.exercises)
+  const sessions = useStore((st) => st.sessions)
+  const active = useStore((st) => st.active)
+  const exMap = useExerciseMap()
+  const push = useNav((n) => n.push)
+  const { halfLife, capacity } = MUSCLES[id]
+  const cal = calibration(sessions)
+  const color = !cal.calibrated ? 'var(--text-3)' : s.state === 'fresh' ? 'var(--good)' : freshColor(s.pct)
+  const all = useMemo(() => (active ? [...sessions, active] : sessions), [sessions, active])
+
+  // same model as the Body tab, sampled every few hours around now
+  const curve = useMemo(() => {
+    const pts: Array<{ h: number; pct: number }> = []
+    for (let h = -SPAN_H; h <= SPAN_H; h += STEP_H) {
+      const t = at + h * HOUR
+      const m = analyzeMuscles(
+        all.filter((x) => x.startedAt <= t),
+        exMap,
+        t,
+      ).find((x) => x.id === id)
+      pts.push({ h, pct: m?.pct ?? 100 })
+    }
+    return pts
+  }, [all, exMap, id, at])
+  const days = useMemo(() => setsByDay(all, exMap, id, at), [all, exMap, id, at])
+  const maxDay = Math.max(1, ...days.map((d) => d.sets))
+  const readyAt = at + s.readyInH * HOUR
+  const week = s.weeklySets
+  const scale = TARGET[1] * 1.25
+  const suggestions = exercises.filter((e) => e.primary.includes(id)).slice(0, 6)
+
+  return (
+    <div className="scroll md">
+      <NavHeader title={s.name} />
+
+      <div className="card md-hero">
+        <RecoveryRing pct={cal.calibrated ? s.pct : (cal.done / cal.needed) * 100} color={color}>
+          <b className="md-pct num" style={{ color }}>
+            {cal.calibrated ? `${s.pct}%` : `${cal.done}/${cal.needed}`}
+          </b>
+        </RecoveryRing>
+        <span className="md-state" style={{ color }}>
+          {!cal.calibrated ? 'Calibrating' : s.state === 'fresh' ? 'Fully recovered' : STATE_LABEL[s.state]}
+        </span>
+        <span className="md-ready">
+          {!cal.calibrated
+            ? `Recovery shows after ${cal.needed} logged workouts`
+            : s.readyInH > 0
+              ? `Ready to train hard ${s.readyInH < 20 ? `in ~${s.readyInH}h` : new Date(readyAt).toLocaleString('en-US', { weekday: 'short', hour: 'numeric' })}`
+              : 'Ready to train now'}
+        </span>
+      </div>
+
+      {cal.calibrated && (
+        <>
+          <div className="section-title">Recovery</div>
+          <div className="card md-card">
+            <RecoveryCurve points={curve} color={color} />
+          </div>
+        </>
+      )}
+
+      <div className="md-tiles">
+        <div className="card md-tile">
+          <b className="num">{s.lastTrained ? ago(s.lastTrained, at) : '—'}</b>
+          <span className="tiny">Last trained</span>
+        </div>
+        <div className="card md-tile">
+          <b className="num">{fmtNum(Math.round(week))}</b>
+          <span className="tiny">Sets this week</span>
+        </div>
+        <div className="card md-tile">
+          <b className="num">{s.weeklyLoad ? fmtVolume(s.weeklyLoad) : '—'}</b>
+          <span className="tiny">Load</span>
+        </div>
+      </div>
+
+      <div className="section-title">This week</div>
+      <div className="card md-card">
+        <div className="md-days">
+          {days.map((d, i) => (
+            <div key={d.start} className="md-day">
+              <span className="md-day-n num">{d.sets ? fmtNum(Math.round(d.sets * 2) / 2) : ''}</span>
+              <span className="md-day-bar">
+                <i style={{ ['--h' as string]: d.sets / maxDay, animationDelay: `${i * 50}ms` }} className={d.sets ? '' : 'none'} />
+              </span>
+              <span className="tiny">{new Date(d.start).toLocaleDateString('en-US', { weekday: 'narrow' })}</span>
+            </div>
+          ))}
+        </div>
+        <div className="md-target">
+          <div className="md-target-track">
+            <span className="md-band" style={{ left: `${(TARGET[0] / scale) * 100}%`, width: `${((TARGET[1] - TARGET[0]) / scale) * 100}%` }} />
+            <i style={{ ['--w' as string]: Math.min(1, week / scale) }} />
+          </div>
+          <span className={`tiny num ${week >= TARGET[0] ? 'md-hit' : ''}`}>
+            {fmtNum(Math.round(week))} of {TARGET[0]}–{TARGET[1]} sets
+          </span>
+        </div>
+      </div>
+
+      <div className="section-title">Train {s.name}</div>
+      <div className="group pick-list">
+        {suggestions.map((e) => (
+          <button key={e.id} className="ex-row" onClick={() => push({ kind: 'exercise', id: e.id })}>
+            <ExerciseThumb exercise={e} />
+            <span className="label">
+              <b className="ellipsis">{e.name}</b>
+            </span>
+          </button>
+        ))}
+      </div>
+
+      <details className="md-how">
+        <summary>
+          How this is calculated <ChevronDown size={16} />
+        </summary>
+        <p className="tiny">
+          Each working set adds fatigue scaled by how close it was to your best (est. 1RM): primary movers take the full load, helpers half. Fatigue halves
+          every <b>{halfLife}h</b> for {s.name.toLowerCase()}, and about <b>{capacity}</b> hard sets fully drain it. Warm-ups are ignored.
+        </p>
+      </details>
+    </div>
+  )
+}

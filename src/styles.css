@@ -5802,3 +5802,239 @@ input.switch:checked::after {
   right: 14px;
   border-top: 0.5px solid var(--sep);
 }
+
+/* ---------- Muscle detail ---------- */
+.md-hero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 22px 18px 20px;
+  animation: rise 0.5s var(--ios) both;
+}
+.md-ring {
+  position: relative;
+  width: 200px;
+  height: 200px;
+}
+.md-ring svg {
+  transform: rotate(-90deg);
+}
+.md-ring circle {
+  fill: none;
+  stroke-width: 14;
+}
+.md-ring-track {
+  stroke: var(--surface-2);
+}
+.md-ring-bar {
+  stroke-linecap: round;
+  stroke-dashoffset: var(--off);
+  filter: drop-shadow(0 0 8px color-mix(in srgb, currentColor 30%, transparent));
+  animation: mdRing 1.1s var(--ios) both;
+}
+@keyframes mdRing {
+  from {
+    stroke-dashoffset: var(--c);
+  }
+}
+.md-ring-in {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+}
+.md-pct {
+  font-size: 46px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1;
+}
+.md-state {
+  margin-top: 12px;
+  font-size: 17px;
+  font-weight: 700;
+}
+.md-ready {
+  margin-top: 4px;
+  font-size: 14px;
+  color: var(--text-2);
+}
+.md-card {
+  padding: 16px;
+}
+.md-curve {
+  display: block;
+  width: 100%;
+  height: 150px;
+  overflow: visible;
+}
+.md-ready-line {
+  stroke: var(--text-3);
+  stroke-width: 1;
+  stroke-dasharray: 4 4;
+}
+.md-now-line {
+  stroke: var(--text-2);
+  stroke-width: 1;
+}
+.md-future {
+  animation: fadeIn 0.6s var(--ios) both 0.9s;
+}
+.md-axis {
+  fill: var(--text-3);
+  font-size: 10px;
+  font-weight: 600;
+}
+.md-line {
+  stroke-dasharray: 1200;
+  animation: mdDraw 1.2s var(--ios) both 0.15s;
+}
+@keyframes mdDraw {
+  from {
+    stroke-dashoffset: 1200;
+  }
+}
+.md-area {
+  animation: fadeIn 0.8s var(--ios) both 0.4s;
+}
+.md-now-dot {
+  stroke: var(--surface);
+  stroke-width: 3;
+}
+.md-tiles {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin-top: 10px;
+}
+.md-tiles > .card {
+  margin: 0;
+}
+.md-tile {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 12px;
+  min-width: 0;
+}
+.md-tile b {
+  font-size: 17px;
+  font-weight: 750;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.md-days {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 8px;
+  align-items: end;
+  height: 120px;
+}
+.md-day {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  height: 100%;
+}
+.md-day-n {
+  min-height: 14px;
+  font-size: 12px;
+  font-weight: 650;
+  color: var(--text-2);
+}
+.md-day-bar {
+  flex: 1;
+  width: 100%;
+  max-width: 26px;
+  display: flex;
+  align-items: flex-end;
+  border-radius: 8px;
+  background: var(--surface-2);
+  overflow: hidden;
+}
+.md-day-bar i {
+  width: 100%;
+  height: calc(var(--h) * 100%);
+  border-radius: 8px;
+  background: var(--accent);
+  transform-origin: bottom;
+  animation: rhythmUp 0.7s var(--ios) both;
+}
+.md-day-bar i.none {
+  height: 0;
+}
+.md-target {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 16px;
+}
+.md-target-track {
+  position: relative;
+  flex: 1;
+  height: 8px;
+  border-radius: 8px;
+  background: var(--surface-2);
+}
+.md-band {
+  position: absolute;
+  top: -3px;
+  bottom: -3px;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--accent) 16%, transparent);
+  outline: 1px dashed color-mix(in srgb, var(--accent) 45%, transparent);
+}
+.md-target-track i {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: calc(var(--w) * 100%);
+  border-radius: 8px;
+  background: var(--accent);
+  transform-origin: left;
+  animation: recapBar 0.9s var(--ios) both 0.2s;
+}
+.md-hit {
+  color: var(--accent-text);
+  font-weight: 650;
+}
+.md-how {
+  margin: 18px 4px 8px;
+}
+.md-how summary {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  list-style: none;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-2);
+}
+.md-how summary::-webkit-details-marker {
+  display: none;
+}
+.md-how summary svg {
+  transition: transform 0.3s var(--ios);
+}
+.md-how[open] summary svg {
+  transform: rotate(180deg);
+}
+.md-how p {
+  margin: 10px 0 0;
+  line-height: 1.55;
+}
+@media (prefers-reduced-motion: reduce) {
+  .md-ring-bar,
+  .md-line,
+  .md-day-bar i,
+  .md-target-track i {
+    animation: none;
+  }
+}
