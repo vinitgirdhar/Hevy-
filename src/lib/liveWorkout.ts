@@ -1,5 +1,6 @@
 import { useStore } from '../store'
 import { fmtTime } from './format'
+import { isIOS } from './install'
 import type { Session } from '../types'
 
 /**
@@ -10,10 +11,18 @@ import type { Session } from '../types'
  * iOS doesn't let web apps use Live Activities / the Dynamic Island.
  */
 const TAG = 'hevy-workout'
+// only post once the app has really been left: the permission popup, Control Center, a notification
+// shade pull or app-switcher peek all flash "hidden" for a moment while you're still in the app
+const AWAY_MS = 2000
+let askedAt = 0
 
 export async function askWorkoutNotifications(): Promise<void> {
   try {
-    if ('Notification' in window && Notification.permission === 'default') await Notification.requestPermission()
+    if ('Notification' in window && Notification.permission === 'default') {
+      askedAt = Date.now()
+      await Notification.requestPermission()
+      askedAt = Date.now() // the system popup hides the page; ignore that
+    }
   } catch {
     // older Safari: notifications unsupported, the in-app timer still works
   }
@@ -70,12 +79,24 @@ async function clear(): Promise<void> {
 }
 
 export function watchLiveWorkout(): void {
+  let timer: number | undefined
   document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'hidden') show().catch(() => undefined)
-    else {
-      localStorage.removeItem(POSTED)
-      clear().catch(() => undefined)
+    clearTimeout(timer)
+    if (document.visibilityState === 'hidden') {
+      if (Date.now() - askedAt < 3000) return
+      // iOS pauses a backgrounded web app almost at once, so a timer may never fire there: post now
+      // (once per workout). Android keeps running, so wait and make sure you've really left.
+      if (isIOS) show().catch(() => undefined)
+      else
+        timer = window.setTimeout(() => {
+          if (document.visibilityState === 'hidden') show().catch(() => undefined)
+        }, AWAY_MS)
+      return
     }
+    // back in the app. Android replaces and clears notifications reliably, so it may post again on the
+    // next leave; iOS often can't remove a web notification, so there it stays one per workout
+    clear().catch(() => undefined)
+    if (!isIOS) localStorage.removeItem(POSTED)
   })
   // finishing or discarding removes the notification
   useStore.subscribe((s, prev) => {
