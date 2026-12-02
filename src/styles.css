@@ -5771,3 +5771,34 @@ input.switch:checked::after {
   padding: 22px 12px 26px;
   text-align: center;
 }
+
+/* Add Exercise picker rows: figure + name, tick on the right; off-screen rows skip drawing until scrolled to */
+.pick-list .ex-row {
+  min-height: 74px;
+  gap: 14px;
+  padding: 0 14px 0 12px;
+  content-visibility: auto;
+  contain-intrinsic-size: auto 74px;
+  transition: background 0.2s var(--ios);
+}
+.pick-list .ex-row .mini-body {
+  width: 46px;
+  height: 54px;
+}
+.pick-list .ex-row b {
+  font-size: 17px;
+}
+.pick-list .ex-row small {
+  font-size: 13px;
+}
+.pick-list .ex-row:active {
+  background: var(--surface-2);
+}
+.pick-list .ex-row + .ex-row::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 72px;
+  right: 14px;
+  border-top: 0.5px solid var(--sep);
+}

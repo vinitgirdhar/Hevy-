@@ -395,25 +395,23 @@ export function ExercisePicker({ onPick, title = 'Add Exercises', suggest, singl
             <div className="section-title">All exercises</div>
           </>
         )}
-        <div className="group" style={{ marginBottom: 90 }}>
-          {(opened ? list : list.slice(0, FIRST_ROWS)).map((e) => (
-            <Row
-              key={e.id}
-              className="plain"
-              label={e.name}
-              sub={sub(e)}
-              onClick={() => toggle(e.id)}
-              value={
-                picked.includes(e.id) ? (
-                  <span className="check on" style={{ width: 30, height: 30, borderRadius: 30 }}>
-                    <Check size={18} />
-                  </span>
-                ) : (
-                  <span className="check" style={{ width: 30, height: 30, borderRadius: 30 }} />
-                )
-              }
-            />
-          ))}
+        {/* same rows as My Exercises: the muscle figure makes each one easy to tell apart at a glance */}
+        <div className="group pick-list" style={{ marginBottom: 90 }}>
+          {(opened ? list : list.slice(0, FIRST_ROWS)).map((e) => {
+            const on = picked.includes(e.id)
+            return (
+              <button key={e.id} className={`ex-row ${on ? 'picked' : ''}`} onClick={() => toggle(e.id)} aria-pressed={on}>
+                <ExerciseThumb exercise={e} />
+                <span className="label">
+                  <b className="ellipsis">{e.name}</b>
+                  <small className="ellipsis">{sub(e)}</small>
+                </span>
+                <span className={`check ${on ? 'on' : ''}`} style={{ width: 30, height: 30, borderRadius: 30, flex: 'none' }}>
+                  {on && <Check size={18} />}
+                </span>
+              </button>
+            )
+          })}
         </div>
       </div>
       {/* pinned to the bottom of the sheet (outside the scroller), appears once something is picked */}
