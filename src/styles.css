@@ -6051,3 +6051,98 @@ input.switch:checked::after {
 .md-ex .ex-row + .ex-row::before {
   left: 80px;
 }
+
+/* muscle page: which part of the muscle you train */
+.rg-card {
+  padding: 16px;
+}
+.rg-top {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.rg-fig {
+  flex: none;
+  width: 150px;
+  height: 113px;
+}
+.rg-frame {
+  fill: var(--surface-2);
+  fill-rule: evenodd;
+  opacity: 0.7;
+}
+.rg-part {
+  stroke: var(--surface);
+  stroke-width: 2;
+  animation: rgIn 0.6s var(--ios) both;
+  transition: fill-opacity 0.4s var(--ios);
+}
+@keyframes rgIn {
+  from {
+    opacity: 0;
+  }
+}
+.rg-list {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+.rg-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 54px 36px;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+}
+.rg-name {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.rg-row b {
+  text-align: right;
+  font-size: 13px;
+}
+.rg-row.weak .rg-name,
+.rg-row.weak b {
+  color: var(--warn);
+}
+.rg-bar {
+  height: 6px;
+  border-radius: 6px;
+  background: var(--surface-2);
+  overflow: hidden;
+}
+.rg-bar i {
+  display: block;
+  height: 100%;
+  width: calc(var(--w) * 100%);
+  border-radius: inherit;
+  background: var(--accent);
+  transform-origin: left;
+  animation: recapBar 0.8s var(--ios) both;
+}
+.rg-row.weak .rg-bar i {
+  background: var(--warn);
+}
+.rg-tip {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 0.5px solid var(--surface-2);
+}
+.rg-tip p {
+  margin: 0 0 10px;
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--text-2);
+}
+.rg-tip b {
+  color: var(--warn);
+}
+.rg-fixes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}

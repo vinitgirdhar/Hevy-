@@ -3,7 +3,7 @@ import { ChevronDown } from 'lucide-react'
 import { useExerciseMap, useStore } from '../store'
 import { useNav } from '../nav'
 import { NavHeader } from '../components/ui'
-import { ExerciseThumb, STATE_LABEL, freshColor } from '../components/BodyMap'
+import { ExerciseThumb, STATE_LABEL, cssVar, freshColor } from '../components/BodyMap'
 import { analyzeMuscles, calibration, DAY, HOUR } from '../brain/recovery'
 import { MUSCLES } from '../brain/muscles'
 import { startOfDay } from '../brain/stats'
@@ -12,6 +12,8 @@ import { EXERCISE_IMAGES } from '../data/exerciseImages'
 import { STAPLE_IDS } from '../data/exercises'
 import { fmtVolume } from '../lib/units'
 import { useMuscles } from './BodyTab'
+import { RegionFigure } from '../components/RegionFigure'
+import { exercisesFor, regionShares } from '../brain/regions'
 import type { MuscleId, Session, SetEntry } from '../types'
 
 const TARGET: [number, number] = [10, 20] // hard sets a week that grow most people
@@ -146,6 +148,13 @@ export function MuscleDetail({ id, at }: { id: MuscleId; at: number }) {
   }, [all, exMap, id])
   // the ones you do first (most recent on top), then the main lifts for it
   const trains = exercises.filter((e) => e.primary.includes(id))
+  // which part of the muscle your work lands on; the weakest one gets a nudge when it's clearly behind
+  const regions = useMemo(() => regionShares(id, all, exMap, at), [id, all, exMap, at])
+  const total = regions?.reduce((a, r) => a + r.sets, 0) ?? 0
+  const lowest = regions?.reduce((a, b) => (b.share < a.share ? b : a))
+  const weak = regions && lowest && total >= 6 && lowest.share < 0.6 / regions.length ? lowest : undefined
+  const fixes = weak ? exercisesFor(id, weak.id, exercises, STAPLE_IDS).slice(0, 3) : []
+  const accent = cssVar('--accent')
   const suggestions = [
     ...trains.filter((e) => lastDone.has(e.id)).sort((a, b) => lastDone.get(b.id)!.t - lastDone.get(a.id)!.t),
     ...trains.filter((e) => !lastDone.has(e.id) && STAPLE_IDS.has(e.id)),
@@ -220,6 +229,44 @@ export function MuscleDetail({ id, at }: { id: MuscleId; at: number }) {
           </span>
         </div>
       </div>
+
+      {regions && regions.some((r) => r.sets > 0) && (
+        <>
+          <div className="section-title">Which part you train</div>
+          <div className="card rg-card">
+            <div className="rg-top">
+              <RegionFigure muscle={id} shares={regions} color={accent} />
+              <div className="rg-list">
+                {regions.map((r, i) => (
+                  <div key={r.id} className={`rg-row ${r.id === weak?.id ? 'weak' : ''}`}>
+                    <span className="rg-name">{r.name}</span>
+                    <span className="rg-bar">
+                      <i style={{ ['--w' as string]: r.share, animationDelay: `${150 + i * 80}ms` }} />
+                    </span>
+                    <b className="num">{Math.round(r.share * 100)}%</b>
+                  </div>
+                ))}
+                <span className="tiny">Last 4 weeks</span>
+              </div>
+            </div>
+            {weak && fixes.length > 0 && (
+              <div className="rg-tip">
+                <p>
+                  <b>{weak.name}</b> {/s$/.test(weak.name) ? 'get' : 'gets'} only {Math.round(weak.share * 100)}% of your {s.name.toLowerCase()} work. Add one
+                  of these:
+                </p>
+                <div className="rg-fixes">
+                  {fixes.map((e) => (
+                    <button key={e.id} className="chip" onClick={() => push({ kind: 'exercise', id: e.id })}>
+                      {e.name}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
+        </>
+      )}
 
       <div className="section-title">Train {s.name}</div>
       {/* every row here trains this muscle, so show what tells them apart: the movement and your last go at it */}
