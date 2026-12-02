@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState, type ReactElement } from 'react'
 import { Check, Library, Plus, Search, Trash2 } from 'lucide-react'
 import { useStore } from '../store'
 import { useNav } from '../nav'
-import { NavHeader, Row, toast } from '../components/ui'
+import { NavHeader, Row, Segmented, toast } from '../components/ui'
 import { SwipeRow } from '../components/SwipeRow'
 import { TILE } from '../theme'
 import { MUSCLES, MUSCLE_IDS, inferSecondary } from '../brain/muscles'
@@ -295,7 +295,10 @@ interface PickerProps {
 
 export function ExercisePicker({ onPick, title = 'Add Exercises', suggest, single }: PickerProps) {
   const { pop, push } = useNav()
-  const { list, controls, nextSearch, q, muscle } = useFiltered()
+  // All exercises, or only yours (logged, in a saved workout, imported or made yourself); yours once you have a few
+  const mine = useMine()
+  const [source, setSource] = useState<'mine' | 'all'>(() => (mine.size >= 6 ? 'mine' : 'all'))
+  const { list, controls, nextSearch, q, muscle } = useFiltered(source === 'mine' ? mine : undefined)
   const opened = useAfterOpen()
   const byId = useMemo(() => new Map(useStore.getState().exercises.map((e) => [e.id, e])), [])
   const choose = (id: string) => {
@@ -337,8 +340,32 @@ export function ExercisePicker({ onPick, title = 'Add Exercises', suggest, singl
             </button>
           }
         />
+        <div className="pick-source">
+          <Segmented<'all' | 'mine'>
+            value={source}
+            onChange={setSource}
+            options={[
+              ['all', 'All'],
+              ['mine', `My Exercises${mine.size ? ` · ${mine.size}` : ''}`],
+            ]}
+          />
+        </div>
         {controls}
-        {quickGuess && (
+        {source === 'mine' && list.length === 0 && (
+          <div className="pick-empty">
+            <span className="tiny">
+              {typed
+                ? `“${typed}” isn’t in your exercises yet.`
+                : mine.size
+                  ? 'None of your exercises work this muscle.'
+                  : 'Exercises you log, save in a workout, import or create show up here.'}
+            </span>
+            <button className="chip on" onClick={() => setSource('all')}>
+              {typed ? 'Search all exercises' : 'Show all exercises'}
+            </button>
+          </div>
+        )}
+        {quickGuess && (source === 'all' || list.length === 0) && (
           <div className="group" style={{ marginBottom: 12 }}>
             <Row
               tone="accent"

@@ -5758,3 +5758,16 @@ input.switch:checked::after {
   background: var(--accent);
   animation: checkPop 0.5s var(--ios) both 0.15s;
 }
+
+/* Add Exercise picker: All / My Exercises */
+.pick-source {
+  margin: 0 0 12px;
+}
+.pick-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 22px 12px 26px;
+  text-align: center;
+}
