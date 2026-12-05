@@ -1,5 +1,5 @@
 import { Fragment, useEffect, useMemo, useState, type MouseEvent } from 'react'
-import { Check, ChevronDown, Flame, Hash, Minus, PlayCircle, Plus, Timer, Trash2 } from 'lucide-react'
+import { ArrowUpDown, Check, ChevronDown, Flame, Hash, Minus, PlayCircle, Plus, Timer, Trash2 } from 'lucide-react'
 import { useExerciseMap, useStore } from '../store'
 import { useNav } from '../nav'
 import { toast } from '../components/ui'
@@ -9,7 +9,7 @@ import { previousSets, sessionPRs, summarize } from '../brain/stats'
 import { MUSCLES } from '../brain/muscles'
 import { fmtClock, fmtNum, uid } from '../lib/format'
 import { haptic } from '../lib/haptics'
-import type { Session, SessionExercise, SetEntry } from '../types'
+import type { Session, SessionExercise, SetEntry, WorkoutRating } from '../types'
 import { ask } from '../components/Confirm'
 import { EffortBadge } from '../components/EffortDial'
 import { IdleDim } from '../components/IdleDim'
@@ -267,9 +267,11 @@ export function WorkoutLogger() {
         close(discardWorkout)
       return
     }
-    const left = totalSets - sum.sets
-    if (!(await ask(left ? `Finish workout? ${left} unchecked set${left > 1 ? 's are' : ' is'} dropped.` : 'Finish workout?', { ok: 'Finish workout' }))) return
-    const saved = finishWorkout()
+    // rate it on the dial, then save (the sheet calls back with the rating, or none)
+    push({ kind: 'finishWorkout', dropped: totalSets - sum.sets, onFinish: (rating) => saveAndClose(rating) }, 'half')
+  }
+  const saveAndClose = (rating?: WorkoutRating) => {
+    const saved = finishWorkout(rating)
     close(() => {
       if (!saved) return
       const prs = sessionPRs(saved, useStore.getState().sessions)
@@ -395,9 +397,14 @@ export function WorkoutLogger() {
             <ChevronDown size={26} />
           </button>
           <h1 className="num">{fmtClock(now - active.startedAt)}</h1>
-          <button className="gbtn accent" onClick={finish}>
-            Finish
-          </button>
+          <div className="topbar-end">
+            <button className="gbtn icon glass" aria-label="Reorder exercises" onClick={() => push({ kind: 'reorderWorkout' }, 'half')}>
+              <ArrowUpDown size={20} />
+            </button>
+            <button className="gbtn accent" onClick={finish}>
+              Finish
+            </button>
+          </div>
         </div>
         <div className="progress" aria-label={`${sum.sets} of ${totalSets} sets done`}>
           <i style={{ transform: `scaleX(${progress})` }} />

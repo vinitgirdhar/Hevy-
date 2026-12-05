@@ -65,7 +65,11 @@ export interface Session {
   exercises: SessionExercise[]
   /** running rest timer end (active workout only) */
   restEnd?: number
+  /** how the workout felt, rated when finishing: 1 Easy … 5 All-out, 6 Gandfaad */
+  rating?: WorkoutRating
 }
+
+export type WorkoutRating = 1 | 2 | 3 | 4 | 5 | 6
 
 export interface RoutineExercise {
   exerciseId: string

@@ -118,6 +118,7 @@ function useKeyboardDock() {
     }
     vv.addEventListener('resize', place)
     vv.addEventListener('scroll', place)
+    place() // a bar that appears while the keyboard is already up starts above it
     return () => {
       vv.removeEventListener('resize', place)
       vv.removeEventListener('scroll', place)
@@ -416,19 +417,32 @@ export function ExercisePicker({ onPick, title = 'Add Exercises', suggest, singl
       </div>
       {/* pinned to the bottom of the sheet (outside the scroller), appears once something is picked */}
       {picked.length > 0 && (
-        <div className="picker-cta">
-          <button
-            className="btn"
-            onClick={() => {
-              onPick(picked)
-              pop()
-            }}
-          >
-            <Check size={20} /> Add {picked.length} exercise{picked.length === 1 ? '' : 's'}
-          </button>
-        </div>
+        <PickerCta
+          count={picked.length}
+          onAdd={() => {
+            onPick(picked)
+            pop()
+          }}
+        />
       )}
     </>
+  )
+}
+
+/** "Add N exercises", riding on top of the keyboard while you search so you never have to close it first. */
+function PickerCta({ count, onAdd }: { count: number; onAdd: () => void }) {
+  const dock = useKeyboardDock()
+  return (
+    <div className="picker-cta" ref={dock}>
+      <button
+        className="btn"
+        // keep the search box focused: the keyboard stays put and the tap lands on the button
+        onPointerDown={(e) => e.preventDefault()}
+        onClick={onAdd}
+      >
+        <Check size={20} /> Add {count} exercise{count === 1 ? '' : 's'}
+      </button>
+    </div>
   )
 }
 

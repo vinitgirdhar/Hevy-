@@ -1,3 +1,4 @@
+import type { WorkoutRating } from './types'
 import { create } from 'zustand'
 import type { Metric } from './brain/stats'
 import type { MuscleId } from './types'
@@ -39,6 +40,8 @@ export type Route =
   | { kind: 'form'; id: string }
   | { kind: 'export'; format?: 'csv' | 'json' }
   | { kind: 'importApps' }
+  | { kind: 'reorderWorkout' }
+  | { kind: 'finishWorkout'; dropped: number; onFinish: (rating?: WorkoutRating) => void }
 
 /** push = page from the right, sheet = full card from the bottom, half = short bottom sheet */
 export type Presentation = 'push' | 'sheet' | 'half'

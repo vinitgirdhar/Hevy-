@@ -1,8 +1,9 @@
 /**
  * Offline-first updates. The app always opens from the copy saved on the phone (no network wait, no black
  * screen); all data lives on the device. On launch, resume, reconnect and every few minutes we compare the
- * live index.html's bundle hash with ours. A newer build is saved for next launch and, if the app is open,
- * swapped in the moment it goes to the background, so an update is never a visible reload.
+ * live index.html's bundle hash with ours. A newer build is saved and opens on the next launch: the app never
+ * reloads itself while it's running or in the background (an iPhone Home Screen app restarted behind your
+ * back is exactly the kind of surprise we don't want), and phones relaunch backgrounded apps often anyway.
  */
 const CHECK_EVERY_MS = 5 * 60 * 1000
 
@@ -21,8 +22,7 @@ export function watchForUpdates(): void {
   const mine = currentBundle()
   if (!import.meta.env.PROD || !mine) return
 
-  // A new build never interrupts you: the probe below already saves the new page for next launch, and an
-  // open app switches over the moment you leave it (reloading while hidden), so you never see a reload.
+  // A new build never interrupts you: the probe below saves the new page, and it opens on the next launch.
   let pending = false
   let busy = false
   const check = async () => {
@@ -41,9 +41,7 @@ export function watchForUpdates(): void {
 
   check()
   document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'visible') return void check()
-    // going to the background with a new build waiting: switch now, unseen (not mid-workout typing)
-    if (pending && !document.querySelector('input:focus, textarea:focus')) location.reload()
+    if (document.visibilityState === 'visible') check()
   })
   window.addEventListener('online', () => check())
   setInterval(() => document.visibilityState === 'visible' && check(), CHECK_EVERY_MS)

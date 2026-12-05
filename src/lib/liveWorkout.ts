@@ -61,7 +61,7 @@ async function show(): Promise<void> {
     body: lines.join('\n'),
     tag: TAG,
     silent: true,
-    requireInteraction: true,
+    requireInteraction: !isIOS, // Android keeps it up; iOS ignores or mishandles sticky web notifications
     icon: '/icons/icon-192.png',
     badge: '/icons/icon-192.png',
     timestamp: a.startedAt, // Android shows "started 12 min ago"

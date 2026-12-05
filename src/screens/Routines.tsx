@@ -12,6 +12,7 @@ import { MiniBody, freshColor } from '../components/BodyMap'
 import { ROUTINE_ICONS, RoutineIcon, gymIcon } from '../components/RoutineIcon'
 import { IconRing } from '../components/IconRing'
 import { SwipeRow } from '../components/SwipeRow'
+import { HoldReorder } from '../components/HoldReorder'
 import { loggedSets } from '../brain/history'
 import { shareText } from '../lib/exporters'
 import { TILE } from '../theme'
@@ -145,14 +146,23 @@ export function RoutineScreen({ id }: { id: string }) {
         )}
 
         {routine.exercises.length ? (
-          <div className="group ex-list">
-            {routine.exercises.map((re, i) => {
+          // hold a row to pick it up and drag it into place
+          <HoldReorder
+            className="group ex-list"
+            items={routine.exercises}
+            keyOf={(re, i) => `${re.exerciseId}-${i}`}
+            onMove={(from, to) => {
+              const list = [...routine.exercises]
+              const [moved] = list.splice(from, 1)
+              list.splice(to, 0, moved)
+              useStore.getState().saveRoutine({ ...routine, exercises: list })
+            }}
+            render={(re, i) => {
               const ex = exMap[re.exerciseId]
               const st = statuses.find((x) => x.id === ex?.primary[0])
               const done = lastDone(re.exerciseId)
               return (
                 <SwipeRow
-                  key={`${re.exerciseId}-${i}`}
                   start={{ label: 'Record', icon: <Plus />, color: TILE.green, onTrigger: () => push({ kind: 'record', exerciseId: re.exerciseId }, 'half') }}
                   end={{ label: 'Remove', icon: <Trash2 />, color: TILE.red, destructive: true, onTrigger: () => removeAt(i) }}
                 >
@@ -166,8 +176,8 @@ export function RoutineScreen({ id }: { id: string }) {
                   </button>
                 </SwipeRow>
               )
-            })}
-          </div>
+            }}
+          />
         ) : (
           <div className="empty">
             <h3>No exercises</h3>

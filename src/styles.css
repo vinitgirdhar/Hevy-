@@ -2094,7 +2094,8 @@ button.stat:active {
   color: var(--text-2);
   margin-top: 3px;
 }
-.ex-list .swipe + .swipe .ex-row::before {
+.ex-list .swipe + .swipe .ex-row::before,
+.ex-list .hold-row + .hold-row .ex-row::before {
   content: '';
   position: absolute;
   top: 0;
@@ -3490,7 +3491,13 @@ select:focus-visible {
   bottom: 0;
   padding: 16px 16px calc(var(--safe-bottom) + 14px);
   background: linear-gradient(to top, var(--bg) 60%, transparent);
-  animation: sheetIn 0.4s var(--ios) both;
+  /* slides in with `translate`, so `transform` stays free for the keyboard lift */
+  animation: ctaIn 0.4s var(--ios) both;
+}
+@keyframes ctaIn {
+  from {
+    translate: 0 100%;
+  }
 }
 
 .plan {
@@ -6145,4 +6152,375 @@ input.switch:checked::after {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
+}
+
+/* ---------- Finish workout: rating dial ---------- */
+.finish-sheet {
+  position: relative;
+  padding: 8px 20px calc(var(--safe-bottom) + 18px);
+  text-align: center;
+  overflow: hidden;
+  transition: background 0.6s var(--ios);
+}
+.finish-sheet h2 {
+  margin: 10px 0 2px;
+  font-size: 24px;
+  font-weight: 750;
+}
+.fs-sub {
+  margin: 0;
+}
+.fs-dial {
+  position: relative;
+  width: 250px;
+  height: 230px;
+  margin: 6px auto 0;
+}
+.fs-dial svg {
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  cursor: pointer;
+  outline: none;
+}
+.fs-seg {
+  fill: none;
+  stroke: var(--surface-2);
+  stroke-width: 18;
+  stroke-linecap: round;
+  transition:
+    stroke 0.35s var(--ios),
+    filter 0.35s var(--ios);
+}
+.fs-seg.on {
+  stroke: var(--accent);
+}
+.fs-knob {
+  fill: #fff;
+  stroke: rgba(0, 0, 0, 0.25);
+  stroke-width: 1;
+  filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.45));
+  transition:
+    cx 0.35s var(--ios),
+    cy 0.35s var(--ios);
+}
+.fs-center {
+  position: absolute;
+  inset: 0 0 18px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+.fs-name {
+  font-size: 32px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  animation: popIn 0.35s var(--ios) both;
+}
+.fs-level {
+  margin-top: 2px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-2);
+}
+.fs-empty {
+  font-size: 15px;
+  color: var(--text-3);
+}
+.fs-line {
+  min-height: 20px;
+  margin: -8px 0 6px;
+  font-size: 15px;
+  color: var(--text-2);
+}
+.fs-dropped {
+  margin: 0 0 4px;
+}
+.fs-go {
+  margin-top: 14px;
+  transition:
+    background 0.4s var(--ios),
+    color 0.4s var(--ios),
+    box-shadow 0.4s var(--ios);
+}
+
+/* level 6: Gandfaad. Real fire rises behind the sheet */
+.finish-sheet > :not(.blaze-fx) {
+  position: relative;
+  z-index: 1;
+}
+.finish-sheet.blaze {
+  background: #0d0604;
+}
+.blaze-fx {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  animation: fadeIn 0.7s var(--ios) both;
+}
+.fire-layer {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  width: 100%;
+  height: 72%;
+  mix-blend-mode: screen;
+}
+.fire-core {
+  transform-origin: 50% 100%;
+  animation: fireRise 2.8s ease-in-out infinite alternate;
+}
+.fire-glow {
+  opacity: 0.75;
+  transform-origin: 50% 100%;
+  animation: fireRise 3.6s ease-in-out infinite alternate-reverse;
+}
+@keyframes fireRise {
+  from {
+    transform: scaleY(0.92);
+  }
+  to {
+    transform: scaleY(1.06);
+  }
+}
+/* the text sits on a darker band so it stays crisp over the flames */
+.blaze-fx::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to bottom, rgba(13, 6, 4, 0.94) 0%, rgba(13, 6, 4, 0.6) 30%, rgba(13, 6, 4, 0) 62%);
+}
+.sparks i {
+  position: absolute;
+  bottom: 18%;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: #ffd27a;
+  box-shadow: 0 0 6px 1px rgba(255, 150, 40, 0.75);
+  opacity: 0;
+  animation: spark 3s ease-out infinite;
+}
+@keyframes spark {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0);
+  }
+  12% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(14px, -300px);
+  }
+}
+.blaze h2 {
+  color: #fff1e4;
+}
+.blaze .fs-sub {
+  color: rgba(255, 225, 200, 0.6);
+}
+.blaze .fs-seg {
+  stroke: rgba(255, 255, 255, 0.08);
+}
+.blaze .fs-seg.on {
+  animation: heat 1.8s ease-in-out infinite alternate;
+}
+@keyframes heat {
+  from {
+    filter: drop-shadow(0 0 3px rgba(255, 110, 20, 0.45));
+  }
+  to {
+    filter: drop-shadow(0 0 9px rgba(255, 120, 20, 0.8));
+  }
+}
+.blaze .fs-knob {
+  fill: #fff6dd;
+  filter: drop-shadow(0 0 8px rgba(255, 170, 60, 0.95));
+}
+.blaze .fs-name {
+  font-size: 30px;
+  letter-spacing: -0.01em;
+  background: linear-gradient(90deg, #ffe08a, #ff9a2a, #ff5a1f, #ff9a2a, #ffe08a);
+  background-size: 220% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation:
+    popIn 0.35s var(--ios) both,
+    molten 3.2s linear infinite;
+}
+@keyframes molten {
+  to {
+    background-position: -220% 0;
+  }
+}
+.blaze .fs-level,
+.blaze .fs-line {
+  color: rgba(255, 214, 170, 0.85);
+}
+.blaze .fs-dropped {
+  color: rgba(255, 225, 200, 0.55);
+}
+.blaze .fs-go {
+  color: #1c0900;
+  background: linear-gradient(90deg, #ff6a1a, #ffab2e);
+}
+.blaze .ob-skip {
+  color: rgba(255, 230, 210, 0.75);
+}
+@media (prefers-reduced-motion: reduce) {
+  .fire-core,
+  .fire-glow,
+  .sparks i,
+  .blaze .fs-seg.on,
+  .blaze .fs-name {
+    animation: none;
+  }
+}
+.rating-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin: 0 6px 16px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 650;
+  color: var(--accent-text);
+  background: var(--accent-soft);
+}
+.rating-pill.fire {
+  color: #1c0900;
+  background: linear-gradient(90deg, #ff6a1a, #ffab2e);
+}
+
+/* riding on the keyboard: no home-indicator gap, a touch of shadow to lift it off the list */
+.picker-cta {
+  transition: transform 0.25s var(--ios);
+}
+.picker-cta.kb {
+  padding-bottom: 10px;
+}
+
+/* ---------- Hold to reorder ---------- */
+.hold-row {
+  position: relative;
+  /* rows making room glide on a soft spring */
+  transition: transform 0.34s cubic-bezier(0.25, 1, 0.3, 1);
+  -webkit-touch-callout: none;
+  user-select: none;
+  -webkit-user-select: none;
+  will-change: transform;
+}
+.hold-card {
+  position: relative;
+  border-radius: 16px;
+  transition:
+    scale 0.32s cubic-bezier(0.3, 1.35, 0.4, 1),
+    box-shadow 0.32s var(--ios),
+    background 0.25s var(--ios);
+}
+.hold-row.lifted {
+  z-index: 5;
+}
+/* held: tracks the finger exactly, lifted off the list */
+.hold-row.lifted.drag {
+  transition: none;
+}
+.hold-row.lifted .hold-card {
+  scale: 1.035;
+  background: var(--surface-2);
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.06) inset,
+    0 18px 40px rgba(0, 0, 0, 0.5),
+    0 4px 12px rgba(0, 0, 0, 0.3);
+}
+/* released: eases into its slot, then sets down */
+.hold-row.lifted.settle {
+  transition: transform 0.24s cubic-bezier(0.2, 0.9, 0.25, 1);
+}
+.hold-row.lifted.settle .hold-card {
+  scale: 1;
+  box-shadow: none;
+}
+.holding .hold-row:not(.lifted) .hold-card {
+  scale: 0.985;
+}
+.hold-list.frozen .hold-row,
+.hold-list.frozen .hold-card {
+  transition: none !important;
+}
+/* the separators belong to the row, so hide them on the lifted one */
+.hold-row.lifted .ex-row::before {
+  opacity: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  .hold-row,
+  .hold-card {
+    transition: none;
+  }
+}
+
+/* workout: Reorder sits beside Finish; the clock stays centred */
+.topbar-end {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.reorder-sheet {
+  padding: 8px 16px calc(var(--safe-bottom) + 16px);
+  max-height: calc(var(--app-h, 100dvh) - var(--safe-top) - 40px);
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+.reorder-sheet h2 {
+  margin: 10px 4px 2px;
+  font-size: 22px;
+  font-weight: 750;
+}
+.reorder-sheet > .tiny {
+  margin: 0 4px 14px;
+}
+.reorder-list .ex-row {
+  min-height: 68px;
+}
+.reorder-list .ex-row .mini-body {
+  width: 44px;
+  height: 52px;
+}
+.reorder-grip {
+  flex: none;
+  color: var(--text-3);
+}
+.reorder-sheet .btn {
+  margin-top: 16px;
+}
+
+/* a screen crashed: a calm way back instead of a black screen */
+.crash {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 32px;
+  text-align: center;
+  background: var(--bg);
+  color: var(--text);
+}
+.crash b {
+  font-size: 20px;
+}
+.crash span {
+  color: var(--text-2);
+}
+.crash .btn {
+  margin-top: 14px;
+  max-width: 260px;
 }

@@ -1,7 +1,7 @@
 import { useMemo } from 'react'
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
-import type { AppData, Exercise, Profile, Routine, Session, SetEntry } from './types'
+import type { AppData, Exercise, Profile, Routine, Session, SetEntry, WorkoutRating } from './types'
 import { editSessionSet, removeSessionSet, type SetPatch } from './lib/setOps'
 import { DEFAULT_EXERCISES } from './data/exercises'
 import { DEFAULT_PROFILE, demoSessions, starterRoutines } from './data/seed'
@@ -24,7 +24,7 @@ interface Store extends AppData {
   deleteExercise: (id: string) => void
   startWorkout: (routineId?: string) => void
   updateActive: (fn: (s: Session) => Session) => void
-  finishWorkout: () => Session | undefined
+  finishWorkout: (rating?: WorkoutRating) => Session | undefined
   discardWorkout: () => void
   deleteSession: (id: string) => void
   restoreSession: (s: Session) => void
@@ -121,7 +121,7 @@ export const useStore = create<Store>()(
         })
       },
       updateActive: (fn) => set((s) => (s.active ? { active: fn(s.active) } : s)),
-      finishWorkout: () => {
+      finishWorkout: (rating) => {
         const a = get().active
         if (!a) return undefined
         const { restEnd: _rest, ...rest } = a
@@ -129,6 +129,7 @@ export const useStore = create<Store>()(
         const cleaned: Session = {
           ...rest,
           endedAt: Date.now(),
+          ...(rating ? { rating } : {}),
           exercises: a.exercises.map((e) => ({ ...e, sets: e.sets.filter((st) => st.done) })).filter((e) => e.sets.length),
         }
         const saved = stampBodyweight(cleaned, Object.fromEntries(get().exercises.map((e) => [e.id, e])), get().profile.weightKg)

@@ -30,6 +30,8 @@ import { About } from './screens/About'
 import { FormSheet } from './screens/FormSheet'
 import { ExportData } from './screens/ExportData'
 import { ImportWorkouts } from './screens/ImportWorkouts'
+import { ReorderWorkout } from './screens/ReorderWorkout'
+import { FinishWorkout } from './screens/FinishWorkout'
 import { StreakSheet } from './screens/StreakSheet'
 import { AISheet } from './screens/AISheet'
 import { ShareWorkout } from './screens/ShareWorkout'
@@ -93,6 +95,10 @@ function renderRoute(r: Route) {
       return <ExportData format={r.format} />
     case 'importApps':
       return <ImportWorkouts />
+    case 'reorderWorkout':
+      return <ReorderWorkout />
+    case 'finishWorkout':
+      return <FinishWorkout dropped={r.dropped} onFinish={r.onFinish} />
   }
 }
 

@@ -1,5 +1,6 @@
 import { useMemo } from 'react'
-import { Clock, Share, Timer, Trophy } from 'lucide-react'
+import { Clock, Flame, Share, Timer, Trophy } from 'lucide-react'
+import { RATINGS } from './FinishWorkout'
 import { useExerciseMap, useStore } from '../store'
 import { useNav } from '../nav'
 import { NavHeader } from '../components/ui'
@@ -127,9 +128,15 @@ export function SessionDetail({ id }: { id: string }) {
       <p className="recap-date">
         {fmtDate(s.startedAt, { weekday: 'long', day: 'numeric', month: 'long' })} · {fmtTime(s.startedAt)}
       </p>
-      <div className="large-title" style={{ marginBottom: 14 }}>
+      <div className="large-title" style={{ marginBottom: s.rating ? 8 : 14 }}>
         {s.name}
       </div>
+      {s.rating && (
+        <span className={`rating-pill ${s.rating === 6 ? 'fire' : ''}`}>
+          {s.rating === 6 && <Flame size={14} />}
+          {RATINGS[s.rating].name} · {s.rating}/6
+        </span>
+      )}
 
       <RecapHero s={s} recap={recap} exMap={exMap} />
       <p className="recap-nth tiny">{recap.nth === 1 ? `Your first ${s.name} workout` : `${s.name} workout #${recap.nth}`}</p>

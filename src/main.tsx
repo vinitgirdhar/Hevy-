@@ -8,6 +8,7 @@ import './lib/install'
 import { watchForUpdates } from './lib/update'
 import { lockStorageToDevice, watchCloudBackup } from './lib/cloud'
 import { watchLiveWorkout } from './lib/liveWorkout'
+import { CrashGuard } from './components/CrashGuard'
 import { watchWorkoutFullscreen } from './lib/workoutFullscreen'
 import { watchTaps } from './lib/haptics'
 import { setWeightUnit } from './lib/units'
@@ -70,6 +71,8 @@ else splash?.remove()
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <App />
+    <CrashGuard>
+      <App />
+    </CrashGuard>
   </StrictMode>,
 )
