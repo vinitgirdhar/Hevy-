@@ -8,6 +8,7 @@ import { ask } from '../components/Confirm'
 import { sessionPRs, summarize } from '../brain/stats'
 import { load } from '../brain/bodyweight'
 import { setE1rm, WEEKLY_TARGET, workoutRecap, type WorkoutRecap } from '../brain/recap'
+import { recoveryProfile } from '../brain/recovery'
 import { RecapHero } from '../components/RecapHero'
 import { fmtDate, fmtDuration, fmtNum, fmtRest, fmtSet, fmtTime } from '../lib/format'
 import { fmtVolume, toShown, weightUnit } from '../lib/units'
@@ -110,7 +111,8 @@ export function SessionDetail({ id }: { id: string }) {
   const deleteSession = useStore((st) => st.deleteSession)
   const exMap = useExerciseMap()
   const { pop, push } = useNav()
-  const recap = useMemo(() => (s ? workoutRecap(s, all, exMap) : null), [s, all, exMap])
+  const profile = useStore((st) => st.profile)
+  const recap = useMemo(() => (s ? workoutRecap(s, all, exMap, recoveryProfile(profile)) : null), [s, all, exMap, profile])
   if (!s || !recap) return <NavHeader title="Session" />
   const sum = summarize([s])
   const prs = sessionPRs(s, all)

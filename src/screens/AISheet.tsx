@@ -18,7 +18,11 @@ const INTENTS: Array<{ id: Intent; title: string; sub: string; icon: typeof Zap;
     sub: 'Progress, weak points, balance',
     icon: BarChart3,
     color: TILE.blue,
-    ask: 'Analyse my progress, weak points, recovery and volume balance per muscle. Be specific and reference my actual numbers, then give me a concrete plan for next week with sets, reps and target weights.',
+    ask: [
+      'Give me a full analysis of my training.',
+      'Charts: (1) a line chart of estimated 1RM over time for my main lifts (from E1RM TREND), (2) a bar chart of sets per muscle in the last 7 days with a shaded 10–20 sets target band, (3) a bar chart of recovery % per muscle coloured green ≥80, amber 50–79, red <50.',
+      'Then: my 3 biggest strengths and 3 weak points with the numbers behind them, and next week laid out day by day with exercises, sets × reps and target weights.',
+    ].join('\n'),
   },
   {
     id: 'plateau',
@@ -26,7 +30,11 @@ const INTENTS: Array<{ id: Intent; title: string; sub: string; icon: typeof Zap;
     sub: 'Stuck lifts & what to change',
     icon: Zap,
     color: TILE.orange,
-    ask: 'I feel stuck. Find which lifts have stalled (flat or falling estimated 1RM), explain the most likely causes from my log (volume, intensity, frequency, recovery), and give me a 4-week plan to break through with exact sets, reps, loads and a deload if needed.',
+    ask: [
+      'I feel stuck. Find the lifts that have stalled (flat or falling estimated 1RM over the last 3+ sessions).',
+      'Charts: a line chart of estimated 1RM over time for each stalled lift with a trend line, so I can see the plateau.',
+      'Then: the most likely cause for each from my log (volume, intensity, frequency, recovery, exercise order), and a 4-week plan to break through as a table: week, exercise, sets × reps, load, with a deload week if needed.',
+    ].join('\n'),
   },
   {
     id: 'progress',
@@ -34,7 +42,11 @@ const INTENTS: Array<{ id: Intent; title: string; sub: string; icon: typeof Zap;
     sub: 'Next targets for every lift',
     icon: TrendingUp,
     color: TILE.green,
-    ask: 'Give me a progressive-overload plan: for each exercise I do, set next session’s target weight and reps based on my recent sets, and tell me when to add weight versus reps.',
+    ask: [
+      'Give me a progressive-overload plan for every exercise I do.',
+      'Charts: a line chart of estimated 1RM over time for my 5 most-trained lifts, with next session’s target marked as a point.',
+      'Then a table: exercise, last best set, next session target (weight × reps), and the rule I should follow (add weight or add reps, and when).',
+    ].join('\n'),
   },
   {
     id: 'plan',
@@ -42,7 +54,11 @@ const INTENTS: Array<{ id: Intent; title: string; sub: string; icon: typeof Zap;
     sub: 'Fresh weekly program',
     icon: ClipboardList,
     color: TILE.violet,
-    ask: 'Design a new weekly training program for me based on my log: keep what works, fix muscle-volume gaps, and lay out each day with exercises, sets, reps, rest and starting weights.',
+    ask: [
+      'Design a new weekly program from my log: keep what works and fix the muscles that get too little volume.',
+      'Charts: a grouped bar chart of weekly sets per muscle, current vs the new plan, with a shaded 10–20 sets target band.',
+      'Then lay out each day with exercises, sets, reps, rest and starting weights based on my numbers.',
+    ].join('\n'),
   },
   {
     id: 'recovery',
@@ -50,7 +66,11 @@ const INTENTS: Array<{ id: Intent; title: string; sub: string; icon: typeof Zap;
     sub: 'Am I overdoing it?',
     icon: HeartPulse,
     color: TILE.red,
-    ask: 'Look at my recovery percentages, weekly sets per muscle and session frequency. Tell me if I’m under- or over-training anything and what to train today and over the next 3 days.',
+    ask: [
+      'Check my recovery and training load.',
+      'Charts: (1) a horizontal bar chart of recovery % per muscle, green ≥80, amber 50–79, red <50, (2) a bar chart of sets per muscle in the last 7 days against a shaded 10–20 sets target band.',
+      'Then tell me plainly what I’m under- or over-training, and what to train today and on each of the next 3 days (or rest), with a one-line reason each.',
+    ].join('\n'),
   },
   { id: 'custom', title: 'Ask your own', sub: 'Write your question', icon: PenLine, color: TILE.gray, ask: '' },
 ]

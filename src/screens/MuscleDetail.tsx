@@ -4,7 +4,7 @@ import { useExerciseMap, useStore } from '../store'
 import { useNav } from '../nav'
 import { NavHeader } from '../components/ui'
 import { ExerciseThumb, STATE_LABEL, cssVar, freshColor } from '../components/BodyMap'
-import { analyzeMuscles, calibration, DAY, HOUR } from '../brain/recovery'
+import { analyzeMuscles, calibration, DAY, halfLifeScale, HOUR, recoveryProfile } from '../brain/recovery'
 import { MUSCLES } from '../brain/muscles'
 import { startOfDay } from '../brain/stats'
 import { ago, fmtNum, fmtSet } from '../lib/format'
@@ -114,6 +114,8 @@ export function MuscleDetail({ id, at }: { id: MuscleId; at: number }) {
   const color = !cal.calibrated ? 'var(--text-3)' : s.state === 'fresh' ? 'var(--good)' : freshColor(s.pct)
   const all = useMemo(() => (active ? [...sessions, active] : sessions), [sessions, active])
 
+  const profile = useStore((st) => st.profile)
+  const rp = useMemo(() => recoveryProfile(profile), [profile])
   // same model as the Body tab, sampled every few hours around now
   const curve = useMemo(() => {
     const pts: Array<{ h: number; pct: number }> = []
@@ -123,11 +125,12 @@ export function MuscleDetail({ id, at }: { id: MuscleId; at: number }) {
         all.filter((x) => x.startedAt <= t),
         exMap,
         t,
+        rp,
       ).find((x) => x.id === id)
       pts.push({ h, pct: m?.pct ?? 100 })
     }
     return pts
-  }, [all, exMap, id, at])
+  }, [all, exMap, id, at, rp])
   const days = useMemo(() => setsByDay(all, exMap, id, at), [all, exMap, id, at])
   const maxDay = Math.max(1, ...days.map((d) => d.sets))
   const readyAt = at + s.readyInH * HOUR
@@ -294,9 +297,19 @@ export function MuscleDetail({ id, at }: { id: MuscleId; at: number }) {
           How this is calculated <ChevronDown size={16} />
         </summary>
         <p className="tiny">
-          Each working set adds fatigue scaled by how close it was to your best (est. 1RM): primary movers take the full load, helpers half. Fatigue halves
-          every <b>{halfLife}h</b> for {s.name.toLowerCase()}, and about <b>{capacity}</b> hard sets fully drain it. Warm-ups are ignored.
+          Each working set adds fatigue scaled by how close it was to your best (est. 1RM): primary movers take the full load, helpers half. For{' '}
+          {s.name.toLowerCase()} that fatigue halves about every <b>{Math.round(halfLife * halfLifeScale(rp))}h</b> for you, and roughly <b>{capacity}</b> hard
+          sets fully drain it. Warm-ups don't count.
         </p>
+        <p className="tiny">Based on sports-science research, it also counts:</p>
+        <ul className="md-factors tiny">
+          <li>Sets to failure and drop sets: about a day more to recover.</li>
+          <li>Lifts that stretch the muscle under load (RDLs, lunges, flyes): more muscle damage.</li>
+          <li>An exercise you haven't done in 4+ weeks: hits harder the first time back.</li>
+          <li>Your workout rating, from Easy to Gandfaad.</li>
+          <li>Your age, sex and training experience, from your profile.</li>
+        </ul>
+        <p className="tiny">Sleep, stress and food matter too, but the app can't see them, so on a rough night give yourself extra time.</p>
       </details>
     </div>
   )

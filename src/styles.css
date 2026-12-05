@@ -6524,3 +6524,8 @@ input.switch:checked::after {
   margin-top: 14px;
   max-width: 260px;
 }
+.md-factors {
+  margin: 6px 0 10px;
+  padding-left: 18px;
+  line-height: 1.6;
+}

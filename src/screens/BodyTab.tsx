@@ -3,7 +3,7 @@ import { ArrowDownUp, CalendarDays, ChevronLeft, ChevronRight, Compass } from 'l
 import { useExerciseMap, useStore } from '../store'
 import { useNav } from '../nav'
 import { BodyMap, Bars5, MiniBody, STATE_COLOR, STATE_LABEL, type MapMode } from '../components/BodyMap'
-import { analyzeMuscles, calibration, suggestNext, type MuscleState, type MuscleStatus } from '../brain/recovery'
+import { analyzeMuscles, calibration, recoveryProfile, suggestNext, type MuscleState, type MuscleStatus } from '../brain/recovery'
 import { addDays, startOfDay } from '../brain/stats'
 import { fmtDate, fmtNum } from '../lib/format'
 import type { MuscleId } from '../types'
@@ -15,8 +15,10 @@ export function useMuscles(at: number): MuscleStatus[] {
   const sessions = useStore((s) => s.sessions)
   const active = useStore((s) => s.active)
   const exMap = useExerciseMap()
+  const profile = useStore((s) => s.profile)
+  const rp = useMemo(() => recoveryProfile(profile), [profile])
   // in-progress sets count too, so the map reacts live while you train
-  return useMemo(() => analyzeMuscles(active ? [...sessions, active] : sessions, exMap, at), [sessions, active, exMap, at])
+  return useMemo(() => analyzeMuscles(active ? [...sessions, active] : sessions, exMap, at, rp), [sessions, active, exMap, at, rp])
 }
 
 function metricText(s: MuscleStatus, mode: MapMode): string {

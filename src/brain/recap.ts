@@ -1,7 +1,7 @@
 import type { Exercise, MuscleId, Session, SetEntry } from '../types'
 import { MUSCLES } from './muscles'
 import { load } from './bodyweight'
-import { analyzeMuscles, e1rm, HOUR } from './recovery'
+import { analyzeMuscles, e1rm, HOUR, type RecoveryProfile } from './recovery'
 import { startOfWeek, summarize } from './stats'
 
 /** hard sets per muscle per week that most people grow well on (10–20); the bar fills to this */
@@ -39,7 +39,7 @@ export const setE1rm = (set: Pick<SetEntry, 'weight' | 'reps' | 'bw'>): number =
 
 const same = (a: Session, b: Session) => (a.routineId ? a.routineId === b.routineId : a.name.trim().toLowerCase() === b.name.trim().toLowerCase())
 
-export function workoutRecap(s: Session, all: Session[], exercises: Record<string, Exercise | undefined>): WorkoutRecap {
+export function workoutRecap(s: Session, all: Session[], exercises: Record<string, Exercise | undefined>, profile: RecoveryProfile = {}): WorkoutRecap {
   const earlier = all.filter((x) => x.id !== s.id && x.startedAt < s.startedAt && same(x, s)).sort((a, b) => b.startedAt - a.startedAt)
   const now = summarize([s])
   const last = earlier[0] ? summarize([earlier[0]]) : null
@@ -65,6 +65,7 @@ export function workoutRecap(s: Session, all: Session[], exercises: Record<strin
       all.filter((x) => x.startedAt <= s.startedAt),
       exercises as Record<string, Exercise>,
       end,
+      profile,
     ).map((m) => [m.id, m]),
   )
   let best: WorkoutRecap['best'] = null

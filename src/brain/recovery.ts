@@ -1,4 +1,4 @@
-import type { Exercise, MuscleId, Routine, Session, SetEntry } from '../types'
+import type { Exercise, MuscleId, Profile, Routine, Session, SetEntry, WorkoutRating } from '../types'
 import { MUSCLES, MUSCLE_IDS, GROUP_LABEL, type MuscleGroup } from './muscles'
 import { load } from './bodyweight'
 import { EFFORT, hasWork } from './effort'
@@ -7,8 +7,59 @@ export const HOUR = 36e5
 export const DAY = 24 * HOUR
 const LOOKBACK = 7 * DAY
 const SECONDARY = 0.5
-// ponytail: no bodyweight in profile yet; used for load of bodyweight moves. Pull from body log later.
+// load of bodyweight moves when the profile has no body weight
 const BODYWEIGHT_KG = 70
+
+/**
+ * Recovery model, without sleep or HRV data (we only see training): each hard set adds fatigue to the muscles
+ * it trains, and that fatigue clears exponentially. On top of the base half-life per muscle (bigger,
+ * eccentric-loaded muscles clear slower), the evidence-backed modifiers below adjust how much fatigue a set
+ * leaves and how fast this lifter clears it.
+ *
+ * - Proximity to failure: sets taken to failure need roughly a day longer to recover neuromuscular
+ *   performance than the same work stopped short (Morán-Navarro et al., 2017, Eur J Appl Physiol).
+ * - Eccentric / lengthened loading damages muscle more and recovers slower (Proske & Morgan, 2001,
+ *   J Physiol): RDLs, lunges, split squats, Nordics, deep flyes.
+ * - Novelty (the repeated-bout effect): an unfamiliar exercise causes far more damage than a practised one,
+ *   and one bout protects for weeks (McHugh, 2003, Scand J Med Sci Sports).
+ * - Session effort (session-RPE, Foster et al., 2001, J Strength Cond Res): your 1–6 workout rating scales it.
+ * - Age: recovery slows from the 30s on (Fell & Williams, 2008, J Aging Phys Act).
+ * - Sex: women typically recover faster from equal relative fatigue (Hunter, 2014, Exerc Sport Sci Rev).
+ * - Training status: trained lifters take less damage and clear it faster (repeated-bout effect).
+ */
+export interface RecoveryProfile {
+  age?: number
+  sex?: 'male' | 'female'
+  experience?: Profile['experience']
+  weightKg?: number
+}
+
+/** How fast this lifter clears fatigue, as a multiplier on every muscle's half-life (>1 = slower). */
+export function halfLifeScale(p: RecoveryProfile = {}): number {
+  const age = p.age ? clamp(1 + 0.012 * (p.age - 30), 0.94, 1.4) : 1
+  const sex = p.sex === 'female' ? 0.9 : 1
+  const xp = p.experience === 'beginner' ? 1.15 : p.experience === 'advanced' ? 0.9 : 1
+  return clamp(age * sex * xp, 0.75, 1.6)
+}
+
+// exercises that load the muscle hard while it lengthens: more damage, slower recovery
+const ECCENTRIC = /romanian|rdl|stiff leg|good morning|nordic|lunge|split squat|step up|deficit|pullover|fly(es)?\b|flyes|pec deck|glute ham|negative/i
+/** Extra fatigue from the exercise itself (eccentric / lengthened loading). */
+export function exerciseStress(ex: Pick<Exercise, 'name'>): number {
+  return ECCENTRIC.test(ex.name) ? 1.15 : 1
+}
+/** Extra fatigue from a set's type: failure and drop sets go past where a straight set stops. */
+export function setTypeStress(set: Pick<SetEntry, 'tag' | 'effort'>): number {
+  if (set.tag === 'drop') return 1.12
+  if (set.tag === 'failure' && !set.effort) return 1.12
+  return 1
+}
+/** Session-RPE: the workout rating scales how taxing the whole session was. */
+export function ratingStress(r?: WorkoutRating): number {
+  return r ? [0, 0.86, 0.93, 1, 1.07, 1.15, 1.24][r] : 1
+}
+const NOVEL_GAP = 28 * DAY // not done in 4 weeks: the repeated-bout protection has worn off
+const NOVEL = 1.3
 
 export type MuscleState = 'recovered' | 'fatigued' | 'depleted' | 'fresh'
 
@@ -87,16 +138,38 @@ function zeroes(): Record<MuscleId, number> {
   return Object.fromEntries(MUSCLE_IDS.map((m) => [m, 0])) as Record<MuscleId, number>
 }
 
+/** When each exercise was done (session start times, oldest first), for the novelty check. */
+function exerciseDates(sessions: Session[]): Map<string, number[]> {
+  const m = new Map<string, number[]>()
+  for (const s of sessions) for (const e of s.exercises) if (e.sets.some((x) => x.done)) m.set(e.exerciseId, [...(m.get(e.exerciseId) ?? []), s.startedAt])
+  for (const v of m.values()) v.sort((a, b) => a - b)
+  return m
+}
+/** True when the exercise wasn't done in the 4 weeks before this session (history must reach back that far). */
+function isNovel(dates: number[] | undefined, sessionStart: number, firstEver: number): boolean {
+  if (sessionStart - firstEver < NOVEL_GAP) return false // too little history to tell new from unlogged
+  const prev = (dates ?? []).filter((t) => t < sessionStart).pop()
+  return prev === undefined || sessionStart - prev > NOVEL_GAP
+}
+
 /** Remaining fatigue per muscle at time `at`, in "effective hard sets" units (exponential decay). */
-export function muscleFatigue(sessions: Session[], exercises: Record<string, Exercise>, at: number): Record<MuscleId, number> {
+export function muscleFatigue(sessions: Session[], exercises: Record<string, Exercise>, at: number, profile: RecoveryProfile = {}): Record<MuscleId, number> {
   const best = bestE1RMs(sessions, at)
+  const scale = halfLifeScale(profile)
+  const dates = exerciseDates(sessions)
+  const firstEver = Math.min(Infinity, ...sessions.map((s) => s.startedAt))
   const f = zeroes()
-  for (const { exerciseId, set, t } of completedSets(sessions, at - LOOKBACK, at)) {
+  for (const { session, exerciseId, set, t } of completedSets(sessions, at - LOOKBACK, at)) {
     const ex = exercises[exerciseId]
     if (!ex) continue
-    const effort = setEffort(set, best.get(exerciseId) ?? 0)
+    const stress =
+      setEffort(set, best.get(exerciseId) ?? 0) *
+      setTypeStress(set) *
+      exerciseStress(ex) *
+      ratingStress(session.rating) *
+      (isNovel(dates.get(exerciseId), session.startedAt, firstEver) ? NOVEL : 1)
     for (const [m, w] of roles(ex)) {
-      f[m] += w * effort * Math.pow(2, -(at - t) / (MUSCLES[m].halfLife * HOUR))
+      f[m] += w * stress * Math.pow(2, -(at - t) / (MUSCLES[m].halfLife * scale * HOUR))
     }
   }
   return f
@@ -106,6 +179,11 @@ export function stateFor(pct: number): MuscleState {
   if (pct >= 80) return 'recovered'
   if (pct >= 50) return 'fatigued'
   return 'depleted'
+}
+
+/** The profile fields the recovery model reads. */
+export function recoveryProfile(p: Pick<Profile, 'age' | 'bodyModel' | 'experience' | 'weightKg'>): RecoveryProfile {
+  return { age: p.age, sex: p.bodyModel, experience: p.experience, weightKg: p.weightKg }
 }
 
 /** Workouts needed before HEVY trusts its read of you enough to make suggestions. */
@@ -154,8 +232,10 @@ export function personalCapacity(sessions: Session[], exercises: Record<string, 
   ) as Record<MuscleId, number>
 }
 
-export function analyzeMuscles(sessions: Session[], exercises: Record<string, Exercise>, at: number): MuscleStatus[] {
-  const fatigue = muscleFatigue(sessions, exercises, at)
+export function analyzeMuscles(sessions: Session[], exercises: Record<string, Exercise>, at: number, profile: RecoveryProfile = {}): MuscleStatus[] {
+  const fatigue = muscleFatigue(sessions, exercises, at, profile)
+  const scale = halfLifeScale(profile)
+  const bw = profile.weightKg ?? BODYWEIGHT_KG
   const caps = personalCapacity(sessions, exercises, at)
   const weeklySets = zeroes()
   const weeklyLoad = zeroes()
@@ -168,7 +248,7 @@ export function analyzeMuscles(sessions: Session[], exercises: Record<string, Ex
     if (t <= at - LOOKBACK) continue
     for (const [m, w] of roles(ex)) {
       weeklySets[m] += w
-      weeklyLoad[m] += w * (load(set) > 0 ? load(set) : BODYWEIGHT_KG) * set.reps
+      weeklyLoad[m] += w * (load(set) > 0 ? load(set) : bw) * set.reps
     }
   }
 
@@ -183,7 +263,7 @@ export function analyzeMuscles(sessions: Session[], exercises: Record<string, Ex
       name,
       pct,
       state: untouched ? 'fresh' : stateFor(pct),
-      readyInH: ratio <= 0.2 ? 0 : Math.ceil(halfLife * Math.log2(ratio / 0.2)),
+      readyInH: ratio <= 0.2 ? 0 : Math.ceil(halfLife * scale * Math.log2(ratio / 0.2)),
       lastTrained: last[id],
       weeklySets: Math.round(weeklySets[id] * 10) / 10,
       weeklyLoad: Math.round(weeklyLoad[id]),
