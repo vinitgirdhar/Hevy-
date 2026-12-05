@@ -6183,26 +6183,39 @@ input.switch:checked::after {
   cursor: pointer;
   outline: none;
 }
-.fs-seg {
+.fs-seg,
+.fs-lit path {
   fill: none;
-  stroke: var(--surface-2);
   stroke-width: 18;
   stroke-linecap: round;
-  transition:
-    stroke 0.35s var(--ios),
-    filter 0.35s var(--ios);
 }
-.fs-seg.on {
+.fs-seg {
+  stroke: var(--surface-2);
+  transition: stroke 0.5s var(--ios);
+}
+.fs-lit {
   stroke: var(--accent);
 }
-.fs-knob {
+/* the knob is rotated around the dial by script; here it only fades and pops in on the first touch */
+.fs-knob circle {
   fill: #fff;
   stroke: rgba(0, 0, 0, 0.25);
   stroke-width: 1;
-  filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.45));
+  filter: drop-shadow(0 2px 5px rgba(0, 0, 0, 0.4));
+  opacity: 0;
+  transform: scale(0.4);
+  transform-box: fill-box;
+  transform-origin: center;
   transition:
-    cx 0.35s var(--ios),
-    cy 0.35s var(--ios);
+    opacity 0.2s ease,
+    transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.fs-knob.on circle {
+  opacity: 1;
+  transform: none;
+}
+.fs-dial svg:active .fs-knob.on circle {
+  transform: scale(1.18);
 }
 .fs-center {
   position: absolute;
@@ -6246,7 +6259,7 @@ input.switch:checked::after {
     box-shadow 0.4s var(--ios);
 }
 
-/* level 6: Gandfaad. Real fire rises behind the sheet */
+/* Hard, All-out, Gandfaad: fire rises behind the sheet (canvas, see FireLayer) */
 .finish-sheet > :not(.blaze-fx) {
   position: relative;
   z-index: 1;
@@ -6258,64 +6271,25 @@ input.switch:checked::after {
   position: absolute;
   inset: 0;
   pointer-events: none;
-  animation: fadeIn 0.7s var(--ios) both;
 }
 .fire-layer {
   position: absolute;
   left: 0;
-  right: 0;
   bottom: 0;
   width: 100%;
-  height: 72%;
-  mix-blend-mode: screen;
+  height: 75%;
 }
-.fire-core {
-  transform-origin: 50% 100%;
-  animation: fireRise 2.8s ease-in-out infinite alternate;
-}
-.fire-glow {
-  opacity: 0.75;
-  transform-origin: 50% 100%;
-  animation: fireRise 3.6s ease-in-out infinite alternate-reverse;
-}
-@keyframes fireRise {
-  from {
-    transform: scaleY(0.92);
-  }
-  to {
-    transform: scaleY(1.06);
-  }
-}
-/* the text sits on a darker band so it stays crisp over the flames */
+/* the text sits on a darker band so it stays crisp over the full blaze */
 .blaze-fx::after {
   content: '';
   position: absolute;
   inset: 0;
-  background: linear-gradient(to bottom, rgba(13, 6, 4, 0.94) 0%, rgba(13, 6, 4, 0.6) 30%, rgba(13, 6, 4, 0) 62%);
-}
-.sparks i {
-  position: absolute;
-  bottom: 18%;
-  width: 3px;
-  height: 3px;
-  border-radius: 50%;
-  background: #ffd27a;
-  box-shadow: 0 0 6px 1px rgba(255, 150, 40, 0.75);
   opacity: 0;
-  animation: spark 3s ease-out infinite;
+  background: linear-gradient(to bottom, rgba(13, 6, 4, 0.94) 0%, rgba(13, 6, 4, 0.6) 30%, rgba(13, 6, 4, 0) 62%);
+  transition: opacity 0.6s var(--ios);
 }
-@keyframes spark {
-  0% {
-    opacity: 0;
-    transform: translate(0, 0);
-  }
-  12% {
-    opacity: 1;
-  }
-  100% {
-    opacity: 0;
-    transform: translate(14px, -300px);
-  }
+.blaze .blaze-fx::after {
+  opacity: 1;
 }
 .blaze h2 {
   color: #fff1e4;
@@ -6326,20 +6300,9 @@ input.switch:checked::after {
 .blaze .fs-seg {
   stroke: rgba(255, 255, 255, 0.08);
 }
-.blaze .fs-seg.on {
-  animation: heat 1.8s ease-in-out infinite alternate;
-}
-@keyframes heat {
-  from {
-    filter: drop-shadow(0 0 3px rgba(255, 110, 20, 0.45));
-  }
-  to {
-    filter: drop-shadow(0 0 9px rgba(255, 120, 20, 0.8));
-  }
-}
-.blaze .fs-knob {
+.blaze .fs-knob circle {
   fill: #fff6dd;
-  filter: drop-shadow(0 0 8px rgba(255, 170, 60, 0.95));
+  filter: drop-shadow(0 0 7px rgba(255, 170, 60, 0.9));
 }
 .blaze .fs-name {
   font-size: 30px;
@@ -6373,10 +6336,6 @@ input.switch:checked::after {
   color: rgba(255, 230, 210, 0.75);
 }
 @media (prefers-reduced-motion: reduce) {
-  .fire-core,
-  .fire-glow,
-  .sparks i,
-  .blaze .fs-seg.on,
   .blaze .fs-name {
     animation: none;
   }
