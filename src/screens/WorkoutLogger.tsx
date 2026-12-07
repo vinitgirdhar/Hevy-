@@ -1,3 +1,4 @@
+import { useShallow } from 'zustand/react/shallow'
 import { Fragment, useEffect, useMemo, useState, type MouseEvent } from 'react'
 import { ArrowUpDown, Check, ChevronDown, Flame, Hash, Minus, PlayCircle, Plus, Timer, Trash2 } from 'lucide-react'
 import { useExerciseMap, useStore } from '../store'
@@ -8,7 +9,7 @@ import { TILE } from '../theme'
 import { previousSets, sessionPRs, summarize } from '../brain/stats'
 import { MUSCLES } from '../brain/muscles'
 import { fmtClock, fmtNum, uid } from '../lib/format'
-import { haptic } from '../lib/haptics'
+import { haptic, tick } from '../lib/haptics'
 import type { Session, SessionExercise, SetEntry, WorkoutRating } from '../types'
 import { ask } from '../components/Confirm'
 import { EffortBadge } from '../components/EffortDial'
@@ -41,6 +42,31 @@ const mapSet = (s: Session, exId: string, setId: string, patch: Partial<SetEntry
     ...e,
     sets: e.sets.map((x) => (x.id === setId ? { ...x, ...patch } : x)),
   }))
+
+// set types, like Hevy: tap a set's number to mark it
+type SetKind = 'warmup' | 'working' | 'failure' | 'drop'
+const KIND_OF = (x: SetEntry): SetKind => (x.warmup ? 'warmup' : x.tag === 'failure' ? 'failure' : x.tag === 'drop' ? 'drop' : 'working')
+const KIND_PATCH: Record<SetKind, Partial<SetEntry>> = {
+  warmup: { warmup: true, tag: undefined },
+  working: { warmup: undefined, tag: undefined },
+  failure: { warmup: undefined, tag: 'failure' },
+  drop: { warmup: undefined, tag: 'drop' },
+}
+const KIND_MENU: Array<[SetKind, string, string]> = [
+  ['warmup', 'W', 'Warm-up'],
+  ['working', '1', 'Working set'],
+  ['failure', 'F', 'Failure'],
+  ['drop', 'D', 'Drop set'],
+]
+interface TagMenu {
+  exId: string
+  setId: string
+  current: SetKind
+  /** superset rows can't become drop sets (a drop set hangs off its own exercise) */
+  noDrop: boolean
+  x: number
+  y: number
+}
 
 function num(v: string): number {
   const n = parseFloat(v.replace(',', '.'))
@@ -83,12 +109,26 @@ const restoreScroll = (el: HTMLDivElement | null) => {
 
 export function WorkoutLogger() {
   const active = useStore((s) => s.active)!
-  const { sessions, updateActive, finishWorkout, discardWorkout, profile } = useStore()
+  const { sessions, updateActive, finishWorkout, discardWorkout, profile } = useStore(
+    useShallow((s) => ({
+      sessions: s.sessions,
+      updateActive: s.updateActive,
+      finishWorkout: s.finishWorkout,
+      discardWorkout: s.discardWorkout,
+      profile: s.profile,
+    })),
+  )
   const exMap = useExerciseMap()
   const { openWorkout, push } = useNav()
   const now = useNow()
   const [closing, setClosing] = useState(false)
   const [standby, setStandby] = useState(false)
+  const [tagMenu, setTagMenu] = useState<TagMenu | null>(null)
+  const openTags = (ev: MouseEvent, ex: SessionExercise, set: SetEntry, noDrop: boolean) => {
+    tick()
+    const r = ev.currentTarget.getBoundingClientRect()
+    setTagMenu({ exId: ex.id, setId: set.id, current: KIND_OF(set), noDrop, x: r.left, y: r.bottom + 6 })
+  }
   // rest timer lives on the session itself, so it survives closing / reopening the app
   const restEnd = active.restEnd ?? null
   const setRestEnd = (t: number | null) => updateActive((s) => ({ ...s, restEnd: t ?? undefined }))
@@ -120,13 +160,28 @@ export function WorkoutLogger() {
     }
   }, [now, restEnd])
 
+  // history lookups depend only on which exercises are here, not on what's typed: key them on the ids so
+  // a keystroke doesn't rescan the whole log
+  const exIds = active.exercises.map((e) => e.exerciseId).join(',')
   const prevByEx = useMemo(
-    () => Object.fromEntries(active.exercises.map((e) => [e.exerciseId, previousSets(sessions, e.exerciseId, active.startedAt)])),
-    [sessions, active.exercises, active.startedAt],
+    () =>
+      Object.fromEntries(
+        exIds
+          .split(',')
+          .filter(Boolean)
+          .map((id) => [id, previousSets(sessions, id, active.startedAt)]),
+      ),
+    [sessions, exIds, active.startedAt],
   )
   const suggestions = useMemo(
-    () => Object.fromEntries(active.exercises.map((e) => [e.exerciseId, suggestFor(sessions, exMap[e.exerciseId], active.startedAt)])),
-    [sessions, active.exercises, active.startedAt, exMap],
+    () =>
+      Object.fromEntries(
+        exIds
+          .split(',')
+          .filter(Boolean)
+          .map((id) => [id, suggestFor(sessions, exMap[id], active.startedAt)]),
+      ),
+    [sessions, exIds, active.startedAt, exMap],
   )
   // live volume already counts body weight on bodyweight moves (stamped for real when the workout is saved)
   const sum = summarize([stampBodyweight({ ...active, endedAt: now }, exMap, profile.weightKg)])
@@ -316,14 +371,21 @@ export function WorkoutLogger() {
         <div className={`set-grid set-row ${set.done ? 'done' : ''} ${nudge === set.id ? 'nudge' : ''} ${kind !== 'main' ? `sub ${kind}` : ''}`}>
           {kind === 'main' ? (
             <button
-              className={`set-num ${set.warmup ? 'w' : ''}`}
-              aria-label="Toggle warm-up"
-              onClick={() => updateActive((s) => mapSet(s, ex.id, set.id, { warmup: !set.warmup }))}
+              className={`set-num ${KIND_OF(set)}`}
+              aria-label={`Set type: ${KIND_OF(set)}. Tap to change`}
+              onClick={(ev) => openTags(ev, ex, set, false)}
             >
-              {set.warmup ? 'W' : label}
+              {set.warmup ? 'W' : set.tag === 'failure' ? 'F' : label}
             </button>
           ) : (
-            <span className="sub-elbow" aria-hidden />
+            // drop and superset rows can be tagged too (a warm-up superset, a superset to failure)
+            <button
+              className={`set-num sub ${KIND_OF(set)}`}
+              aria-label={`Set type: ${KIND_OF(set)}. Tap to change`}
+              onClick={(ev) => openTags(ev, ex, set, kind === 'superset')}
+            >
+              {set.warmup ? 'W' : set.tag === 'failure' ? 'F' : set.tag === 'drop' ? 'D' : <span className="sub-elbow" aria-hidden />}
+            </button>
           )}
           <button
             className="prev num"
@@ -686,6 +748,34 @@ export function WorkoutLogger() {
             Skip
           </button>
         </GlassDiv>
+      )}
+      {tagMenu && (
+        <div className="tag-scrim" onPointerDown={() => setTagMenu(null)}>
+          <div
+            className="tag-menu"
+            role="menu"
+            style={{ left: Math.min(tagMenu.x, window.innerWidth - 216), top: Math.min(tagMenu.y, window.innerHeight - 230) }}
+            onPointerDown={(e) => e.stopPropagation()}
+          >
+            {KIND_MENU.filter(([k]) => !(k === 'drop' && tagMenu.noDrop)).map(([k, badge, name]) => (
+              <button
+                key={k}
+                role="menuitemradio"
+                aria-checked={tagMenu.current === k}
+                className={tagMenu.current === k ? 'on' : ''}
+                onClick={() => {
+                  tick()
+                  updateActive((s) => mapSet(s, tagMenu.exId, tagMenu.setId, KIND_PATCH[k]))
+                  setTagMenu(null)
+                }}
+              >
+                <i className={`set-num ${k}`}>{badge}</i>
+                <span>{name}</span>
+                {tagMenu.current === k && <Check size={17} strokeWidth={2.6} />}
+              </button>
+            ))}
+          </div>
+        </div>
       )}
     </div>
   )

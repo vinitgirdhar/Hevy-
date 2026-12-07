@@ -1,3 +1,4 @@
+import { useShallow } from 'zustand/react/shallow'
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { CalendarDays, ChevronLeft, ChevronRight, Compass, Dumbbell, Flame, Share } from 'lucide-react'
 import { useExerciseMap, useStore } from '../store'
@@ -114,7 +115,7 @@ function WeekStrip({ day, today, trained, onPick }: { day: number; today: number
 }
 
 export function TodayTab() {
-  const { sessions, profile, routines } = useStore()
+  const { sessions, profile, routines } = useStore(useShallow((s) => ({ sessions: s.sessions, profile: s.profile, routines: s.routines })))
   const exMap = useExerciseMap()
   const push = useNav((s) => s.push)
   const setTab = useNav((s) => s.setTab)

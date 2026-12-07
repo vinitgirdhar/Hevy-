@@ -1,3 +1,4 @@
+import { useShallow } from 'zustand/react/shallow'
 import { useState } from 'react'
 import { Flame, Library, Play, Plus, Sparkles, Trash2, WandSparkles } from 'lucide-react'
 import { startRoutine } from './Routines'
@@ -23,7 +24,16 @@ export function Avatar({ size = 48 }: { size?: number }) {
 }
 
 export function SetsTab() {
-  const { routines, sessions, profile, deleteRoutine, reorderRoutine, restoreRoutine } = useStore()
+  const { routines, sessions, profile, deleteRoutine, reorderRoutine, restoreRoutine } = useStore(
+    useShallow((s) => ({
+      routines: s.routines,
+      sessions: s.sessions,
+      profile: s.profile,
+      deleteRoutine: s.deleteRoutine,
+      reorderRoutine: s.reorderRoutine,
+      restoreRoutine: s.restoreRoutine,
+    })),
+  )
   const myCount = useMyExerciseCount()
   const push = useNav((s) => s.push)
   const [editing, setEditing] = useState(false)

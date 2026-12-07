@@ -30,16 +30,8 @@ const ANGLE: Record<string, number> = {
 }
 const MID = 362 // centre line of the library's 724-wide figure
 
-let defsReady = false
-function ensureDefs(): void {
-  if (defsReady) return
-  defsReady = true
-  const ns = 'http://www.w3.org/2000/svg'
-  const svg = document.createElementNS(ns, 'svg')
-  svg.setAttribute('width', '0')
-  svg.setAttribute('height', '0')
-  svg.setAttribute('aria-hidden', 'true')
-  svg.style.position = 'absolute'
+/** The fibre patterns and volume shading, as SVG <defs> markup (also baked into thumbnail images). */
+export function detailDefs(): string {
   const angles = new Set(Object.values(ANGLE).flatMap((a) => [a, 180 - a]))
   // organic fibre texture: noise stretched along one axis (long, uneven streaks of shadow and sheen,
   // never ruler-straight), tiled seamlessly and turned to each muscle's fibre direction
@@ -51,7 +43,7 @@ function ensureDefs(): void {
       </pattern>`,
     )
     .join('')
-  svg.innerHTML = `<defs>
+  return `<defs>
     <filter id="mf-noise" filterUnits="userSpaceOnUse" x="0" y="0" width="${T}" height="${T}" color-interpolation-filters="sRGB">
       <feTurbulence type="fractalNoise" baseFrequency="0.011 0.19" numOctaves="3" seed="7" stitchTiles="stitch" result="n"/>
       <feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  2.6 0 0 0 -1.05" result="shadow"/>
@@ -67,11 +59,23 @@ function ensureDefs(): void {
       <stop offset="0.78" stop-color="#000" stop-opacity="0.12"/>
       <stop offset="1" stop-color="#000" stop-opacity="0.38"/>
     </radialGradient></defs>`
+}
+
+let defsReady = false
+function ensureDefs(): void {
+  if (defsReady) return
+  defsReady = true
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg')
+  svg.setAttribute('width', '0')
+  svg.setAttribute('height', '0')
+  svg.setAttribute('aria-hidden', 'true')
+  svg.style.position = 'absolute'
+  svg.innerHTML = detailDefs()
   document.body.appendChild(svg)
 }
 
 /** Add fibres and shading to the muscles of one figure; `only` limits it to those muscles (thumbnails). */
-function detail(svg: SVGSVGElement, only?: ReadonlySet<string>): void {
+export function detail(svg: SVGSVGElement, only?: ReadonlySet<string>): void {
   const key = only ? [...only].sort().join(',') : '*'
   if (svg.dataset.detail === key) return
   svg.querySelectorAll('.mf').forEach((n) => n.remove())

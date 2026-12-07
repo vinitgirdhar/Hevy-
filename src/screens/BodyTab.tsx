@@ -13,12 +13,23 @@ type Filter = 'all' | Exclude<MuscleState, 'fresh'>
 
 export function useMuscles(at: number): MuscleStatus[] {
   const sessions = useStore((s) => s.sessions)
-  const active = useStore((s) => s.active)
+  // in-progress sets count too, so the map reacts live while you train; but only ticked sets matter, so
+  // typing a weight doesn't re-run the model and redraw every figure on each keystroke
+  const doneKey = useStore((s) =>
+    s.active
+      ? s.active.exercises
+          .map((e) => e.sets.map((x) => (x.done ? `${x.weight}x${x.reps}x${x.effort ?? ''}${x.tag ?? ''}${x.warmup ? 'w' : ''}` : '')).join())
+          .join('|')
+      : '',
+  )
   const exMap = useExerciseMap()
   const profile = useStore((s) => s.profile)
   const rp = useMemo(() => recoveryProfile(profile), [profile])
-  // in-progress sets count too, so the map reacts live while you train
-  return useMemo(() => analyzeMuscles(active ? [...sessions, active] : sessions, exMap, at, rp), [sessions, active, exMap, at, rp])
+  return useMemo(() => {
+    const active = useStore.getState().active
+    return analyzeMuscles(active ? [...sessions, active] : sessions, exMap, at, rp)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [sessions, doneKey, exMap, at, rp])
 }
 
 function metricText(s: MuscleStatus, mode: MapMode): string {

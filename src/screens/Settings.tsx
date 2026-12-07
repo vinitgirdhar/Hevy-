@@ -1,3 +1,4 @@
+import { useShallow } from 'zustand/react/shallow'
 import { plural } from '../lib/format'
 import { useRef, useState } from 'react'
 import {
@@ -132,8 +133,8 @@ export function Settings() {
         <Row
           tint={TILE.violet}
           icon={<MoonStar />}
-          label="Workout standby"
-          sub="Screen fades to black, timer stays"
+          label="Workout screensaver"
+          sub="Black screen with the timer after you stop touching. Off to disable"
           value={
             <select
               className="field"
@@ -249,7 +250,7 @@ function toAvatar(f: File): Promise<string> {
 }
 
 export function Account() {
-  const { profile, setProfile } = useStore()
+  const { profile, setProfile } = useStore(useShallow((s) => ({ profile: s.profile, setProfile: s.setProfile })))
   const pop = useNav((s) => s.pop)
   const [name, setName] = useState(profile.name)
   const file = useRef<HTMLInputElement>(null)

@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { fmtClock } from '../lib/format'
+import { useStore } from '../store'
+import { toast } from './ui'
 
 const R = 112
 const C = 2 * Math.PI * R
@@ -122,6 +124,19 @@ export function IdleDim({ now, startedAt, restEnd, restTotal, status, idleMs, on
         </div>
       </div>
       <span className="idle-hint">Tap to wake</span>
+      {/* don't want standby at all: switch it off right here (also in Settings → Workout screensaver) */}
+      <button
+        className="idle-off"
+        tabIndex={idle ? 0 : -1}
+        onPointerDown={(e) => {
+          e.stopPropagation()
+          setIdle(false)
+          useStore.getState().setProfile({ idleSeconds: 0 })
+          toast('Screensaver off. Turn it back on in Settings')
+        }}
+      >
+        Turn off screensaver
+      </button>
     </div>
   )
 }

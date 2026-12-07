@@ -216,7 +216,8 @@ export function App() {
   // the Home Screen app shows a static logo straight from index.html (#splash); the browser gets the animated boot
   const [booting, setBooting] = useState(() => !useInstall.getState().installed)
   const { tab, setTab, stack, workoutOpen } = useNav()
-  const active = useStore((s) => s.active)
+  // only whether a workout is running: subscribing to the workout itself redrew every tab on each keystroke
+  const active = useStore((s) => !!s.active)
   const onboarded = useStore((s) => !!s.profile.onboarded)
   // every weight on screen is formatted from the unit; remounting the tabs redraws them all at once
   const unit = useStore((s) => s.profile.weightUnit ?? 'kg')
@@ -254,7 +255,7 @@ export function App() {
       for (const e of events) (e === 'visibilitychange' ? document : window).removeEventListener(e, offer)
     }
   }, [])
-  const mini = !!active && !workoutOpen
+  const mini = active && !workoutOpen
 
   return (
     <div className="app">

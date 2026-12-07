@@ -1,3 +1,4 @@
+import { useShallow } from 'zustand/react/shallow'
 import { Flame, Trophy } from 'lucide-react'
 import { useStore } from '../store'
 import { NavHeader, Stepper } from '../components/ui'
@@ -5,7 +6,7 @@ import { addDays, startOfWeek, weeklyStreak } from '../brain/stats'
 import { fmtDate } from '../lib/format'
 
 export function StreakSheet() {
-  const { sessions, profile, setProfile } = useStore()
+  const { sessions, profile, setProfile } = useStore(useShallow((s) => ({ sessions: s.sessions, profile: s.profile, setProfile: s.setProfile })))
   const now = Date.now()
   const s = weeklyStreak(sessions, profile.weeklyGoal, now)
   const thisWeek = startOfWeek(now)
@@ -30,7 +31,9 @@ export function StreakSheet() {
           ))}
         </div>
         <div className="tiny num" style={{ marginTop: 10 }}>
-          {s.thisWeek >= s.goal ? 'This week is locked in 🔒' : `${s.goal - s.thisWeek} more workout${s.goal - s.thisWeek > 1 ? 's' : ''} this week to extend it`}
+          {s.thisWeek >= s.goal
+            ? 'This week is locked in 🔒'
+            : `${s.goal - s.thisWeek} more workout${s.goal - s.thisWeek > 1 ? 's' : ''} this week to extend it`}
         </div>
       </div>
 

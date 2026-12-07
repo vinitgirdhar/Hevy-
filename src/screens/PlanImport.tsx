@@ -1,3 +1,4 @@
+import { useShallow } from 'zustand/react/shallow'
 import { useEffect, useMemo, useState } from 'react'
 import { Check, Sparkles } from 'lucide-react'
 import { useStore } from '../store'
@@ -15,7 +16,15 @@ const STEPS = ['Reading the plan', 'Matching exercises', 'Building your workouts
  * chat text to real workouts reads as the app doing the work, then every day is shown before anything saves.
  */
 export function PlanImport({ text }: { text: string }) {
-  const { exercises, routines, saveExercise, addRoutines, deleteRoutine } = useStore()
+  const { exercises, routines, saveExercise, addRoutines, deleteRoutine } = useStore(
+    useShallow((s) => ({
+      exercises: s.exercises,
+      routines: s.routines,
+      saveExercise: s.saveExercise,
+      addRoutines: s.addRoutines,
+      deleteRoutine: s.deleteRoutine,
+    })),
+  )
   const { clearStack } = useNav()
   const parsed = useMemo(() => {
     try {

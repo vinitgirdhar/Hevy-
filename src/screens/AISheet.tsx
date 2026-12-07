@@ -1,3 +1,4 @@
+import { useShallow } from 'zustand/react/shallow'
 import { useMemo, useState } from 'react'
 import { BarChart3, ChevronDown, ClipboardList, Copy, HeartPulse, MessageCircle, PenLine, Sparkles, TrendingUp, Wand2, Zap } from 'lucide-react'
 import { useStore } from '../store'
@@ -79,7 +80,9 @@ const INTENTS: Array<{ id: Intent; title: string; sub: string; icon: typeof Zap;
 const BUILDS_WORKOUTS: Intent[] = ['plan', 'plateau']
 
 export function AISheet() {
-  const { profile, exercises, routines, sessions } = useStore()
+  const { profile, exercises, routines, sessions } = useStore(
+    useShallow((s) => ({ profile: s.profile, exercises: s.exercises, routines: s.routines, sessions: s.sessions })),
+  )
   const push = useNav((s) => s.push)
   const [days, setDays] = useState<'7' | '30' | '90'>('30')
   const [intent, setIntent] = useState<Intent>(() => (isAwaitingPlan() ? 'plan' : 'analysis'))

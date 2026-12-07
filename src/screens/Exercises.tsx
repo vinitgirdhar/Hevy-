@@ -1,3 +1,4 @@
+import { useShallow } from 'zustand/react/shallow'
 import { useEffect, useMemo, useRef, useState, type ReactElement } from 'react'
 import { Check, Library, Plus, Search, Trash2 } from 'lucide-react'
 import { useStore } from '../store'
@@ -17,7 +18,9 @@ import { GlassLabel } from '../components/GlassDiv'
 
 /** Exercises you've actually touched: logged, in a saved workout, made yourself, or set to failure mode. */
 function useMine(): Set<string> {
-  const { sessions, routines, active, exercises } = useStore()
+  const { sessions, routines, active, exercises } = useStore(
+    useShallow((s) => ({ sessions: s.sessions, routines: s.routines, active: s.active, exercises: s.exercises })),
+  )
   return useMemo(() => {
     const ids = new Set<string>()
     for (const s of active ? [...sessions, active] : sessions) for (const e of s.exercises) ids.add(e.exerciseId)

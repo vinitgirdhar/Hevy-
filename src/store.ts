@@ -8,6 +8,22 @@ import { DEFAULT_PROFILE, demoSessions, starterRoutines } from './data/seed'
 import { uid } from './lib/format'
 import { bodyweightFor, stampBodyweight } from './brain/bodyweight'
 import { plannedSets, suggestFor } from './brain/progression'
+import { safeStorage } from './lib/safeStorage'
+
+/** Where the log lives on this device; batched writes, never overwrites a log it couldn't read. */
+export const storage = safeStorage<Partial<AppData & { active?: Session }>>(() => {
+  void import('./components/ui').then((m) => m.toast('Phone storage is full: free some space so new sets are saved'))
+})
+
+const isObj = (x: unknown): x is Record<string, unknown> => !!x && typeof x === 'object'
+/** Drop anything damaged in a saved log (one bad record must never stop the whole log loading). */
+function cleanSession(x: unknown): Session | null {
+  if (!isObj(x) || typeof x.id !== 'string' || typeof x.startedAt !== 'number' || !Array.isArray(x.exercises)) return null
+  const exercises = x.exercises
+    .filter((e): e is Session['exercises'][number] => isObj(e) && typeof e.exerciseId === 'string' && Array.isArray(e.sets))
+    .map((e) => ({ ...e, sets: e.sets.filter((st) => isObj(st) && typeof st.id === 'string') }))
+  return { ...(x as unknown as Session), name: typeof x.name === 'string' ? x.name : 'Workout', exercises }
+}
 
 // ponytail: localStorage is the whole "backend" for now. Swap these actions for API calls later; UI only talks to the store.
 interface Store extends AppData {
@@ -204,10 +220,17 @@ export const useStore = create<Store>()(
     {
       name: 'viva-heavy',
       version: 1,
+      storage,
+      // could not load the saved log: never write over it this run (it stays on the phone untouched)
+      onRehydrateStorage: () => (_state, error) => error && storage.block(),
       // new library exercises reach existing installs; your own and edited ones (e.g. failure mode) are kept
       merge: (saved, current) => {
-        const s = (saved ?? {}) as Partial<typeof current>
-        const mine = s.exercises ?? []
+        const s = { ...((saved ?? {}) as Partial<typeof current>) }
+        if (s.sessions) s.sessions = (Array.isArray(s.sessions) ? s.sessions : []).map(cleanSession).filter((x): x is Session => !!x)
+        if (s.active) s.active = cleanSession(s.active) ?? undefined
+        if (s.exercises && !Array.isArray(s.exercises)) delete s.exercises
+        if (s.routines && !Array.isArray(s.routines)) delete s.routines
+        const mine = (s.exercises ?? []).filter((e) => isObj(e) && typeof e.id === 'string')
         const have = new Set(mine.map((e) => e.id))
         const exercises = s.exercises ? [...mine, ...DEFAULT_EXERCISES.filter((e) => !have.has(e.id))] : current.exercises
         // bodyweight sets logged before body weight counted toward load get it now (no-op once stamped)

@@ -1,3 +1,4 @@
+import { useShallow } from 'zustand/react/shallow'
 import { useRef, useState } from 'react'
 import { ArrowDown, ArrowUp, ChevronDown, ChevronLeft, ChevronRight, CopyPlus, Ellipsis, Play, Plus, Search, Share, SquarePen, Trash2 } from 'lucide-react'
 import { useExerciseMap, useStore } from '../store'
@@ -217,7 +218,7 @@ const COLORS = Object.keys(ROUTINE_COLORS) as RoutineColor[]
 
 export function RoutineEditor({ id }: { id?: string }) {
   const existing = useStore((s) => s.routines.find((r) => r.id === id))
-  const { saveRoutine, deleteRoutine } = useStore()
+  const { saveRoutine, deleteRoutine } = useStore(useShallow((s) => ({ saveRoutine: s.saveRoutine, deleteRoutine: s.deleteRoutine })))
   const exMap = useExerciseMap()
   const { push, pop } = useNav()
   const [draft, setDraft] = useState<Routine>(() => existing ?? { id: uid(), name: '', color: 'yellow', icon: 'dumbbell', exercises: [] })

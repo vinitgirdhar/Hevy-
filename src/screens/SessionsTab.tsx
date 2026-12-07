@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { ArrowUpDown, Clock, Dumbbell, LayoutGrid, Play, Plus, Rows3, Share, Trash2, Trophy, Weight } from 'lucide-react'
 import { EmptySessions } from '../components/EmptySessions'
 import { RoutineIcon } from '../components/RoutineIcon'
@@ -65,6 +65,7 @@ function SessionCard({ s }: { s: Session }) {
 }
 
 type SortMode = 'recent' | 'duration' | 'volume'
+const PAGE = 20
 const SORT_LABEL: Record<SortMode, string> = { recent: 'Recent', duration: 'Duration', volume: 'Volume' }
 const NEXT_SORT: Record<SortMode, SortMode> = { recent: 'duration', duration: 'volume', volume: 'recent' }
 const SORTERS: Record<SortMode, (s: Session) => number> = {
@@ -119,7 +120,7 @@ export function StartSessionSheet() {
 
 export function SessionsTab() {
   const allSessions = useStore((s) => s.sessions)
-  const active = useStore((s) => s.active)
+  const active = useStore((s) => !!s.active)
   const [sort, setSort] = useState<SortMode>('recent')
   const [compact, setCompact] = useState(false)
   const [filter, setFilter] = useState<string>('all')
@@ -141,6 +142,28 @@ export function SessionsTab() {
     }
     return [...out]
   }, [sessions, sort])
+  // long histories: draw the newest cards first and more as you scroll (hundreds of cards at once ran phones out of memory)
+  const [shown, setShown] = useState(PAGE)
+  useEffect(() => setShown(PAGE), [filter, sort])
+  const more = useRef<HTMLDivElement>(null)
+  const total = sessions.length
+  useEffect(() => {
+    const el = more.current
+    if (!el || shown >= total) return
+    const io = new IntersectionObserver((e) => e[0].isIntersecting && setShown((n) => n + PAGE), { rootMargin: '600px 0px' })
+    io.observe(el)
+    return () => io.disconnect()
+  }, [shown, total])
+  const visible = useMemo(() => {
+    let left = shown
+    const out: Array<[string, Session[], number]> = []
+    for (const [month, list] of groups) {
+      if (left <= 0) break
+      out.push([month, list.slice(0, left), list.length])
+      left -= list.length
+    }
+    return out
+  }, [groups, shown])
 
   return (
     <>
@@ -195,11 +218,11 @@ export function SessionsTab() {
           </div>
         )}
         {!allSessions.length && <EmptySessions title="No Sessions" subtitle="Start a session to track the duration of your training." />}
-        {groups.map(([month, list]) => (
+        {visible.map(([month, list, count]) => (
           <div key={month}>
             <div className="section-title">
               <span>{month}</span>
-              <span>{list.length}</span>
+              <span>{count}</span>
             </div>
             <div className="stack">
               {list.map((s) => (
@@ -229,6 +252,7 @@ export function SessionsTab() {
             </div>
           </div>
         ))}
+        {shown < total && <div ref={more} style={{ height: 1 }} />}
       </div>
       {!active && (
         <button className="sess-fab" aria-label="Start a session" onClick={() => useNav.getState().push({ kind: 'startSession' }, 'half')}>

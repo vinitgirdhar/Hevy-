@@ -4,8 +4,9 @@ import { MUSCLES } from '../brain/muscles'
 import type { MuscleId } from '../types'
 import { hexRgb } from '../theme'
 import { useStore } from '../store'
-import { useMemo, useRef } from 'react'
+import { useRef } from 'react'
 import { useMuscleDetail } from './muscleDetail'
+import { FigureThumb } from './FigureThumb'
 
 const ALL_SLUGS: Slug[] = [
   'abs',
@@ -101,7 +102,6 @@ export function BodyMap({ statuses, mode, visible = () => true, onPick }: Props)
   )
 }
 
-const MINI_W = 120
 // Where each muscle sits on the silhouette (fraction of width, height) so the thumbnail can zoom onto it.
 const FOCUS: Record<MuscleId, [number, number]> = {
   chest: [0.5, 0.2],
@@ -126,23 +126,18 @@ export function MiniBody({ status, mode }: { status: MuscleStatus; mode: MapMode
   const { bodyModel } = useStore((s) => s.profile)
   useStore((s) => s.profile.accentHex ?? s.profile.accent)
   const color = muscleColor(status, mode, status.weeklyLoad || 1) ?? cssVar('--text-3')
-  const [fx, fy] = FOCUS[status.id]
-  const ref = useRef<HTMLDivElement>(null)
-  const only = useMemo(() => new Set([status.id]), [status.id])
-  useMuscleDetail(ref, [bodyModel, status.id, color], only)
+  const base = cssVar('--surface-3')
   return (
-    <div className="mini-body" ref={ref}>
-      <div style={{ transform: `translate(${22 - fx * MINI_W}px, ${26 - fy * MINI_W * 2}px)`, width: MINI_W }}>
-        <Body
-          data={ALL_SLUGS.map((slug) => ({ slug, color: slug === status.id ? color : cssVar('--surface-3') }))}
-          gender={bodyModel}
-          side={MUSCLES[status.id].side}
-          border="none"
-          defaultStroke={cssVar('--surface')}
-          defaultStrokeWidth={6}
-        />
-      </div>
-    </div>
+    <FigureThumb
+      spec={{
+        gender: bodyModel,
+        side: MUSCLES[status.id].side,
+        colors: Object.fromEntries(ALL_SLUGS.map((slug) => [slug, slug === status.id ? color : base])) as Record<Slug, string>,
+        stroke: cssVar('--surface'),
+        lit: [status.id],
+        focus: FOCUS[status.id],
+      }}
+    />
   )
 }
 
@@ -194,28 +189,21 @@ export function ExerciseThumb({ exercise }: { exercise?: { primary: MuscleId[]; 
   const { bodyModel } = useStore((s) => s.profile)
   useStore((s) => s.profile.accentHex ?? s.profile.accent)
   const main = exercise?.primary[0]
-  const ref = useRef<HTMLDivElement>(null)
-  const lit = [...(exercise?.primary ?? []), ...(exercise?.secondary ?? [])].join(',')
-  const only = useMemo(() => new Set(lit.split(',').filter(Boolean)), [lit])
-  useMuscleDetail(ref, [bodyModel, lit], only)
   if (!exercise || !main) return <span className="mini-body thumb-empty" />
   const accent = hexRgb(cssVar('--accent'))
   const base = cssVar('--surface-3')
   const colour = (slug: Slug) =>
     exercise.primary.includes(slug as MuscleId) ? `rgb(${accent})` : exercise.secondary.includes(slug as MuscleId) ? `rgba(${accent},0.35)` : base
-  const [fx, fy] = FOCUS[main]
   return (
-    <div className="mini-body" ref={ref}>
-      <div style={{ transform: `translate(${22 - fx * MINI_W}px, ${26 - fy * MINI_W * 2}px)`, width: MINI_W }}>
-        <Body
-          data={ALL_SLUGS.map((slug) => ({ slug, color: colour(slug) }))}
-          gender={bodyModel}
-          side={MUSCLES[main].side}
-          border="none"
-          defaultStroke={cssVar('--surface')}
-          defaultStrokeWidth={6}
-        />
-      </div>
-    </div>
+    <FigureThumb
+      spec={{
+        gender: bodyModel,
+        side: MUSCLES[main].side,
+        colors: Object.fromEntries(ALL_SLUGS.map((slug) => [slug, colour(slug)])) as Record<Slug, string>,
+        stroke: cssVar('--surface'),
+        lit: [...exercise.primary, ...exercise.secondary],
+        focus: FOCUS[main],
+      }}
+    />
   )
 }

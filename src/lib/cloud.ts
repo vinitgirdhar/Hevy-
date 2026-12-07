@@ -1,6 +1,6 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js'
 import type { Profile } from '../types'
-import { useStore } from '../store'
+import { storage, useStore } from '../store'
 
 // ponytail: local-first. The phone is the source of truth and works fully offline; Supabase keeps a
 // mirror (profile row, one backup row with everything else, and the profile photo). No pull/merge yet:
@@ -140,6 +140,7 @@ export async function deleteAccountEverywhere(): Promise<void> {
       await supabase.auth.signOut().catch(() => undefined)
     }
   }
+  storage.block() // nothing pending may be written back after the wipe
   localStorage.clear()
   sessionStorage.clear()
   if ('caches' in window) for (const k of await caches.keys()) await caches.delete(k)
