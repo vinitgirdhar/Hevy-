@@ -58,6 +58,7 @@ const KIND_MENU: Array<[SetKind, string, string]> = [
   ['failure', 'F', 'Failure'],
   ['drop', 'D', 'Drop set'],
 ]
+const TAG_HINT_KEY = 'hevy-tag-hint-seen'
 interface TagMenu {
   exId: string
   setId: string
@@ -124,8 +125,14 @@ export function WorkoutLogger() {
   const [closing, setClosing] = useState(false)
   const [standby, setStandby] = useState(false)
   const [tagMenu, setTagMenu] = useState<TagMenu | null>(null)
+  // one-time hint under the first exercise until the set-type menu has been opened once
+  const [tagHint, setTagHint] = useState(() => !localStorage.getItem(TAG_HINT_KEY))
   const openTags = (ev: MouseEvent, ex: SessionExercise, set: SetEntry, noDrop: boolean) => {
     tick()
+    if (tagHint) {
+      localStorage.setItem(TAG_HINT_KEY, '1')
+      setTagHint(false)
+    }
     const r = ev.currentTarget.getBoundingClientRect()
     setTagMenu({ exId: ex.id, setId: set.id, current: KIND_OF(set), noDrop, x: r.left, y: r.bottom + 6 })
   }
@@ -500,7 +507,7 @@ export function WorkoutLogger() {
         </div>
 
         <div className="stack">
-          {active.exercises.map((ex) => {
+          {active.exercises.map((ex, exIndex) => {
             const e = exMap[ex.exerciseId]
             if (ex.supersetOf && !ownSets(ex).length) return null // shown under its partner's sets
             return (
@@ -582,6 +589,7 @@ export function WorkoutLogger() {
                   <span style={{ textAlign: 'center' }}>{e?.toFailure ? 'Effort' : 'Reps'}</span>
                   <span />
                 </div>
+                {tagHint && exIndex === 0 && ex.sets.length > 0 && <p className="tag-hint">Tap a set number to mark it Warm-up, Failure or Drop set</p>}
                 {(() => {
                   const own = ownSets(ex)
                   const lastDone = own.filter(({ set }) => set.done).at(-1)?.set
