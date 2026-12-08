@@ -9,6 +9,7 @@ import type { Finish, Profile, Theme } from '../types'
 import { changeTheme, resolveAccent, reveal } from '../theme'
 import { HueSlider } from '../components/HueSlider'
 import { isIOS, promptInstall, useInstall } from '../lib/install'
+import { markWhatsNewSeen } from '../components/WhatsNew'
 import { LB_PER_KG, cmToFtIn, ftInToCm, type HeightUnit, type WeightUnit } from '../lib/units'
 
 type Goal = NonNullable<Profile['goal']>
@@ -242,6 +243,7 @@ export function Onboarding() {
       onboarded: true,
     }
     setProfile(p)
+    markWhatsNewSeen() // new users start on the latest version: nothing to announce
     // cloud is a mirror: never block starting the app on it
     syncProfile({ ...useStore.getState().profile }).catch(() => toast('Saved on this device — will sync to the cloud next launch'))
   }

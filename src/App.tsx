@@ -11,6 +11,7 @@ import { haptic } from './lib/haptics'
 import { useLiquidGlass } from './lib/liquidGlass'
 import { ConfirmHost } from './components/Confirm'
 import { Onboarding } from './screens/Onboarding'
+import { WhatsNew } from './components/WhatsNew'
 import { SetsTab } from './screens/SetsTab'
 import { SessionsTab, StartSessionSheet } from './screens/SessionsTab'
 import { SessionDetail } from './screens/SessionDetail'
@@ -278,6 +279,7 @@ export function App() {
       <Toast />
       <ConfirmHost />
       {!onboarded && <Onboarding />}
+      {onboarded && !booting && <WhatsNew />}
       {booting && <Boot onDone={done} />}
     </div>
   )

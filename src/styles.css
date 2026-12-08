@@ -6605,3 +6605,96 @@ input.switch:checked::after {
   padding-left: 18px;
   line-height: 1.6;
 }
+
+/* ---------- What's new (one-time, after an update) ---------- */
+.wn-layer {
+  z-index: 320;
+  background: rgba(0, 0, 0, 0.55);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+.wn-sheet {
+  width: 100%;
+  max-height: calc(var(--app-h, 100vh) - 60px);
+  overflow-y: auto;
+  background: var(--surface);
+  border-radius: 28px;
+  padding: 26px 22px 18px;
+  animation: sheetIn 0.45s var(--ios) both;
+}
+.wn-kicker {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent-text);
+}
+.wn-sheet h2 {
+  margin: 4px 0 18px;
+  font-size: 28px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+.wn-sheet ul {
+  list-style: none;
+  margin: 0 0 22px;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.wn-sheet li {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+  animation: wnIn 0.5s var(--ios) both;
+}
+.wn-sheet li:nth-child(2) {
+  animation-delay: 0.05s;
+}
+.wn-sheet li:nth-child(3) {
+  animation-delay: 0.1s;
+}
+.wn-sheet li:nth-child(4) {
+  animation-delay: 0.15s;
+}
+.wn-sheet li:nth-child(5) {
+  animation-delay: 0.2s;
+}
+.wn-icon {
+  flex: none;
+  /* optical: sit on the title's capitals, not its full line box */
+  margin-top: 3px;
+  color: var(--accent-text);
+}
+.wn-sheet li div b {
+  display: block;
+  font-size: 15.5px;
+  font-weight: 700;
+  margin: 1px 0 3px;
+}
+.wn-sheet li div span {
+  display: block;
+  font-size: 13.5px;
+  line-height: 1.4;
+  color: var(--text-2);
+}
+.wn-ok {
+  width: 100%;
+  height: 54px;
+  border-radius: 16px;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-size: 17px;
+  font-weight: 700;
+}
+.wn-ok:active {
+  transform: scale(0.98);
+}
+@keyframes wnIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
