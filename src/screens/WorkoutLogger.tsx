@@ -65,6 +65,8 @@ interface TagMenu {
   current: SetKind
   /** superset rows can't become drop sets (a drop set hangs off its own exercise) */
   noDrop: boolean
+  /** the number this set gets if marked a working set */
+  num: number
   x: number
   y: number
 }
@@ -127,14 +129,14 @@ export function WorkoutLogger() {
   const [tagMenu, setTagMenu] = useState<TagMenu | null>(null)
   // one-time hint under the first exercise until the set-type menu has been opened once
   const [tagHint, setTagHint] = useState(() => !localStorage.getItem(TAG_HINT_KEY))
-  const openTags = (ev: MouseEvent, ex: SessionExercise, set: SetEntry, noDrop: boolean) => {
+  const openTags = (ev: MouseEvent, ex: SessionExercise, set: SetEntry, noDrop: boolean, num: number) => {
     tick()
     if (tagHint) {
       localStorage.setItem(TAG_HINT_KEY, '1')
       setTagHint(false)
     }
     const r = ev.currentTarget.getBoundingClientRect()
-    setTagMenu({ exId: ex.id, setId: set.id, current: KIND_OF(set), noDrop, x: r.left, y: r.bottom + 6 })
+    setTagMenu({ exId: ex.id, setId: set.id, current: KIND_OF(set), noDrop, num, x: r.left, y: r.bottom + 6 })
   }
   // rest timer lives on the session itself, so it survives closing / reopening the app
   const restEnd = active.restEnd ?? null
@@ -380,7 +382,7 @@ export function WorkoutLogger() {
             <button
               className={`set-num ${KIND_OF(set)}`}
               aria-label={`Set type: ${KIND_OF(set)}. Tap to change`}
-              onClick={(ev) => openTags(ev, ex, set, false)}
+              onClick={(ev) => openTags(ev, ex, set, false, label)}
             >
               {set.warmup ? 'W' : set.tag === 'failure' ? 'F' : label}
             </button>
@@ -389,7 +391,7 @@ export function WorkoutLogger() {
             <button
               className={`set-num sub ${KIND_OF(set)}`}
               aria-label={`Set type: ${KIND_OF(set)}. Tap to change`}
-              onClick={(ev) => openTags(ev, ex, set, kind === 'superset')}
+              onClick={(ev) => openTags(ev, ex, set, kind === 'superset', label)}
             >
               {set.warmup ? 'W' : set.tag === 'failure' ? 'F' : set.tag === 'drop' ? 'D' : <span className="sub-elbow" aria-hidden />}
             </button>
@@ -604,8 +606,9 @@ export function WorkoutLogger() {
                     if (kind === 'main' && !set.warmup) working++
                     return (
                       <Fragment key={set.id}>
-                        {renderSet(ex, set, i, kind, working)}
-                        {pairedSets(active, set.id).map((x) => renderSet(x.ex, x.set, x.i, 'superset', 0))}
+                        {/* a warm-up shows W; its number is the one it would take as a working set */}
+                        {renderSet(ex, set, i, kind, set.warmup ? working + 1 : working)}
+                        {pairedSets(active, set.id).map((x) => renderSet(x.ex, x.set, x.i, 'superset', working))}
                         {lastDone && set === chainEnd && (
                           <div className="chain-chips">
                             <button onClick={() => addDrop(ex, set)}>
@@ -777,7 +780,7 @@ export function WorkoutLogger() {
                   setTagMenu(null)
                 }}
               >
-                <i className={`set-num ${k}`}>{badge}</i>
+                <i className={`set-num ${k}`}>{k === 'working' ? tagMenu.num || 1 : badge}</i>
                 <span>{name}</span>
                 {tagMenu.current === k && <Check size={17} strokeWidth={2.6} />}
               </button>
