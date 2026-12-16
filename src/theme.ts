@@ -35,6 +35,24 @@ export const TILE = {
   gray: '#8E8E93',
 } as const
 
+/** Gradient wallpapers: three colours blended as soft glows over the theme's background. */
+export const BACKDROPS: Array<{ id: string; label: string; colors: [string, string, string] }> = [
+  { id: 'sunset', label: 'Sunset', colors: ['#ff7a1a', '#ff3d9a', '#7c3aed'] },
+  { id: 'aurora', label: 'Aurora', colors: ['#22d3ee', '#30d158', '#3d8bff'] },
+  { id: 'ocean', label: 'Ocean', colors: ['#0ea5e9', '#3d5afe', '#06b6d4'] },
+  { id: 'ember', label: 'Ember', colors: ['#ff3b30', '#ff9500', '#b91c1c'] },
+  { id: 'lavender', label: 'Lavender', colors: ['#a78bfa', '#f0abfc', '#6366f1'] },
+  { id: 'peach', label: 'Peach', colors: ['#fdba74', '#fb7185', '#fcd34d'] },
+  { id: 'midnight', label: 'Midnight', colors: ['#2563eb', '#7c3aed', '#1e1b4b'] },
+  { id: 'lime', label: 'Lime', colors: ['#e4ff3a', '#22c55e', '#0ea5e9'] },
+  { id: 'rose', label: 'Rose', colors: ['#f43f5e', '#ec4899', '#a855f7'] },
+  { id: 'mint', label: 'Mint', colors: ['#5eead4', '#a7f3d0', '#38bdf8'] },
+]
+
+/** Small preview of a wallpaper, for the picker. */
+export const backdropPreview = (c: [string, string, string]): string =>
+  `radial-gradient(90% 80% at 15% 10%, ${c[0]}, transparent 70%), radial-gradient(90% 80% at 90% 40%, ${c[1]}, transparent 70%), radial-gradient(110% 90% at 40% 100%, ${c[2]}, transparent 75%), #111`
+
 export function hexRgb(hex: string): string {
   const n = parseInt(hex.slice(1), 16)
   return `${(n >> 16) & 255},${(n >> 8) & 255},${n & 255}`
@@ -113,7 +131,8 @@ export function matteAccent(hex: string): { hex: string; on: string; lightText: 
 }
 
 export function applyTheme(p: Profile): void {
-  const { theme } = p
+  // a profile saved without a theme (old or damaged data) would leave every colour token unset
+  const theme = p.theme === 'light' || p.theme === 'system' ? p.theme : 'dark'
   const resolved = theme === 'system' ? (dark.matches ? 'dark' : 'light') : theme
   const vivid = resolveAccent(p)
   const a = p.finish === 'matte' ? matteAccent(vivid.hex) : vivid
@@ -124,6 +143,11 @@ export function applyTheme(p: Profile): void {
   el.style.setProperty('--on-accent', a.on)
   el.style.setProperty('--accent-text', resolved === 'light' ? a.lightText : a.hex)
   el.style.setProperty('--accent-soft', `rgba(${hexRgb(a.hex)},${resolved === 'light' ? 0.16 : 0.15})`)
+  const bd = BACKDROPS.find((b) => b.id === p.backdrop)
+  if (bd) {
+    el.dataset.backdrop = bd.id
+    bd.colors.forEach((c, i) => el.style.setProperty(`--g${i + 1}`, c))
+  } else delete el.dataset.backdrop
   document.querySelector('meta[name="theme-color"]')?.setAttribute('content', resolved === 'dark' ? '#000000' : '#f2f2f7')
 }
 

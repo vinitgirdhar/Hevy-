@@ -57,20 +57,54 @@ export function weightStep(weight: number, equipment: Equipment): number {
 const best = (sets: PlannedSet[]) => Math.max(0, ...sets.map((s) => (s.weight > 0 ? e1rm(s.weight, s.reps) : s.reps)))
 const median = (xs: number[]) => [...xs].sort((a, b) => a - b)[Math.floor(xs.length / 2)]
 
-/** Working sets of an exercise per session, newest first. */
-export function exerciseHistory(sessions: Session[], exerciseId: string, before: number): PlannedSet[][] {
+interface Dated {
+  at: number
+  sets: PlannedSet[]
+}
+
+function datedHistory(sessions: Session[], exerciseId: string, before: number): Dated[] {
   return sessions
     .filter((s) => s.startedAt < before)
     .sort((a, b) => b.startedAt - a.startedAt)
-    .map((s) =>
-      s.exercises
+    .map((s) => ({
+      at: s.startedAt,
+      sets: s.exercises
         .filter((e) => e.exerciseId === exerciseId)
         .flatMap((e) => e.sets.filter((x) => x.done && !x.warmup && x.reps > 0 && !x.effort).map((x) => ({ weight: x.weight, reps: x.reps }))),
-    )
-    .filter((sets) => sets.length > 0)
+    }))
+    .filter((h) => h.sets.length > 0)
 }
 
-export function suggest(history: PlannedSet[][], equipment: Equipment): Suggestion | undefined {
+/** Working sets of an exercise per session, newest first. */
+export function exerciseHistory(sessions: Session[], exerciseId: string, before: number): PlannedSet[][] {
+  return datedHistory(sessions, exerciseId, before).map((h) => h.sets)
+}
+
+const DAY = 864e5
+const topOf = (sets: PlannedSet[]) => Math.max(...sets.map((x) => x.weight))
+
+/**
+ * Whole weeks the exercise has been stuck: the newest 3+ sessions all at the same top weight, with
+ * strength (best e1RM) no higher than where the run began. 0 when it is still moving.
+ */
+export function stuckWeeks(sessions: Session[], exerciseId: string, before: number): number {
+  const h = datedHistory(sessions, exerciseId, before)
+  if (h.length < 3) return 0
+  const top = topOf(h[0].sets)
+  if (top <= 0) return 0
+  let i = 0
+  while (i + 1 < h.length && topOf(h[i + 1].sets) === top) i++
+  if (i < 2 || best(h[0].sets) > best(h[i].sets) * 1.01) return 0
+  return Math.floor((h[0].at - h[i].at) / (7 * DAY))
+}
+
+/** Small jump to break a plateau: about 2.5% of the load, 0.5 to 2.5 kg (2.5 / 5 lb). */
+export function microStep(weight: number): number {
+  if (weightUnit() === 'lb') return (weight * LB_PER_KG >= 100 ? 5 : 2.5) / LB_PER_KG
+  return Math.min(2.5, Math.max(0.5, Math.round(weight * 0.025 * 2) / 2))
+}
+
+export function suggest(history: PlannedSet[][], equipment: Equipment, stuck = 0): Suggestion | undefined {
   if (history.length < MIN_SESSIONS) return undefined
   const [last, prev, older] = history
   const { low, high } = repRange(median(history.slice(0, 3).map((h) => h[0].reps)))
@@ -89,6 +123,17 @@ export function suggest(history: PlannedSet[][], equipment: Equipment): Suggesti
     return { kind: 'weight', sets: last.map(() => ({ weight: w, reps: low })), head: `+${fmtWeight(step)}`, detail: `hit ${high} on all` }
   }
 
+  // same weight for 2+ weeks without getting stronger: a small jump (or one more rep) breaks it
+  if (stuck >= 2 && step > 0) {
+    const m = microStep(top)
+    return {
+      kind: 'weight',
+      sets: last.map((s) => (s.weight === top ? { weight: top + m, reps: s.reps } : s)),
+      head: `+${fmtWeight(m)}`,
+      detail: `stuck ${stuck} wk · or +1 rep`,
+    }
+  }
+
   return {
     kind: 'reps',
     sets: last.map((s) => ({ weight: s.weight, reps: step > 0 ? Math.min(high, Math.max(low, s.reps + 1)) : s.reps + 1 })),
@@ -99,10 +144,26 @@ export function suggest(history: PlannedSet[][], equipment: Equipment): Suggesti
 
 export function suggestFor(sessions: Session[], exercise: Exercise | undefined, before: number): Suggestion | undefined {
   if (!exercise || exercise.toFailure) return undefined
-  return suggest(exerciseHistory(sessions, exercise.id, before), exercise.equipment)
+  return suggest(exerciseHistory(sessions, exercise.id, before), exercise.equipment, stuckWeeks(sessions, exercise.id, before))
 }
 
 /** Starting values for a new exercise block: the suggestion when there is one, otherwise empty weight + default reps. */
 export function plannedSets(s: Suggestion | undefined, count: number, defaultReps: number): PlannedSet[] {
   return Array.from({ length: count }, (_, i) => (s ? (s.sets[i] ?? s.sets[s.sets.length - 1]) : { weight: 0, reps: defaultReps }))
+}
+
+/**
+ * How many sets to lay out for an exercise in a routine: what you actually did last time you ran this
+ * routine (working sets, not warm-ups or drops), so a 3-set plan you always finish in 2 stops leaving an
+ * empty set behind. Falls back to the routine's number.
+ */
+export function routineSetCount(sessions: Session[], routineId: string | undefined, exerciseId: string, planned: number): number {
+  if (!routineId) return planned
+  for (let i = sessions.length - 1; i >= 0; i--) {
+    const s = sessions[i]
+    if (s.routineId !== routineId) continue
+    const n = s.exercises.filter((e) => e.exerciseId === exerciseId).flatMap((e) => e.sets.filter((x) => x.done && !x.warmup && x.tag !== 'drop')).length
+    if (n) return n
+  }
+  return planned
 }

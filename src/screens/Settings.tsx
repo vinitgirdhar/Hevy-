@@ -19,6 +19,7 @@ import {
   Timer,
   Upload,
   UserX,
+  Wallpaper,
 } from 'lucide-react'
 import { parseBackup, useExerciseMap, useStore } from '../store'
 import { useNav } from '../nav'
@@ -28,7 +29,7 @@ import { PersonalSection } from './PersonalSection'
 import { LogoMark } from '../components/Boot'
 import { exportDataset, exportSessionsCSV } from '../lib/exporters'
 import type { Finish, Theme } from '../types'
-import { TILE, changeTheme, resolveAccent, reveal } from '../theme'
+import { BACKDROPS, TILE, backdropPreview, changeTheme, resolveAccent, reveal } from '../theme'
 import { HueSlider } from '../components/HueSlider'
 import { isIOS, promptInstall, useInstall } from '../lib/install'
 import { ask } from '../components/Confirm'
@@ -100,6 +101,33 @@ export function Settings() {
             ['matte', 'Matte'],
           ]}
         />
+        <div className="hstack" style={{ marginTop: 6 }}>
+          <Wallpaper size={20} />
+          <b style={{ flex: 1 }}>Background</b>
+        </div>
+        <div className="bd-row" role="radiogroup" aria-label="Background">
+          <button
+            className={`bd-swatch none ${profile.backdrop ? '' : 'on'}`}
+            role="radio"
+            aria-checked={!profile.backdrop}
+            onClick={() => reveal(() => setProfile({ backdrop: undefined }))}
+          >
+            <i />
+            Plain
+          </button>
+          {BACKDROPS.map((b) => (
+            <button
+              key={b.id}
+              className={`bd-swatch ${profile.backdrop === b.id ? 'on' : ''}`}
+              role="radio"
+              aria-checked={profile.backdrop === b.id}
+              onClick={() => reveal(() => setProfile({ backdrop: b.id }))}
+            >
+              <i style={{ background: backdropPreview(b.colors) }} />
+              {b.label}
+            </button>
+          ))}
+        </div>
       </div>
 
       <div className="section-title">Training</div>

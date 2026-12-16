@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { plannedSets, repRange, suggest, weightStep } from './progression'
+import { microStep, routineSetCount, plannedSets, repRange, stuckWeeks, suggest, weightStep } from './progression'
+import type { Session } from '../types'
 
 const s = (weight: number, ...reps: number[]) => reps.map((r) => ({ weight, reps: r }))
 
@@ -45,5 +46,44 @@ describe('double progression', () => {
     const r = suggest([s(40, 10, 9), s(40, 9, 9)], 'machine')
     expect(plannedSets(r, 3, 10)).toEqual(s(40, 11, 10, 10))
     expect(plannedSets(undefined, 2, 10)).toEqual(s(0, 10, 10))
+  })
+
+  it('pushes a small jump after 2+ weeks stuck at the same weight', () => {
+    const r = suggest([s(60, 8, 8), s(60, 8, 7), s(60, 8, 8)], 'machine', 3)!
+    expect(r.kind).toBe('weight')
+    expect(r.sets).toEqual(s(61.5, 8, 8))
+    expect(r.detail).toContain('stuck 3 wk')
+    expect([microStep(20), microStep(60), microStep(140)]).toEqual([0.5, 1.5, 2.5])
+  })
+
+  it('counts stuck weeks only while weight and strength stand still', () => {
+    const day = 864e5
+    const sess = (d: number, w: number, r: number): Session => ({
+      id: `s${d}`,
+      name: 'x',
+      startedAt: d * day,
+      endedAt: d * day,
+      exercises: [{ id: 'e', exerciseId: 'b', sets: [{ id: 'k', weight: w, reps: r, done: true }] }],
+    })
+    const flat = [sess(0, 60, 8), sess(7, 60, 8), sess(14, 60, 8), sess(21, 60, 8)]
+    expect(stuckWeeks(flat, 'b', 99 * day)).toBe(3)
+    expect(stuckWeeks([...flat.slice(0, 3), sess(21, 60, 11)], 'b', 99 * day)).toBe(0) // reps still climbing
+    expect(stuckWeeks([sess(0, 60, 8), sess(7, 62.5, 8), sess(14, 62.5, 8)], 'b', 99 * day)).toBe(0) // only 2 at this weight
+  })
+
+  it('lays out as many sets as you did last time in this routine', () => {
+    const done = (n: number, extra = {}) => Array.from({ length: n }, (_, i) => ({ id: `x${i}`, weight: 50, reps: 8, done: true, ...extra }))
+    const ses = (routineId: string, sets: Session['exercises'][number]['sets']): Session => ({
+      id: routineId + sets.length,
+      name: 'r',
+      routineId,
+      startedAt: 1,
+      exercises: [{ id: 'e', exerciseId: 'b', sets }],
+    })
+    expect(routineSetCount([], 'r1', 'b', 3)).toBe(3)
+    expect(routineSetCount([ses('r1', done(2))], 'r1', 'b', 3)).toBe(2)
+    expect(routineSetCount([ses('r1', [...done(2), ...done(1, { warmup: true }), ...done(1, { tag: 'drop' })])], 'r1', 'b', 3)).toBe(2)
+    expect(routineSetCount([ses('r2', done(2))], 'r1', 'b', 3)).toBe(3)
+    expect(routineSetCount([ses('r1', done(4))], undefined, 'b', 3)).toBe(3)
   })
 })

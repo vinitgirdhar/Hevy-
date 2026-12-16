@@ -125,6 +125,8 @@ export interface Profile {
   heightUnit?: 'cm' | 'ft'
   /** colour finish: vivid neon (default) or soft matte */
   finish?: Finish
+  /** gradient wallpaper id from BACKDROPS (theme.ts); unset = plain */
+  backdrop?: string
   /** workout standby after this many idle seconds; 0 = off (default 15) */
   idleSeconds?: number
   bodyModel: 'male' | 'female'

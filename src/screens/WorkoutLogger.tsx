@@ -463,22 +463,25 @@ export function WorkoutLogger() {
   return (
     <div className={`logger ${closing ? 'closing' : ''} ${standby ? 'standby' : ''}`}>
       <div className="scroll" ref={restoreScroll} style={{ paddingBottom: 'calc(var(--safe-bottom) + 120px)' }}>
-        <div className="topbar">
-          <button className="gbtn icon glass" aria-label="Minimize" onClick={() => close()}>
-            <ChevronDown size={26} />
-          </button>
-          <h1 className="num">{fmtClock(now - active.startedAt)}</h1>
-          <div className="topbar-end">
-            <button className="gbtn icon glass" aria-label="Reorder exercises" onClick={() => push({ kind: 'reorderWorkout' }, 'half')}>
-              <ArrowUpDown size={20} />
+        {/* timer and Finish stay pinned while the sets scroll under them */}
+        <div className="log-head">
+          <div className="topbar">
+            <button className="gbtn icon glass" aria-label="Minimize" onClick={() => close()}>
+              <ChevronDown size={26} />
             </button>
-            <button className="gbtn accent" onClick={finish}>
-              Finish
-            </button>
+            <h1 className="num">{fmtClock(now - active.startedAt)}</h1>
+            <div className="topbar-end">
+              <button className="gbtn icon glass" aria-label="Reorder exercises" onClick={() => push({ kind: 'reorderWorkout' }, 'half')}>
+                <ArrowUpDown size={20} />
+              </button>
+              <button className="gbtn accent" onClick={finish}>
+                Finish
+              </button>
+            </div>
           </div>
-        </div>
-        <div className="progress" aria-label={`${sum.sets} of ${totalSets} sets done`}>
-          <i style={{ transform: `scaleX(${progress})` }} />
+          <div className="progress" aria-label={`${sum.sets} of ${totalSets} sets done`}>
+            <i style={{ transform: `scaleX(${progress})` }} />
+          </div>
         </div>
         <input
           className="field"

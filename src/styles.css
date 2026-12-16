@@ -922,6 +922,30 @@ textarea {
   background: var(--bg);
   animation: sheetIn 0.5s var(--ease) both;
 }
+.logger .log-head {
+  position: sticky;
+  /* sticky offsets count from inside the scroller's padding: pull it up over the status-bar band */
+  top: calc(-1 * (var(--safe-top) + 30px));
+  z-index: 7;
+  margin: calc(-1 * (var(--safe-top) + 30px)) -16px 0;
+  padding: calc(var(--safe-top) + 30px) 16px 10px;
+  background: color-mix(in srgb, var(--bg) 78%, transparent);
+  -webkit-backdrop-filter: blur(20px) saturate(160%);
+  backdrop-filter: blur(20px) saturate(160%);
+}
+/* covers the few px some browsers leave above a sticky header, so rows never peek over it */
+.logger .log-head::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 100%;
+  height: 16px;
+  background: color-mix(in srgb, var(--bg) 92%, transparent);
+}
+.logger .log-head .topbar {
+  margin-bottom: 4px;
+}
 .logger.closing {
   animation: sheetOut 0.32s var(--ease) both;
 }
@@ -6697,4 +6721,83 @@ input.switch:checked::after {
     opacity: 0;
     transform: translateY(10px);
   }
+}
+
+/* ---------- Gradient wallpaper (Settings > Appearance > Background) ----------
+   Three soft glows over the theme background, painted on every full-screen layer so pages and the
+   logger match. Cards stay solid-ish so numbers keep their contrast. */
+[data-backdrop] {
+  --glow: 60%;
+  --backdrop:
+    radial-gradient(120% 70% at 0% 0%, color-mix(in srgb, var(--g1) var(--glow), transparent), transparent 62%),
+    radial-gradient(100% 60% at 100% 35%, color-mix(in srgb, var(--g2) calc(var(--glow) * 0.8), transparent), transparent 65%),
+    radial-gradient(130% 70% at 30% 100%, color-mix(in srgb, var(--g3) var(--glow), transparent), transparent 70%);
+}
+[data-backdrop][data-theme='light'] {
+  --glow: 50%;
+}
+/* only plain cards and lists let the gradient through; sheets and pop-ups stay solid */
+[data-backdrop][data-theme='dark'] :is(.card, .group) {
+  background: rgba(22, 22, 25, 0.78);
+}
+[data-backdrop][data-theme='light'] :is(.card, .group) {
+  background: rgba(255, 255, 255, 0.74);
+}
+[data-backdrop] body,
+[data-backdrop] #root,
+[data-backdrop] .base,
+[data-backdrop] .page,
+[data-backdrop] .sheet,
+[data-backdrop] .logger {
+  background-color: var(--bg);
+  background-image: var(--backdrop);
+  background-size: 100% var(--app-h, 100vh);
+  background-repeat: no-repeat;
+}
+.bd-row {
+  display: flex;
+  gap: 10px;
+  overflow-x: auto;
+  padding: 6px 6px 6px;
+  margin: 0 -6px;
+  scrollbar-width: none;
+}
+.bd-row::-webkit-scrollbar {
+  display: none;
+}
+.bd-swatch {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  font-size: 11.5px;
+  color: var(--text-2);
+}
+.bd-swatch i {
+  width: 52px;
+  height: 72px;
+  border-radius: 14px;
+  box-shadow: inset 0 0 0 1px var(--sep);
+  transition: transform 0.15s var(--ios);
+}
+.bd-swatch.none i {
+  background: var(--bg);
+  display: grid;
+  place-items: center;
+}
+.bd-swatch.on i {
+  box-shadow:
+    0 0 0 2px var(--bg),
+    0 0 0 4px var(--accent);
+}
+.bd-swatch.on {
+  color: var(--text);
+  font-weight: 600;
+}
+.bd-swatch:active i {
+  transform: scale(0.94);
+}
+.logger .log-head .progress {
+  margin-bottom: 0;
 }

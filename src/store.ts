@@ -7,7 +7,7 @@ import { DEFAULT_EXERCISES } from './data/exercises'
 import { DEFAULT_PROFILE, demoSessions, starterRoutines } from './data/seed'
 import { uid } from './lib/format'
 import { bodyweightFor, stampBodyweight } from './brain/bodyweight'
-import { plannedSets, suggestFor } from './brain/progression'
+import { plannedSets, suggestFor, routineSetCount } from './brain/progression'
 import { safeStorage } from './lib/safeStorage'
 
 /** Where the log lives on this device; batched writes, never overwrites a log it couldn't read. */
@@ -129,7 +129,7 @@ export const useStore = create<Store>()(
                   exercises.find((e) => e.id === re.exerciseId),
                   now,
                 ),
-                re.sets,
+                routineSetCount(sessions, r?.id, re.exerciseId, re.sets),
                 re.reps,
               ).map((p) => ({ id: uid(), ...p, done: false })),
             })),

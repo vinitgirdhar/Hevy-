@@ -1,39 +1,39 @@
 import { useState } from 'react'
-import { Flame, MoonStar, ShieldCheck, Smartphone, Tag } from 'lucide-react'
+import { ListChecks, Pin, ShieldCheck, TrendingUp, Wallpaper } from 'lucide-react'
 import { haptic } from '../lib/haptics'
 
 /**
  * One-time "What's new" sheet. Shown once per release id on launch; bump WHATS_NEW_ID and edit ITEMS
  * for the next update. New users skip it (onboarding marks it seen).
  */
-export const WHATS_NEW_ID = '2026-12-08'
+export const WHATS_NEW_ID = '2026-12-16'
 const KEY = 'hevy-whats-new'
 
 const ITEMS = [
   {
-    icon: Tag,
-    title: 'Tag every set',
-    text: 'Tap a set number to mark it Warm-up, Failure or Drop set. Superset sets too.',
+    icon: ListChecks,
+    title: 'Sets that fit you',
+    text: 'Routines now lay out as many sets as you did last time, so no empty set is left behind.',
+  },
+  {
+    icon: TrendingUp,
+    title: 'Break your plateaus',
+    text: 'Stuck on the same weight for 2+ weeks? You get a nudge to add 0.5 to 2.5 kg, or one more rep.',
+  },
+  {
+    icon: Pin,
+    title: 'Finish always in reach',
+    text: 'The timer and Finish button stay pinned at the top while you scroll your workout.',
+  },
+  {
+    icon: Wallpaper,
+    title: 'Gradient backgrounds',
+    text: 'Pick from 10 gradients in Settings, under Appearance > Background.',
   },
   {
     icon: ShieldCheck,
-    title: 'Faster and safer',
-    text: 'Smooth even with years of history, and your workouts are protected if the app closes suddenly.',
-  },
-  {
-    icon: Flame,
-    title: 'Rate your workout',
-    text: 'Slide the dial when you finish. Go all out and it catches fire.',
-  },
-  {
-    icon: MoonStar,
-    title: 'Screensaver your way',
-    text: 'Turn the workout screensaver off right from the standby screen, or in Settings.',
-  },
-  {
-    icon: Smartphone,
-    title: 'Normal screen',
-    text: 'No more full screen during workouts. Your status bar stays put.',
+    title: 'Bug fixes',
+    text: 'Fixed a blank screen that could appear on some older saved data.',
   },
 ]
 
