@@ -97,12 +97,16 @@ export function Settings() {
             ['system', 'System'],
           ]}
         />
-        <div className="hstack" style={{ marginTop: 6 }}>
-          <Palette size={20} />
-          <b style={{ flex: 1 }}>Accent</b>
-          {backdrop && <span className="accent-follow">Matches {backdrop.label}</span>}
-        </div>
-        {!backdrop && <HueSlider value={resolveAccent(profile).hex} onChange={(hex) => setProfile({ accentHex: hex })} />}
+        {/* a background brings its own accent, so the picker only exists without one */}
+        {!backdrop && (
+          <>
+            <div className="hstack" style={{ marginTop: 6 }}>
+              <Palette size={20} />
+              <b style={{ flex: 1 }}>Accent</b>
+            </div>
+            <HueSlider value={resolveAccent(profile).hex} onChange={(hex) => setProfile({ accentHex: hex })} />
+          </>
+        )}
         <div className="hstack" style={{ marginTop: 6 }}>
           <Sparkle size={20} />
           <b style={{ flex: 1 }}>Finish</b>
@@ -163,7 +167,7 @@ export function Settings() {
           tint={TILE.violet}
           icon={<MoonStar />}
           label="Workout screensaver"
-          sub="Black screen with the timer after you stop touching. Off to disable"
+          sub="Black screen with the timer when you stop touching"
           value={
             <select
               className="field"

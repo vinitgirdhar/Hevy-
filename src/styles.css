@@ -326,6 +326,8 @@ textarea {
 }
 .row .label small {
   display: block;
+  /* wrap long hints instead of running under the control on the right */
+  white-space: normal;
   font-size: 13px;
   color: var(--text-2);
   margin-top: 2px;
@@ -4033,25 +4035,7 @@ select:focus-visible {
   opacity: 0;
   transition: opacity 0.3s ease;
 }
-.idle-off {
-  position: absolute;
-  top: calc(var(--safe-top, 0px) + 16px);
-  right: 16px;
-  padding: 8px 14px;
-  border-radius: 999px;
-  font-size: 13px;
-  font-weight: 600;
-  color: rgba(255, 255, 255, 0.45);
-  background: rgba(255, 255, 255, 0.08);
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 0.3s ease;
-}
-.idle-dim.on .idle-off {
-  opacity: 1;
-  pointer-events: auto;
-}
-.idle-dim.on .idle-hint {
+.idle-dim.on .idle-dim.on .idle-hint {
   opacity: 1;
   animation: hintFade 3.2s ease 1.8s both;
 }
@@ -7195,9 +7179,4 @@ input.switch:checked::after {
   .ra-kicker {
     animation: none;
   }
-}
-
-.accent-follow {
-  font-size: 13px;
-  color: var(--text-2);
 }
