@@ -185,7 +185,7 @@ export function SessionsTab() {
           </div>
         </div>
         {allSessions.length > 0 && (
-          <div className="chips" style={{ margin: '4px -16px 14px' }}>
+          <div className="chips" style={{ margin: '4px var(--bleed) 14px' }}>
             <button className={`chip ${filter === 'all' ? 'on accent-chip' : ''}`} onClick={() => setFilter('all')}>
               All
             </button>

@@ -22,6 +22,8 @@
   /* UIKit-like curves */
   --ios: cubic-bezier(0.32, 0.72, 0, 1);
   --safe-top: env(safe-area-inset-top, 0px);
+  /* pulls a full-width strip out to the screen edges from inside the 90%-zoomed scroll content */
+  --bleed: calc(-16px / 0.9);
   --safe-bottom: env(safe-area-inset-bottom, 0px);
   --tabbar-h: 68px;
 }
@@ -408,9 +410,10 @@ textarea {
   overflow-x: auto;
   scrollbar-width: none;
   padding: 2px 2px 4px;
-  margin: 0 -16px;
-  padding-left: 16px;
-  padding-right: 16px;
+  /* edge to edge: -16px is the scroller padding, divided by the 90% content zoom so it reaches the screen edge */
+  margin: 0 var(--bleed);
+  padding-left: calc(16px / 0.9);
+  padding-right: calc(16px / 0.9);
 }
 .chips::-webkit-scrollbar {
   display: none;
@@ -938,21 +941,39 @@ textarea {
   /* sticky offsets count from inside the scroller's padding: pull it up over the status-bar band */
   top: calc(-1 * (var(--safe-top) + 30px));
   z-index: 7;
+  isolation: isolate;
   margin: calc(-1 * (var(--safe-top) + 30px)) -16px 0;
-  padding: calc(var(--safe-top) + 30px) 16px 10px;
-  background: color-mix(in srgb, var(--bg) 78%, transparent);
-  -webkit-backdrop-filter: blur(20px) saturate(160%);
-  backdrop-filter: blur(20px) saturate(160%);
+  padding: calc(var(--safe-top) + 30px) 16px 6px;
 }
-/* covers the few px some browsers leave above a sticky header, so rows never peek over it */
+/* full size, edge to edge: the 90% content zoom would shrink its bleed margins and leave gaps at the sides
+   and top. Only what's inside it gets the 90% scale, like the rest of the content. */
+.scroll > .log-head {
+  zoom: 1;
+}
+.logger .log-head > * {
+  zoom: 0.9;
+}
+/* Its backdrop is the page itself (plain colour, or the wallpaper lined up with the screen), so at rest
+   there is no visible box. A soft fade at the bottom lets sets dissolve under it instead of a hard edge.
+   Starts 16px above to cover the few px some browsers leave above a stuck header. */
 .logger .log-head::before {
   content: '';
   position: absolute;
+  z-index: -1;
   left: 0;
   right: 0;
-  bottom: 100%;
-  height: 16px;
-  background: color-mix(in srgb, var(--bg) 92%, transparent);
+  top: -16px;
+  bottom: -24px;
+  background: var(--bg);
+  -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 30px), transparent);
+  mask-image: linear-gradient(to bottom, #000 calc(100% - 30px), transparent);
+  pointer-events: none;
+}
+[data-backdrop] .logger .log-head::before {
+  background-image: var(--backdrop);
+  background-size: 100% var(--app-h, 100vh);
+  background-position: 0 16px;
+  background-repeat: no-repeat;
 }
 .logger .log-head .topbar {
   margin-bottom: 4px;
@@ -1808,8 +1829,8 @@ button.stat:active {
   display: flex;
   align-items: center;
   gap: 14px;
-  padding: 14px 16px;
-  margin: 0 -16px 18px;
+  padding: 14px calc(16px / 0.9);
+  margin: 0 var(--bleed) 18px;
   background: var(--surface);
   border-top: 0.5px solid var(--sep);
   border-bottom: 0.5px solid var(--sep);
@@ -7179,4 +7200,30 @@ input.switch:checked::after {
   .ra-kicker {
     animation: none;
   }
+}
+
+/* Bottom bars fade in from the page's own background. On a wallpaper that background is the gradient,
+   lined up with the screen bottom, so no dark band cuts across the glow. */
+[data-backdrop] :is(.dock, .picker-cta) {
+  background: none;
+  isolation: isolate;
+}
+[data-backdrop] :is(.dock, .picker-cta)::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-color: var(--bg);
+  background-image: var(--backdrop);
+  background-size: 100% var(--app-h, 100vh);
+  background-repeat: no-repeat;
+  /* the wallpaper's bottom edge sits at the screen bottom */
+  background-position: 0 100%;
+  -webkit-mask-image: linear-gradient(to top, #000 55%, transparent);
+  mask-image: linear-gradient(to top, #000 55%, transparent);
+}
+/* inside a sheet the wallpaper starts at the sheet's top, so its bottom runs past the screen by that offset */
+[data-backdrop] .sheet:not(.half) :is(.dock, .picker-cta)::before {
+  background-position: 0 calc(100% + var(--safe-top) + 22px);
 }
