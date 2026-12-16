@@ -127,6 +127,8 @@ export interface Profile {
   finish?: Finish
   /** gradient wallpaper id from BACKDROPS (theme.ts); unset = plain */
   backdrop?: string
+  /** restores this account's cloud backup on another phone (only its hash leaves the device) */
+  recoveryCode?: string
   /** workout standby after this many idle seconds; 0 = off (default 15) */
   idleSeconds?: number
   bodyModel: 'male' | 'female'

@@ -1,39 +1,24 @@
 import { useState } from 'react'
-import { ListChecks, Pin, ShieldCheck, TrendingUp, Wallpaper } from 'lucide-react'
+import { CloudDownload, Wallpaper } from 'lucide-react'
 import { haptic } from '../lib/haptics'
 
 /**
  * One-time "What's new" sheet. Shown once per release id on launch; bump WHATS_NEW_ID and edit ITEMS
  * for the next update. New users skip it (onboarding marks it seen).
  */
-export const WHATS_NEW_ID = '2026-12-16'
+export const WHATS_NEW_ID = '2026-12-17'
 const KEY = 'hevy-whats-new'
 
 const ITEMS = [
   {
-    icon: ListChecks,
-    title: 'Sets that fit you',
-    text: 'Routines now lay out as many sets as you did last time, so no empty set is left behind.',
-  },
-  {
-    icon: TrendingUp,
-    title: 'Break your plateaus',
-    text: 'Stuck on the same weight for 2+ weeks? You get a nudge to add 0.5 to 2.5 kg, or one more rep.',
-  },
-  {
-    icon: Pin,
-    title: 'Finish always in reach',
-    text: 'The timer and Finish button stay pinned at the top while you scroll your workout.',
+    icon: CloudDownload,
+    title: 'Restore on a new phone',
+    text: 'Your recovery code is in Settings, under Data. Save it somewhere safe. On a new phone, tap Restore and enter it to get your workouts back.',
   },
   {
     icon: Wallpaper,
-    title: 'Gradient backgrounds',
-    text: 'Pick from 10 gradients in Settings, under Appearance > Background.',
-  },
-  {
-    icon: ShieldCheck,
-    title: 'Bug fixes',
-    text: 'Fixed a blank screen that could appear on some older saved data.',
+    title: 'Background studio',
+    text: 'Swipe through 10 live gradients in full screen and see your workout on each one. Settings > Appearance > Background.',
   },
 ]
 

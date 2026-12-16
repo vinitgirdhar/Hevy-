@@ -15,6 +15,8 @@ import {
   Palette,
   Sparkle,
   ChevronRight,
+  CloudDownload,
+  KeyRound,
   ShieldAlert,
   Timer,
   Upload,
@@ -32,7 +34,8 @@ import { BACKDROPS, TILE, backdropPreview, changeTheme, resolveAccent, reveal } 
 import { HueSlider } from '../components/HueSlider'
 import { isIOS, promptInstall, useInstall } from '../lib/install'
 import { ask } from '../components/Confirm'
-import { deleteAccountEverywhere } from '../lib/cloud'
+import { deleteAccountEverywhere, formatCode, supabase } from '../lib/cloud'
+import { RestoreSheet } from '../components/RestoreSheet'
 
 export function Settings() {
   const store = useStore()
@@ -40,6 +43,16 @@ export function Settings() {
   const { deferred, installed } = useInstall()
   const push = useNav((s) => s.push)
   const file = useRef<HTMLInputElement>(null)
+  const [restoring, setRestoring] = useState(false)
+  const copyCode = async () => {
+    if (!profile.recoveryCode) return toast('Your code appears after the first cloud backup. Go online and try again')
+    try {
+      await navigator.clipboard.writeText(formatCode(profile.recoveryCode))
+      toast('Copied. Keep it somewhere safe, like your notes')
+    } catch {
+      toast(formatCode(profile.recoveryCode))
+    }
+  }
 
   const onImport = async (f?: File) => {
     if (!f) return
@@ -205,6 +218,25 @@ export function Settings() {
           onClick={() => push({ kind: 'importApps' })}
         />
         <Row tint={TILE.mint} icon={<Upload />} label="Import backup" chevron onClick={() => file.current?.click()} />
+        {supabase && (
+          <>
+            <Row
+              tint={TILE.blue}
+              icon={<KeyRound />}
+              label="Recovery code"
+              sub={profile.recoveryCode ? `${formatCode(profile.recoveryCode)} · tap to copy` : 'Ready after your first cloud backup'}
+              onClick={copyCode}
+            />
+            <Row
+              tint={TILE.green}
+              icon={<CloudDownload />}
+              label="Restore from cloud"
+              sub="Bring your data from another phone"
+              chevron
+              onClick={() => setRestoring(true)}
+            />
+          </>
+        )}
         <Row
           tint={TILE.red}
           icon={<UserX />}
@@ -215,6 +247,7 @@ export function Settings() {
           onClick={() => push({ kind: 'deleteAccount' }, 'sheet')}
         />
       </div>
+      {restoring && <RestoreSheet onClose={() => setRestoring(false)} />}
       <input ref={file} type="file" accept="application/json,.json" hidden onChange={(e) => onImport(e.target.files?.[0])} />
 
       <div className="section-title">More</div>

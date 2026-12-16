@@ -1,10 +1,13 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js'
-import type { Profile } from '../types'
+import type { AppData, Exercise, Profile, Routine, Session } from '../types'
+import { DEFAULT_EXERCISES } from '../data/exercises'
+import { newRecoveryCode, normalizeCode } from './recoveryCode'
+export { formatCode, normalizeCode } from './recoveryCode'
 import { storage, useStore } from '../store'
 
 // ponytail: local-first. The phone is the source of truth and works fully offline; Supabase keeps a
-// mirror (profile row, one backup row with everything else, and the profile photo). No pull/merge yet:
-// with anonymous accounts a reinstall gets a new id, so there is nothing to restore from until recovery exists.
+// mirror (profile row, one backup row with everything else, and the profile photo). A new phone gets a new
+// anonymous id; it pulls the old backup with the recovery code (fetchBackupByCode), no live merge.
 const url = import.meta.env.VITE_SUPABASE_URL as string | undefined
 const key = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY as string | undefined
 
@@ -72,10 +75,15 @@ export async function backupNow(): Promise<void> {
   if (!supabase || !navigator.onLine) return
   const s = useStore.getState()
   if (!s.profile.onboarded) return
-  const { avatar, ...settings } = s.profile
+  let code = s.profile.recoveryCode
+  if (!code) {
+    code = newRecoveryCode()
+    s.setProfile({ recoveryCode: code })
+  }
+  const { avatar, recoveryCode: _code, ...settings } = s.profile
   const id = await userId()
   await syncProfile(s.profile)
-  const { error } = await supabase.from('user_data').upsert({
+  const row = {
     owner: id,
     routines: s.routines,
     sessions: s.sessions,
@@ -83,9 +91,39 @@ export async function backupNow(): Promise<void> {
     settings,
     app_version: __BUILD__,
     updated_at: new Date().toISOString(),
-  })
+  }
+  let { error } = await supabase.from('user_data').upsert({ ...row, recovery_hash: await sha256(code) })
+  // 13_recovery_code.sql not run yet: never let the missing column stop the backup itself
+  if (error && /recovery_hash/.test(error.message)) ({ error } = await supabase.from('user_data').upsert(row))
   if (error) throw new Error(error.message)
   await syncAvatar(id, avatar)
+}
+
+// ---------- recovery code: restore on a new phone ----------
+async function sha256(text: string): Promise<string> {
+  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text))
+  return Array.from(new Uint8Array(buf), (b) => b.toString(16).padStart(2, '0')).join('')
+}
+
+/** Fetch the newest backup saved under this recovery code. Throws a readable message. */
+export async function fetchBackupByCode(raw: string): Promise<AppData> {
+  if (!supabase) throw new Error('Cloud is not set up in this build')
+  if (!navigator.onLine) throw new Error("You're offline. Connect and try again")
+  const code = normalizeCode(raw)
+  if (code.length !== 16) throw new Error('A recovery code has 16 characters')
+  await userId()
+  const { data, error } = await supabase.rpc('restore_backup', { code })
+  if (error) throw new Error(/function/i.test(error.message) ? "Restore isn't available yet. Try again later" : `Restore failed: ${error.message}`)
+  if (!data) throw new Error('No backup found for that code')
+  const d = data as { routines: Routine[]; sessions: Session[]; custom_exercises: Exercise[]; settings: Profile }
+  const mine = new Set(d.custom_exercises.map((e) => e.id))
+  return {
+    // the code moves to this phone, so the next backup lands under it again
+    profile: { ...d.settings, recoveryCode: code, onboarded: true },
+    routines: d.routines,
+    sessions: d.sessions,
+    exercises: [...d.custom_exercises, ...DEFAULT_EXERCISES.filter((e) => !mine.has(e.id))],
+  }
 }
 
 /**

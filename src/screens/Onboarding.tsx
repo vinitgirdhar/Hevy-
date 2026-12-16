@@ -3,7 +3,8 @@ import { ArrowRight, Check, ChevronLeft, Dumbbell, HeartPulse, Menu, Minus, Plus
 import { useStore } from '../store'
 import { Segmented, toast } from '../components/ui'
 import { LogoMark } from '../components/Boot'
-import { syncProfile } from '../lib/cloud'
+import { supabase, syncProfile } from '../lib/cloud'
+import { RestoreSheet } from '../components/RestoreSheet'
 import { haptic } from '../lib/haptics'
 import type { Finish, Profile, Theme } from '../types'
 import { changeTheme, resolveAccent, reveal } from '../theme'
@@ -179,6 +180,7 @@ export function Onboarding() {
   const inApp = useRef(useInstall.getState().installed).current
   const STEPS: StepKey[] = inApp ? ['welcome', 'name', 'body', 'goal', 'style'] : ['welcome', 'app', 'name', 'body', 'goal', 'style']
   const [step, setStep] = useState(0)
+  const [restoring, setRestoring] = useState(false)
   const at = STEPS[step]
   const [name, setName] = useState(profile.name === 'Athlete' ? '' : profile.name)
   const [age, setAge] = useState(profile.age ? String(profile.age) : '')
@@ -466,7 +468,13 @@ export function Onboarding() {
             Skip for now
           </button>
         )}
+        {at === 'welcome' && supabase && (
+          <button className="ob-skip" onClick={() => setRestoring(true)}>
+            Have a recovery code? Restore
+          </button>
+        )}
       </div>
+      {restoring && <RestoreSheet onClose={() => setRestoring(false)} />}
     </div>
   )
 }

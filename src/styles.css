@@ -7071,3 +7071,19 @@ input.switch:checked::after {
 .logger .log-head .progress {
   margin-bottom: 0;
 }
+
+.restore-sheet p {
+  margin: 6px 0 16px;
+  color: var(--text-2);
+  font-size: 15px;
+  line-height: 1.4;
+}
+.restore-code {
+  text-align: center;
+  font-size: 20px;
+  letter-spacing: 0.08em;
+  margin-bottom: 14px;
+}
+.wn-ok:disabled {
+  opacity: 0.45;
+}
