@@ -6754,49 +6754,319 @@ input.switch:checked::after {
   background-size: 100% var(--app-h, 100vh);
   background-repeat: no-repeat;
 }
-.bd-row {
+.bd-open {
   display: flex;
-  gap: 10px;
-  overflow-x: auto;
-  padding: 6px 6px 6px;
-  margin: 0 -6px;
-  scrollbar-width: none;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  margin-top: 4px;
+  padding: 10px;
+  border-radius: 18px;
+  background: var(--surface-2);
+  text-align: left;
 }
-.bd-row::-webkit-scrollbar {
-  display: none;
-}
-.bd-swatch {
+.bd-open > i {
+  width: 46px;
+  height: 46px;
+  border-radius: 14px;
+  background: var(--bg);
+  box-shadow: inset 0 0 0 1px var(--sep);
   flex: none;
+}
+.bd-open > span {
+  flex: 1;
   display: flex;
   flex-direction: column;
-  align-items: center;
-  gap: 6px;
-  font-size: 11.5px;
+}
+.bd-open small {
+  font-size: 13px;
   color: var(--text-2);
 }
-.bd-swatch i {
-  width: 52px;
-  height: 72px;
-  border-radius: 14px;
-  box-shadow: inset 0 0 0 1px var(--sep);
-  transition: transform 0.15s var(--ios);
+.bd-open:active {
+  transform: scale(0.98);
 }
-.bd-swatch.none i {
-  background: var(--bg);
+
+/* ---------- Background studio ---------- */
+@property --s1 {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: transparent;
+}
+@property --s2 {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: transparent;
+}
+@property --s3 {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: transparent;
+}
+.studio {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: #050507;
+  color: #fff;
+  display: flex;
+  flex-direction: column;
+  /* colours morph into the next wallpaper as you swipe */
+  transition:
+    --s1 0.7s var(--ios),
+    --s2 0.7s var(--ios),
+    --s3 0.7s var(--ios);
+}
+[data-theme='light'] .studio {
+  background: #f4f4f8;
+  color: #000;
+}
+.studio-glow {
+  position: absolute;
+  width: 130vmax;
+  height: 130vmax;
+  border-radius: 50%;
+  pointer-events: none;
+  will-change: transform;
+}
+.studio-glow.a {
+  left: -65vmax;
+  top: -60vmax;
+  background: radial-gradient(circle, var(--s1) 0%, transparent 62%);
+  animation: studioDriftA 16s ease-in-out infinite alternate;
+}
+.studio-glow.b {
+  right: -70vmax;
+  top: -20vmax;
+  background: radial-gradient(circle, var(--s2) 0%, transparent 60%);
+  opacity: 0.85;
+  animation: studioDriftB 19s ease-in-out infinite alternate;
+}
+.studio-glow.c {
+  left: -40vmax;
+  bottom: -75vmax;
+  background: radial-gradient(circle, var(--s3) 0%, transparent 62%);
+  animation: studioDriftC 22s ease-in-out infinite alternate;
+}
+[data-theme='light'] .studio-glow {
+  opacity: 0.7;
+}
+@keyframes studioDriftA {
+  to {
+    transform: translate(18vw, 14vh) scale(1.15);
+  }
+}
+@keyframes studioDriftB {
+  to {
+    transform: translate(-22vw, 18vh) scale(0.9);
+  }
+}
+@keyframes studioDriftC {
+  to {
+    transform: translate(16vw, -16vh) scale(1.2);
+  }
+}
+.studio > :not(.studio-glow) {
+  position: relative;
+}
+.studio-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: calc(var(--safe-top) + 18px) 18px 0;
+  font-weight: 650;
+  font-size: 16px;
+}
+.studio-top > i {
+  width: 40px;
+}
+.studio-close {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
   display: grid;
   place-items: center;
+  background: rgba(255, 255, 255, 0.14);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
 }
-.bd-swatch.on i {
+[data-theme='light'] .studio-close {
+  background: rgba(0, 0, 0, 0.08);
+}
+.studio-hero {
+  margin-top: 9vh;
+  text-align: center;
+  animation: studioName 0.55s var(--ios) both;
+}
+.studio-hero h2 {
+  margin: 0;
+  font-size: 52px;
+  font-weight: 850;
+  letter-spacing: -0.04em;
+}
+.studio-hero p {
+  margin: 6px 0 0;
+  font-size: 16px;
+  opacity: 0.7;
+}
+@keyframes studioName {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.97);
+    filter: blur(6px);
+  }
+}
+.studio-card {
+  margin: auto 26px 0;
+  padding: 16px 16px 14px;
+  border-radius: 24px;
+  background: rgba(18, 18, 22, 0.55);
+  -webkit-backdrop-filter: blur(26px) saturate(160%);
+  backdrop-filter: blur(26px) saturate(160%);
+  border: 0.5px solid rgba(255, 255, 255, 0.14);
+  color: #fff;
+}
+[data-theme='light'] .studio-card {
+  background: rgba(255, 255, 255, 0.6);
+  border-color: rgba(255, 255, 255, 0.9);
+  color: #000;
+}
+.studio-card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+.studio-card-head span {
+  font-size: 13px;
+  opacity: 0.6;
+}
+.studio-card-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 12px 0;
+}
+.studio-card-row span {
+  flex: 1;
+  height: 40px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  font-weight: 700;
+  background: rgba(255, 255, 255, 0.1);
+}
+[data-theme='light'] .studio-card-row span {
+  background: rgba(0, 0, 0, 0.06);
+}
+.studio-card-row i {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  background: var(--accent);
+  color: var(--on-accent);
+}
+.studio-bar {
+  height: 4px;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.14);
+  overflow: hidden;
+}
+.studio-bar i {
+  display: block;
+  width: 72%;
+  height: 100%;
+  background: var(--accent);
+}
+.studio-dock {
+  padding: 10px 0 calc(var(--safe-bottom) + 22px);
+}
+.studio-rail {
+  display: flex;
+  gap: 22px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  padding: 30px calc(50% - 29px);
+  scrollbar-width: none;
+}
+.studio-rail::-webkit-scrollbar {
+  display: none;
+}
+.studio-orb {
+  flex: none;
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  scroll-snap-align: center;
+  /* a little glass marble: highlight on top, the wallpaper's three colours inside */
+  background:
+    radial-gradient(circle at 32% 26%, rgba(255, 255, 255, 0.6), transparent 34%), radial-gradient(circle at 20% 30%, var(--o1, #222), transparent 70%),
+    radial-gradient(circle at 85% 45%, var(--o2, #222), transparent 70%), radial-gradient(circle at 45% 95%, var(--o3, #222), transparent 75%), #111;
   box-shadow:
-    0 0 0 2px var(--bg),
-    0 0 0 4px var(--accent);
+    inset 0 0 0 1px rgba(255, 255, 255, 0.18),
+    0 8px 22px rgba(0, 0, 0, 0.35);
+  transform: scale(0.82);
+  opacity: 0.75;
+  transition:
+    transform 0.35s var(--spring),
+    opacity 0.25s ease,
+    box-shadow 0.35s ease;
 }
-.bd-swatch.on {
-  color: var(--text);
-  font-weight: 600;
+.studio-orb:not([style]) {
+  background: radial-gradient(circle at 32% 26%, rgba(255, 255, 255, 0.5), transparent 34%), var(--bg);
 }
-.bd-swatch:active i {
-  transform: scale(0.94);
+.studio-orb.on {
+  transform: scale(1.28);
+  opacity: 1;
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.3),
+    0 0 0 3px rgba(255, 255, 255, 0.85),
+    0 12px 34px color-mix(in srgb, var(--o1, #000) 55%, transparent);
+}
+.studio-orb.used:not(.on)::after {
+  content: '';
+  display: block;
+  width: 6px;
+  height: 6px;
+  margin: 66px auto 0;
+  border-radius: 50%;
+  background: currentColor;
+}
+.studio-use {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin: 18px 26px 0;
+  width: calc(100% - 52px);
+  height: 56px;
+  border-radius: 18px;
+  font-size: 17px;
+  font-weight: 750;
+  background: #fff;
+  color: #000;
+  transition: transform 0.15s var(--ios);
+}
+[data-theme='light'] .studio-use {
+  background: #000;
+  color: #fff;
+}
+.studio-use.in-use {
+  background: rgba(255, 255, 255, 0.16);
+  color: inherit;
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+}
+[data-theme='light'] .studio-use.in-use {
+  background: rgba(0, 0, 0, 0.08);
+}
+.studio-use:active {
+  transform: scale(0.97);
+}
+@media (prefers-reduced-motion: reduce) {
+  .studio-glow {
+    animation: none;
+  }
 }
 .logger .log-head .progress {
   margin-bottom: 0;

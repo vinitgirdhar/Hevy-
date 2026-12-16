@@ -19,7 +19,6 @@ import {
   Timer,
   Upload,
   UserX,
-  Wallpaper,
 } from 'lucide-react'
 import { parseBackup, useExerciseMap, useStore } from '../store'
 import { useNav } from '../nav'
@@ -101,33 +100,20 @@ export function Settings() {
             ['matte', 'Matte'],
           ]}
         />
-        <div className="hstack" style={{ marginTop: 6 }}>
-          <Wallpaper size={20} />
-          <b style={{ flex: 1 }}>Background</b>
-        </div>
-        <div className="bd-row" role="radiogroup" aria-label="Background">
-          <button
-            className={`bd-swatch none ${profile.backdrop ? '' : 'on'}`}
-            role="radio"
-            aria-checked={!profile.backdrop}
-            onClick={() => reveal(() => setProfile({ backdrop: undefined }))}
-          >
-            <i />
-            Plain
-          </button>
-          {BACKDROPS.map((b) => (
-            <button
-              key={b.id}
-              className={`bd-swatch ${profile.backdrop === b.id ? 'on' : ''}`}
-              role="radio"
-              aria-checked={profile.backdrop === b.id}
-              onClick={() => reveal(() => setProfile({ backdrop: b.id }))}
-            >
-              <i style={{ background: backdropPreview(b.colors) }} />
-              {b.label}
-            </button>
-          ))}
-        </div>
+        <button className="bd-open" onClick={() => push({ kind: 'backdrops' })}>
+          <i
+            style={
+              profile.backdrop
+                ? { background: backdropPreview(BACKDROPS.find((b) => b.id === profile.backdrop)?.colors ?? ['#000', '#000', '#000']) }
+                : undefined
+            }
+          />
+          <span>
+            <b>Background</b>
+            <small>{BACKDROPS.find((b) => b.id === profile.backdrop)?.label ?? 'Plain'}</small>
+          </span>
+          <ChevronRight size={20} color="var(--text-3, var(--text-2))" />
+        </button>
       </div>
 
       <div className="section-title">Training</div>

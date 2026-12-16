@@ -37,6 +37,7 @@ export type Route =
   | { kind: 'planPaste' }
   | { kind: 'calendar'; onPick: (day: number) => void }
   | { kind: 'about' }
+  | { kind: 'backdrops' }
   | { kind: 'form'; id: string }
   | { kind: 'export'; format?: 'csv' | 'json' }
   | { kind: 'importApps' }

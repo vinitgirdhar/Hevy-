@@ -38,6 +38,7 @@ import { AISheet } from './screens/AISheet'
 import { ShareWorkout } from './screens/ShareWorkout'
 import { PlanImport } from './screens/PlanImport'
 import { PlanPaste } from './screens/PlanPaste'
+import { BackdropStudio } from './screens/BackdropStudio'
 import { isAwaitingPlan, shouldOfferPlan, snoozePlan } from './lib/planImport'
 
 function renderRoute(r: Route) {
@@ -90,6 +91,8 @@ function renderRoute(r: Route) {
       return <PlanPaste />
     case 'about':
       return <About />
+    case 'backdrops':
+      return <BackdropStudio />
     case 'form':
       return <FormSheet id={r.id} />
     case 'export':
