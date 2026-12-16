@@ -12,6 +12,7 @@ import { useLiquidGlass } from './lib/liquidGlass'
 import { ConfirmHost } from './components/Confirm'
 import { Onboarding } from './screens/Onboarding'
 import { WhatsNew } from './components/WhatsNew'
+import { RecoveryAlert } from './components/RecoveryAlert'
 import { SetsTab } from './screens/SetsTab'
 import { SessionsTab, StartSessionSheet } from './screens/SessionsTab'
 import { SessionDetail } from './screens/SessionDetail'
@@ -283,6 +284,7 @@ export function App() {
       <ConfirmHost />
       {!onboarded && <Onboarding />}
       {onboarded && !booting && <WhatsNew />}
+      {onboarded && !booting && <RecoveryAlert />}
       {booting && <Boot onDone={done} />}
     </div>
   )

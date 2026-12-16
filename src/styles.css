@@ -7104,3 +7104,95 @@ input.switch:checked::after {
 .wn-ok:disabled {
   opacity: 0.45;
 }
+
+/* ---------- recovery code alert (red, can't be skipped) ---------- */
+.ra-layer {
+  z-index: 330;
+  background: rgba(40, 0, 4, 0.62);
+}
+.ra-sheet {
+  box-shadow:
+    inset 0 0 0 1.5px rgba(255, 59, 71, 0.75),
+    0 0 60px rgba(255, 59, 71, 0.3);
+}
+.ra-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: #ff3b47;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  animation: raPulse 1.6s ease-in-out infinite;
+}
+@keyframes raPulse {
+  50% {
+    box-shadow: 0 0 0 6px rgba(255, 59, 71, 0.25);
+  }
+}
+.ra-sheet h2 {
+  margin: 14px 0 8px;
+}
+.ra-text {
+  margin: 0 0 18px;
+  color: var(--text-2);
+  font-size: 15px;
+  line-height: 1.45;
+}
+.ra-text b {
+  color: var(--text);
+}
+.ra-code {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  width: 100%;
+  padding: 16px 12px;
+  border-radius: 16px;
+  border: 1.5px dashed rgba(255, 59, 71, 0.7);
+  background: rgba(255, 59, 71, 0.1);
+  color: var(--text);
+  font-size: clamp(16px, 5.2vw, 21px);
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  white-space: nowrap;
+  user-select: all;
+  -webkit-user-select: all;
+}
+.ra-code:active {
+  transform: scale(0.98);
+}
+.ra-code svg {
+  color: #ff3b47;
+  flex: none;
+}
+.ra-hint {
+  margin: 8px 0 18px;
+  text-align: center;
+  font-size: 13px;
+  color: var(--text-2);
+}
+.ra-ok {
+  width: 100%;
+  height: 54px;
+  border-radius: 16px;
+  background: #ff3b47;
+  color: #fff;
+  font-size: 17px;
+  font-weight: 750;
+  transition: opacity 0.3s ease;
+}
+.ra-ok:disabled {
+  opacity: 0.4;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ra-kicker {
+    animation: none;
+  }
+}
