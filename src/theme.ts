@@ -36,17 +36,18 @@ export const TILE = {
 } as const
 
 /** Gradient wallpapers: three colours blended as soft glows over the theme's background. */
-export const BACKDROPS: Array<{ id: string; label: string; mood: string; colors: [string, string, string] }> = [
-  { id: 'sunset', label: 'Sunset', mood: 'Warm and golden', colors: ['#ff7a1a', '#ff3d9a', '#7c3aed'] },
-  { id: 'aurora', label: 'Aurora', mood: 'Northern lights', colors: ['#22d3ee', '#30d158', '#3d8bff'] },
-  { id: 'ocean', label: 'Ocean', mood: 'Deep and calm', colors: ['#0ea5e9', '#3d5afe', '#06b6d4'] },
-  { id: 'ember', label: 'Ember', mood: 'Fire in the belly', colors: ['#ff3b30', '#ff9500', '#b91c1c'] },
-  { id: 'lavender', label: 'Lavender', mood: 'Soft and dreamy', colors: ['#a78bfa', '#f0abfc', '#6366f1'] },
-  { id: 'peach', label: 'Peach', mood: 'Bright and sweet', colors: ['#fdba74', '#fb7185', '#fcd34d'] },
-  { id: 'midnight', label: 'Midnight', mood: 'Late-night grind', colors: ['#2563eb', '#7c3aed', '#1e1b4b'] },
-  { id: 'lime', label: 'Lime', mood: 'Pure electric', colors: ['#e4ff3a', '#22c55e', '#0ea5e9'] },
-  { id: 'rose', label: 'Rose', mood: 'Bold and loud', colors: ['#f43f5e', '#ec4899', '#a855f7'] },
-  { id: 'mint', label: 'Mint', mood: 'Fresh and cool', colors: ['#5eead4', '#a7f3d0', '#38bdf8'] },
+/** Each wallpaper brings its own accent, so buttons, rings and highlights match it (the hue bar hides while one is on). */
+export const BACKDROPS: Array<{ id: string; label: string; mood: string; accent: string; colors: [string, string, string] }> = [
+  { id: 'sunset', label: 'Sunset', mood: 'Warm and golden', accent: '#ff7a1a', colors: ['#ff7a1a', '#ff3d9a', '#7c3aed'] },
+  { id: 'aurora', label: 'Aurora', mood: 'Northern lights', accent: '#30d158', colors: ['#22d3ee', '#30d158', '#3d8bff'] },
+  { id: 'ocean', label: 'Ocean', mood: 'Deep and calm', accent: '#22b8ee', colors: ['#0ea5e9', '#3d5afe', '#06b6d4'] },
+  { id: 'ember', label: 'Ember', mood: 'Fire in the belly', accent: '#ff9500', colors: ['#ff3b30', '#ff9500', '#b91c1c'] },
+  { id: 'lavender', label: 'Lavender', mood: 'Soft and dreamy', accent: '#b49bff', colors: ['#a78bfa', '#f0abfc', '#6366f1'] },
+  { id: 'peach', label: 'Peach', mood: 'Bright and sweet', accent: '#fdba74', colors: ['#fdba74', '#fb7185', '#fcd34d'] },
+  { id: 'midnight', label: 'Midnight', mood: 'Late-night grind', accent: '#6b8cff', colors: ['#2563eb', '#7c3aed', '#1e1b4b'] },
+  { id: 'lime', label: 'Lime', mood: 'Pure electric', accent: '#e4ff3a', colors: ['#e4ff3a', '#22c55e', '#0ea5e9'] },
+  { id: 'rose', label: 'Rose', mood: 'Bold and loud', accent: '#ff4d8d', colors: ['#f43f5e', '#ec4899', '#a855f7'] },
+  { id: 'mint', label: 'Mint', mood: 'Fresh and cool', accent: '#5eead4', colors: ['#5eead4', '#a7f3d0', '#38bdf8'] },
 ]
 
 /** Small preview of a wallpaper, for the picker. */
@@ -134,7 +135,8 @@ export function applyTheme(p: Profile): void {
   // a profile saved without a theme (old or damaged data) would leave every colour token unset
   const theme = p.theme === 'light' || p.theme === 'system' ? p.theme : 'dark'
   const resolved = theme === 'system' ? (dark.matches ? 'dark' : 'light') : theme
-  const vivid = resolveAccent(p)
+  const bd = BACKDROPS.find((b) => b.id === p.backdrop)
+  const vivid = resolveAccent(bd ? { accent: p.accent, accentHex: bd.accent } : p)
   const a = p.finish === 'matte' ? matteAccent(vivid.hex) : vivid
   const el = document.documentElement
   el.dataset.theme = resolved
@@ -143,7 +145,6 @@ export function applyTheme(p: Profile): void {
   el.style.setProperty('--on-accent', a.on)
   el.style.setProperty('--accent-text', resolved === 'light' ? a.lightText : a.hex)
   el.style.setProperty('--accent-soft', `rgba(${hexRgb(a.hex)},${resolved === 'light' ? 0.16 : 0.15})`)
-  const bd = BACKDROPS.find((b) => b.id === p.backdrop)
   if (bd) {
     el.dataset.backdrop = bd.id
     bd.colors.forEach((c, i) => el.style.setProperty(`--g${i + 1}`, c))

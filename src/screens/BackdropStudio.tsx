@@ -3,14 +3,20 @@ import { useShallow } from 'zustand/react/shallow'
 import { Check, X } from 'lucide-react'
 import { useStore } from '../store'
 import { useNav } from '../nav'
-import { BACKDROPS } from '../theme'
+import { BACKDROPS, resolveAccent } from '../theme'
 import { haptic, tick } from '../lib/haptics'
 
 /**
  * Background studio: the whole screen becomes the wallpaper you're looking at. Swipe the orbs and the
  * glows drift and morph into the next colours live; a sample card shows how your workout reads on it.
  */
-const PLAIN = { id: '', label: 'Plain', mood: 'Just your theme', colors: null }
+const PLAIN = { id: '', label: 'Plain', mood: 'Just your theme', accent: '', colors: null }
+// the sample card shows the accent this wallpaper will switch the app to
+const previewAccent = (hex: string) => {
+  if (!hex) return {}
+  const a = resolveAccent({ accent: 'yellow', accentHex: hex })
+  return { '--accent': a.hex, '--on-accent': a.on }
+}
 const ALL = [PLAIN, ...BACKDROPS]
 const ORB = 58
 const GAP = 22
@@ -53,7 +59,10 @@ export function BackdropStudio() {
 
   const [c1, c2, c3] = cur.colors ?? ['transparent', 'transparent', 'transparent']
   return (
-    <div className={`studio ${cur.colors ? '' : 'plain'}`} style={{ '--s1': c1, '--s2': c2, '--s3': c3 } as CSSProperties}>
+    <div
+      className={`studio ${cur.colors ? '' : 'plain'}`}
+      style={{ '--s1': c1, '--s2': c2, '--s3': c3, ...previewAccent(cur.accent) } as unknown as CSSProperties}
+    >
       <i className="studio-glow a" />
       <i className="studio-glow b" />
       <i className="studio-glow c" />

@@ -7196,3 +7196,8 @@ input.switch:checked::after {
     animation: none;
   }
 }
+
+.accent-follow {
+  font-size: 13px;
+  color: var(--text-2);
+}

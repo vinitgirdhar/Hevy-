@@ -44,6 +44,7 @@ export function Settings() {
   const push = useNav((s) => s.push)
   const file = useRef<HTMLInputElement>(null)
   const [restoring, setRestoring] = useState(false)
+  const backdrop = BACKDROPS.find((b) => b.id === profile.backdrop)
   const copyCode = async () => {
     if (!profile.recoveryCode) return toast('Your code appears after the first cloud backup. Go online and try again')
     try {
@@ -99,8 +100,9 @@ export function Settings() {
         <div className="hstack" style={{ marginTop: 6 }}>
           <Palette size={20} />
           <b style={{ flex: 1 }}>Accent</b>
+          {backdrop && <span className="accent-follow">Matches {backdrop.label}</span>}
         </div>
-        <HueSlider value={resolveAccent(profile).hex} onChange={(hex) => setProfile({ accentHex: hex })} />
+        {!backdrop && <HueSlider value={resolveAccent(profile).hex} onChange={(hex) => setProfile({ accentHex: hex })} />}
         <div className="hstack" style={{ marginTop: 6 }}>
           <Sparkle size={20} />
           <b style={{ flex: 1 }}>Finish</b>

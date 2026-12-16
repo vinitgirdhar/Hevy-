@@ -17,6 +17,7 @@ import {
 } from 'lucide-react'
 import type { LegacyRoutineIcon, Routine, RoutineIconName } from '../types'
 import { ROUTINE_COLORS } from './ui'
+import { resolveAccent } from '../theme'
 
 // gym kit lucide doesn't draw, in its 24px / 2px-stroke style
 const Barbell = createLucideIcon('barbell', [
@@ -76,11 +77,19 @@ export const gymIcon = (name?: Routine['icon']): RoutineIconName =>
 /** A workout's icon in its colour; `tile` draws it on a soft rounded square. */
 export function RoutineIcon({ routine, size = 24, tile = false }: { routine: Pick<Routine, 'icon' | 'color'>; size?: number; tile?: boolean }) {
   const Icon = ROUTINE_ICONS[gymIcon(routine.icon)][0]
-  const color = ROUTINE_COLORS[routine.color] ?? ROUTINE_COLORS.yellow
+  const color = routineColor(routine)
   if (!tile) return <Icon size={size} color={color} />
   return (
     <span className="routine-tile" style={{ background: `color-mix(in srgb, ${color} 18%, transparent)`, width: size * 2, height: size * 2 }}>
       <Icon size={size} color={color} />
     </span>
   )
+}
+
+export const routineColor = (r: Pick<Routine, 'color'>): string => ROUTINE_COLORS[r.color] ?? ROUTINE_COLORS.yellow
+
+/** The icon for a list row's solid tile (Row tint=routineColor): dark on light colours, white on dark. */
+export function RoutineGlyph({ routine }: { routine: Pick<Routine, 'icon' | 'color'> }) {
+  const Icon = ROUTINE_ICONS[gymIcon(routine.icon)][0]
+  return <Icon color={resolveAccent({ accent: 'yellow', accentHex: routineColor(routine) }).on} />
 }

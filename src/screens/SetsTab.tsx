@@ -7,7 +7,7 @@ import { toast } from '../components/ui'
 import { useStore } from '../store'
 import { useNav } from '../nav'
 import { Row } from '../components/ui'
-import { RoutineIcon } from '../components/RoutineIcon'
+import { RoutineIcon, RoutineGlyph, routineColor } from '../components/RoutineIcon'
 import { weeklyStreak } from '../brain/stats'
 import { haptic } from '../lib/haptics'
 import { TILE } from '../theme'
@@ -104,7 +104,14 @@ export function SetsTab() {
                 },
               }}
             >
-              <Row icon={<RoutineIcon routine={r} />} label={r.name} value={r.exercises.length} chevron onClick={() => push({ kind: 'routine', id: r.id })} />
+              <Row
+                tint={routineColor(r)}
+                icon={<RoutineGlyph routine={r} />}
+                label={r.name}
+                value={r.exercises.length}
+                chevron
+                onClick={() => push({ kind: 'routine', id: r.id })}
+              />
             </SwipeRow>
           ),
         )}
