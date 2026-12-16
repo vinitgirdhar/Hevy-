@@ -119,6 +119,8 @@ textarea {
 .app {
   position: relative;
   height: 100%;
+  /* what shows around a receded card when a sheet is open (iOS card stack) */
+  background: #000;
   max-width: 540px;
   margin: 0 auto;
   overflow: hidden;
@@ -586,11 +588,18 @@ textarea {
   animation: fadeOut 0.42s ease both;
 }
 .sheet {
-  top: calc(var(--safe-top) + 12px);
-  border-radius: 28px 28px 0 0;
+  top: calc(var(--safe-top) + 22px);
+  border-radius: 26px 26px 0 0;
   background: var(--bg);
   animation: sheetIn 0.6s var(--ios) backwards;
   overflow: hidden;
+  /* crisp top edge so the sheet reads as its own card, even on a gradient */
+  box-shadow:
+    inset 0 0.5px 0 rgba(255, 255, 255, 0.16),
+    0 -8px 30px rgba(0, 0, 0, 0.35);
+}
+[data-theme='light'] .sheet {
+  box-shadow: 0 -8px 30px rgba(0, 0, 0, 0.12);
 }
 [data-theme='dark'] .sheet {
   background: #0d0d0f;
@@ -1367,12 +1376,13 @@ textarea {
   opacity: 0.28;
 }
 .behind-sheet {
-  transform: scale(0.93) translateY(calc(var(--safe-top) + 6px));
-  border-radius: 28px;
+  /* the screen behind recedes into a card whose top peeks ~12px above the sheet */
+  transform: translateY(calc(var(--safe-top) + 8px)) scale(0.92);
+  border-radius: 22px;
   overflow: hidden;
 }
 .behind-sheet::after {
-  opacity: 0.35;
+  opacity: 0.42;
 }
 .dragging-layer {
   transition: none !important;
@@ -6753,6 +6763,13 @@ input.switch:checked::after {
   background-image: var(--backdrop);
   background-size: 100% var(--app-h, 100vh);
   background-repeat: no-repeat;
+}
+/* a sheet fades the glow in from below, so its top edge and header stay crisp over the card behind */
+[data-backdrop] .sheet:not(.half) {
+  background-image: linear-gradient(var(--bg) 0, color-mix(in srgb, var(--bg) 55%, transparent) 140px, transparent 320px), var(--backdrop);
+  background-size:
+    100% 100%,
+    100% var(--app-h, 100vh);
 }
 .bd-open {
   display: flex;
