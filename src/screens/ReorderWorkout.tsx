@@ -13,7 +13,7 @@ export function ReorderWorkout() {
   const active = useStore((s) => s.active)
   const updateActive = useStore((s) => s.updateActive)
   const exMap = useExerciseMap()
-  const { pop } = useNav()
+  const { pop } = useNav.getState() // actions only: never re-render on navigation
   if (!active) return null
   const cards = active.exercises.filter((e) => !e.supersetOf || e.sets.some((x) => !x.pairedWith))
 

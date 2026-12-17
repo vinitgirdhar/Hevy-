@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState, type PointerEvent } from 'react'
+import { memo, useCallback, useEffect, useRef, useState, type PointerEvent } from 'react'
 import { ChevronUp } from 'lucide-react'
 import { useNav, type Presentation, type Route, type Screen } from './nav'
 import { useStore } from './store'
@@ -217,6 +217,13 @@ function MiniBar() {
 
 let launchHandled = false
 
+// The tabs take no props: memo keeps App's re-renders (every tab tap, every screen opened or closed) from
+// redrawing all four of them, which stalled the tab bar's lens mid-glide.
+const TABS = { sets: memo(SetsTab), sessions: memo(SessionsTab), body: memo(BodyTab), today: memo(TodayTab) }
+const Logger = memo(WorkoutLogger)
+// each open page/sheet redraws only when its own entry or its parallax state changes
+const Layer = memo(ScreenLayer)
+
 export function App() {
   // the Home Screen app shows a static logo straight from index.html (#splash); the browser gets the animated boot
   const [booting, setBooting] = useState(() => !useInstall.getState().installed)
@@ -267,18 +274,18 @@ export function App() {
       <div key={`base-${unit}`} className={`base ${behindClass(stack, -1)}`}>
         {(['sets', 'sessions', 'body', 'today'] as const).map((t) => (
           <div key={t} hidden={tab !== t} className={`tab-panel ${mini ? 'with-mini' : ''}`}>
-            {t === 'sets' && <SetsTab />}
-            {t === 'sessions' && <SessionsTab />}
-            {t === 'body' && <BodyTab />}
-            {t === 'today' && <TodayTab />}
+            {(() => {
+              const Tab = TABS[t]
+              return <Tab />
+            })()}
           </div>
         ))}
         {mini && <MiniBar />}
         <TabBar tab={tab} onChange={setTab} />
       </div>
-      {workoutOpen && active && <WorkoutLogger key={`logger-${unit}`} />}
+      {workoutOpen && active && <Logger key={`logger-${unit}`} />}
       {stack.map((s, i) => (
-        <ScreenLayer key={s.key} screen={s} z={50 + i * 2} behind={behindClass(stack, i)} />
+        <Layer key={s.key} screen={s} z={50 + i * 2} behind={behindClass(stack, i)} />
       ))}
       <Toast />
       <ConfirmHost />

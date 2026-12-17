@@ -10,7 +10,7 @@ import { clearAwaitingPlan, snoozePlan } from '../lib/planImport'
  * one big Paste button (reads the clipboard), with a box as the fallback where the browser blocks that.
  */
 export function PlanPaste() {
-  const { push, pop } = useNav()
+  const { push, pop } = useNav.getState() // actions only: never re-render on navigation
   const [reply, setReply] = useState('')
   const box = useRef<HTMLTextAreaElement>(null)
 

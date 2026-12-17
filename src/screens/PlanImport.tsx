@@ -25,7 +25,7 @@ export function PlanImport({ text }: { text: string }) {
       deleteRoutine: s.deleteRoutine,
     })),
   )
-  const { clearStack } = useNav()
+  const { clearStack } = useNav.getState() // actions only: never re-render on navigation
   const parsed = useMemo(() => {
     try {
       const plan = extractPlan(text)

@@ -198,6 +198,7 @@ textarea {
 .topbar .gbtn.glass,
 .topbar .glass.hstack,
 .dock-row .gbtn.glass,
+.scroll .gbtn.glass,
 .fab-mini {
   background: var(--surface-2);
   -webkit-backdrop-filter: none;
@@ -208,6 +209,7 @@ textarea {
 [data-theme='dark'] .topbar .gbtn.glass,
 [data-theme='dark'] .topbar .glass.hstack,
 [data-theme='dark'] .dock-row .gbtn.glass,
+[data-theme='dark'] .scroll .gbtn.glass,
 [data-theme='dark'] .fab-mini {
   background: #1c1c1f;
   border-color: rgba(255, 255, 255, 0.08);
@@ -764,12 +766,27 @@ textarea {
   height: 9px;
   border-radius: 9px;
   background: var(--accent);
-  box-shadow: 0 0 0 0 var(--accent);
+  position: relative;
+  flex: none;
+}
+/* the ring grows and fades with transform + opacity only (GPU): an animated box-shadow repainted the glass bar every frame */
+.pulse::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--accent);
   animation: pulse 1.6s infinite;
 }
 @keyframes pulse {
-  70% {
-    box-shadow: 0 0 0 10px transparent;
+  from {
+    transform: scale(1);
+    opacity: 0.7;
+  }
+  70%,
+  to {
+    transform: scale(3.2);
+    opacity: 0;
   }
 }
 
@@ -1415,6 +1432,16 @@ textarea {
 }
 .tab-panel:not([hidden]) > .scroll {
   animation: fadeIn 0.28s ease-out both;
+}
+/* Hidden tabs stay laid out, just invisible: display:none made every switch rebuild the whole tab
+   (style + layout of ~1,500 elements on Today) in the same frame the tab-bar lens starts to glide */
+.tab-panel[hidden] {
+  display: block;
+  visibility: hidden;
+  pointer-events: none;
+}
+.tab-panel[hidden] * {
+  animation-play-state: paused !important;
 }
 /* staggered list entrance, only inside freshly opened pages/sheets */
 :is(.page, .sheet) :is(.group, .stack) > * {
@@ -2720,34 +2747,6 @@ button:disabled.row {
   background: var(--accent-soft);
 }
 
-/* ---------- Liquid glass material (deepika-builds/liquid-glass recipe) ---------- */
-.tabbar.lg-on,
-.minibar.lg-on,
-.dock-bar.lg-on {
-  background: linear-gradient(180deg, rgba(14, 14, 22, 0.18), rgba(14, 14, 22, 0.32));
-  border: 0;
-  box-shadow:
-    0 24px 60px rgba(0, 0, 0, 0.45),
-    inset 0 1px 1px rgba(255, 255, 255, 0.5),
-    inset 0 -8px 20px rgba(255, 255, 255, 0.06),
-    inset 0 0 0 1px rgba(255, 255, 255, 0.13);
-}
-[data-theme='light'] .tabbar.lg-on,
-[data-theme='light'] .minibar.lg-on,
-[data-theme='light'] .dock-bar.lg-on {
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.35), rgba(255, 255, 255, 0.55));
-}
-.tabbar.lg-on::before {
-  display: none;
-}
-.lens.lg-on {
-  background: rgba(255, 255, 255, 0.06);
-  box-shadow:
-    inset 0 1px 1px rgba(255, 255, 255, 0.45),
-    inset 0 -4px 10px rgba(255, 255, 255, 0.05),
-    inset 0 0 0 1px rgba(255, 255, 255, 0.12);
-}
-
 /* ---------- Swipeable week strip ---------- */
 .week-scroller {
   display: flex;
@@ -2846,13 +2845,14 @@ button:disabled.row {
   left: 18%;
   right: 18%;
   bottom: -2px;
-  height: 18px;
+  height: 22px;
   border-radius: 50%;
-  background: radial-gradient(closest-side, rgba(0, 0, 0, 0.7), transparent);
+  background: radial-gradient(closest-side, rgba(0, 0, 0, 0.8), transparent);
 }
+/* no drop-shadow filter on the figures: blurring 370 paths on every paint made the Body tab stutter on
+   phones; the contact shadow above grounds them instead */
 .fig svg {
   position: relative;
-  filter: drop-shadow(0 12px 22px rgba(0, 0, 0, 0.55));
 }
 
 .sess-head {

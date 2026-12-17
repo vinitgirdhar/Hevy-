@@ -36,7 +36,7 @@ export function RoutineScreen({ id }: { id: string }) {
   const routine = useStore((s) => s.routines.find((r) => r.id === id))
   const sessions = useStore((s) => s.sessions)
   const exMap = useExerciseMap()
-  const { push, pop } = useNav()
+  const { push, pop } = useNav.getState() // actions only: never re-render on navigation
   const [menu, setMenu] = useState(false)
   const statuses = useMuscles(Math.ceil(Date.now() / 60000) * 60000)
   const cal = calibration(sessions)
@@ -220,7 +220,7 @@ export function RoutineEditor({ id }: { id?: string }) {
   const existing = useStore((s) => s.routines.find((r) => r.id === id))
   const { saveRoutine, deleteRoutine } = useStore(useShallow((s) => ({ saveRoutine: s.saveRoutine, deleteRoutine: s.deleteRoutine })))
   const exMap = useExerciseMap()
-  const { push, pop } = useNav()
+  const { push, pop } = useNav.getState() // actions only: never re-render on navigation
   const [draft, setDraft] = useState<Routine>(() => existing ?? { id: uid(), name: '', color: 'yellow', icon: 'dumbbell', exercises: [] })
   const color = ROUTINE_COLORS[draft.color]
   // icon dial: open for a new workout, folds away while you type the name and after you pick

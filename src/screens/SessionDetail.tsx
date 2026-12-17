@@ -110,7 +110,7 @@ export function SessionDetail({ id }: { id: string }) {
   const all = useStore((st) => st.sessions)
   const deleteSession = useStore((st) => st.deleteSession)
   const exMap = useExerciseMap()
-  const { pop, push } = useNav()
+  const { pop, push } = useNav.getState() // actions only: never re-render on navigation
   const profile = useStore((st) => st.profile)
   const recap = useMemo(() => (s ? workoutRecap(s, all, exMap, recoveryProfile(profile)) : null), [s, all, exMap, profile])
   if (!s || !recap) return <NavHeader title="Session" />

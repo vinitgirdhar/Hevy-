@@ -20,7 +20,7 @@ export function ImportWorkouts() {
   const exercises = useStore((s) => s.exercises)
   const sessions = useStore((s) => s.sessions)
   const importSessions = useStore((s) => s.importSessions)
-  const { pop, setTab } = useNav()
+  const { pop, setTab } = useNav.getState() // actions only: never re-render on navigation
   const input = useRef<HTMLInputElement>(null)
   const [file, setFile] = useState<(ParsedFile & { fileName: string }) | null>(null)
   const [unit, setUnit] = useState<'kg' | 'lb'>(weightUnit())

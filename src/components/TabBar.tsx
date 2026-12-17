@@ -1,4 +1,4 @@
-import { useRef } from 'react'
+import { useEffect, useRef } from 'react'
 import { Dumbbell, LayoutList, PersonStanding, Timer, type LucideIcon } from 'lucide-react'
 import type { Tab } from '../nav'
 import { haptic, tick } from '../lib/haptics'
@@ -30,9 +30,19 @@ export function TabBar({ tab, onChange }: Props) {
   useLiquidGlass(lensRef, { scale: -60, chroma: 5, border: 0.14, mapBlur: 6, blur: 0.5, saturate: 1.3, fallbackBlur: 4 })
   const idx = TABS.findIndex((t) => t.id === tab)
 
+  // width cached: reading offsetWidth on every switch forced a full layout of the newly shown tab mid-animation.
+  // The bar only changes size with the window, and resize fires before the lens's ResizeObserver re-reads it.
+  const width = useRef(0)
+  useEffect(() => {
+    const reset = () => (width.current = 0)
+    addEventListener('resize', reset)
+    return () => removeEventListener('resize', reset)
+  }, [])
   const slot = () => {
     const el = ref.current
-    return el ? (el.offsetWidth - PAD * 2) / TABS.length : 0
+    if (!el) return 0
+    width.current ||= el.offsetWidth
+    return (width.current - PAD * 2) / TABS.length
   }
   const { pressed, hover, handlers } = useSpringLens({
     count: TABS.length,

@@ -60,7 +60,7 @@ function useAllSessions(): Session[] {
 export function ExerciseDetail({ id, pane: initialPane = 'sets' }: { id: string; pane?: Pane }) {
   const ex = useStore((s) => s.exercises.find((e) => e.id === id))
   const all = useAllSessions()
-  const { push, pop } = useNav()
+  const { push, pop } = useNav.getState() // actions only: never re-render on navigation
   const [pane, setPane] = useState<Pane>(initialPane)
   const [newestFirst, setNewestFirst] = useState(true)
   const [menu, setMenu] = useState(false)

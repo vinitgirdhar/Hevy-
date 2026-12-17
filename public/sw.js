@@ -5,15 +5,36 @@
 //   stuck on the launch logo.
 // - MEDIA: exercise demo photos (/ex/), cached as you view them and capped on their own, so they can
 //   never push the app's code out of ASSETS.
-const SHELL = 'hevy-shell-v138'
+const SHELL = 'hevy-shell-v139'
 const ASSETS = 'hevy-assets'
 const MEDIA = 'hevy-media'
 const KEEP_ASSETS = 150
 const KEEP_MEDIA = 160
 
+// Save a page as the launch shell only once every file it needs is on the phone: its JS/CSS and the
+// lazily loaded chunks the JS names. Saving the page alone (the old way) meant the first launch without
+// internet after an update had a page whose scripts were missing: stuck on the logo until the 12 s safety
+// net, or an error page. If any file can't be fetched, the shell that already works is kept.
+async function saveShell(res) {
+  const html = await res.clone().text()
+  const assets = await caches.open(ASSETS)
+  const files = new Set(html.match(/\/assets\/[\w.-]+\.(?:js|css)/g) || [])
+  for (const url of files) {
+    let hit = await assets.match(url)
+    if (!hit) {
+      const r = await fetch(url)
+      if (!r.ok) throw new Error(`missing ${url}`)
+      await assets.put(url, r.clone())
+      hit = r
+    }
+    if (url.endsWith('.js')) for (const m of (await hit.clone().text()).matchAll(/\.\/([\w.-]+\.js)/g)) files.add(`/assets/${m[1]}`)
+  }
+  await (await caches.open(SHELL)).put('/index.html', res)
+}
+
 self.addEventListener('install', (e) => {
   self.skipWaiting()
-  e.waitUntil(caches.open(SHELL).then((c) => c.addAll(['/index.html'])))
+  e.waitUntil(fetch('/index.html', { cache: 'no-store' }).then((res) => (res.ok ? saveShell(res) : undefined)))
 })
 
 self.addEventListener('activate', (e) => {
@@ -46,16 +67,7 @@ self.addEventListener('fetch', (e) => {
   if (req.method !== 'GET' || url.origin !== location.origin) return
   // version probe: always the network, and it refreshes the saved shell so the reload that follows gets the new build
   if (url.searchParams.has('update-check')) {
-    e.respondWith(
-      fetch(req).then((res) =>
-        res.ok
-          ? caches
-              .open(SHELL)
-              .then((c) => c.put('/index.html', res.clone()))
-              .then(() => res)
-          : res,
-      ),
-    )
+    e.respondWith(fetch(req).then((res) => (res.ok ? saveShell(res.clone()).then(() => res) : res)))
     return
   }
 
@@ -63,10 +75,7 @@ self.addEventListener('fetch', (e) => {
     // Instant launch: serve the saved app shell right away and refresh it in the background.
     // New versions arrive through the in-app update check.
     const fresh = fetch(req).then((res) => {
-      if (res.ok) {
-        const copy = res.clone()
-        caches.open(SHELL).then((c) => c.put('/index.html', copy))
-      }
+      if (res.ok) e.waitUntil(saveShell(res.clone()).catch(() => undefined))
       return res
     })
     e.waitUntil(fresh.catch(() => undefined))
@@ -99,7 +108,7 @@ self.addEventListener('fetch', (e) => {
   }
 
   e.respondWith(
-    caches.match(req).then(
+    caches.match(req, { ignoreVary: true }).then(
       (hit) =>
         hit ||
         fetch(req).then((res) => {

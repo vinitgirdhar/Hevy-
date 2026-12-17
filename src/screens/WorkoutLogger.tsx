@@ -23,14 +23,51 @@ import { EXERCISE_IMAGES } from '../data/exerciseImages'
 import { FORM_CUES } from '../data/formCues'
 import { bodyweightShare, stampBodyweight } from '../brain/bodyweight'
 import { GlassDiv } from '../components/GlassDiv'
+import { useNow } from '../lib/useNow'
 
-function useNow(ms = 1000): number {
-  const [now, setNow] = useState(Date.now())
+// the clock ticks in these two small parts only: ticking the whole logger redrew every set each second
+function Clock({ since }: { since: number }) {
+  const now = useNow()
+  return <h1 className="num">{fmtClock(now - since)}</h1>
+}
+
+function RestPill({ restEnd, total, setRestEnd }: { restEnd: number | null; total: number; setRestEnd: (t: number | null) => void }) {
+  const now = useNow()
+  // the pill stays on screen for a short exit animation after rest ends or is skipped
+  const [shown, setShown] = useState(restEnd)
   useEffect(() => {
-    const t = setInterval(() => setNow(Date.now()), ms)
-    return () => clearInterval(t)
-  }, [ms])
-  return now
+    if (restEnd) {
+      setShown(restEnd)
+      return
+    }
+    const t = setTimeout(() => setShown(null), 320)
+    return () => clearTimeout(t)
+  }, [restEnd])
+  useEffect(() => {
+    if (restEnd && now >= restEnd) {
+      haptic()
+      toast('Rest over — next set')
+      setRestEnd(null)
+    }
+  }, [now, restEnd]) // eslint-disable-line react-hooks/exhaustive-deps
+  if (!shown) return null
+  const left = restEnd ? Math.max(0, restEnd - now) : 0
+  return (
+    <GlassDiv className={`rest-pill glass ${restEnd ? '' : 'closing'}`}>
+      <div className="fill" style={{ transform: `scaleX(${left / total})` }} />
+      <Timer size={22} color="var(--accent-text)" />
+      <b className="num">{fmtClock(left)}</b>
+      <button className="gbtn glass" style={{ height: 44 }} onClick={() => restEnd && setRestEnd(Math.max(Date.now(), restEnd - 15000))}>
+        −15
+      </button>
+      <button className="gbtn glass" style={{ height: 44 }} onClick={() => restEnd && setRestEnd(restEnd + 15000)}>
+        +15
+      </button>
+      <button className="gbtn accent" style={{ height: 44 }} onClick={() => setRestEnd(null)}>
+        Skip
+      </button>
+    </GlassDiv>
+  )
 }
 
 const mapEx = (s: Session, exId: string, fn: (e: SessionExercise) => SessionExercise): Session => ({
@@ -122,8 +159,7 @@ export function WorkoutLogger() {
     })),
   )
   const exMap = useExerciseMap()
-  const { openWorkout, push } = useNav()
-  const now = useNow()
+  const { openWorkout, push } = useNav.getState() // actions only: never re-render on navigation
   const [closing, setClosing] = useState(false)
   const [standby, setStandby] = useState(false)
   const [tagMenu, setTagMenu] = useState<TagMenu | null>(null)
@@ -141,7 +177,6 @@ export function WorkoutLogger() {
   // rest timer lives on the session itself, so it survives closing / reopening the app
   const restEnd = active.restEnd ?? null
   const setRestEnd = (t: number | null) => updateActive((s) => ({ ...s, restEnd: t ?? undefined }))
-  const restLeft = restEnd ? Math.max(0, restEnd - now) : 0
   // tap KG / LB above the weights to switch units; the logger redraws in the new unit at the same scroll spot
   const flipUnit = (ev: MouseEvent) => {
     haptic()
@@ -150,25 +185,6 @@ export function WorkoutLogger() {
     useStore.getState().setProfile({ weightUnit: u })
     toast(u === 'lb' ? 'Weights in lbs' : 'Weights in kg')
   }
-  // the pill stays on screen for a short exit animation after rest ends or is skipped
-  const [shownRest, setShownRest] = useState(restEnd)
-  useEffect(() => {
-    if (restEnd) {
-      setShownRest(restEnd)
-      return
-    }
-    const t = setTimeout(() => setShownRest(null), 320)
-    return () => clearTimeout(t)
-  }, [restEnd])
-
-  useEffect(() => {
-    if (restEnd && now >= restEnd) {
-      haptic()
-      toast('Rest over — next set')
-      setRestEnd(null)
-    }
-  }, [now, restEnd])
-
   // history lookups depend only on which exercises are here, not on what's typed: key them on the ids so
   // a keystroke doesn't rescan the whole log
   const exIds = active.exercises.map((e) => e.exerciseId).join(',')
@@ -193,7 +209,7 @@ export function WorkoutLogger() {
     [sessions, exIds, active.startedAt, exMap],
   )
   // live volume already counts body weight on bodyweight moves (stamped for real when the workout is saved)
-  const sum = summarize([stampBodyweight({ ...active, endedAt: now }, exMap, profile.weightKg)])
+  const sum = summarize([stampBodyweight({ ...active, endedAt: Date.now() }, exMap, profile.weightKg)])
   const totalSets = active.exercises.reduce((a, e) => a + e.sets.length, 0)
   const progress = totalSets ? sum.sets / totalSets : 0
 
@@ -469,7 +485,7 @@ export function WorkoutLogger() {
             <button className="gbtn icon glass" aria-label="Minimize" onClick={() => close()}>
               <ChevronDown size={26} />
             </button>
-            <h1 className="num">{fmtClock(now - active.startedAt)}</h1>
+            <Clock since={active.startedAt} />
             <div className="topbar-end">
               <button className="gbtn icon glass" aria-label="Reorder exercises" onClick={() => push({ kind: 'reorderWorkout' }, 'half')}>
                 <ArrowUpDown size={20} />
@@ -734,7 +750,6 @@ export function WorkoutLogger() {
       </div>
 
       <IdleDim
-        now={now}
         startedAt={active.startedAt}
         restEnd={restEnd}
         restTotal={profile.restSeconds * 1000}
@@ -742,27 +757,7 @@ export function WorkoutLogger() {
         idleMs={(profile.idleSeconds ?? 15) * 1000}
         onChange={setStandby}
       />
-      {shownRest && (
-        <GlassDiv className={`rest-pill glass ${restEnd ? '' : 'closing'}`}>
-          <div
-            className="fill"
-            style={{
-              transform: `scaleX(${restLeft / (profile.restSeconds * 1000)})`,
-            }}
-          />
-          <Timer size={22} color="var(--accent-text)" />
-          <b className="num">{fmtClock(restLeft)}</b>
-          <button className="gbtn glass" style={{ height: 44 }} onClick={() => restEnd && setRestEnd(Math.max(Date.now(), restEnd - 15000))}>
-            −15
-          </button>
-          <button className="gbtn glass" style={{ height: 44 }} onClick={() => restEnd && setRestEnd(restEnd + 15000)}>
-            +15
-          </button>
-          <button className="gbtn accent" style={{ height: 44 }} onClick={() => setRestEnd(null)}>
-            Skip
-          </button>
-        </GlassDiv>
-      )}
+      <RestPill restEnd={restEnd} total={profile.restSeconds * 1000} setRestEnd={setRestEnd} />
       {tagMenu && (
         <div className="tag-scrim" onPointerDown={() => setTagMenu(null)}>
           <div

@@ -43,7 +43,7 @@ interface Props {
 
 /** Finish a workout: rate how it felt on a dial (optional), then save. */
 export function FinishWorkout({ dropped, onFinish }: Props) {
-  const { pop } = useNav()
+  const { pop } = useNav.getState() // actions only: never re-render on navigation
   const [level, setLevel] = useState<WorkoutRating | undefined>()
   const svg = useRef<SVGSVGElement>(null)
   const knobRef = useRef<SVGGElement>(null)

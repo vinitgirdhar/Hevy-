@@ -298,7 +298,7 @@ interface PickerProps {
 }
 
 export function ExercisePicker({ onPick, title = 'Add Exercises', suggest, single }: PickerProps) {
-  const { pop, push } = useNav()
+  const { pop, push } = useNav.getState() // actions only: never re-render on navigation
   // All exercises, or only yours (logged, in a saved workout, imported or made yourself); yours once you have a few
   const mine = useMine()
   const [source, setSource] = useState<'mine' | 'all'>(() => (mine.size >= 6 ? 'mine' : 'all'))

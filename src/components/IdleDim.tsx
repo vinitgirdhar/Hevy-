@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
 import { fmtClock } from '../lib/format'
+import { useNow } from '../lib/useNow'
 
 const R = 112
 const C = 2 * Math.PI * R
 
 interface Props {
-  now: number
   startedAt: number
   restEnd: number | null
   restTotal: number
@@ -53,7 +53,7 @@ function Digits({ text, className }: { text: string; className?: string }) {
  * pure black (OLED pixels switch off) and the timer glides up from the rest bar into the middle.
  * Any tap wakes it.
  */
-export function IdleDim({ now, startedAt, restEnd, restTotal, status, idleMs, onChange }: Props) {
+export function IdleDim({ startedAt, restEnd, restTotal, status, idleMs, onChange }: Props) {
   const [idle, setIdle] = useState(false)
   const timer = useRef<number>(undefined)
   useWakeLock()
@@ -84,6 +84,8 @@ export function IdleDim({ now, startedAt, restEnd, restTotal, status, idleMs, on
   const resting = restEnd !== null
   useEffect(() => setIdle(false), [resting])
 
+  // ticks only while the black screen is up
+  const now = useNow(idle ? 1000 : 0)
   const left = restEnd ? Math.max(0, restEnd - now) : 0
   const frac = restEnd ? left / Math.max(1, restTotal) : 0
   const clock = fmtClock(now - startedAt)
