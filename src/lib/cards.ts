@@ -266,39 +266,35 @@ const CARD_H = 1350
 
 function aura(ctx: Ctx, m: CardModel, t: CardTheme): void {
   const [c1, c2, c3] = t.colors
-  ctx.fillStyle = '#07070a'
-  ctx.fillRect(0, 0, CARD_W, CARD_H)
-  glow(ctx, 160, 180, 760, c1, 0.95)
-  glow(ctx, 1000, 560, 700, c2, 0.8)
-  glow(ctx, 360, 1300, 760, c3, 0.85)
-
-  const x = 72
-  const y = 120
-  const w = CARD_W - 144
-  const h = CARD_H - 240
-  ctx.save()
-  ctx.shadowColor = 'rgba(0,0,0,0.35)'
-  ctx.shadowBlur = 80
-  ctx.shadowOffsetY = 30
+  const x = 0
+  const y = 0
+  const w = CARD_W
+  const h = CARD_H - 120
+  // everything outside the rounded card stays transparent, so it drops into a story like a sticker
   ctx.beginPath()
-  ctx.roundRect(x, y, w, h, 64)
+  ctx.roundRect(x, y, w, h, 72)
+  ctx.clip()
+  ctx.fillStyle = '#07070a'
+  ctx.fillRect(x, y, w, h)
+  glow(ctx, 120, 80, 760, c1, 0.95)
+  glow(ctx, 1000, 520, 700, c2, 0.8)
+  glow(ctx, 320, 1240, 760, c3, 0.85)
   ctx.fillStyle = 'rgba(12,12,16,0.42)'
-  ctx.fill()
-  ctx.restore()
+  ctx.fillRect(x, y, w, h)
   const sheen = ctx.createLinearGradient(0, y, 0, y + h)
   sheen.addColorStop(0, 'rgba(255,255,255,0.16)')
   sheen.addColorStop(0.35, 'rgba(255,255,255,0.04)')
   sheen.addColorStop(1, 'rgba(255,255,255,0.02)')
   ctx.beginPath()
-  ctx.roundRect(x, y, w, h, 64)
+  ctx.roundRect(x, y, w, h, 72)
   ctx.fillStyle = sheen
   ctx.fill()
   ctx.strokeStyle = 'rgba(255,255,255,0.22)'
-  ctx.lineWidth = 2
+  ctx.lineWidth = 4
   ctx.stroke()
 
-  const L = x + 64
-  const R = x + w - 64
+  const L = x + 88
+  const R = x + w - 88
   brand(ctx, L, y + 104, '#fff', t.accent)
   font(ctx, 600, 30)
   ctx.textAlign = 'right'
@@ -362,6 +358,9 @@ function aura(ctx: Ctx, m: CardModel, t: CardTheme): void {
 }
 
 function noir(ctx: Ctx, m: CardModel, t: CardTheme): void {
+  ctx.beginPath()
+  ctx.roundRect(0, 0, CARD_W, CARD_H, 72)
+  ctx.clip()
   ctx.fillStyle = '#000'
   ctx.fillRect(0, 0, CARD_W, CARD_H)
   glow(ctx, CARD_W, 0, 700, t.accent, 0.22)
@@ -429,25 +428,24 @@ function rand(seed: string): () => number {
   }
 }
 
-function receipt(ctx: Ctx, m: CardModel, t: CardTheme): void {
-  const bg = ctx.createLinearGradient(0, 0, CARD_W, CARD_H)
-  bg.addColorStop(0, t.colors[0])
-  bg.addColorStop(0.55, t.colors[1])
-  bg.addColorStop(1, t.colors[2])
-  ctx.fillStyle = bg
-  ctx.fillRect(0, 0, CARD_W, CARD_H)
-  ctx.fillStyle = 'rgba(0,0,0,0.28)'
-  ctx.fillRect(0, 0, CARD_W, CARD_H)
+const RECEIPT_W = 820
+const RECEIPT_PAD = 40
+const receiptItems = (m: CardModel) => (m.items.length > 6 ? m.items.slice(0, 5) : m.items)
 
-  const x = 170
-  const w = CARD_W - 340
-  const top = 96
-  const bottom = CARD_H - 96
+/** paper height from its rows, so a short workout gets a short receipt */
+function receiptHeight(m: CardModel): number {
+  const shown = receiptItems(m)
+  const rows = Math.max(1, shown.length) * 44 + (m.items.length > shown.length ? 42 : 0)
+  const tail = m.streak || m.name ? 38 : 0
+  return 762 + rows + tail + 56
+}
+
+function receipt(ctx: Ctx, m: CardModel): void {
+  const x = RECEIPT_PAD
+  const w = RECEIPT_W - RECEIPT_PAD * 2
+  const top = RECEIPT_PAD
+  const bottom = top + receiptHeight(m)
   const tooth = 22
-  ctx.save()
-  ctx.shadowColor = 'rgba(0,0,0,0.4)'
-  ctx.shadowBlur = 60
-  ctx.shadowOffsetY = 24
   ctx.beginPath()
   ctx.moveTo(x, top)
   for (let px = x; px < x + w; px += tooth * 2) {
@@ -462,7 +460,6 @@ function receipt(ctx: Ctx, m: CardModel, t: CardTheme): void {
   ctx.closePath()
   ctx.fillStyle = '#f7f4ec'
   ctx.fill()
-  ctx.restore()
 
   const ink = '#1b1a17'
   const soft = 'rgba(27,26,23,0.55)'
@@ -495,7 +492,7 @@ function receipt(ctx: Ctx, m: CardModel, t: CardTheme): void {
     cy += size + 18
   }
   dash()
-  const shown = m.items.slice(0, 7)
+  const shown = receiptItems(m)
   if (!shown.length) row('REST & RECOVER', '1', 26)
   shown.forEach(([n, d]) => row(n.toUpperCase(), d.toUpperCase()))
   if (m.items.length > shown.length) row(`+${m.items.length - shown.length} MORE`, '', 24, 500, soft)
@@ -530,6 +527,9 @@ function receipt(ctx: Ctx, m: CardModel, t: CardTheme): void {
 }
 
 function poster(ctx: Ctx, m: CardModel, t: CardTheme): void {
+  ctx.beginPath()
+  ctx.roundRect(0, 0, CARD_W, CARD_H, 72)
+  ctx.clip()
   ctx.fillStyle = t.accent
   ctx.fillRect(0, 0, CARD_W, CARD_H)
   const sh = ctx.createLinearGradient(0, 0, CARD_W, CARD_H)
@@ -682,11 +682,11 @@ function pill(ctx: Ctx, m: CardModel, t: CardTheme): void {
   ctx.fillText(fit(ctx, bits.filter(Boolean).slice(0, 3).join('  ·  '), Rr - L), L, cy + 72)
 }
 
-/** Draw one style of card onto the canvas (sizes it too). Stickers keep a transparent background. */
+/** Draw one style of card onto the canvas (sizes it too). Every style is a transparent PNG cut to its own shape. */
 export function drawCard(canvas: HTMLCanvasElement, style: CardStyle, m: CardModel, t: CardTheme): void {
   if (style === 'radar') return drawSticker(canvas, { stats: m.stats, records: m.records, split: m.split }, t.ink, t.accent)
-  canvas.width = CARD_W
-  canvas.height = style === 'pill' ? 400 : CARD_H
+  canvas.width = style === 'receipt' ? RECEIPT_W : CARD_W
+  canvas.height = style === 'pill' ? 400 : style === 'receipt' ? receiptHeight(m) + RECEIPT_PAD * 2 : style === 'aura' ? CARD_H - 120 : CARD_H
   const ctx = canvas.getContext('2d')!
   ctx.textBaseline = 'alphabetic'
   ;({ aura, noir, receipt, poster, pill })[style](ctx, m, t)

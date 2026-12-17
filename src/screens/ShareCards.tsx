@@ -154,7 +154,7 @@ export function ShareCards({ what }: { what: ShareWhat }) {
     if (!navigator.clipboard?.write || typeof ClipboardItem === 'undefined') return share()
     navigator.clipboard
       .write([new ClipboardItem({ 'image/png': f })])
-      .then(() => toast(cur.sticker ? 'Copied — paste it into your story' : 'Image copied'))
+      .then(() => toast('Copied — paste it into a story or chat'))
       .catch(() => toast('Copy blocked here — use Share instead'))
   }
 
@@ -181,7 +181,7 @@ export function ShareCards({ what }: { what: ShareWhat }) {
       </div>
       <div className="card-name">
         <b>{cur.label}</b>
-        <span>{cur.sticker ? 'Transparent · for stories' : 'Image · for chats and posts'}</span>
+        <span>{cur.sticker ? 'Sticker · for stories' : 'Card · no background, works anywhere'}</span>
       </div>
       {cur.id === 'radar' && (
         <div style={{ margin: '4px 0 14px' }}>
@@ -225,7 +225,10 @@ export function ShareCards({ what }: { what: ShareWhat }) {
             No background. Open an Instagram or Snapchat story, tap the screen and choose <b>Paste</b>: it drops in as a sticker you can move.
           </>
         ) : (
-          <>Swipe for more styles. Share sends the picture to WhatsApp, Instagram, or anywhere else, or saves it to your photos.</>
+          <>
+            Swipe for more styles. Every card is a PNG with no background, so it sits on your photo in Snapchat or Instagram stories, and sends as a picture on
+            WhatsApp.
+          </>
         )}
       </p>
     </div>
