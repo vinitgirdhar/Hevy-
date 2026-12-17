@@ -184,8 +184,8 @@ function fitFont(ctx: Ctx, text: string, maxW: number, weight: number, max: numb
   return min
 }
 
-/** the HEVY mark: a flat line that breaks upward */
-function logo(ctx: Ctx, x: number, y: number, size: number, color: string): void {
+/** a tick: the "done" mark on the pill sticker (cards carry no app branding) */
+function check(ctx: Ctx, x: number, y: number, size: number, color: string): void {
   const k = size / 100
   ctx.save()
   ctx.strokeStyle = color
@@ -193,9 +193,9 @@ function logo(ctx: Ctx, x: number, y: number, size: number, color: string): void
   ctx.lineCap = 'round'
   ctx.lineJoin = 'round'
   ctx.beginPath()
-  ctx.moveTo(x + 20 * k, y + 67 * k)
-  ctx.lineTo(x + 52 * k, y + 67 * k)
-  ctx.lineTo(x + 80 * k, y + 33 * k)
+  ctx.moveTo(x + 26 * k, y + 52 * k)
+  ctx.lineTo(x + 44 * k, y + 70 * k)
+  ctx.lineTo(x + 76 * k, y + 34 * k)
   ctx.stroke()
   ctx.restore()
 }
@@ -238,23 +238,18 @@ function wrap(ctx: Ctx, text: string, maxW: number, max: number): string[] {
   return out.map((l) => fit(ctx, l, maxW))
 }
 
-function brand(ctx: Ctx, x: number, y: number, color: string, mark: string): void {
-  logo(ctx, x - 12, y - 42, 64, mark)
-  ctx.fillStyle = color
-  font(ctx, 800, 30)
-  ctx.textAlign = 'left'
-  ctx.fillText('HEVY', x + 58, y)
-}
-
 function footer(ctx: Ctx, m: CardModel, x1: number, x2: number, y: number, color: string, dot: string): void {
   font(ctx, 600, 30)
   ctx.textAlign = 'left'
-  ctx.fillStyle = dot
-  ctx.beginPath()
-  ctx.arc(x1 + 8, y - 10, 8, 0, Math.PI * 2)
-  ctx.fill()
+  if (m.streak) {
+    ctx.fillStyle = dot
+    ctx.beginPath()
+    ctx.arc(x1 + 8, y - 10, 8, 0, Math.PI * 2)
+    ctx.fill()
+    ctx.fillStyle = color
+    ctx.fillText(`${m.streak}-week streak`, x1 + 30, y)
+  }
   ctx.fillStyle = color
-  ctx.fillText(m.streak ? `${m.streak}-week streak` : 'Logged on HEVY', x1 + 30, y)
   if (m.name) {
     ctx.textAlign = 'right'
     ctx.fillText(m.name, x2, y)
@@ -295,11 +290,10 @@ function aura(ctx: Ctx, m: CardModel, t: CardTheme): void {
 
   const L = x + 88
   const R = x + w - 88
-  brand(ctx, L, y + 104, '#fff', t.accent)
   font(ctx, 600, 30)
-  ctx.textAlign = 'right'
+  ctx.textAlign = 'left'
   ctx.fillStyle = 'rgba(255,255,255,0.7)'
-  ctx.fillText(m.date, R, y + 104)
+  ctx.fillText(m.date, L, y + 104)
 
   ctx.textAlign = 'left'
   ctx.fillStyle = t.accent
@@ -366,11 +360,10 @@ function noir(ctx: Ctx, m: CardModel, t: CardTheme): void {
   glow(ctx, CARD_W, 0, 700, t.accent, 0.22)
   const L = 88
   const R = CARD_W - 88
-  brand(ctx, L, 132, '#fff', t.accent)
-  ctx.textAlign = 'right'
+  ctx.textAlign = 'left'
   ctx.fillStyle = 'rgba(255,255,255,0.55)'
   font(ctx, 600, 28)
-  ctx.fillText(m.date.toUpperCase(), R, 132)
+  ctx.fillText(m.date.toUpperCase(), L, 132)
 
   ctx.textAlign = 'left'
   ctx.fillStyle = t.accent
@@ -437,7 +430,7 @@ function receiptHeight(m: CardModel): number {
   const shown = receiptItems(m)
   const rows = Math.max(1, shown.length) * 44 + (m.items.length > shown.length ? 42 : 0)
   const tail = m.streak || m.name ? 38 : 0
-  return 762 + rows + tail + 56
+  return 662 + rows + tail + 56
 }
 
 function receipt(ctx: Ctx, m: CardModel): void {
@@ -466,17 +459,16 @@ function receipt(ctx: Ctx, m: CardModel): void {
   const L = x + 56
   const R = x + w - 56
   const mid = x + w / 2
-  logo(ctx, mid - 50, top + 20, 100, ink)
   ctx.textAlign = 'center'
   ctx.fillStyle = ink
   font(ctx, 800, 44, MONO)
-  ctx.fillText('HEVY', mid, top + 166)
+  ctx.fillText(fit(ctx, m.title.toUpperCase(), R - L), mid, top + 86)
   font(ctx, 500, 24, MONO)
   ctx.fillStyle = soft
-  ctx.fillText(`${m.kicker.toUpperCase()} RECEIPT`, mid, top + 206)
-  ctx.fillText(`${m.date.toUpperCase()}  ·  NO.${m.seed.replace(/\W/g, '').slice(-6).toUpperCase().padStart(6, '0')}`, mid, top + 242)
+  ctx.fillText(`${m.kicker.toUpperCase()} RECEIPT`, mid, top + 126)
+  ctx.fillText(`${m.date.toUpperCase()}  ·  NO.${m.seed.replace(/\W/g, '').slice(-6).toUpperCase().padStart(6, '0')}`, mid, top + 162)
 
-  let cy = top + 286
+  let cy = top + 206
   const dash = () => {
     line(ctx, L, cy, R, cy, 'rgba(27,26,23,0.45)', 2, [10, 8])
     cy += 52
@@ -576,11 +568,10 @@ function poster(ctx: Ctx, m: CardModel, t: CardTheme): void {
 
   const L = 80
   const R = CARD_W - 80
-  brand(ctx, L, 120, ink, ink)
-  ctx.textAlign = 'right'
+  ctx.textAlign = 'left'
   ctx.fillStyle = faint
   font(ctx, 700, 28)
-  ctx.fillText(m.date.toUpperCase(), R, 120)
+  ctx.fillText(m.date.toUpperCase(), L, 120)
 
   // the title, as big as fits, stacked
   ctx.textAlign = 'left'
@@ -664,7 +655,7 @@ function pill(ctx: Ctx, m: CardModel, t: CardTheme): void {
   ctx.arc(cx, cy, r, 0, Math.PI * 2)
   ctx.fillStyle = g
   ctx.fill()
-  logo(ctx, cx - 72, cy - 74, 144, onColor(t.accent))
+  check(ctx, cx - 72, cy - 74, 144, onColor(t.accent))
 
   const L = cx + r + 44
   const Rr = x + w - 90

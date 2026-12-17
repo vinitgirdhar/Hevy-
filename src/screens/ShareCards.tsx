@@ -80,7 +80,7 @@ export function ShareCards({ what }: { what: ShareWhat }) {
   useEffect(() => {
     if (!model) return
     let cancelled = false
-    const slug = file.replace(/\W+/g, '-').toLowerCase().replace(/^-|-$/g, '') || 'hevy'
+    const slug = file.replace(/\W+/g, '-').toLowerCase().replace(/^-|-$/g, '') || 'workout'
     const order = CARD_STYLES.map((_, i) => i).sort((a, b) => Math.abs(a - idx) - Math.abs(b - idx))
     let k = 0
     const next = () => {
@@ -93,7 +93,7 @@ export function ShareCards({ what }: { what: ShareWhat }) {
         canvasBlob(c)
           .then((b) => {
             if (cancelled) return
-            files.current[style] = new File([b], `hevy-${slug}-${style}.png`, { type: 'image/png' })
+            files.current[style] = new File([b], `${slug}-${style}.png`, { type: 'image/png' })
             setReady((n) => n + 1)
           })
           .catch(() => undefined)
