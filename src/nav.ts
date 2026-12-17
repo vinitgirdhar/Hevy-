@@ -1,3 +1,4 @@
+import type { ShareWhat } from './screens/ShareCards'
 import type { WorkoutRating } from './types'
 import { create } from 'zustand'
 import type { Metric } from './brain/stats'
@@ -26,7 +27,7 @@ export type Route =
   | { kind: 'deleteAccount' }
   | { kind: 'exerciseNew' }
   | { kind: 'session'; id: string }
-  | { kind: 'shareWorkout'; id: string }
+  | { kind: 'share'; what: ShareWhat }
   | { kind: 'muscle'; id: MuscleId; at: number }
   | { kind: 'metric'; metric: Metric }
   | { kind: 'settings' }

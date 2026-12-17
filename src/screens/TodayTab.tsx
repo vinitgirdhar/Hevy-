@@ -3,14 +3,13 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { CalendarDays, ChevronLeft, ChevronRight, Compass, Dumbbell, Flame, Share } from 'lucide-react'
 import { useExerciseMap, useStore } from '../store'
 import { useNav } from '../nav'
-import { NavHeader, Row, Segmented, toast } from '../components/ui'
+import { NavHeader, Row, Segmented } from '../components/ui'
 import { Bars, Sparkline } from '../components/Charts'
 import { useMuscles } from './BodyTab'
 import { calibration, suggestNext } from '../brain/recovery'
 import { METRIC_LABEL, addDays, metricValue, series, sessionsOnDay, startOfDay, startOfWeek, summarize, weeklyStreak, type Metric } from '../brain/stats'
 import { fmtDate, fmtDuration, fmtNum, fmtRest, fmtTime } from '../lib/format'
 import { haptic } from '../lib/haptics'
-import { shareText } from '../lib/exporters'
 import { TILE } from '../theme'
 import { topLifts } from '../brain/progress'
 import { fmtVolume, toShown, weightUnit } from '../lib/units'
@@ -132,15 +131,7 @@ export function TodayTab() {
   const left = streak.goal - streak.thisWeek
   const lifts = useMemo(() => topLifts(sessions, Date.now()), [sessions])
 
-  const share = () => {
-    const text = [
-      `${dayTitle(day)} — HEVY`,
-      daySessions.map((s) => `• ${s.name}`).join('\n') || 'Rest day',
-      `${sum.sets} sets · ${sum.reps} reps · ${fmtVolume(sum.volume)} · ${sum.durationMs ? fmtDuration(sum.durationMs) : '0m'}`,
-      `🔥 ${streak.current}-week streak`,
-    ].join('\n')
-    shareText(text).then((how) => how === 'copied' && toast('Summary copied'))
-  }
+  const share = () => push({ kind: 'share', what: { type: 'day', day, title: fmtDate(day, { weekday: 'long' }) } }, 'sheet')
 
   const big: Array<[Metric, string, string, string]> = [
     ['sets', 'Sets', String(sum.sets), TILE.red],

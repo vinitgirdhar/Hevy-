@@ -14,7 +14,6 @@ import { IconRing } from '../components/IconRing'
 import { SwipeRow } from '../components/SwipeRow'
 import { HoldReorder } from '../components/HoldReorder'
 import { loggedSets } from '../brain/history'
-import { shareText } from '../lib/exporters'
 import { TILE } from '../theme'
 import { GlassButton, GlassDiv } from '../components/GlassDiv'
 import type { MuscleId } from '../types'
@@ -72,10 +71,7 @@ export function RoutineScreen({ id }: { id: string }) {
     haptic()
     toast('Workout duplicated')
   }
-  const share = () => {
-    const text = [routine.name, ...routine.exercises.map((e) => `• ${exMap[e.exerciseId]?.name ?? e.exerciseId} — ${e.sets} × ${e.reps}`)].join('\n')
-    shareText(text).then((how) => how === 'copied' && toast('Workout copied'))
-  }
+  const share = () => push({ kind: 'share', what: { type: 'routine', id: routine.id } }, 'sheet')
 
   return (
     <>

@@ -36,7 +36,7 @@ import { ReorderWorkout } from './screens/ReorderWorkout'
 import { FinishWorkout } from './screens/FinishWorkout'
 import { StreakSheet } from './screens/StreakSheet'
 import { AISheet } from './screens/AISheet'
-import { ShareWorkout } from './screens/ShareWorkout'
+import { ShareCards } from './screens/ShareCards'
 import { PlanImport } from './screens/PlanImport'
 import { PlanPaste } from './screens/PlanPaste'
 import { BackdropStudio } from './screens/BackdropStudio'
@@ -70,8 +70,8 @@ function renderRoute(r: Route) {
       return <ExerciseNew />
     case 'session':
       return <SessionDetail id={r.id} />
-    case 'shareWorkout':
-      return <ShareWorkout id={r.id} />
+    case 'share':
+      return <ShareCards what={r.what} />
     case 'muscle':
       return <MuscleDetail id={r.id} at={r.at} />
     case 'metric':

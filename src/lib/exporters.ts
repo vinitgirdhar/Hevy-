@@ -4,23 +4,6 @@ import { exerciseHistory, summarize, weeklyStreak } from '../brain/stats'
 import { fmtDate } from './format'
 import { LB_PER_KG } from './units'
 
-export async function shareText(text: string): Promise<'shared' | 'copied' | 'failed'> {
-  try {
-    if (navigator.share) {
-      await navigator.share({ text })
-      return 'shared'
-    }
-  } catch (e) {
-    if (e instanceof DOMException && e.name === 'AbortError') return 'failed'
-  }
-  try {
-    await navigator.clipboard.writeText(text)
-    return 'copied'
-  } catch {
-    return 'failed'
-  }
-}
-
 /** iOS standalone apps can't reliably download blobs, so prefer the share sheet ("Save to Files"). */
 export async function saveFile(name: string, content: string, type: string): Promise<void> {
   const file = new File([content], name, { type })

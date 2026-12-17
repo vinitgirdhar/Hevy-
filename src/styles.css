@@ -1620,6 +1620,86 @@ button.stat:active {
   height: auto;
 }
 
+/* ---------- Share cards ---------- */
+.card-rail {
+  display: flex;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
+  margin: 4px var(--bleed) 0;
+  touch-action: pan-x pan-y;
+}
+.card-rail::-webkit-scrollbar {
+  display: none;
+}
+.card-slide {
+  flex: 0 0 100%;
+  scroll-snap-align: center;
+  display: grid;
+  place-items: center;
+  padding: 8px calc(16px / 0.9) 18px;
+  min-height: 0;
+}
+/* stickers sit on the checkerboard so their transparency shows; inset like a card */
+.card-slide.sticker-stage {
+  border-radius: 28px;
+  margin: 0 calc(16px / 0.9);
+  flex-basis: calc(100% - 32px / 0.9);
+  aspect-ratio: 4 / 5;
+  padding: 18px 10px;
+}
+.card-canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 62vh;
+  object-fit: contain;
+  border-radius: 26px;
+  box-shadow:
+    0 24px 60px rgba(0, 0, 0, 0.45),
+    0 0 0 0.5px rgba(255, 255, 255, 0.12);
+}
+.card-canvas.radar,
+.card-canvas.pill {
+  border-radius: 0;
+  box-shadow: none;
+}
+.card-dots {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin: 2px 0 12px;
+}
+.card-dots button {
+  width: 7px;
+  height: 7px;
+  padding: 0;
+  border-radius: 99px;
+  background: var(--text-3, rgba(255, 255, 255, 0.3));
+  transition:
+    width 0.35s var(--ios),
+    background 0.35s;
+}
+.card-dots button.on {
+  width: 22px;
+  background: var(--accent);
+}
+.card-name {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  margin-bottom: 14px;
+}
+.card-name b {
+  font-size: 18px;
+}
+.card-name span {
+  font-size: 13px;
+  color: var(--text-2);
+}
+
 /* ---------- Swipe actions ---------- */
 .swipe {
   position: relative;

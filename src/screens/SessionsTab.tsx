@@ -233,7 +233,7 @@ export function SessionsTab() {
                     label: 'Share',
                     icon: <Share />,
                     color: TILE.blue,
-                    onTrigger: () => useNav.getState().push({ kind: 'shareWorkout', id: s.id }, 'sheet'),
+                    onTrigger: () => useNav.getState().push({ kind: 'share', what: { type: 'session', id: s.id } }, 'sheet'),
                   }}
                   end={{
                     label: 'Delete',

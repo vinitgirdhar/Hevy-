@@ -359,7 +359,7 @@ export function WorkoutLogger() {
       useNav.getState().setTab('sessions')
       push({ kind: 'session', id: saved.id })
       // offer the story sticker right away
-      setTimeout(() => push({ kind: 'shareWorkout', id: saved.id }, 'sheet'), 650)
+      setTimeout(() => push({ kind: 'share', what: { type: 'session', id: saved.id } }, 'sheet'), 650)
     })
   }
 

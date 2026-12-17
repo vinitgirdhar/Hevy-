@@ -1,7 +1,4 @@
 import type { Exercise, MuscleId, Session } from '../types'
-import { sessionPRs, summarize } from '../brain/stats'
-import { fmtDate } from './format'
-import { fmtVolume } from './units'
 
 /** Ink colour: white for dark photos, black for bright ones. Background is always transparent. */
 export type StickerInk = 'light' | 'dark'
@@ -42,28 +39,11 @@ export function muscleSplit(session: Session, exercises: Record<string, Exercise
   return out
 }
 
+/** What the radar sticker shows: three stats across the top and the body-area split. */
 export interface StickerData {
-  title: string
-  date: string
-  duration: string
-  volume: string
+  stats: Array<[string, string]>
   records: number
-  sets: number
   split: Record<SplitGroup, number>
-}
-
-export function stickerData(session: Session, all: Session[], exercises: Record<string, Exercise>): StickerData {
-  const sum = summarize([session])
-  const mins = Math.round(sum.durationMs / 60000)
-  return {
-    title: session.name,
-    date: fmtDate(session.startedAt, { weekday: 'short', day: 'numeric', month: 'short' }),
-    duration: mins >= 60 ? `${Math.floor(mins / 60)}h ${mins % 60}min` : `${mins}min`,
-    volume: fmtVolume(sum.volume),
-    records: sessionPRs(session, all).length,
-    sets: sum.sets,
-    split: muscleSplit(session, exercises),
-  }
 }
 
 const W = 1080
@@ -126,19 +106,14 @@ export function drawSticker(canvas: HTMLCanvasElement, d: StickerData, ink: Stic
   ctx.shadowBlur = 14
 
   // stats row
-  const cols: Array<[string, string]> = [
-    ['Duration', d.duration],
-    ['Volume', d.volume],
-    ['Records', String(d.records)],
-  ]
-  cols.forEach(([label, value], i) => {
+  d.stats.slice(0, 3).forEach(([label, value], i) => {
     const x = W / 2 + (i - 1) * 350
     ctx.fillStyle = k.sub
     ctx.font = `400 46px ${FONT}`
     ctx.fillText(label, x, 92)
     ctx.fillStyle = k.text
     ctx.font = `600 60px ${FONT}`
-    if (i === 2 && d.records > 0) {
+    if (label === 'Records' && d.records > 0) {
       const w = ctx.measureText(value).width
       ctx.fillText(value, x - 30, 168)
       medal(ctx, x - 30 + w / 2 + 44, 146, 22)

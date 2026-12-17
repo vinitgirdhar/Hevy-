@@ -122,7 +122,7 @@ export function SessionDetail({ id }: { id: string }) {
       <NavHeader
         title=""
         right={
-          <button className="gbtn glass" onClick={() => push({ kind: 'shareWorkout', id: s.id }, 'sheet')}>
+          <button className="gbtn glass" onClick={() => push({ kind: 'share', what: { type: 'session', id: s.id } }, 'sheet')}>
             <Share size={19} /> Share
           </button>
         }
