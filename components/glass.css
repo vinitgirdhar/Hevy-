@@ -1,0 +1,478 @@
+/*
+ * Glass Kit styles. Import once: `import './components/glass.css'`.
+ * Theme: dark by default; put data-theme="light" on <html> for light. data-finish="matte" drops the sheen.
+ * Override any token below (e.g. --accent) on :root to rebrand.
+ */
+:root {
+  --accent: #e4ff3a;
+  --accent-text: #e4ff3a;
+  --radius: 22px;
+  --ios: cubic-bezier(0.32, 0.72, 0, 1);
+  --ui-s: 1;
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --nav-bottom: max(calc(var(--safe-bottom) - 10px), 12px);
+  --tabbar-h: 68px;
+  --surface: #141416;
+  --surface-2: #232327;
+  --sep: rgba(255, 255, 255, 0.09);
+  --text: #fff;
+  --text-2: rgba(235, 235, 245, 0.62);
+  --glass: rgba(28, 28, 31, 0.55);
+  --glass-edge: rgba(255, 255, 255, 0.14);
+  --glass-hi: rgba(255, 255, 255, 0.22);
+  --shadow: 0 10px 40px rgba(0, 0, 0, 0.55);
+}
+[data-theme='light'] {
+  --accent-text: #6b7a00;
+  --surface: #fff;
+  --surface-2: #ececf1;
+  --sep: rgba(60, 60, 67, 0.14);
+  --text: #000;
+  --text-2: rgba(60, 60, 67, 0.65);
+  --glass: rgba(255, 255, 255, 0.6);
+  --glass-edge: rgba(255, 255, 255, 0.9);
+  --glass-hi: rgba(255, 255, 255, 1);
+  --shadow: 0 10px 34px rgba(0, 0, 0, 0.12);
+}
+.tabbar button,
+.seg button,
+.swipe-act {
+  font: inherit;
+  border: 0;
+  background: none;
+  color: inherit;
+  padding: 0;
+  cursor: pointer;
+}
+
+/* ---------- Glass ---------- */
+.glass {
+  background: var(--glass);
+  -webkit-backdrop-filter: blur(22px) saturate(180%);
+  backdrop-filter: blur(22px) saturate(180%);
+  border: 0.5px solid var(--glass-edge);
+  box-shadow: inset 0 1px 0 var(--glass-hi);
+}
+
+/* ---------- Segmented ---------- */
+.seg {
+  display: flex;
+  background: var(--surface-2);
+  border-radius: 12px;
+  padding: 3px;
+  position: relative;
+}
+.seg button {
+  flex: 1;
+  height: 36px;
+  border-radius: 9px;
+  font-size: 15px;
+  font-weight: 560;
+  position: relative;
+  z-index: 1;
+  transition: color 0.2s;
+}
+.seg {
+  /* the switch owns the touch: with pan-y, iOS took slightly diagonal slides for a scroll and cancelled them */
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.seg button {
+  pointer-events: none; /* the track takes the pointer (tap or slide) */
+}
+.seg button.on {
+  color: var(--text);
+}
+
+/* ---------- Tab bar (liquid glass) ---------- */
+.tabbar {
+  position: absolute;
+  z-index: 20;
+  left: 50%;
+  bottom: var(--nav-bottom);
+  width: calc((100% - 48px) / var(--ui-s));
+  max-width: 440px;
+  height: var(--tabbar-h);
+  transform: translateX(-50%) scale(var(--ui-s));
+  transform-origin: 50% 100%;
+  border-radius: 999px;
+  display: flex;
+  padding: 0 4px;
+  touch-action: none;
+  -webkit-backdrop-filter: blur(18px) saturate(190%) brightness(1.05);
+  backdrop-filter: blur(18px) saturate(190%) brightness(1.05);
+  background: var(--glass);
+  border: 0.5px solid var(--glass-edge);
+  box-shadow:
+    inset 0 1px 0.5px var(--glass-hi),
+    inset 0 -1px 1px rgba(0, 0, 0, 0.25),
+    inset 0 0 18px rgba(255, 255, 255, 0.04),
+    var(--shadow);
+}
+.tabbar::before {
+  /* specular sheen */
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0) 45%, rgba(255, 255, 255, 0.03));
+}
+.tab {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0;
+  position: relative;
+  z-index: 2;
+  color: var(--text);
+  transition:
+    color 0.35s ease,
+    transform 0.45s var(--ios);
+}
+.tab.on {
+  color: var(--accent-text);
+}
+.tab.hover {
+  transform: scale(1.1);
+}
+.lens {
+  position: absolute;
+  z-index: 1;
+  top: 4px;
+  bottom: 4px;
+  left: 4px;
+  width: calc((100% - 8px) / var(--n, 4));
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.09);
+  box-shadow: inset 0 0.5px 0 rgba(255, 255, 255, 0.18);
+  /* position and squash are driven by the spring in useSpringLens, frame by frame */
+  transition:
+    background 0.35s,
+    box-shadow 0.35s;
+  will-change: transform;
+  pointer-events: none;
+}
+[data-theme='light'] .lens {
+  background: rgba(0, 0, 0, 0.07);
+}
+.lens.pressed {
+  /* held: lifts over the icons so its glass bends them (like the segmented switches); at rest it sits behind, crisp */
+  z-index: 3;
+  background: rgba(255, 255, 255, 0.16);
+  -webkit-backdrop-filter: brightness(1.25) saturate(1.4);
+  backdrop-filter: brightness(1.25) saturate(1.4);
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.5),
+    inset 0 -1px 1px rgba(255, 255, 255, 0.15),
+    0 6px 20px rgba(0, 0, 0, 0.35);
+}
+
+/* ---------- swipe actions ---------- */
+.swipe {
+  position: relative;
+  overflow: hidden;
+}
+.swipe-content {
+  position: relative;
+  z-index: 1;
+  background: var(--surface);
+  touch-action: pan-y;
+  transition: transform 0.45s var(--ios);
+}
+/* promote to its own layer only while dragging: permanent layers on every row make iOS drop
+   paint tiles while scrolling (cards and buttons blank out) */
+.swipe-content.dragging {
+  transition: none;
+  will-change: transform;
+}
+.swipe-bg {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: stretch;
+  transition: opacity 0.15s;
+}
+.swipe-bg.end {
+  justify-content: flex-end;
+}
+/* reference style: a separate rounded pill with a text label, inset from the row */
+.swipe-act {
+  margin: 6px 0;
+  border-radius: 22px;
+  display: grid;
+  place-items: center;
+  color: #fff;
+  font-size: 16px;
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  transition:
+    transform 0.3s var(--ios),
+    opacity 0.2s;
+}
+.swipe-act svg {
+  display: none;
+}
+.swipe-content.moved {
+  border-radius: 22px;
+  background: var(--surface-2);
+}
+
+/* ---------- Hue bar (any accent colour) ---------- */
+.hue {
+  padding: 4px 2px;
+}
+.hue input[type='range'] {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 30px;
+  border-radius: 999px;
+  background: linear-gradient(
+    90deg,
+    hsl(0 100% 58%),
+    hsl(45 100% 58%),
+    hsl(70 100% 58%),
+    hsl(120 100% 58%),
+    hsl(180 100% 58%),
+    hsl(220 100% 58%),
+    hsl(270 100% 58%),
+    hsl(320 100% 58%),
+    hsl(359 100% 58%)
+  );
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12);
+  outline: none;
+  touch-action: pan-x;
+  cursor: pointer;
+}
+.hue input[type='range']::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 34px;
+  height: 34px;
+  border-radius: 34px;
+  background: var(--thumb);
+  border: 4px solid #fff;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
+}
+.hue input[type='range']::-moz-range-thumb {
+  width: 26px;
+  height: 26px;
+  border-radius: 26px;
+  background: var(--thumb);
+  border: 4px solid #fff;
+}
+.hue-meta {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 10px;
+  font-size: 13px;
+  color: var(--text-2);
+}
+.hue-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 12px;
+}
+
+/* ---------- Segmented: sliding liquid-glass thumb ---------- */
+.seg-thumb {
+  position: absolute;
+  z-index: 0; /* under the labels at rest: text stays crisp */
+  top: 3px;
+  bottom: 3px;
+  left: 3px;
+  width: calc((100% - 6px) / var(--n));
+  border-radius: 9px;
+  pointer-events: none;
+  /* position and stretch come from the spring in useSpringLens, frame by frame */
+  will-change: transform;
+  transition:
+    scale 0.35s var(--ios),
+    border-radius 0.35s var(--ios);
+  background: rgba(255, 255, 255, 0.1);
+  box-shadow:
+    inset 0 1px 0.5px rgba(255, 255, 255, 0.4),
+    inset 0 -1px 1px rgba(255, 255, 255, 0.08),
+    inset 0 0 0 0.5px rgba(255, 255, 255, 0.14),
+    0 3px 10px rgba(0, 0, 0, 0.28);
+}
+[data-theme='light'] .seg-thumb {
+  background: rgba(255, 255, 255, 0.75);
+  box-shadow:
+    inset 0 1px 0.5px #fff,
+    inset 0 0 0 0.5px rgba(0, 0, 0, 0.06),
+    0 3px 10px rgba(0, 0, 0, 0.12);
+}
+/* the option the held lens is over lights up and lifts a touch */
+.seg button {
+  transition:
+    color 0.2s ease,
+    scale 0.3s var(--ios);
+}
+.seg button.over {
+  color: var(--text);
+  scale: 1.06;
+}
+.seg.pressed button:not(.over) {
+  color: var(--text-2);
+}
+/* pressed: the lens swells and rounds out under your finger */
+.seg.pressed .seg-thumb {
+  z-index: 2; /* lifts over the labels while held, like iOS: the text under the lens is magnified */
+  scale: 1.05 1.08;
+  border-radius: 999px;
+}
+.seg-sm {
+  border-radius: 999px;
+  padding: 2px;
+}
+.seg-sm button {
+  height: 26px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.seg-sm .seg-thumb {
+  top: 2px;
+  bottom: 2px;
+  left: 2px;
+  width: calc((100% - 4px) / var(--n));
+  border-radius: 999px;
+}
+
+/* ---------- Liquid glass, iPhone / Safari edition ----------
+   Safari can't run SVG filters inside backdrop-filter, so no true refraction. What sells the material
+   on iOS is the same recipe Apple's own web pages use: strong blur + saturation + a touch of brightness
+   on the backdrop, a thin luminous rim (bright top-left, faint bottom-right), a soft inner glow and a
+   gentle sheen sweeping across the top. All GPU-cheap and native to WebKit. */
+.lg-fallback {
+  -webkit-backdrop-filter: blur(20px) saturate(190%) brightness(1.08) !important;
+  backdrop-filter: blur(20px) saturate(190%) brightness(1.08) !important;
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.02) 45%, rgba(255, 255, 255, 0.04)) !important;
+  box-shadow:
+    inset 1px 1px 0 rgba(255, 255, 255, 0.32),
+    inset -1px -1px 0 rgba(255, 255, 255, 0.06),
+    inset 0 0 12px rgba(255, 255, 255, 0.05),
+    0 18px 44px rgba(0, 0, 0, 0.4) !important;
+}
+[data-theme='light'] .lg-fallback {
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.7), rgba(255, 255, 255, 0.45)) !important;
+  box-shadow:
+    inset 1px 1px 0 #fff,
+    inset -1px -1px 0 rgba(0, 0, 0, 0.04),
+    0 14px 36px rgba(0, 0, 0, 0.14) !important;
+}
+/* the thumb sits over its own labels: tint + rim only, never blur the text */
+.seg-thumb.lg-fallback {
+  -webkit-backdrop-filter: saturate(150%) brightness(1.15) !important;
+  backdrop-filter: saturate(150%) brightness(1.15) !important;
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.06)) !important;
+  box-shadow:
+    inset 1px 1px 0 rgba(255, 255, 255, 0.45),
+    inset -1px -1px 0 rgba(255, 255, 255, 0.1),
+    0 3px 10px rgba(0, 0, 0, 0.28) !important;
+}
+[data-theme='light'] .seg-thumb.lg-fallback {
+  background-image: linear-gradient(180deg, #fff, rgba(255, 255, 255, 0.85)) !important;
+}
+/* Safari cannot bend the backdrop, so fake the lens: brighter, more saturated glass with a prism rim
+   (faint blue/pink fringes like light splitting at the edge) and a curved highlight across the top */
+.lens.lg-fallback {
+  -webkit-backdrop-filter: brightness(1.25) saturate(1.7) contrast(1.05) !important;
+  backdrop-filter: brightness(1.25) saturate(1.7) contrast(1.05) !important;
+  background-image:
+    radial-gradient(120% 70% at 50% 0%, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0) 60%),
+    radial-gradient(90% 60% at 50% 120%, rgba(255, 255, 255, 0.1), transparent 70%) !important;
+  box-shadow:
+    inset 1px 1px 0 rgba(255, 255, 255, 0.45),
+    inset -1px -1px 0 rgba(255, 255, 255, 0.1),
+    inset 2px 0 3px -1px rgba(110, 170, 255, 0.35),
+    inset -2px 0 3px -1px rgba(255, 110, 190, 0.3) !important;
+}
+.lens.lg-fallback.pressed {
+  box-shadow:
+    inset 1px 1px 0 rgba(255, 255, 255, 0.6),
+    inset -1px -1px 0 rgba(255, 255, 255, 0.15),
+    inset 3px 0 5px -1px rgba(110, 170, 255, 0.45),
+    inset -3px 0 5px -1px rgba(255, 110, 190, 0.4),
+    0 8px 22px rgba(0, 0, 0, 0.35) !important;
+}
+/* Matte finish: frost stays, sheen and glow go */
+[data-finish='matte'] .lg-fallback,
+[data-finish='matte'] .seg-thumb.lg-fallback {
+  background-image: none !important;
+  box-shadow:
+    inset 0 0 0 0.5px rgba(255, 255, 255, 0.1),
+    0 10px 28px rgba(0, 0, 0, 0.3) !important;
+}
+@media (prefers-reduced-transparency: reduce) {
+  .lg-fallback {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+    background-color: var(--surface-2) !important;
+  }
+}
+
+
+/* ---------- Hold to reorder ---------- */
+.hold-row {
+  position: relative;
+  /* rows making room glide on a soft spring */
+  transition: transform 0.34s cubic-bezier(0.25, 1, 0.3, 1);
+  -webkit-touch-callout: none;
+  user-select: none;
+  -webkit-user-select: none;
+  will-change: transform;
+}
+.hold-card {
+  position: relative;
+  border-radius: 16px;
+  transition:
+    scale 0.32s cubic-bezier(0.3, 1.35, 0.4, 1),
+    box-shadow 0.32s var(--ios),
+    background 0.25s var(--ios);
+}
+.hold-row.lifted {
+  z-index: 5;
+}
+/* held: tracks the finger exactly, lifted off the list */
+.hold-row.lifted.drag {
+  transition: none;
+}
+.hold-row.lifted .hold-card {
+  scale: 1.035;
+  background: var(--surface-2);
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.06) inset,
+    0 18px 40px rgba(0, 0, 0, 0.5),
+    0 4px 12px rgba(0, 0, 0, 0.3);
+}
+/* released: eases into its slot, then sets down */
+.hold-row.lifted.settle {
+  transition: transform 0.24s cubic-bezier(0.2, 0.9, 0.25, 1);
+}
+.hold-row.lifted.settle .hold-card {
+  scale: 1;
+  box-shadow: none;
+}
+.holding .hold-row:not(.lifted) .hold-card {
+  scale: 0.985;
+}
+.hold-list.frozen .hold-row,
+.hold-list.frozen .hold-card {
+  transition: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .hold-row,
+  .hold-card {
+    transition: none;
+  }
+}
