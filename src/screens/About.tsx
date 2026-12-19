@@ -4,7 +4,7 @@ import { NavHeader, Row, toast } from '../components/ui'
 import { TILE } from '../theme'
 import { supabase } from '../lib/cloud'
 
-// __BUILD__ is "5.0.0 (60)"
+// __BUILD__ is "5.1.0 (143)": package.json version, service-worker release number
 const [VERSION, BUILD = ''] = __BUILD__.split(' ')
 
 /** iOS-style About page: the app icon, name and version front and centre, then the useful bits. */
