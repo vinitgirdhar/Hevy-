@@ -814,30 +814,41 @@ textarea {
 .boot.out .boot-inner {
   transform: scale(1.08);
 }
-.mark path {
-  fill: none;
-  stroke: var(--accent);
-  stroke-width: 7;
-  stroke-linecap: round;
-  stroke-linejoin: round;
+.mark {
+  display: block;
+  margin-inline: auto;
+  /* dark look by default (launch screen, dark theme); light theme swaps to the Home Screen icon's porcelain */
+  --mk-bg0: #3a3b42;
+  --mk-bg1: #0d0d10;
+  --mk-sheen: 0.16;
+  --mk-glow: 0.55;
+  --mk-b0a: #5d5e68;
+  --mk-b0b: #41424a;
+  --mk-b1a: #9a9ba6;
+  --mk-b1b: #6d6e79;
+  --mk-b2a: #ff9a4d;
+  --mk-b2b: #ff5a0f;
 }
-.mark.animate path {
-  /* actual length of M20 67 H52 L80 33 is ~76; don't rely on pathLength (flaky in Safari) */
-  stroke-dasharray: 78;
-  stroke-dashoffset: 78;
-  animation: lineDraw 1.05s cubic-bezier(0.65, 0, 0.35, 1) 0.15s forwards;
+[data-theme='light'] .mark {
+  --mk-bg0: #ffffff;
+  --mk-bg1: #d9dae1;
+  --mk-sheen: 0.55;
+  --mk-glow: 0.3;
+  --mk-b0a: #dcdee5;
+  --mk-b0b: #bcbec8;
+  --mk-b1a: #a3a4ae;
+  --mk-b1b: #7c7d88;
 }
-@keyframes lineDraw {
-  /* hidden at first so the round cap doesn't flash a dot before drawing */
-  from {
-    opacity: 0;
-  }
-  6% {
-    opacity: 1;
-  }
+/* bars grow up from the baseline, one after another (delays set inline) */
+.mark.animate .mark-bar {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  transform: scaleY(0);
+  animation: barRise 0.7s cubic-bezier(0.2, 0.9, 0.25, 1.15) forwards;
+}
+@keyframes barRise {
   to {
-    stroke-dashoffset: 0;
-    opacity: 1;
+    transform: scaleY(1);
   }
 }
 
