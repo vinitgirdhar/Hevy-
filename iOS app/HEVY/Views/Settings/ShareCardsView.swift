@@ -43,39 +43,39 @@ public struct ShareCardsView: View {
 
                 if let model = cardModel {
                     ScrollView {
-                        VStack(spacing: 18) {
+                        VStack(spacing: 16.2) {
                             // Swipeable carousel of all 6 card styles
                             TabView(selection: $selectedStyle) {
                                 ForEach(CardStyle.allCases) { style in
                                     let img = ShareCardRenderer.render(style: style, model: model, theme: cardTheme)
                                     ZStack {
                                         if style.isSticker {
-                                            RoundedRectangle(cornerRadius: 24, style: .continuous)
+                                            RoundedRectangle(cornerRadius: 21.6, style: .continuous)
                                                 .fill(
                                                     stickerInk == .light
                                                         ? LinearGradient(colors: [Color(hex: "#1c1d24"), Color(hex: "#101116")], startPoint: .topLeading, endPoint: .bottomTrailing)
                                                         : LinearGradient(colors: [Color(hex: "#e5e7eb"), Color(hex: "#cbd5e1")], startPoint: .topLeading, endPoint: .bottomTrailing)
                                                 )
-                                                .overlay(RoundedRectangle(cornerRadius: 24).strokeBorder(palette.sep, lineWidth: 1))
+                                                .overlay(RoundedRectangle(cornerRadius: 21.6).strokeBorder(palette.sep, lineWidth: 1))
                                         }
                                         Image(uiImage: img)
                                             .resizable()
                                             .scaledToFit()
                                             .padding(style.isSticker ? 18 : 6)
                                     }
-                                    .padding(.horizontal, 18)
+                                    .padding(.horizontal, 16.2)
                                     .tag(style)
                                 }
                             }
                             .tabViewStyle(.page(indexDisplayMode: .never))
-                            .frame(height: 390)
+                            .frame(height: 351)
                             .onChange(of: selectedStyle) { _, newStyle in
                                 Haptics.tick()
                                 UserDefaults.standard.set(newStyle.rawValue, forKey: styleKey)
                             }
 
                             // Pagination dots
-                            HStack(spacing: 8) {
+                            HStack(spacing: 7.2) {
                                 ForEach(CardStyle.allCases) { style in
                                     Circle()
                                         .fill(selectedStyle == style ? palette.accentColor : palette.text3)
@@ -86,12 +86,12 @@ public struct ShareCardsView: View {
                                 }
                             }
 
-                            VStack(spacing: 3) {
+                            VStack(spacing: 2.7) {
                                 Text(selectedStyle.label)
-                                    .font(.system(size: 20, weight: .bold))
+                                    .font(.system(size: 18, weight: .bold))
                                     .foregroundStyle(palette.text)
                                 Text(selectedStyle.isSticker ? "Sticker · transparent PNG for Instagram & Snapchat stories" : "Card · ready to share anywhere")
-                                    .font(.system(size: 13))
+                                    .font(.system(size: 11.7))
                                     .foregroundStyle(palette.text2)
                             }
 
@@ -101,13 +101,13 @@ public struct ShareCardsView: View {
                                     selection: $stickerInk,
                                     palette: palette
                                 )
-                                .padding(.horizontal, 20)
+                                .padding(.horizontal, 18)
                                 .onChange(of: stickerInk) { _, v in
                                     UserDefaults.standard.set(v.rawValue, forKey: inkKey)
                                 }
                             }
 
-                            VStack(spacing: 10) {
+                            VStack(spacing: 9) {
                                 if selectedStyle.isSticker {
                                     AccentPillButton(title: "Copy Sticker", systemImage: "doc.on.doc.fill", palette: palette) {
                                         copyImage(model: model)
@@ -124,15 +124,15 @@ public struct ShareCardsView: View {
                                     }
                                 }
                             }
-                            .padding(.horizontal, 20)
+                            .padding(.horizontal, 18)
 
                             Text("Paste a copied sticker straight onto your Instagram or Snapchat story.")
-                                .font(.system(size: 12))
+                                .font(.system(size: 10.8))
                                 .foregroundStyle(palette.text3)
                                 .multilineTextAlignment(.center)
-                                .padding(.horizontal, 28)
+                                .padding(.horizontal, 25.2)
                         }
-                        .padding(.vertical, 12)
+                        .padding(.vertical, 10.8)
                     }
                 } else {
                     Text("Nothing to share")
@@ -171,10 +171,10 @@ public struct ShareCardsView: View {
             action()
         } label: {
             Label(title, systemImage: icon)
-                .font(.system(size: 16, weight: .semibold))
+                .font(.system(size: 14.4, weight: .semibold))
                 .foregroundStyle(palette.text)
                 .frame(maxWidth: .infinity)
-                .frame(height: 48)
+                .frame(height: 43.2)
                 .glassEffect(.regular.interactive(), in: .capsule)
         }
         .buttonStyle(.plain)

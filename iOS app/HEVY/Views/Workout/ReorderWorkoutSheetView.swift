@@ -12,26 +12,26 @@ public struct ReorderWorkoutSheetView: View {
             ZStack {
                 palette.halfSheetBg.ignoresSafeArea()
 
-                VStack(spacing: 12) {
+                VStack(spacing: 10.8) {
                     Text("Drag handles to reorder your exercises.")
-                        .font(.system(size: 14))
+                        .font(.system(size: 12.6))
                         .foregroundStyle(palette.text2)
-                        .padding(.top, 4)
+                        .padding(.top, 3.6)
 
                     List {
                         ForEach(primaryCards) { ex in
                             let model = store.exerciseMap[ex.exerciseId]
                             let done = ex.sets.filter(\.done).count
-                            HStack(spacing: 12) {
+                            HStack(spacing: 10.8) {
                                 if let model {
                                     ExerciseAnatomyThumb(exercise: model, model: store.profile.bodyModel, palette: palette, size: CGSize(width: 40, height: 46))
                                 }
-                                VStack(alignment: .leading, spacing: 2) {
+                                VStack(alignment: .leading, spacing: 1.8) {
                                     Text(model?.name ?? ex.exerciseId)
-                                        .font(.system(size: 16, weight: .semibold))
+                                        .font(.system(size: 14.4, weight: .semibold))
                                         .foregroundStyle(palette.text)
                                     Text("\(done) of \(ex.sets.count) sets done")
-                                        .font(.system(size: 13))
+                                        .font(.system(size: 11.7))
                                         .foregroundStyle(palette.text2)
                                 }
                                 Spacer()
@@ -50,8 +50,8 @@ public struct ReorderWorkoutSheetView: View {
                     AccentPillButton(title: "Done", palette: palette) {
                         dismiss()
                     }
-                    .padding(.horizontal, 20)
-                    .padding(.bottom, 12)
+                    .padding(.horizontal, 18)
+                    .padding(.bottom, 10.8)
                 }
             }
             .navigationTitle("Reorder exercises")

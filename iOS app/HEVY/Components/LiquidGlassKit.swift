@@ -116,7 +116,7 @@ public struct AvatarCircleView: View {
                 ZStack {
                     Circle().fill(palette.accentColor)
                     Text(initial)
-                        .font(.system(size: size * 0.44, weight: .bold, design: .rounded))
+                        .font(.system(size: size * 0.4, weight: .bold))
                         .foregroundStyle(palette.onAccent)
                 }
             }
@@ -128,18 +128,19 @@ public struct AvatarCircleView: View {
 
 // MARK: - Settings Tile Icon
 
+/// Web `.tile`: 30px solid rounded square with an 18px white glyph, at the 90% content zoom.
 public struct SettingsTileIcon: View {
     public let systemName: String
     public let color: Color
     public var foreground: Color = .white
-    public var size: CGFloat = 30
+    public var size: CGFloat = 27
 
     public var body: some View {
         ZStack {
-            RoundedRectangle(cornerRadius: 8, style: .continuous)
+            RoundedRectangle(cornerRadius: size * 0.267, style: .continuous)
                 .fill(color)
             Image(systemName: systemName)
-                .font(.system(size: size * 0.5, weight: .semibold))
+                .font(.system(size: size * 0.56, weight: .semibold))
                 .foregroundStyle(foreground)
         }
         .frame(width: size, height: size)
@@ -161,7 +162,7 @@ public struct RoutineIconView: View {
     public var body: some View {
         if withTile {
             ZStack {
-                RoundedRectangle(cornerRadius: 16, style: .continuous)
+                RoundedRectangle(cornerRadius: 14.4, style: .continuous)
                     .fill(color.color.opacity(0.18))
                 Image(systemName: resolved.sfSymbol)
                     .font(.system(size: size, weight: .semibold))
@@ -176,78 +177,86 @@ public struct RoutineIconView: View {
     }
 }
 
+/// Web Row `tint={routineColor}`: solid tile in the workout's colour, glyph dark on light colours, white on dark.
 public struct RoutineGlyphTile: View {
     public let routine: Routine
-    public var size: CGFloat = 30
+    public var size: CGFloat = 27
 
     public var body: some View {
         let icon = RoutineIconName.from(raw: routine.icon)
         ZStack {
-            RoundedRectangle(cornerRadius: 8, style: .continuous)
-                .fill(routine.color.color.opacity(0.2))
+            RoundedRectangle(cornerRadius: size * 0.267, style: .continuous)
+                .fill(routine.color.color)
             Image(systemName: icon.sfSymbol)
-                .font(.system(size: size * 0.54, weight: .semibold))
-                .foregroundStyle(routine.color.color)
+                .font(.system(size: size * 0.56, weight: .semibold))
+                .foregroundStyle(ThemeEngine.inkOn(routine.color.hex))
         }
         .frame(width: size, height: size)
     }
 }
 
-// MARK: - Liquid Glass Segmented Control (iOS 26 Native GlassEffectContainer)
+// MARK: - Segmented Control (web `.seg` / `.seg-sm`)
 
+/// Track in surface-2 with a sliding thumb drawn under the labels, so the selected label always
+/// stays readable (a glass thumb rendered over the text and hid it).
 public struct SegmentedGlassPicker<T: Hashable>: View {
     public let options: [(value: T, label: String)]
     @Binding public var selection: T
     public let palette: AppPalette
     public var compact: Bool = false
-    @Namespace private var glassNS
+    @Namespace private var thumbNS
 
     public init(options: [(T, String)], selection: Binding<T>, palette: AppPalette, compact: Bool = false) {
-        self.options = options
+        self.options = options.map { (value: $0.0, label: $0.1) }
         self._selection = selection
         self.palette = palette
         self.compact = compact
     }
 
     public var body: some View {
-        GlassEffectContainer(spacing: 4) {
-            HStack(spacing: 2) {
-                ForEach(Array(options.enumerated()), id: \.offset) { _, opt in
-                    let isSelected = opt.value == selection
-                    Button {
-                        if selection != opt.value {
-                            Haptics.tick()
-                            withAnimation(.spring(duration: 0.36, bounce: 0.22)) {
-                                selection = opt.value
+        let height: CGFloat = compact ? 23.4 : 32.4
+        let inset: CGFloat = compact ? 1.8 : 2.7
+        let thumbRadius: CGFloat = compact ? height / 2 : 8.1
+        let trackRadius: CGFloat = compact ? height / 2 + inset : 10.8
+        HStack(spacing: 0) {
+            ForEach(Array(options.enumerated()), id: \.offset) { _, opt in
+                let isSelected = opt.value == selection
+                Button {
+                    guard selection != opt.value else { return }
+                    Haptics.tick()
+                    withAnimation(.spring(duration: 0.36, bounce: 0.18)) {
+                        selection = opt.value
+                    }
+                } label: {
+                    Text(opt.label)
+                        .font(.system(size: compact ? 11.7 : 13.5, weight: compact ? .semibold : .medium))
+                        .foregroundStyle(isSelected ? palette.text : palette.text2)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.8)
+                        .frame(maxWidth: .infinity)
+                        .frame(height: height)
+                        .background {
+                            if isSelected {
+                                RoundedRectangle(cornerRadius: thumbRadius, style: .continuous)
+                                    .fill(palette.isDark ? Color(hex: "#3a3a3f") : Color.white)
+                                    .overlay(
+                                        RoundedRectangle(cornerRadius: thumbRadius, style: .continuous)
+                                            .strokeBorder(palette.isDark ? Color.white.opacity(0.14) : Color.black.opacity(0.06), lineWidth: 0.5)
+                                    )
+                                    .shadow(color: .black.opacity(palette.isDark ? 0.28 : 0.12), radius: 4.5, y: 2.7)
+                                    .matchedGeometryEffect(id: "seg-thumb", in: thumbNS)
                             }
                         }
-                    } label: {
-                        Text(opt.label)
-                            .font(.system(size: compact ? 13 : 14, weight: isSelected ? .semibold : .medium))
-                            .foregroundStyle(isSelected ? palette.text : palette.text2)
-                            .lineLimit(1)
-                            .minimumScaleFactor(0.8)
-                            .frame(maxWidth: .infinity)
-                            .padding(.vertical, compact ? 6 : 8)
-                            .padding(.horizontal, compact ? 8 : 10)
-                            .background {
-                                if isSelected {
-                                    RoundedRectangle(cornerRadius: compact ? 9 : 10, style: .continuous)
-                                        .fill(palette.surface2.opacity(0.85))
-                                        .glassEffect(.regular.interactive(), in: RoundedRectangle(cornerRadius: compact ? 9 : 10, style: .continuous))
-                                        .glassEffectID("seg-thumb", in: glassNS)
-                                }
-                            }
-                    }
-                    .buttonStyle(.plain)
+                        .contentShape(Rectangle())
                 }
+                .buttonStyle(.plain)
             }
-            .padding(3)
-            .background(
-                RoundedRectangle(cornerRadius: compact ? 11 : 13, style: .continuous)
-                    .fill(palette.surface2.opacity(palette.isDark ? 0.65 : 0.85))
-            )
         }
+        .padding(inset)
+        .background(
+            RoundedRectangle(cornerRadius: trackRadius, style: .continuous)
+                .fill(palette.surface2)
+        )
     }
 }
 
@@ -272,7 +281,7 @@ public struct HueSliderView: View {
     }
 
     public var body: some View {
-        VStack(spacing: 10) {
+        VStack(spacing: 9) {
             GeometryReader { geo in
                 let trackW = max(1, geo.size.width - 34)
                 let thumbX = (hue / 359.0) * trackW
@@ -281,11 +290,11 @@ public struct HueSliderView: View {
                 ZStack(alignment: .leading) {
                     Capsule()
                         .fill(LinearGradient(colors: Self.spectrumColors, startPoint: .leading, endPoint: .trailing))
-                        .frame(height: 30)
+                        .frame(height: 27)
 
                     Circle()
                         .fill(Color(hex: activeHex))
-                        .frame(width: 34, height: 34)
+                        .frame(width: 30.6, height: 30.6)
                         .overlay(Circle().strokeBorder(Color.white, lineWidth: 4))
                         .shadow(color: .black.opacity(0.35), radius: 6, y: 2)
                         .offset(x: thumbX)
@@ -306,14 +315,14 @@ public struct HueSliderView: View {
                         }
                 )
             }
-            .frame(height: 36)
+            .frame(height: 32.4)
 
-            HStack(spacing: 8) {
+            HStack(spacing: 7.2) {
                 Circle()
                     .fill(Color(hex: currentHex))
-                    .frame(width: 14, height: 14)
+                    .frame(width: 12.6, height: 12.6)
                 Text(currentHex.uppercased())
-                    .font(.system(size: 13, weight: .semibold, design: .monospaced))
+                    .font(.system(size: 11.7, weight: .semibold, design: .monospaced))
                     .foregroundStyle(palette.text2)
                 Spacer()
             }
@@ -344,17 +353,17 @@ public struct HevyStepper: View {
                 }
             } label: {
                 Image(systemName: "minus")
-                    .font(.system(size: 14, weight: .bold))
-                    .frame(width: 34, height: 32)
+                    .font(.system(size: 12.6, weight: .bold))
+                    .frame(width: 34.2, height: 30.6)
                     .foregroundStyle(value > range.lowerBound ? palette.text : palette.text3)
             }
             .buttonStyle(.plain)
             .disabled(value <= range.lowerBound)
 
             Text(suffix.isEmpty ? "\(value)" : "\(value)\(suffix)")
-                .font(.system(size: 15, weight: .semibold).monospacedDigit())
+                .font(.system(size: 14.4, weight: .bold).monospacedDigit())
                 .foregroundStyle(palette.text)
-                .frame(minWidth: 34)
+                .frame(minWidth: 19.8)
 
             Button {
                 if value < range.upperBound {
@@ -363,14 +372,14 @@ public struct HevyStepper: View {
                 }
             } label: {
                 Image(systemName: "plus")
-                    .font(.system(size: 14, weight: .bold))
-                    .frame(width: 34, height: 32)
+                    .font(.system(size: 12.6, weight: .bold))
+                    .frame(width: 34.2, height: 30.6)
                     .foregroundStyle(value < range.upperBound ? palette.text : palette.text3)
             }
             .buttonStyle(.plain)
             .disabled(value >= range.upperBound)
         }
-        .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(palette.surface2))
+        .background(RoundedRectangle(cornerRadius: 9, style: .continuous).fill(palette.surface2))
     }
 }
 
@@ -440,9 +449,9 @@ public struct ToastBannerView: View {
     public let onAction: () -> Void
 
     public var body: some View {
-        HStack(spacing: 12) {
+        HStack(spacing: 10.8) {
             Text(toast.text)
-                .font(.system(size: 14, weight: .semibold))
+                .font(.system(size: 12.6, weight: .semibold))
                 .foregroundStyle(palette.text)
                 .lineLimit(2)
             if let actionLabel = toast.actionLabel {
@@ -450,12 +459,12 @@ public struct ToastBannerView: View {
                     Haptics.tap()
                     onAction()
                 }
-                .font(.system(size: 14, weight: .bold))
+                .font(.system(size: 12.6, weight: .bold))
                 .foregroundStyle(palette.accentText)
             }
         }
-        .padding(.horizontal, 18)
-        .padding(.vertical, 12)
+        .padding(.horizontal, 16.2)
+        .padding(.vertical, 10.8)
         .glassEffect(.regular.interactive(), in: .capsule)
         .shadow(color: .black.opacity(0.32), radius: 18, y: 8)
         .transition(.move(edge: .top).combined(with: .opacity))
@@ -477,18 +486,18 @@ public struct AccentPillButton: View {
             Haptics.tap()
             action()
         } label: {
-            HStack(spacing: 8) {
+            HStack(spacing: 7.2) {
                 if let systemImage {
                     Image(systemName: systemImage)
-                        .font(.system(size: 16, weight: .bold))
+                        .font(.system(size: 14.4, weight: .bold))
                 }
                 Text(title)
-                    .font(.system(size: 17, weight: .bold))
+                    .font(.system(size: 15.3, weight: .bold))
             }
             .foregroundStyle(palette.onAccent)
             .frame(maxWidth: fullWidth ? .infinity : nil)
-            .padding(.horizontal, 22)
-            .frame(height: 52)
+            .padding(.horizontal, 19.8)
+            .frame(height: 46.8)
             .background(Capsule().fill(palette.accentColor))
             .opacity(disabled ? 0.4 : 1)
         }

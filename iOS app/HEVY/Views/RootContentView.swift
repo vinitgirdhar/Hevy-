@@ -71,7 +71,7 @@ public struct RootContentView: View {
                     ToastBannerView(toast: toast, palette: palette) {
                         store.triggerToastAction()
                     }
-                    .padding(.top, 12)
+                    .padding(.top, 10.8)
                     Spacer()
                 }
                 .zIndex(900)
@@ -203,28 +203,28 @@ public struct RootContentView: View {
                 Haptics.tap()
                 router.workoutOpen = true
             } label: {
-                HStack(spacing: 10) {
+                HStack(spacing: 9) {
                     Circle()
                         .fill(palette.good)
-                        .frame(width: 9, height: 9)
-                    VStack(alignment: .leading, spacing: 1) {
+                        .frame(width: 8.1, height: 8.1)
+                    VStack(alignment: .leading, spacing: 0.9) {
                         Text(active.name)
-                            .font(.system(size: 14, weight: .bold))
+                            .font(.system(size: 12.6, weight: .bold))
                             .foregroundStyle(palette.text)
                             .lineLimit(1)
                         Text("\(UnitFormat.fmtClock(nowMs - active.startedAt)) · \(done) sets")
-                            .font(.system(size: 12, weight: .medium).monospacedDigit())
+                            .font(.system(size: 10.8, weight: .medium).monospacedDigit())
                             .foregroundStyle(palette.text2)
                     }
                     Spacer()
                     Image(systemName: "chevron.up")
-                        .font(.system(size: 14, weight: .bold))
+                        .font(.system(size: 12.6, weight: .bold))
                         .foregroundStyle(palette.onAccent)
-                        .frame(width: 32, height: 32)
+                        .frame(width: 28.8, height: 28.8)
                         .background(Circle().fill(palette.accentColor))
                 }
-                .padding(.horizontal, 14)
-                .padding(.vertical, 6)
+                .padding(.horizontal, 12.6)
+                .padding(.vertical, 5.4)
             }
             .buttonStyle(.plain)
         }
@@ -349,7 +349,7 @@ private struct WorkoutMiniAccessoryModifier<Accessory: View>: ViewModifier {
                         .glassEffect(.regular.interactive(), in: .capsule)
                         .shadow(color: .black.opacity(0.35), radius: 16, y: 6)
                         .padding(.horizontal, 16)
-                        .padding(.bottom, 64)
+                        .padding(.bottom, 57.6)
                 }
             }
         }

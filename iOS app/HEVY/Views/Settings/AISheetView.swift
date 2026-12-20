@@ -76,7 +76,7 @@ public struct AISheetView: View {
                 BackdropBackgroundView(palette: palette)
 
                 ScrollView {
-                    VStack(alignment: .leading, spacing: 18) {
+                    VStack(alignment: .leading, spacing: 16.2) {
                         if PlanImportService.isAwaitingPlan() {
                             Button {
                                 Haptics.tap()
@@ -86,14 +86,14 @@ public struct AISheetView: View {
                                     router.present(.planPaste)
                                 }
                             } label: {
-                                HStack(spacing: 12) {
-                                    SettingsTileIcon(systemName: "wand.and.sparkles", color: palette.accentColor, foreground: palette.onAccent, size: 36)
-                                    VStack(alignment: .leading, spacing: 2) {
+                                HStack(spacing: 10.8) {
+                                    SettingsTileIcon(systemName: "wand.and.sparkles", color: palette.accentColor, foreground: palette.onAccent, size: 32.4)
+                                    VStack(alignment: .leading, spacing: 1.8) {
                                         Text("Got your plan from the AI?")
-                                            .font(.system(size: 16, weight: .bold))
+                                            .font(.system(size: 14.4, weight: .bold))
                                             .foregroundStyle(palette.text)
                                         Text("Tap to paste it and build the workouts")
-                                            .font(.system(size: 13))
+                                            .font(.system(size: 11.7))
                                             .foregroundStyle(palette.text2)
                                     }
                                     Spacer()
@@ -106,32 +106,32 @@ public struct AISheetView: View {
                         }
 
                         Text("What do you want?")
-                            .font(.system(size: 15, weight: .semibold))
+                            .font(.system(size: 13.5, weight: .semibold))
                             .foregroundStyle(palette.text2)
 
-                        LazyVGrid(columns: [GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10)], spacing: 10) {
+                        LazyVGrid(columns: [GridItem(.flexible(), spacing: 9), GridItem(.flexible(), spacing: 9)], spacing: 9) {
                             ForEach(Intent.allCases) { item in
                                 let on = intent == item
                                 Button {
                                     Haptics.tick()
                                     intent = item
                                 } label: {
-                                    VStack(alignment: .leading, spacing: 8) {
+                                    VStack(alignment: .leading, spacing: 7.2) {
                                         Image(systemName: item.icon)
-                                            .font(.system(size: 18, weight: .bold))
+                                            .font(.system(size: 16.2, weight: .bold))
                                             .foregroundStyle(on ? palette.onAccent : palette.accentText)
                                         Text(item.title)
-                                            .font(.system(size: 15, weight: .bold))
+                                            .font(.system(size: 13.5, weight: .bold))
                                             .foregroundStyle(on ? palette.onAccent : palette.text)
                                     }
                                     .frame(maxWidth: .infinity, alignment: .leading)
-                                    .padding(14)
+                                    .padding(12.6)
                                     .background(
-                                        RoundedRectangle(cornerRadius: 18, style: .continuous)
+                                        RoundedRectangle(cornerRadius: 16.2, style: .continuous)
                                             .fill(on ? palette.accentColor : palette.surface)
                                     )
                                     .overlay(
-                                        RoundedRectangle(cornerRadius: 18, style: .continuous)
+                                        RoundedRectangle(cornerRadius: 16.2, style: .continuous)
                                             .strokeBorder(on ? Color.clear : palette.sep, lineWidth: 0.5)
                                     )
                                 }
@@ -141,18 +141,18 @@ public struct AISheetView: View {
 
                         if intent == .custom {
                             TextEditor(text: $customQuestion)
-                                .frame(minHeight: 90)
+                                .frame(minHeight: 81)
                                 .scrollContentBackground(.hidden)
-                                .padding(12)
-                                .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(palette.surface))
-                                .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).strokeBorder(palette.sep, lineWidth: 0.5))
+                                .padding(10.8)
+                                .background(RoundedRectangle(cornerRadius: 14.4, style: .continuous).fill(palette.surface))
+                                .overlay(RoundedRectangle(cornerRadius: 14.4, style: .continuous).strokeBorder(palette.sep, lineWidth: 0.5))
                                 .onChange(of: customQuestion) { _, v in
                                     if v.count > 500 { customQuestion = String(v.prefix(500)) }
                                 }
                         }
 
                         Text("Data to include")
-                            .font(.system(size: 15, weight: .semibold))
+                            .font(.system(size: 13.5, weight: .semibold))
                             .foregroundStyle(palette.text2)
 
                         SegmentedGlassPicker(
@@ -161,7 +161,7 @@ public struct AISheetView: View {
                             palette: palette
                         )
 
-                        VStack(spacing: 10) {
+                        VStack(spacing: 9) {
                             AccentPillButton(title: "Open in ChatGPT", systemImage: "arrow.up.right.square.fill", palette: palette) {
                                 launch(.chatgpt, prompt: prompt)
                             }
@@ -169,15 +169,15 @@ public struct AISheetView: View {
                             Button {
                                 launch(.claude, prompt: prompt)
                             } label: {
-                                HStack(spacing: 8) {
+                                HStack(spacing: 7.2) {
                                     Image(systemName: "sparkles")
-                                        .font(.system(size: 16, weight: .bold))
+                                        .font(.system(size: 14.4, weight: .bold))
                                     Text("Open in Claude")
-                                        .font(.system(size: 17, weight: .bold))
+                                        .font(.system(size: 15.3, weight: .bold))
                                 }
                                 .foregroundStyle(.white)
                                 .frame(maxWidth: .infinity)
-                                .frame(height: 52)
+                                .frame(height: 46.8)
                                 .background(Capsule().fill(Color(hex: "#d97757")))
                             }
                             .buttonStyle(.plain)
@@ -193,10 +193,10 @@ public struct AISheetView: View {
                                 store.showToast("Copied to clipboard")
                             } label: {
                                 Text("Copy only")
-                                    .font(.system(size: 16, weight: .semibold))
+                                    .font(.system(size: 14.4, weight: .semibold))
                                     .foregroundStyle(palette.text)
                                     .frame(maxWidth: .infinity)
-                                    .frame(height: 48)
+                                    .frame(height: 43.2)
                                     .glassEffect(.regular.interactive(), in: .capsule)
                             }
                             .buttonStyle(.plain)
@@ -204,18 +204,18 @@ public struct AISheetView: View {
 
                         if intent.expectsPlanBlock {
                             Text("Copy the AI’s reply and come back: HEVY asks you to paste it and builds the workouts.")
-                                .font(.system(size: 13))
+                                .font(.system(size: 11.7))
                                 .foregroundStyle(palette.text2)
                         }
 
                         DisclosureGroup("Preview prompt (\(prompt.count) chars)", isExpanded: $showPreview) {
                             Text(prompt)
-                                .font(.system(size: 12, design: .monospaced))
+                                .font(.system(size: 10.8, design: .monospaced))
                                 .foregroundStyle(palette.text2)
                                 .textSelection(.enabled)
-                                .padding(.top, 8)
+                                .padding(.top, 7.2)
                         }
-                        .font(.system(size: 14, weight: .semibold))
+                        .font(.system(size: 12.6, weight: .semibold))
                         .foregroundStyle(palette.text)
                         .tint(palette.accentText)
                         .hevyCard(palette)

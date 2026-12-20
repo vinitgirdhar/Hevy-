@@ -26,18 +26,18 @@ public struct FinishWorkoutSheetView: View {
             VStack {
                 Spacer()
                 FireCanvasView(heat: heat)
-                    .frame(height: 360)
+                    .frame(height: 324)
             }
             .ignoresSafeArea()
 
-            VStack(spacing: 14) {
+            VStack(spacing: 12.6) {
                 Text("How was it?")
-                    .font(.system(size: 26, weight: .heavy))
+                    .font(.system(size: 23.4, weight: .heavy))
                     .foregroundStyle(isBlaze ? .white : palette.text)
-                    .padding(.top, 10)
+                    .padding(.top, 9)
 
                 Text("Rate your workout. Drag around the dial.")
-                    .font(.system(size: 14))
+                    .font(.system(size: 12.6))
                     .foregroundStyle(isBlaze ? Color.white.opacity(0.68) : palette.text2)
 
                 // Interactive 6-segment 250° dial (145° -> 395°)
@@ -60,20 +60,20 @@ public struct FinishWorkoutSheetView: View {
                             .stroke(segColor, style: StrokeStyle(lineWidth: 22, lineCap: .round))
                     }
 
-                    VStack(spacing: 4) {
+                    VStack(spacing: 3.6) {
                         if let m = meta {
                             Text(m.name)
-                                .font(.system(size: 28, weight: .heavy))
+                                .font(.system(size: 25.2, weight: .heavy))
                                 .foregroundStyle(isBlaze ? Color(hex: "#ffe08a") : palette.text)
                             Text("\(m.level) / 6")
-                                .font(.system(size: 15, weight: .bold).monospacedDigit())
+                                .font(.system(size: 13.5, weight: .bold).monospacedDigit())
                                 .foregroundStyle(isBlaze ? Color(hex: "#ff9a2a") : palette.accentText)
                         } else {
                             Text("Tap dial")
-                                .font(.system(size: 20, weight: .bold))
+                                .font(.system(size: 18, weight: .bold))
                                 .foregroundStyle(palette.text2)
                             Text("Optional")
-                                .font(.system(size: 13))
+                                .font(.system(size: 11.7))
                                 .foregroundStyle(palette.text3)
                         }
                     }
@@ -98,14 +98,14 @@ public struct FinishWorkoutSheetView: View {
                 )
 
                 Text(meta?.line ?? "Helps HEVY estimate how much fatigue this workout caused.")
-                    .font(.system(size: 14, weight: .medium))
+                    .font(.system(size: 12.6, weight: .medium))
                     .foregroundStyle(isBlaze ? Color.white.opacity(0.82) : palette.text2)
                     .multilineTextAlignment(.center)
-                    .frame(minHeight: 36)
+                    .frame(minHeight: 32.4)
 
                 if request.dropped > 0 {
                     Text("\(UnitFormat.plural(request.dropped, "unchecked set")) \(request.dropped == 1 ? "is" : "are") left out.")
-                        .font(.system(size: 13, weight: .medium))
+                        .font(.system(size: 11.7, weight: .medium))
                         .foregroundStyle(palette.warn)
                 }
 
@@ -116,10 +116,10 @@ public struct FinishWorkoutSheetView: View {
                     request.onFinish(picked)
                 } label: {
                     Text(isBlaze ? "Finish like a legend" : "Finish workout")
-                        .font(.system(size: 17, weight: .bold))
+                        .font(.system(size: 15.3, weight: .bold))
                         .foregroundStyle(isBlaze ? .black : palette.onAccent)
                         .frame(maxWidth: .infinity)
-                        .frame(height: 52)
+                        .frame(height: 46.8)
                         .background(
                             Capsule().fill(
                                 isBlaze
@@ -135,13 +135,13 @@ public struct FinishWorkoutSheetView: View {
                     dismiss()
                 } label: {
                     Text("Keep training")
-                        .font(.system(size: 15, weight: .semibold))
+                        .font(.system(size: 13.5, weight: .semibold))
                         .foregroundStyle(isBlaze ? Color.white.opacity(0.75) : palette.text2)
-                        .padding(.vertical, 6)
+                        .padding(.vertical, 5.4)
                 }
                 .buttonStyle(.plain)
             }
-            .padding(.horizontal, 22)
+            .padding(.horizontal, 19.8)
             .padding(.vertical, 16)
         }
     }

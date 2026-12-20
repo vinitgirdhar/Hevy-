@@ -12,30 +12,30 @@ public struct FormSheetView: View {
             if let ex = store.exerciseMap[exerciseId] {
                 let cues = ExerciseCatalog.shared.cues(for: ex.id)
                 ScrollView {
-                    VStack(alignment: .leading, spacing: 16) {
-                        VStack(alignment: .leading, spacing: 4) {
+                    VStack(alignment: .leading, spacing: 14.4) {
+                        VStack(alignment: .leading, spacing: 3.6) {
                             Text(ex.name)
-                                .font(.system(size: 24, weight: .heavy))
+                                .font(.system(size: 21.6, weight: .heavy))
                                 .foregroundStyle(palette.text)
                             Text(ex.primary.map { MuscleCatalog.profile($0).name }.joined(separator: ", "))
-                                .font(.system(size: 14, weight: .medium))
+                                .font(.system(size: 12.6, weight: .medium))
                                 .foregroundStyle(palette.text2)
                         }
-                        .padding(.top, 8)
+                        .padding(.top, 7.2)
 
                         ExerciseMediaView(exerciseId: ex.id, palette: palette, height: 220)
 
                         if !cues.isEmpty {
-                            VStack(alignment: .leading, spacing: 12) {
+                            VStack(alignment: .leading, spacing: 10.8) {
                                 ForEach(Array(cues.enumerated()), id: \.offset) { idx, cue in
-                                    HStack(alignment: .top, spacing: 12) {
+                                    HStack(alignment: .top, spacing: 10.8) {
                                         Text("\(idx + 1)")
-                                            .font(.system(size: 13, weight: .heavy).monospacedDigit())
+                                            .font(.system(size: 11.7, weight: .heavy).monospacedDigit())
                                             .foregroundStyle(palette.onAccent)
-                                            .frame(width: 24, height: 24)
+                                            .frame(width: 21.6, height: 21.6)
                                             .background(Circle().fill(palette.accentColor))
                                         Text(markdownCue(cue))
-                                            .font(.system(size: 15))
+                                            .font(.system(size: 13.5))
                                             .foregroundStyle(palette.text)
                                     }
                                 }
@@ -43,7 +43,7 @@ public struct FormSheetView: View {
                             .hevyCard(palette)
                         }
                     }
-                    .padding(20)
+                    .padding(18)
                 }
             }
         }

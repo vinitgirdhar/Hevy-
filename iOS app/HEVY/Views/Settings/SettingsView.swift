@@ -24,317 +24,67 @@ public struct SettingsView: View {
     ]
 
     public var body: some View {
-        let currentBackdrop = Backdrops.find(store.profile.backdrop)
-        let activeHex = ThemeEngine.activeAccent(for: store.profile).hex
-
         NavigationStack {
             ZStack {
                 BackdropBackgroundView(palette: palette)
 
                 ScrollView {
-                    VStack(alignment: .leading, spacing: 20) {
-                        // Profile Card -> Account
-                        NavigationLink {
-                            AccountView(palette: palette)
-                        } label: {
-                            HStack(spacing: 14) {
-                                AvatarCircleView(profile: store.profile, palette: palette, size: 60)
-                                VStack(alignment: .leading, spacing: 3) {
-                                    Text(store.profile.name)
-                                        .font(.system(size: 20, weight: .bold))
-                                        .foregroundStyle(palette.text)
-                                    Text("Edit name and profile photo")
-                                        .font(.system(size: 13))
-                                        .foregroundStyle(palette.text2)
-                                }
-                                Spacer()
-                                Image(systemName: "chevron.right")
-                                    .font(.system(size: 13, weight: .semibold))
-                                    .foregroundStyle(palette.text3)
-                            }
-                            .hevyCard(palette)
-                        }
-                        .buttonStyle(.plain)
+                    VStack(alignment: .leading, spacing: 0) {
+                        header
+                        profileCard
 
-                        // Personal Section
-                        sectionLabel("Personal")
+                        HevySectionTitle("Personal", palette: palette)
                         personalCard
 
-                        // Appearance Section
-                        sectionLabel("Appearance")
-                        VStack(alignment: .leading, spacing: 16) {
-                            VStack(alignment: .leading, spacing: 8) {
-                                Text("Theme")
-                                    .font(.system(size: 14, weight: .semibold))
-                                    .foregroundStyle(palette.text2)
-                                SegmentedGlassPicker(
-                                    options: [(.dark, "Dark"), (.light, "Light"), (.system, "System")],
-                                    selection: Binding(
-                                        get: { store.profile.theme },
-                                        set: { t in store.updateProfile { $0.theme = t } }
-                                    ),
-                                    palette: palette
-                                )
-                            }
+                        HevySectionTitle("Appearance", palette: palette)
+                        appearanceCard
 
-                            if currentBackdrop == nil {
-                                VStack(alignment: .leading, spacing: 8) {
-                                    Text("Accent")
-                                        .font(.system(size: 14, weight: .semibold))
-                                        .foregroundStyle(palette.text2)
-                                    HueSliderView(currentHex: activeHex, palette: palette) { hex in
-                                        store.updateProfile { $0.accentHex = hex }
-                                    }
-                                }
-                            }
+                        HevySectionTitle("Training", palette: palette)
+                        trainingGroup
 
-                            VStack(alignment: .leading, spacing: 8) {
-                                Text("Finish")
-                                    .font(.system(size: 14, weight: .semibold))
-                                    .foregroundStyle(palette.text2)
-                                SegmentedGlassPicker(
-                                    options: [(.vivid, "Vivid"), (.matte, "Matte")],
-                                    selection: Binding(
-                                        get: { store.profile.resolvedFinish },
-                                        set: { f in store.updateProfile { $0.finish = f } }
-                                    ),
-                                    palette: palette
-                                )
-                            }
-
-                            Divider().overlay(palette.sep)
-
-                            NavigationLink {
-                                BackdropStudioView(palette: palette)
-                            } label: {
-                                HStack(spacing: 12) {
-                                    Circle()
-                                        .fill(
-                                            currentBackdrop.map { bd in
-                                                AnyShapeStyle(LinearGradient(colors: bd.colors, startPoint: .topLeading, endPoint: .bottomTrailing))
-                                            } ?? AnyShapeStyle(palette.surface3)
-                                        )
-                                        .frame(width: 30, height: 30)
-                                        .overlay(Circle().strokeBorder(palette.sep, lineWidth: 1))
-                                    Text("Background")
-                                        .font(.system(size: 16, weight: .medium))
-                                        .foregroundStyle(palette.text)
-                                    Spacer()
-                                    Text(currentBackdrop?.label ?? "Plain")
-                                        .font(.system(size: 15))
-                                        .foregroundStyle(palette.text2)
-                                    Image(systemName: "chevron.right")
-                                        .font(.system(size: 12, weight: .semibold))
-                                        .foregroundStyle(palette.text3)
-                                }
-                            }
-                            .buttonStyle(.plain)
-                        }
-                        .hevyCard(palette)
-
-                        // Training Section
-                        sectionLabel("Training")
+                        HevySectionTitle("AI Coach", palette: palette)
                         VStack(spacing: 0) {
-                            HStack(spacing: 12) {
-                                SettingsTileIcon(systemName: "flame.fill", color: TileColor.orange)
-                                Text("Weekly streak goal")
-                                    .font(.system(size: 16, weight: .medium))
-                                    .foregroundStyle(palette.text)
-                                Spacer()
-                                HevyStepper(
-                                    value: Binding(
-                                        get: { store.profile.weeklyGoal },
-                                        set: { g in store.updateProfile { $0.weeklyGoal = g } }
-                                    ),
-                                    range: 1...7,
-                                    palette: palette
-                                )
-                            }
-                            .padding(14)
-
-                            Divider().overlay(palette.sep)
-
-                            HStack(spacing: 12) {
-                                SettingsTileIcon(systemName: "timer", color: TileColor.green)
-                                Text("Rest timer")
-                                    .font(.system(size: 16, weight: .medium))
-                                    .foregroundStyle(palette.text)
-                                Spacer()
-                                Picker("", selection: Binding(
-                                    get: { store.profile.restSeconds },
-                                    set: { sec in
-                                        Haptics.tap()
-                                        store.updateProfile { $0.restSeconds = sec }
-                                    }
-                                )) {
-                                    ForEach(restChoices, id: \.0) { val, lbl in
-                                        Text(lbl).tag(val)
-                                    }
-                                }
-                                .tint(palette.accentText)
-                            }
-                            .padding(.horizontal, 14)
-                            .padding(.vertical, 8)
-
-                            Divider().overlay(palette.sep)
-
-                            HStack(spacing: 12) {
-                                SettingsTileIcon(systemName: "moon.fill", color: TileColor.indigo)
-                                Text("Workout screensaver")
-                                    .font(.system(size: 16, weight: .medium))
-                                    .foregroundStyle(palette.text)
-                                Spacer()
-                                Picker("", selection: Binding(
-                                    get: { store.profile.resolvedIdleSeconds },
-                                    set: { sec in
-                                        Haptics.tap()
-                                        store.updateProfile { $0.idleSeconds = sec }
-                                    }
-                                )) {
-                                    ForEach(idleChoices, id: \.0) { val, lbl in
-                                        Text(lbl).tag(val)
-                                    }
-                                }
-                                .tint(palette.accentText)
-                            }
-                            .padding(.horizontal, 14)
-                            .padding(.vertical, 8)
-                        }
-                        .hevyGroup(palette)
-
-                        // AI Coach Section
-                        sectionLabel("AI Coach")
-                        VStack(spacing: 0) {
+                            // Opens over Settings like the web sheet stack (dismissing first raced the sheet animation).
                             Button {
                                 Haptics.tap()
-                                dismiss()
-                                Task {
-                                    try? await Task.sleep(nanoseconds: 250_000_000)
-                                    router.present(.aiCoach)
-                                }
+                                router.present(.aiCoach)
                             } label: {
-                                navRowLabel(icon: "sparkles", color: TileColor.violet, title: "Send data to AI", trailing: nil)
+                                HevyRowLabel(palette: palette, icon: "sparkles", tint: TileColor.violet, title: "Send data to AI", sub: "Get coaching from ChatGPT or Claude", chevron: true)
                             }
                             .buttonStyle(.plain)
                         }
-                        .hevyGroup(palette)
+                        .hevyGroup(palette, cornerRadius: HevyMetrics.radius)
 
-                        // Data Section
-                        sectionLabel("Data")
-                        VStack(spacing: 0) {
-                            NavigationLink {
-                                ExportDataView(initialFormat: .json, palette: palette)
-                            } label: {
-                                navRowLabel(icon: "doc.zipper", color: TileColor.blue, title: "Export dataset", trailing: "JSON")
-                            }
-                            .buttonStyle(.plain)
-                            Divider().overlay(palette.sep)
+                        HevySectionTitle("Data", palette: palette)
+                        dataGroup
 
-                            NavigationLink {
-                                ExportDataView(initialFormat: .csv, palette: palette)
-                            } label: {
-                                navRowLabel(icon: "tablecells", color: TileColor.mint, title: "Export session data", trailing: "\(store.sessions.count)")
-                            }
-                            .buttonStyle(.plain)
-                            Divider().overlay(palette.sep)
-
-                            NavigationLink {
-                                ImportWorkoutsView(palette: palette)
-                            } label: {
-                                navRowLabel(icon: "square.and.arrow.down", color: TileColor.green, title: "Import from other apps", trailing: "CSV")
-                            }
-                            .buttonStyle(.plain)
-                            Divider().overlay(palette.sep)
-
-                            Button {
-                                Haptics.tap()
-                                showJSONImporter = true
-                            } label: {
-                                navRowLabel(icon: "arrow.counterclockwise.circle.fill", color: TileColor.cyan, title: "Import backup", trailing: "JSON")
-                            }
-                            .buttonStyle(.plain)
-
-                            if CloudBackupService.shared.isConfigured {
-                                Divider().overlay(palette.sep)
-                                Button {
-                                    copyRecoveryCode()
-                                } label: {
-                                    navRowLabel(
-                                        icon: "key.fill",
-                                        color: TileColor.yellow,
-                                        title: "Recovery code",
-                                        trailing: store.profile.recoveryCode.map { String(RecoveryCodeService.formatCode($0).prefix(9)) + "…" } ?? "Pending"
-                                    )
-                                }
-                                .buttonStyle(.plain)
-
-                                Divider().overlay(palette.sep)
-                                Button {
-                                    Haptics.tap()
-                                    dismiss()
-                                    store.showRestoreSheet = true
-                                } label: {
-                                    navRowLabel(icon: "icloud.and.arrow.down.fill", color: TileColor.blue, title: "Restore from cloud", trailing: nil)
-                                }
-                                .buttonStyle(.plain)
-                            }
-
-                            Divider().overlay(palette.sep)
-                            NavigationLink {
-                                DeleteAccountView(palette: palette)
-                            } label: {
-                                HStack(spacing: 12) {
-                                    SettingsTileIcon(systemName: "trash.fill", color: TileColor.red)
-                                    Text("Delete account")
-                                        .font(.system(size: 16, weight: .semibold))
-                                        .foregroundStyle(palette.bad)
-                                    Spacer()
-                                    Image(systemName: "chevron.right")
-                                        .font(.system(size: 12, weight: .semibold))
-                                        .foregroundStyle(palette.text3)
-                                }
-                                .padding(14)
-                            }
-                            .buttonStyle(.plain)
-                        }
-                        .hevyGroup(palette)
-
-                        // More Section
-                        sectionLabel("More")
+                        HevySectionTitle("More", palette: palette)
                         VStack(spacing: 0) {
                             NavigationLink {
                                 AboutView(palette: palette)
                             } label: {
-                                let ver = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "5.1.1"
-                                navRowLabel(icon: "info.circle.fill", color: TileColor.gray, title: "About HEVY", trailing: "v\(ver)")
+                                HevyRowLabel(palette: palette, icon: "info", tint: TileColor.gray, title: "About HEVY", value: "v\(appVersion)", chevron: true)
                             }
                             .buttonStyle(.plain)
                         }
-                        .hevyGroup(palette)
+                        .hevyGroup(palette, cornerRadius: HevyMetrics.radius)
 
-                        // Footer
-                        VStack(spacing: 10) {
-                            LogoMarkView(size: 48, isDark: palette.isDark)
+                        VStack(spacing: 5.4) {
+                            LogoMarkView(size: 36, isDark: palette.isDark)
                             Text("HEVY")
-                                .font(.system(size: 14, weight: .heavy, design: .rounded))
-                                .tracking(2.5)
-                                .foregroundStyle(palette.text3)
+                                .font(.system(size: 11.7, weight: .bold))
+                                .tracking(3.5)
+                                .foregroundStyle(palette.text2)
                         }
+                        .opacity(0.6)
                         .frame(maxWidth: .infinity)
-                        .padding(.vertical, 16)
+                        .padding(.top, 30.6)
+                        .padding(.bottom, 36)
                     }
-                    .padding(16)
+                    .padding(.horizontal, 16)
                 }
             }
-            .navigationTitle("Settings")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button("Done") { dismiss() }
-                        .fontWeight(.semibold)
-                        .foregroundStyle(palette.accentText)
-                }
-            }
+            .toolbar(.hidden, for: .navigationBar)
             .fileImporter(isPresented: $showJSONImporter, allowedContentTypes: [.json]) { result in
                 handleJSONImport(result)
             }
@@ -347,18 +97,298 @@ public struct SettingsView: View {
         }
     }
 
+    private var appVersion: String {
+        Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "5.1.1"
+    }
+
+    // Web NavHeader in sheet mode: round close button, centred title.
+    private var header: some View {
+        HStack {
+            Button {
+                Haptics.tap()
+                dismiss()
+            } label: {
+                Image(systemName: "xmark")
+                    .font(.system(size: 17, weight: .semibold))
+            }
+            .buttonStyle(HevyHeaderButtonStyle(palette: palette, circle: true))
+            .accessibilityLabel("Close")
+            Spacer()
+            Text("Settings")
+                .font(.system(size: 17.1, weight: .semibold))
+                .foregroundStyle(palette.text)
+            Spacer()
+            Color.clear.frame(width: HevyMetrics.headerButton, height: 1)
+        }
+        .frame(minHeight: 46.8)
+        .padding(.top, 14)
+        .padding(.bottom, 5.4)
+    }
+
+    private var profileCard: some View {
+        NavigationLink {
+            AccountView(palette: palette)
+        } label: {
+            HStack(spacing: 12.6) {
+                AvatarCircleView(profile: store.profile, palette: palette, size: 54)
+                Text(store.profile.name)
+                    .font(.system(size: 18.9, weight: .bold))
+                    .foregroundStyle(palette.text)
+                    .lineLimit(1)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                Image(systemName: "chevron.right")
+                    .font(.system(size: 14, weight: .semibold))
+                    .foregroundStyle(palette.text3)
+            }
+            .hevyCard(palette, cornerRadius: HevyMetrics.radius, padding: 16.2)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+    }
+
+    private func cardHeading(_ icon: String, _ title: String) -> some View {
+        HStack(spacing: 9) {
+            Image(systemName: icon)
+                .font(.system(size: 16, weight: .medium))
+                .foregroundStyle(palette.text)
+                .frame(width: 20)
+            Text(title)
+                .font(.system(size: HevyMetrics.rowFont, weight: .bold))
+                .foregroundStyle(palette.text)
+            Spacer()
+        }
+    }
+
+    private var appearanceCard: some View {
+        let currentBackdrop = Backdrops.find(store.profile.backdrop)
+        let activeHex = ThemeEngine.activeAccent(for: store.profile).hex
+        return VStack(alignment: .leading, spacing: 10.8) {
+            cardHeading("moon", "Theme")
+            SegmentedGlassPicker(
+                options: [(.dark, "Dark"), (.light, "Light"), (.system, "System")],
+                selection: Binding(
+                    get: { store.profile.theme },
+                    set: { t in store.updateProfile { $0.theme = t } }
+                ),
+                palette: palette
+            )
+
+            // A background brings its own accent, so the picker only exists without one.
+            if currentBackdrop == nil {
+                cardHeading("paintpalette", "Accent")
+                    .padding(.top, 5.4)
+                HueSliderView(currentHex: activeHex, palette: palette) { hex in
+                    store.updateProfile { $0.accentHex = hex }
+                }
+            }
+
+            cardHeading("sparkle", "Finish")
+                .padding(.top, 5.4)
+            SegmentedGlassPicker(
+                options: [(.vivid, "Vivid"), (.matte, "Matte")],
+                selection: Binding(
+                    get: { store.profile.resolvedFinish },
+                    set: { f in store.updateProfile { $0.finish = f } }
+                ),
+                palette: palette
+            )
+
+            NavigationLink {
+                BackdropStudioView(palette: palette)
+            } label: {
+                HStack(spacing: 12.6) {
+                    RoundedRectangle(cornerRadius: 12.6, style: .continuous)
+                        .fill(
+                            currentBackdrop.map { bd in
+                                AnyShapeStyle(LinearGradient(colors: bd.colors, startPoint: .topLeading, endPoint: .bottomTrailing))
+                            } ?? AnyShapeStyle(palette.bg)
+                        )
+                        .overlay(RoundedRectangle(cornerRadius: 12.6, style: .continuous).strokeBorder(palette.sep, lineWidth: 1))
+                        .frame(width: 41.4, height: 41.4)
+                    VStack(alignment: .leading, spacing: 1) {
+                        Text("Background")
+                            .font(.system(size: HevyMetrics.rowFont, weight: .bold))
+                            .foregroundStyle(palette.text)
+                        Text(currentBackdrop?.label ?? "Plain")
+                            .font(.system(size: HevyMetrics.subFont))
+                            .foregroundStyle(palette.text2)
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    Image(systemName: "chevron.right")
+                        .font(.system(size: 14, weight: .semibold))
+                        .foregroundStyle(palette.text3)
+                }
+                .padding(9)
+                .background(RoundedRectangle(cornerRadius: 16.2, style: .continuous).fill(palette.surface2))
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .padding(.top, 3.6)
+        }
+        .hevyCard(palette, cornerRadius: HevyMetrics.radius, padding: 16.2)
+    }
+
+    private var trainingGroup: some View {
+        VStack(spacing: 0) {
+            HevyRowLabel(palette: palette, icon: "flame.fill", tint: TileColor.orange, title: "Weekly streak goal", sub: "Workouts per week to keep the streak") {
+                HevyStepper(
+                    value: Binding(
+                        get: { store.profile.weeklyGoal },
+                        set: { g in store.updateProfile { $0.weeklyGoal = g } }
+                    ),
+                    range: 1...7,
+                    palette: palette
+                )
+            }
+            HevyDivider(palette: palette)
+            HevyRowLabel(palette: palette, icon: "timer", tint: TileColor.cyan, title: "Rest timer") {
+                choicePicker(restChoices, selection: Binding(
+                    get: { store.profile.restSeconds },
+                    set: { sec in store.updateProfile { $0.restSeconds = sec } }
+                ))
+            }
+            HevyDivider(palette: palette)
+            HevyRowLabel(palette: palette, icon: "moon.stars.fill", tint: TileColor.violet, title: "Workout screensaver", sub: "Black screen with the timer when you stop touching") {
+                choicePicker(idleChoices, selection: Binding(
+                    get: { store.profile.resolvedIdleSeconds },
+                    set: { sec in store.updateProfile { $0.idleSeconds = sec } }
+                ))
+            }
+        }
+        .hevyGroup(palette, cornerRadius: HevyMetrics.radius)
+    }
+
+    // Web `<select class="field">`: 96px box in surface-2.
+    private func choicePicker(_ choices: [(Int, String)], selection: Binding<Int>) -> some View {
+        Menu {
+            Picker("", selection: Binding(
+                get: { selection.wrappedValue },
+                set: { v in
+                    Haptics.tap()
+                    selection.wrappedValue = v
+                }
+            )) {
+                ForEach(choices, id: \.0) { val, lbl in
+                    Text(lbl).tag(val)
+                }
+            }
+        } label: {
+            HStack(spacing: 4) {
+                Text(choices.first(where: { $0.0 == selection.wrappedValue })?.1 ?? "\(selection.wrappedValue)s")
+                    .font(.system(size: 14.4))
+                    .foregroundStyle(palette.text)
+                Spacer(minLength: 0)
+                Image(systemName: "chevron.up.chevron.down")
+                    .font(.system(size: 10, weight: .semibold))
+                    .foregroundStyle(palette.text2)
+            }
+            .padding(.horizontal, 9)
+            .frame(width: 86.4, height: 32.4)
+            .background(RoundedRectangle(cornerRadius: 12.6, style: .continuous).fill(palette.surface2))
+        }
+    }
+
+    private var dataGroup: some View {
+        VStack(spacing: 0) {
+            NavigationLink {
+                ExportDataView(initialFormat: .json, palette: palette)
+            } label: {
+                HevyRowLabel(palette: palette, icon: "doc.text.fill", tint: TileColor.blue, title: "Export dataset", sub: "Backup file: choose what to include", chevron: true)
+            }
+            .buttonStyle(.plain)
+            HevyDivider(palette: palette)
+
+            NavigationLink {
+                ExportDataView(initialFormat: .csv, palette: palette)
+            } label: {
+                HevyRowLabel(
+                    palette: palette,
+                    icon: "tablecells.fill",
+                    tint: TileColor.green,
+                    title: "Export session data",
+                    sub: "\(UnitFormat.plural(store.sessions.count, "session")) as CSV: choose the months",
+                    chevron: true
+                )
+            }
+            .buttonStyle(.plain)
+            HevyDivider(palette: palette)
+
+            NavigationLink {
+                ImportWorkoutsView(palette: palette)
+            } label: {
+                HevyRowLabel(palette: palette, icon: "square.and.arrow.down.fill", tint: TileColor.orange, title: "Import from other apps", sub: "Hevy, Strong, FitNotes and more (CSV)", chevron: true)
+            }
+            .buttonStyle(.plain)
+            HevyDivider(palette: palette)
+
+            Button {
+                Haptics.tap()
+                showJSONImporter = true
+            } label: {
+                HevyRowLabel(palette: palette, icon: "square.and.arrow.up", tint: TileColor.mint, title: "Import backup", chevron: true)
+            }
+            .buttonStyle(.plain)
+
+            if CloudBackupService.shared.isConfigured {
+                HevyDivider(palette: palette)
+                Button {
+                    copyRecoveryCode()
+                } label: {
+                    HevyRowLabel(
+                        palette: palette,
+                        icon: "key.fill",
+                        tint: TileColor.blue,
+                        title: "Recovery code",
+                        sub: store.profile.recoveryCode.map { "\(RecoveryCodeService.formatCode($0)) · tap to copy" } ?? "Ready after your first cloud backup"
+                    )
+                }
+                .buttonStyle(.plain)
+                HevyDivider(palette: palette)
+
+                Button {
+                    Haptics.tap()
+                    dismiss()
+                    store.showRestoreSheet = true
+                } label: {
+                    HevyRowLabel(palette: palette, icon: "icloud.and.arrow.down.fill", tint: TileColor.green, title: "Restore from cloud", sub: "Bring your data from another phone", chevron: true)
+                }
+                .buttonStyle(.plain)
+            }
+
+            HevyDivider(palette: palette)
+            NavigationLink {
+                DeleteAccountView(palette: palette)
+            } label: {
+                HevyRowLabel(palette: palette, icon: "person.crop.circle.badge.xmark", tint: TileColor.red, title: "Delete account", sub: "Erases this device and the cloud copy", tone: .danger, chevron: true)
+            }
+            .buttonStyle(.plain)
+        }
+        .hevyGroup(palette, cornerRadius: HevyMetrics.radius)
+    }
+
+    private func persField(_ text: Binding<String>, width: CGFloat, digits: Bool) -> some View {
+        TextField("—", text: text)
+            .keyboardType(digits ? .numberPad : .decimalPad)
+            .multilineTextAlignment(.center)
+            .font(.system(size: 14.4, weight: .semibold).monospacedDigit())
+            .foregroundStyle(palette.text)
+            .frame(width: width, height: 30.6)
+            .background(RoundedRectangle(cornerRadius: 8.1, style: .continuous).fill(palette.surface2))
+    }
+
+    private func persUnit(_ text: String) -> some View {
+        Text(text)
+            .font(.system(size: 12.6))
+            .foregroundStyle(palette.text2)
+            .padding(.trailing, 3.6)
+    }
+
     private var personalCard: some View {
         let wUnit = store.profile.resolvedWeightUnit
         let hUnit = store.profile.resolvedHeightUnit
 
         return VStack(spacing: 0) {
-            // Gender / Body model
-            HStack(spacing: 12) {
-                SettingsTileIcon(systemName: "figure.stand", color: TileColor.indigo)
-                Text("Gender")
-                    .font(.system(size: 16, weight: .medium))
-                    .foregroundStyle(palette.text)
-                Spacer()
+            HevyRowLabel(palette: palette, icon: "figure.stand", tint: TileColor.indigo, title: "Gender") {
                 SegmentedGlassPicker(
                     options: [(.male, "Male"), (.female, "Female")],
                     selection: Binding(
@@ -368,138 +398,78 @@ public struct SettingsView: View {
                             syncProfileSilently()
                         }
                     ),
-                    palette: palette,
-                    compact: true
+                    palette: palette
                 )
-                .frame(width: 150)
+                .frame(width: 135)
             }
-            .padding(14)
+            HevyDivider(palette: palette)
 
-            Divider().overlay(palette.sep)
-
-            // Age
-            HStack(spacing: 12) {
-                SettingsTileIcon(systemName: "birthday.cake.fill", color: TileColor.pink)
-                Text("Age")
-                    .font(.system(size: 16, weight: .medium))
-                    .foregroundStyle(palette.text)
-                Spacer()
-                TextField("—", text: $ageText)
-                    .keyboardType(.numberPad)
-                    .multilineTextAlignment(.trailing)
-                    .font(.system(size: 16, weight: .semibold).monospacedDigit())
-                    .foregroundStyle(palette.text)
-                    .frame(width: 64)
-                    .onSubmit { commitAge() }
-                    .onChange(of: ageText) { _, val in
-                        if let n = Int(val), n >= 10 && n <= 100 {
-                            store.updateProfile { $0.age = n }
-                        }
-                    }
-                Text("yrs")
-                    .font(.system(size: 14))
-                    .foregroundStyle(palette.text2)
-            }
-            .padding(14)
-
-            Divider().overlay(palette.sep)
-
-            // Height
-            HStack(spacing: 10) {
-                SettingsTileIcon(systemName: "ruler.fill", color: TileColor.mint)
-                Text("Height")
-                    .font(.system(size: 16, weight: .medium))
-                    .foregroundStyle(palette.text)
-                Spacer()
-                if hUnit == .cm {
-                    TextField("—", text: $heightCmText)
-                        .keyboardType(.decimalPad)
-                        .multilineTextAlignment(.trailing)
-                        .font(.system(size: 16, weight: .semibold).monospacedDigit())
-                        .foregroundStyle(palette.text)
-                        .frame(width: 60)
-                        .onChange(of: heightCmText) { _, val in
-                            if let cm = Double(val.replacingOccurrences(of: ",", with: ".")), cm >= 100 && cm <= 250 {
-                                store.updateProfile { $0.heightCm = cm }
+            HevyRowLabel(palette: palette, icon: "birthday.cake.fill", tint: TileColor.pink, title: "Age") {
+                HStack(spacing: 3.6) {
+                    persField($ageText, width: 39.6, digits: true)
+                        .onSubmit { commitAge() }
+                        .onChange(of: ageText) { _, val in
+                            if let n = Int(val), n >= 10 && n <= 100 {
+                                store.updateProfile { $0.age = n }
                             }
                         }
-                } else {
-                    HStack(spacing: 4) {
-                        TextField("5", text: $heightFtText)
-                            .keyboardType(.numberPad)
-                            .multilineTextAlignment(.trailing)
-                            .font(.system(size: 16, weight: .semibold).monospacedDigit())
-                            .frame(width: 30)
+                    persUnit("yrs")
+                }
+            }
+            HevyDivider(palette: palette)
+
+            HevyRowLabel(palette: palette, icon: "ruler.fill", tint: TileColor.mint, title: "Height") {
+                HStack(spacing: 3.6) {
+                    if hUnit == .cm {
+                        persField($heightCmText, width: 45, digits: false)
+                            .onChange(of: heightCmText) { _, val in
+                                if let cm = Double(val.replacingOccurrences(of: ",", with: ".")), cm >= 100 && cm <= 250 {
+                                    store.updateProfile { $0.heightCm = cm }
+                                }
+                            }
+                    } else {
+                        persField($heightFtText, width: 30.6, digits: true)
                             .onChange(of: heightFtText) { _, _ in commitFtIn() }
-                        Text("′").foregroundStyle(palette.text2)
-                        TextField("10", text: $heightInText)
-                            .keyboardType(.numberPad)
-                            .multilineTextAlignment(.trailing)
-                            .font(.system(size: 16, weight: .semibold).monospacedDigit())
-                            .frame(width: 30)
+                        persUnit("′")
+                        persField($heightInText, width: 36, digits: true)
                             .onChange(of: heightInText) { _, _ in commitFtIn() }
-                        Text("″").foregroundStyle(palette.text2)
+                        persUnit("″")
                     }
+                    SegmentedGlassPicker(
+                        options: [(.cm, "cm"), (.ft, "ft")],
+                        selection: Binding(
+                            get: { store.profile.resolvedHeightUnit },
+                            set: { u in
+                                store.updateProfile { $0.heightUnit = u }
+                                loadPersonalFields()
+                            }
+                        ),
+                        palette: palette,
+                        compact: true
+                    )
+                    .frame(width: 70.2)
                 }
-                SegmentedGlassPicker(
-                    options: [(.cm, "cm"), (.ft, "ft")],
-                    selection: Binding(
-                        get: { store.profile.resolvedHeightUnit },
-                        set: { u in
-                            store.updateProfile { $0.heightUnit = u }
-                            loadPersonalFields()
-                        }
-                    ),
-                    palette: palette,
-                    compact: true
-                )
-                .frame(width: 92)
             }
-            .padding(14)
+            HevyDivider(palette: palette)
 
-            Divider().overlay(palette.sep)
-
-            // Body weight
-            HStack(spacing: 12) {
-                SettingsTileIcon(systemName: "scalemass.fill", color: TileColor.orange)
-                Text("Body weight")
-                    .font(.system(size: 16, weight: .medium))
-                    .foregroundStyle(palette.text)
-                Spacer()
-                TextField("—", text: $weightText)
-                    .keyboardType(.decimalPad)
-                    .multilineTextAlignment(.trailing)
-                    .font(.system(size: 16, weight: .semibold).monospacedDigit())
-                    .foregroundStyle(palette.text)
-                    .frame(width: 72)
-                    .onChange(of: weightText) { _, val in
-                        if let v = Double(val.replacingOccurrences(of: ",", with: ".")) {
-                            let kg = UnitFormat.fromShown(v, unit: wUnit)
-                            if kg >= 25 && kg <= 300 {
-                                store.updateProfile { $0.weightKg = (kg * 10.0).rounded() / 10.0 }
+            HevyRowLabel(palette: palette, icon: "scalemass.fill", tint: TileColor.orange, title: "Body weight") {
+                HStack(spacing: 3.6) {
+                    persField($weightText, width: 50.4, digits: false)
+                        .onChange(of: weightText) { _, val in
+                            if let v = Double(val.replacingOccurrences(of: ",", with: ".")) {
+                                let kg = UnitFormat.fromShown(v, unit: wUnit)
+                                if kg >= 25 && kg <= 300 {
+                                    store.updateProfile { $0.weightKg = (kg * 10.0).rounded() / 10.0 }
+                                }
                             }
                         }
-                    }
-                Text(wUnit.rawValue)
-                    .font(.system(size: 14))
-                    .foregroundStyle(palette.text2)
-            }
-            .padding(14)
-
-            Divider().overlay(palette.sep)
-
-            // Weight unit
-            HStack(spacing: 12) {
-                SettingsTileIcon(systemName: "scalemass", color: TileColor.blue)
-                VStack(alignment: .leading, spacing: 2) {
-                    Text("Weight unit")
-                        .font(.system(size: 16, weight: .medium))
-                        .foregroundStyle(palette.text)
-                    Text("Body weight and all lifts")
-                        .font(.system(size: 12))
-                        .foregroundStyle(palette.text2)
+                    persUnit(wUnit.rawValue)
                 }
-                Spacer()
+            }
+            HevyDivider(palette: palette)
+
+            // One unit for everything: body weight, every lift, volume and charts.
+            HevyRowLabel(palette: palette, icon: "dumbbell.fill", tint: TileColor.blue, title: "Weight unit", sub: "Body weight and all lifts") {
                 SegmentedGlassPicker(
                     options: [(.kg, "kg"), (.lb, "lbs")],
                     selection: Binding(
@@ -509,41 +479,12 @@ public struct SettingsView: View {
                             loadPersonalFields()
                         }
                     ),
-                    palette: palette,
-                    compact: true
+                    palette: palette
                 )
-                .frame(width: 120)
+                .frame(width: 99)
             }
-            .padding(14)
         }
-        .hevyGroup(palette)
-    }
-
-    private func sectionLabel(_ title: String) -> some View {
-        Text(title)
-            .font(.system(size: 14, weight: .semibold))
-            .foregroundStyle(palette.text2)
-            .padding(.horizontal, 4)
-            .padding(.bottom, -10)
-    }
-
-    private func navRowLabel(icon: String, color: Color, title: String, trailing: String?) -> some View {
-        HStack(spacing: 12) {
-            SettingsTileIcon(systemName: icon, color: color)
-            Text(title)
-                .font(.system(size: 16, weight: .medium))
-                .foregroundStyle(palette.text)
-            Spacer()
-            if let trailing {
-                Text(trailing)
-                    .font(.system(size: 14, weight: .medium))
-                    .foregroundStyle(palette.text2)
-            }
-            Image(systemName: "chevron.right")
-                .font(.system(size: 12, weight: .semibold))
-                .foregroundStyle(palette.text3)
-        }
-        .padding(14)
+        .hevyGroup(palette, cornerRadius: HevyMetrics.radius)
     }
 
     private func loadPersonalFields() {

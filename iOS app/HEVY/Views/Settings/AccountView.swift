@@ -16,17 +16,17 @@ public struct AccountView: View {
             BackdropBackgroundView(palette: palette)
 
             ScrollView {
-                VStack(spacing: 22) {
-                    VStack(spacing: 12) {
+                VStack(spacing: 19.8) {
+                    VStack(spacing: 10.8) {
                         PhotosPicker(selection: $photoItem, matching: .images) {
                             ZStack(alignment: .bottomTrailing) {
-                                AvatarCircleView(profile: store.profile, palette: palette, size: 112)
+                                AvatarCircleView(profile: store.profile, palette: palette, size: 100.8)
                                 ZStack {
                                     Circle()
                                         .fill(palette.accentColor)
-                                        .frame(width: 34, height: 34)
+                                        .frame(width: 30.6, height: 30.6)
                                     Image(systemName: "camera.fill")
-                                        .font(.system(size: 15, weight: .bold))
+                                        .font(.system(size: 13.5, weight: .bold))
                                         .foregroundStyle(palette.onAccent)
                                 }
                                 .overlay(Circle().strokeBorder(palette.bg, lineWidth: 3))
@@ -39,21 +39,21 @@ public struct AccountView: View {
                                 Haptics.tap()
                                 store.updateProfile { $0.avatar = nil }
                             }
-                            .font(.system(size: 14, weight: .semibold))
+                            .font(.system(size: 12.6, weight: .semibold))
                             .foregroundStyle(palette.bad)
                         }
                     }
-                    .padding(.top, 12)
+                    .padding(.top, 10.8)
 
-                    VStack(alignment: .leading, spacing: 8) {
+                    VStack(alignment: .leading, spacing: 7.2) {
                         Text("Username")
-                            .font(.system(size: 14, weight: .semibold))
+                            .font(.system(size: 12.6, weight: .semibold))
                             .foregroundStyle(palette.text2)
                         TextField("Athlete", text: $username)
-                            .font(.system(size: 18, weight: .semibold))
+                            .font(.system(size: 16.2, weight: .semibold))
                             .foregroundStyle(palette.text)
-                            .padding(14)
-                            .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(palette.surface2))
+                            .padding(12.6)
+                            .background(RoundedRectangle(cornerRadius: 12.6, style: .continuous).fill(palette.surface2))
                             .onChange(of: username) { _, v in
                                 if v.count > 32 { username = String(v.prefix(32)) }
                             }
@@ -61,7 +61,7 @@ public struct AccountView: View {
                     .hevyCard(palette)
 
                     Text("Your profile lives on your phone and is synced privately to your backup when cloud sync is active.")
-                        .font(.system(size: 13))
+                        .font(.system(size: 11.7))
                         .foregroundStyle(palette.text2)
                         .multilineTextAlignment(.center)
                         .padding(.horizontal, 16)

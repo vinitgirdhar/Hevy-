@@ -84,25 +84,25 @@ public struct SessionsTabView: View {
                 // Header
                 Section {
                     HStack(alignment: .top) {
-                        VStack(alignment: .leading, spacing: 2) {
+                        VStack(alignment: .leading, spacing: 1.8) {
                             Text("Sessions")
-                                .font(.system(size: 34, weight: .bold))
+                                .font(.system(size: 30.6, weight: .bold))
                                 .foregroundStyle(palette.text)
                             Text("Sorted by \(sortMode.label)")
-                                .font(.system(size: 14))
+                                .font(.system(size: 12.6))
                                 .foregroundStyle(palette.text2)
                         }
                         Spacer()
-                        GlassEffectContainer(spacing: 8) {
-                            HStack(spacing: 8) {
+                        GlassEffectContainer(spacing: 7.2) {
+                            HStack(spacing: 7.2) {
                                 Button {
                                     Haptics.tap()
                                     sortMode = sortMode.next
                                 } label: {
                                     Image(systemName: "arrow.up.arrow.down")
-                                        .font(.system(size: 16, weight: .semibold))
+                                        .font(.system(size: 14.4, weight: .semibold))
                                         .foregroundStyle(palette.text)
-                                        .frame(width: 40, height: 40)
+                                        .frame(width: 36, height: 36)
                                         .glassEffect(.regular.interactive(), in: .circle)
                                 }
                                 .buttonStyle(.plain)
@@ -112,9 +112,9 @@ public struct SessionsTabView: View {
                                     withAnimation(.spring(duration: 0.25)) { compact.toggle() }
                                 } label: {
                                     Image(systemName: compact ? "rectangle.grid.1x2" : "list.bullet")
-                                        .font(.system(size: 16, weight: .semibold))
+                                        .font(.system(size: 14.4, weight: .semibold))
                                         .foregroundStyle(palette.text)
-                                        .frame(width: 40, height: 40)
+                                        .frame(width: 36, height: 36)
                                         .glassEffect(.regular.interactive(), in: .circle)
                                 }
                                 .buttonStyle(.plain)
@@ -128,7 +128,7 @@ public struct SessionsTabView: View {
                     // Filter chips & weekly summary when sessions exist
                     if !store.sessions.isEmpty {
                         ScrollView(.horizontal, showsIndicators: false) {
-                            HStack(spacing: 8) {
+                            HStack(spacing: 7.2) {
                                 ForEach(filterChips, id: \.key) { chip in
                                     let on = filterKey == chip.key
                                     Button {
@@ -136,10 +136,10 @@ public struct SessionsTabView: View {
                                         filterKey = chip.key
                                     } label: {
                                         Text(chip.label)
-                                            .font(.system(size: 14, weight: .semibold))
+                                            .font(.system(size: 12.6, weight: .semibold))
                                             .foregroundStyle(on ? palette.onAccent : palette.text)
-                                            .padding(.horizontal, 14)
-                                            .padding(.vertical, 8)
+                                            .padding(.horizontal, 12.6)
+                                            .padding(.vertical, 7.2)
                                             .background(Capsule().fill(on ? palette.accentColor : palette.surface))
                                     }
                                     .buttonStyle(.plain)
@@ -152,34 +152,34 @@ public struct SessionsTabView: View {
                         .listRowSeparator(.hidden)
 
                         // This week 3-col summary card (matching screenshot 04-sessions.png)
-                        VStack(alignment: .leading, spacing: 10) {
-                            HStack(spacing: 12) {
-                                VStack(alignment: .leading, spacing: 4) {
+                        VStack(alignment: .leading, spacing: 9) {
+                            HStack(spacing: 10.8) {
+                                VStack(alignment: .leading, spacing: 3.6) {
                                     Text("Workouts")
-                                        .font(.system(size: 13, weight: .semibold))
+                                        .font(.system(size: 11.7, weight: .semibold))
                                         .foregroundStyle(TileColor.red)
                                     Text("\(weekSessions.count)")
-                                        .font(.system(size: 24, weight: .bold).monospacedDigit())
+                                        .font(.system(size: 21.6, weight: .bold).monospacedDigit())
                                         .foregroundStyle(palette.text)
                                 }
                                 .frame(maxWidth: .infinity, alignment: .leading)
 
-                                VStack(alignment: .leading, spacing: 4) {
+                                VStack(alignment: .leading, spacing: 3.6) {
                                     Text("Time")
-                                        .font(.system(size: 13, weight: .semibold))
+                                        .font(.system(size: 11.7, weight: .semibold))
                                         .foregroundStyle(TileColor.green)
                                     Text(weekSum.durationMs > 0 ? UnitFormat.fmtDuration(weekSum.durationMs) : "0m")
-                                        .font(.system(size: 24, weight: .bold).monospacedDigit())
+                                        .font(.system(size: 21.6, weight: .bold).monospacedDigit())
                                         .foregroundStyle(palette.text)
                                 }
                                 .frame(maxWidth: .infinity, alignment: .leading)
 
-                                VStack(alignment: .leading, spacing: 4) {
+                                VStack(alignment: .leading, spacing: 3.6) {
                                     Text("Volume")
-                                        .font(.system(size: 13, weight: .semibold))
+                                        .font(.system(size: 11.7, weight: .semibold))
                                         .foregroundStyle(TileColor.blue)
                                     Text(UnitFormat.fmtVolume(Double(weekSum.volume), unit: unit))
-                                        .font(.system(size: 22, weight: .bold).monospacedDigit())
+                                        .font(.system(size: 19.8, weight: .bold).monospacedDigit())
                                         .foregroundStyle(palette.text)
                                         .lineLimit(1)
                                         .minimumScaleFactor(0.75)
@@ -187,7 +187,7 @@ public struct SessionsTabView: View {
                                 .frame(maxWidth: .infinity, alignment: .leading)
                             }
                             Text("This week")
-                                .font(.system(size: 13))
+                                .font(.system(size: 11.7))
                                 .foregroundStyle(palette.text2)
                         }
                         .hevyCard(palette)
@@ -249,12 +249,12 @@ public struct SessionsTabView: View {
                         } header: {
                             HStack {
                                 Text(group.title)
-                                    .font(.system(size: 15, weight: .semibold))
+                                    .font(.system(size: 13.5, weight: .semibold))
                                     .foregroundStyle(palette.text2)
                                     .textCase(nil)
                                 Spacer()
                                 Text("\(group.items.count)")
-                                    .font(.system(size: 14, weight: .semibold).monospacedDigit())
+                                    .font(.system(size: 12.6, weight: .semibold).monospacedDigit())
                                     .foregroundStyle(palette.text2)
                             }
                         }
@@ -272,15 +272,15 @@ public struct SessionsTabView: View {
                     router.present(.startSession)
                 } label: {
                     Image(systemName: "plus")
-                        .font(.system(size: 26, weight: .bold))
+                        .font(.system(size: 23.4, weight: .bold))
                         .foregroundStyle(palette.onAccent)
-                        .frame(width: 60, height: 60)
+                        .frame(width: 54, height: 54)
                         .background(Circle().fill(palette.accentColor))
                         .shadow(color: palette.accentColor.opacity(0.35), radius: 14, y: 6)
                 }
                 .buttonStyle(.plain)
-                .padding(.trailing, 20)
-                .padding(.bottom, 22)
+                .padding(.trailing, 18)
+                .padding(.bottom, 19.8)
             }
         }
         .toolbar(.hidden, for: .navigationBar)
@@ -298,22 +298,22 @@ public struct SessionsTabView: View {
         let prs = StatsEngine.sessionPRs(s, all: store.sessions).count
         let exs = s.exercises.filter { $0.sets.contains(where: \.done) }
 
-        return VStack(alignment: .leading, spacing: 10) {
-            HStack(spacing: 8) {
+        return VStack(alignment: .leading, spacing: 9) {
+            HStack(spacing: 7.2) {
                 Circle()
                     .fill(routineDotColor(for: s))
-                    .frame(width: 9, height: 9)
+                    .frame(width: 8.1, height: 8.1)
                 Text(s.name)
-                    .font(.system(size: 19, weight: .bold))
+                    .font(.system(size: 17.1, weight: .bold))
                     .foregroundStyle(palette.text)
                     .lineLimit(1)
                 Spacer()
                 Text(UnitFormat.fmtTime(s.startedAt))
-                    .font(.system(size: 13))
+                    .font(.system(size: 11.7))
                     .foregroundStyle(palette.text2)
             }
 
-            HStack(spacing: 14) {
+            HStack(spacing: 12.6) {
                 if sum.durationMs > 0 {
                     Label(UnitFormat.fmtDuration(sum.durationMs), systemImage: "clock")
                         .foregroundStyle(TileColor.green)
@@ -329,25 +329,25 @@ public struct SessionsTabView: View {
                         .foregroundStyle(palette.gold)
                 }
             }
-            .font(.system(size: 13, weight: .medium).monospacedDigit())
+            .font(.system(size: 11.7, weight: .medium).monospacedDigit())
 
             if !exs.isEmpty {
-                VStack(alignment: .leading, spacing: 3) {
+                VStack(alignment: .leading, spacing: 2.7) {
                     ForEach(exs.prefix(4)) { ex in
                         let done = ex.sets.filter(\.done).count
                         let exName = store.exerciseMap[ex.exerciseId]?.name ?? ex.exerciseId
                         Text("\(done) × \(exName)")
-                            .font(.system(size: 14))
+                            .font(.system(size: 12.6))
                             .foregroundStyle(palette.text2)
                             .lineLimit(1)
                     }
                     if exs.count > 4 {
                         Text("+\(exs.count - 4) more")
-                            .font(.system(size: 13, weight: .medium))
+                            .font(.system(size: 11.7, weight: .medium))
                             .foregroundStyle(palette.text3)
                     }
                 }
-                .padding(.top, 2)
+                .padding(.top, 1.8)
             }
         }
         .hevyCard(palette)
@@ -355,30 +355,30 @@ public struct SessionsTabView: View {
 
     private func compactSessionRow(_ s: Session) -> some View {
         let sum = StatsEngine.summarize([s])
-        return HStack(spacing: 12) {
+        return HStack(spacing: 10.8) {
             Circle()
                 .fill(routineDotColor(for: s))
-                .frame(width: 8, height: 8)
-            VStack(alignment: .leading, spacing: 2) {
+                .frame(width: 7.2, height: 7.2)
+            VStack(alignment: .leading, spacing: 1.8) {
                 Text(s.name)
-                    .font(.system(size: 16, weight: .semibold))
+                    .font(.system(size: 14.4, weight: .semibold))
                     .foregroundStyle(palette.text)
                 Text(UnitFormat.fmtDate(s.startedAt, style: .short))
-                    .font(.system(size: 13))
+                    .font(.system(size: 11.7))
                     .foregroundStyle(palette.text2)
             }
             Spacer()
-            VStack(alignment: .trailing, spacing: 2) {
+            VStack(alignment: .trailing, spacing: 1.8) {
                 Text(sum.durationMs > 0 ? UnitFormat.fmtDuration(sum.durationMs) : "\(sum.sets) sets")
-                    .font(.system(size: 14, weight: .semibold).monospacedDigit())
+                    .font(.system(size: 12.6, weight: .semibold).monospacedDigit())
                     .foregroundStyle(palette.text)
                 if sum.volume > 0 {
                     Text(UnitFormat.fmtVolume(Double(sum.volume), unit: unit))
-                        .font(.system(size: 12).monospacedDigit())
+                        .font(.system(size: 10.8).monospacedDigit())
                         .foregroundStyle(palette.text2)
                 }
             }
         }
-        .hevyCard(palette, cornerRadius: 16, padding: 14)
+        .hevyCard(palette, cornerRadius: 14.4, padding: 14)
     }
 }

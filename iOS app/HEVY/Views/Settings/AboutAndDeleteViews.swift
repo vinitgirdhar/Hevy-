@@ -15,17 +15,17 @@ public struct AboutView: View {
             BackdropBackgroundView(palette: palette)
 
             ScrollView {
-                VStack(spacing: 22) {
-                    VStack(spacing: 12) {
-                        LogoMarkView(size: 92, isDark: palette.isDark)
+                VStack(spacing: 19.8) {
+                    VStack(spacing: 10.8) {
+                        LogoMarkView(size: 82.8, isDark: palette.isDark)
                         Text("HEVY")
-                            .font(.system(size: 28, weight: .heavy, design: .rounded))
+                            .font(.system(size: 25.2, weight: .heavy, design: .rounded))
                             .foregroundStyle(palette.text)
                         Text("Version \(ver) Build \(build)")
-                            .font(.system(size: 14))
+                            .font(.system(size: 12.6))
                             .foregroundStyle(palette.text2)
                     }
-                    .padding(.top, 20)
+                    .padding(.top, 18)
 
                     VStack(spacing: 0) {
                         Button {
@@ -34,24 +34,24 @@ public struct AboutView: View {
                             Haptics.success()
                             store.showToast("Account ID copied")
                         } label: {
-                            HStack(spacing: 12) {
+                            HStack(spacing: 10.8) {
                                 SettingsTileIcon(systemName: "icloud.fill", color: TileColor.blue)
-                                VStack(alignment: .leading, spacing: 2) {
+                                VStack(alignment: .leading, spacing: 1.8) {
                                     Text("Account ID")
-                                        .font(.system(size: 16, weight: .medium))
+                                        .font(.system(size: 14.4, weight: .medium))
                                         .foregroundStyle(palette.text)
                                     if accountId == nil {
                                         Text("Created the first time you’re online")
-                                            .font(.system(size: 12))
+                                            .font(.system(size: 10.8))
                                             .foregroundStyle(palette.text2)
                                     }
                                 }
                                 Spacer()
                                 Text(accountId.map { String($0.prefix(8)) + "…" } ?? "—")
-                                    .font(.system(size: 14, weight: .semibold, design: .monospaced))
+                                    .font(.system(size: 12.6, weight: .semibold, design: .monospaced))
                                     .foregroundStyle(palette.text2)
                             }
-                            .padding(14)
+                            .padding(12.6)
                         }
                         .buttonStyle(.plain)
 
@@ -65,19 +65,19 @@ public struct AboutView: View {
                                 store.showToast("Cloud backup synced")
                             }
                         } label: {
-                            HStack(spacing: 12) {
+                            HStack(spacing: 10.8) {
                                 SettingsTileIcon(systemName: "arrow.clockwise", color: TileColor.green)
-                                VStack(alignment: .leading, spacing: 2) {
+                                VStack(alignment: .leading, spacing: 1.8) {
                                     Text("Sync cloud backup now")
-                                        .font(.system(size: 16, weight: .medium))
+                                        .font(.system(size: 14.4, weight: .medium))
                                         .foregroundStyle(palette.text)
                                     Text("Uploads your latest workouts and settings")
-                                        .font(.system(size: 12))
+                                        .font(.system(size: 10.8))
                                         .foregroundStyle(palette.text2)
                                 }
                                 Spacer()
                             }
-                            .padding(14)
+                            .padding(12.6)
                         }
                         .buttonStyle(.plain)
                     }
@@ -85,15 +85,15 @@ public struct AboutView: View {
 
                     if accountId != nil {
                         Text("Tap the ID to copy it")
-                            .font(.system(size: 13))
+                            .font(.system(size: 11.7))
                             .foregroundStyle(palette.text3)
                     }
 
                     Text("Made for lifting. Your workouts stay on your phone and are backed up privately.")
-                        .font(.system(size: 14))
+                        .font(.system(size: 12.6))
                         .foregroundStyle(palette.text2)
                         .multilineTextAlignment(.center)
-                        .padding(.horizontal, 24)
+                        .padding(.horizontal, 21.6)
                 }
                 .padding(16)
             }
@@ -122,16 +122,16 @@ public struct DeleteAccountView: View {
             BackdropBackgroundView(palette: palette)
 
             ScrollView {
-                VStack(spacing: 20) {
-                    SettingsTileIcon(systemName: "exclamationmark.shield.fill", color: TileColor.red, size: 58)
-                        .padding(.top, 12)
+                VStack(spacing: 18) {
+                    SettingsTileIcon(systemName: "exclamationmark.shield.fill", color: TileColor.red, size: 52.2)
+                        .padding(.top, 10.8)
 
-                    VStack(spacing: 8) {
+                    VStack(spacing: 7.2) {
                         Text("This can’t be undone")
-                            .font(.system(size: 26, weight: .heavy))
+                            .font(.system(size: 23.4, weight: .heavy))
                             .foregroundStyle(palette.text)
                         Text("Deleting your account permanently removes your profile, \(UnitFormat.plural(store.sessions.count, "session")), \(UnitFormat.plural(store.routines.count, "workout")), and \(UnitFormat.plural(customCount, "custom exercise")) from this phone and the cloud.")
-                            .font(.system(size: 15))
+                            .font(.system(size: 13.5))
                             .foregroundStyle(palette.text2)
                             .multilineTextAlignment(.center)
                     }
@@ -140,21 +140,21 @@ public struct DeleteAccountView: View {
                         NavigationLink {
                             ExportDataView(initialFormat: .json, palette: palette)
                         } label: {
-                            HStack(spacing: 12) {
+                            HStack(spacing: 10.8) {
                                 SettingsTileIcon(systemName: "doc.zipper", color: TileColor.blue)
-                                VStack(alignment: .leading, spacing: 2) {
+                                VStack(alignment: .leading, spacing: 1.8) {
                                     Text("Export a backup first")
-                                        .font(.system(size: 16, weight: .semibold))
+                                        .font(.system(size: 14.4, weight: .semibold))
                                         .foregroundStyle(palette.text)
                                     Text("Recommended")
-                                        .font(.system(size: 12, weight: .semibold))
+                                        .font(.system(size: 10.8, weight: .semibold))
                                         .foregroundStyle(palette.good)
                                 }
                                 Spacer()
                                 Image(systemName: "chevron.right")
                                     .foregroundStyle(palette.text3)
                             }
-                            .padding(14)
+                            .padding(12.6)
                         }
                         .buttonStyle(.plain)
 
@@ -163,32 +163,32 @@ public struct DeleteAccountView: View {
                         NavigationLink {
                             ExportDataView(initialFormat: .csv, palette: palette)
                         } label: {
-                            HStack(spacing: 12) {
+                            HStack(spacing: 10.8) {
                                 SettingsTileIcon(systemName: "tablecells", color: TileColor.mint)
                                 Text("Export sessions (CSV)")
-                                    .font(.system(size: 16, weight: .medium))
+                                    .font(.system(size: 14.4, weight: .medium))
                                     .foregroundStyle(palette.text)
                                 Spacer()
                                 Image(systemName: "chevron.right")
                                     .foregroundStyle(palette.text3)
                             }
-                            .padding(14)
+                            .padding(12.6)
                         }
                         .buttonStyle(.plain)
                     }
                     .hevyGroup(palette)
 
-                    VStack(alignment: .leading, spacing: 8) {
+                    VStack(alignment: .leading, spacing: 7.2) {
                         Text("Type DELETE to continue")
-                            .font(.system(size: 14, weight: .semibold))
+                            .font(.system(size: 12.6, weight: .semibold))
                             .foregroundStyle(palette.text2)
                         TextField("DELETE", text: $confirmText)
                             .textInputAutocapitalization(.characters)
                             .autocorrectionDisabled()
-                            .font(.system(size: 18, weight: .bold, design: .monospaced))
+                            .font(.system(size: 16.2, weight: .bold, design: .monospaced))
                             .foregroundStyle(palette.text)
-                            .padding(14)
-                            .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(palette.surface2))
+                            .padding(12.6)
+                            .background(RoundedRectangle(cornerRadius: 12.6, style: .continuous).fill(palette.surface2))
                     }
                     .hevyCard(palette)
 
@@ -209,10 +209,10 @@ public struct DeleteAccountView: View {
                         }
                     } label: {
                         Text(busy ? "Deleting…" : "Delete account")
-                            .font(.system(size: 17, weight: .bold))
+                            .font(.system(size: 15.3, weight: .bold))
                             .foregroundStyle(.white)
                             .frame(maxWidth: .infinity)
-                            .frame(height: 52)
+                            .frame(height: 46.8)
                             .background(Capsule().fill(palette.bad))
                             .opacity(canDelete && !busy ? 1 : 0.4)
                     }

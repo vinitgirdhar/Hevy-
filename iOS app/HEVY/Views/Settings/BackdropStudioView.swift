@@ -36,35 +36,35 @@ public struct BackdropStudioView: View {
             BackdropBackgroundView(palette: previewPalette)
                 .animation(.easeInOut(duration: 0.6), value: selectedId)
 
-            VStack(spacing: 22) {
+            VStack(spacing: 19.8) {
                 Spacer(minLength: 16)
 
                 // Hero label + mood
-                VStack(spacing: 6) {
+                VStack(spacing: 5.4) {
                     Text(activeOption.label)
-                        .font(.system(size: 46, weight: .heavy))
+                        .font(.system(size: 41.4, weight: .heavy))
                         .foregroundStyle(previewPalette.text)
                     Text(activeOption.mood)
-                        .font(.system(size: 16, weight: .medium))
+                        .font(.system(size: 14.4, weight: .medium))
                         .foregroundStyle(previewPalette.text2)
                 }
 
                 // Sample workout card previewing readability & matched accent
-                VStack(alignment: .leading, spacing: 12) {
+                VStack(alignment: .leading, spacing: 10.8) {
                     HStack {
-                        VStack(alignment: .leading, spacing: 3) {
+                        VStack(alignment: .leading, spacing: 2.7) {
                             Text("Bench Press")
-                                .font(.system(size: 19, weight: .bold))
+                                .font(.system(size: 17.1, weight: .bold))
                                 .foregroundStyle(previewPalette.accentText)
                             Text("Set 3 of 4 · 60 kg × 8")
-                                .font(.system(size: 14, weight: .medium))
+                                .font(.system(size: 12.6, weight: .medium))
                                 .foregroundStyle(previewPalette.text2)
                         }
                         Spacer()
                         Image(systemName: "checkmark")
-                            .font(.system(size: 15, weight: .heavy))
+                            .font(.system(size: 13.5, weight: .heavy))
                             .foregroundStyle(previewPalette.onAccent)
-                            .frame(width: 36, height: 36)
+                            .frame(width: 32.4, height: 32.4)
                             .background(Circle().fill(previewPalette.accentColor))
                     }
                     GeometryReader { geo in
@@ -75,17 +75,17 @@ public struct BackdropStudioView: View {
                                 .frame(width: geo.size.width * 0.75)
                         }
                     }
-                    .frame(height: 6)
+                    .frame(height: 5.4)
                 }
-                .hevyCard(previewPalette, cornerRadius: 24, padding: 18)
-                .padding(.horizontal, 20)
+                .hevyCard(previewPalette, cornerRadius: 21.6, padding: 18)
+                .padding(.horizontal, 18)
 
                 Spacer()
 
                 // Horizontal Orb Rail + CTA Dock
-                VStack(spacing: 18) {
+                VStack(spacing: 16.2) {
                     ScrollView(.horizontal, showsIndicators: false) {
-                        HStack(spacing: 14) {
+                        HStack(spacing: 12.6) {
                             ForEach(options) { opt in
                                 let on = opt.preset?.id == selectedId
                                 Button {
@@ -94,7 +94,7 @@ public struct BackdropStudioView: View {
                                         selectedId = opt.preset?.id
                                     }
                                 } label: {
-                                    VStack(spacing: 6) {
+                                    VStack(spacing: 5.4) {
                                         ZStack {
                                             if let bd = opt.preset {
                                                 Circle()
@@ -102,7 +102,7 @@ public struct BackdropStudioView: View {
                                             } else {
                                                 Circle().fill(palette.surface2)
                                                 Image(systemName: "circle.slash")
-                                                    .font(.system(size: 18))
+                                                    .font(.system(size: 16.2))
                                                     .foregroundStyle(palette.text2)
                                             }
                                         }
@@ -112,15 +112,15 @@ public struct BackdropStudioView: View {
                                                 .strokeBorder(on ? previewPalette.accentColor : Color.white.opacity(0.2), lineWidth: on ? 3 : 1)
                                         )
                                         Text(opt.label)
-                                            .font(.system(size: 11, weight: on ? .bold : .medium))
+                                            .font(.system(size: 9.9, weight: on ? .bold : .medium))
                                             .foregroundStyle(on ? previewPalette.text : previewPalette.text2)
                                     }
-                                    .frame(width: 64)
+                                    .frame(width: 57.6)
                                 }
                                 .buttonStyle(.plain)
                             }
                         }
-                        .padding(.horizontal, 20)
+                        .padding(.horizontal, 18)
                     }
 
                     AccentPillButton(
@@ -133,9 +133,9 @@ public struct BackdropStudioView: View {
                         }
                         dismiss()
                     }
-                    .padding(.horizontal, 20)
+                    .padding(.horizontal, 18)
                 }
-                .padding(.bottom, 18)
+                .padding(.bottom, 16.2)
             }
         }
         .navigationTitle("Background")

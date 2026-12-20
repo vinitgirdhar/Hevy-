@@ -30,17 +30,17 @@ public struct ExercisesListView: View {
             List {
                 if !library && typed.isEmpty && mainMatches.isEmpty {
                     Section {
-                        VStack(spacing: 8) {
+                        VStack(spacing: 7.2) {
                             Text("No exercises yet")
-                                .font(.system(size: 18, weight: .bold))
+                                .font(.system(size: 16.2, weight: .bold))
                                 .foregroundStyle(palette.text)
                             Text("Exercises you log or add to a workout show up here.")
-                                .font(.system(size: 14))
+                                .font(.system(size: 12.6))
                                 .foregroundStyle(palette.text2)
                                 .multilineTextAlignment(.center)
                         }
                         .frame(maxWidth: .infinity)
-                        .padding(.vertical, 28)
+                        .padding(.vertical, 25.2)
                         .listRowBackground(palette.surface)
                     }
                 } else {
@@ -64,24 +64,24 @@ public struct ExercisesListView: View {
                         Button {
                             quickCreate(name: typed)
                         } label: {
-                            HStack(spacing: 12) {
+                            HStack(spacing: 10.8) {
                                 Image(systemName: "plus.circle.fill")
-                                    .font(.system(size: 20))
+                                    .font(.system(size: 18))
                                     .foregroundStyle(palette.accentText)
-                                VStack(alignment: .leading, spacing: 2) {
+                                VStack(alignment: .leading, spacing: 1.8) {
                                     Text("Add “\(typed)”")
-                                        .font(.system(size: 16, weight: .semibold))
+                                        .font(.system(size: 14.4, weight: .semibold))
                                         .foregroundStyle(palette.accentText)
                                     let guess = GuessExerciseEngine.guessExercise(name: typed, library: store.exercises)
                                     if !guess.primary.isEmpty {
                                         Text(guess.primary.map { MuscleCatalog.profile($0).name }.joined(separator: ", ") + " · " + guess.equipment.label)
-                                            .font(.system(size: 12))
+                                            .font(.system(size: 10.8))
                                             .foregroundStyle(palette.text2)
                                     }
                                 }
                                 Spacer()
                             }
-                            .padding(.vertical, 4)
+                            .padding(.vertical, 3.6)
                         }
                         .listRowBackground(palette.surface)
                     }
@@ -93,20 +93,20 @@ public struct ExercisesListView: View {
                             Haptics.tap()
                             router.push(.exercises(library: true))
                         } label: {
-                            HStack(spacing: 12) {
-                                SettingsTileIcon(systemName: "books.vertical.fill", color: TileColor.indigo, size: 30)
+                            HStack(spacing: 10.8) {
+                                SettingsTileIcon(systemName: "books.vertical.fill", color: TileColor.indigo, size: 27)
                                 Text("Browse exercise library")
-                                    .font(.system(size: 16, weight: .semibold))
+                                    .font(.system(size: 14.4, weight: .semibold))
                                     .foregroundStyle(palette.text)
                                 Spacer()
                                 Text("\(store.exercises.count)")
-                                    .font(.system(size: 15, weight: .medium).monospacedDigit())
+                                    .font(.system(size: 13.5, weight: .medium).monospacedDigit())
                                     .foregroundStyle(palette.text2)
                                 Image(systemName: "chevron.right")
-                                    .font(.system(size: 12, weight: .semibold))
+                                    .font(.system(size: 10.8, weight: .semibold))
                                     .foregroundStyle(palette.text3)
                             }
-                            .padding(.vertical, 2)
+                            .padding(.vertical, 1.8)
                         }
                         .listRowBackground(palette.surface)
                     }
@@ -135,26 +135,26 @@ public struct ExercisesListView: View {
             Haptics.tap()
             router.push(.exercise(id: ex.id, pane: .sets))
         } label: {
-            HStack(spacing: 12) {
+            HStack(spacing: 10.8) {
                 ExerciseAnatomyThumb(exercise: ex, model: store.profile.bodyModel, palette: palette, size: CGSize(width: 44, height: 52))
-                VStack(alignment: .leading, spacing: 3) {
+                VStack(alignment: .leading, spacing: 2.7) {
                     Text(ex.name)
-                        .font(.system(size: 16, weight: .semibold))
+                        .font(.system(size: 14.4, weight: .semibold))
                         .foregroundStyle(palette.text)
                     Text(
                         (ex.primary.map { MuscleCatalog.profile($0).name }.joined(separator: ", "))
                             + " · " + ex.equipment.label
                     )
-                    .font(.system(size: 13))
+                    .font(.system(size: 11.7))
                     .foregroundStyle(palette.text2)
                     .lineLimit(1)
                 }
                 Spacer()
                 Image(systemName: "chevron.right")
-                    .font(.system(size: 12, weight: .semibold))
+                    .font(.system(size: 10.8, weight: .semibold))
                     .foregroundStyle(palette.text3)
             }
-            .padding(.vertical, 2)
+            .padding(.vertical, 1.8)
         }
         .listRowBackground(palette.surface)
         .listRowSeparatorTint(palette.sep)

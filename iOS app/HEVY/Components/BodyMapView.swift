@@ -273,12 +273,12 @@ public struct BodyMapView: View {
         let front = BodyAnatomyStore.shared.side(model: model, back: false)
         let back = BodyAnatomyStore.shared.side(model: model, back: true)
 
-        HStack(spacing: 8) {
+        HStack(spacing: 7.2) {
             if let front {
                 ZStack(alignment: .bottom) {
                     Ellipse()
                         .fill(Color.black.opacity(palette.isDark ? 0.45 : 0.12))
-                        .frame(width: 90, height: 12)
+                        .frame(width: 81, height: 10.8)
                         .blur(radius: 4)
                     AnatomyFigureCanvas(
                         side: front,
@@ -295,7 +295,7 @@ public struct BodyMapView: View {
                 ZStack(alignment: .bottom) {
                     Ellipse()
                         .fill(Color.black.opacity(palette.isDark ? 0.45 : 0.12))
-                        .frame(width: 90, height: 12)
+                        .frame(width: 81, height: 10.8)
                         .blur(radius: 4)
                     AnatomyFigureCanvas(
                         side: back,
@@ -310,10 +310,10 @@ public struct BodyMapView: View {
             }
         }
         .padding(.vertical, 16)
-        .padding(.horizontal, 10)
+        .padding(.horizontal, 9)
         .frame(height: height)
         .background(
-            RoundedRectangle(cornerRadius: 28, style: .continuous)
+            RoundedRectangle(cornerRadius: 25.2, style: .continuous)
                 .fill(
                     palette.isDark
                         ? AnyShapeStyle(RadialGradient(
@@ -326,7 +326,7 @@ public struct BodyMapView: View {
                 )
         )
         .overlay(
-            RoundedRectangle(cornerRadius: 28, style: .continuous)
+            RoundedRectangle(cornerRadius: 25.2, style: .continuous)
                 .strokeBorder(palette.sep, lineWidth: 0.5)
         )
     }
@@ -389,7 +389,7 @@ public struct CroppedAnatomyThumb: View {
             .frame(width: size.width, height: size.height)
             .clipped()
         } else {
-            RoundedRectangle(cornerRadius: 10)
+            RoundedRectangle(cornerRadius: 9)
                 .fill(palette.surface3)
                 .frame(width: size.width, height: size.height)
         }
@@ -438,7 +438,7 @@ public struct Bars5View: View {
 
     public var body: some View {
         let filled = isFresh ? 5 : max(1, Int(ceil(Double(pct) / 20.0)))
-        HStack(spacing: 4) {
+        HStack(spacing: 3.6) {
             ForEach(1...5, id: \.self) { i in
                 let active = i <= filled
                 let fill: Color = {
@@ -446,9 +446,9 @@ public struct Bars5View: View {
                     if !active { return palette.surface3 }
                     return i == filled ? color : color.opacity(0.55)
                 }()
-                RoundedRectangle(cornerRadius: 4, style: .continuous)
+                RoundedRectangle(cornerRadius: 3.6, style: .continuous)
                     .fill(fill)
-                    .frame(width: 9, height: 28)
+                    .frame(width: 8.1, height: 25.2)
             }
         }
     }
@@ -486,7 +486,7 @@ public struct RegionFigureView: View {
                     }
                 }
             }
-            .frame(width: 150, height: 113)
+            .frame(width: 135, height: 101.7)
         }
     }
 }

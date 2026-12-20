@@ -1,0 +1,243 @@
+import SwiftUI
+
+/// Sizes of the web app's shared CSS (`.row`, `.section-title`, `.gbtn`, `.group`) at its 90% content zoom.
+public enum HevyMetrics {
+    public static let rowMinHeight: CGFloat = 50.4      // .row min-height 56
+    public static let rowPadding: CGFloat = 16.2        // .row padding 0 18
+    public static let rowGap: CGFloat = 12.6            // .row gap 14
+    public static let rowFont: CGFloat = 15.3           // .row font 17
+    public static let subFont: CGFloat = 11.7           // .row small 13
+    public static let iconColumn: CGFloat = 27          // .tile 30
+    public static let dividerInset: CGFloat = 52.2      // .row + .row::before left 58
+    public static let radius: CGFloat = 19.8            // --radius 22
+    public static let headerButton: CGFloat = 43.2      // .gbtn 48
+    public static let avatar: CGFloat = 41.4            // topbar avatar 46
+}
+
+public enum HevyRowTone {
+    case normal, accent, danger
+}
+
+/// Web `<Row>`: optional icon (solid tile when `tint` is set), label with optional sub line,
+/// optional value text, trailing control and chevron.
+public struct HevyRowLabel<Trailing: View>: View {
+    public let palette: AppPalette
+    public var icon: String? = nil
+    public var tint: Color? = nil
+    public var title: String
+    public var sub: String? = nil
+    public var value: String? = nil
+    public var tone: HevyRowTone = .normal
+    public var chevron: Bool = false
+    private let trailing: Trailing
+
+    public init(
+        palette: AppPalette,
+        icon: String? = nil,
+        tint: Color? = nil,
+        title: String,
+        sub: String? = nil,
+        value: String? = nil,
+        tone: HevyRowTone = .normal,
+        chevron: Bool = false,
+        @ViewBuilder trailing: () -> Trailing
+    ) {
+        self.palette = palette
+        self.icon = icon
+        self.tint = tint
+        self.title = title
+        self.sub = sub
+        self.value = value
+        self.tone = tone
+        self.chevron = chevron
+        self.trailing = trailing()
+    }
+
+    private var titleColor: Color {
+        switch tone {
+        case .normal: palette.text
+        case .accent: palette.accentText
+        case .danger: palette.bad
+        }
+    }
+
+    public var body: some View {
+        HStack(spacing: HevyMetrics.rowGap) {
+            if let icon {
+                Group {
+                    if let tint {
+                        SettingsTileIcon(systemName: icon, color: tint)
+                    } else {
+                        Image(systemName: icon)
+                            .font(.system(size: 19, weight: .medium))
+                            .foregroundStyle(titleColor)
+                    }
+                }
+                .frame(width: HevyMetrics.iconColumn)
+            }
+            VStack(alignment: .leading, spacing: 1.8) {
+                Text(title)
+                    .font(.system(size: HevyMetrics.rowFont))
+                    .foregroundStyle(titleColor)
+                    .lineLimit(1)
+                if let sub {
+                    Text(sub)
+                        .font(.system(size: HevyMetrics.subFont))
+                        .foregroundStyle(palette.text2)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .multilineTextAlignment(.leading)
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            if let value {
+                Text(value)
+                    .font(.system(size: HevyMetrics.rowFont).monospacedDigit())
+                    .foregroundStyle(palette.text2)
+                    .lineLimit(1)
+            }
+            trailing
+            if chevron {
+                Image(systemName: "chevron.right")
+                    .font(.system(size: 14, weight: .semibold))
+                    .foregroundStyle(palette.text3)
+            }
+        }
+        .padding(.horizontal, HevyMetrics.rowPadding)
+        .padding(.vertical, sub == nil ? 0 : 9)
+        .frame(minHeight: HevyMetrics.rowMinHeight)
+        .contentShape(Rectangle())
+    }
+}
+
+public extension HevyRowLabel where Trailing == EmptyView {
+    init(
+        palette: AppPalette,
+        icon: String? = nil,
+        tint: Color? = nil,
+        title: String,
+        sub: String? = nil,
+        value: String? = nil,
+        tone: HevyRowTone = .normal,
+        chevron: Bool = false
+    ) {
+        self.init(palette: palette, icon: icon, tint: tint, title: title, sub: sub, value: value, tone: tone, chevron: chevron) {
+            EmptyView()
+        }
+    }
+}
+
+/// Hairline between rows, inset past the icon like web `.row + .row::before`.
+public struct HevyDivider: View {
+    public let palette: AppPalette
+    public var inset: CGFloat = HevyMetrics.dividerInset
+
+    public init(palette: AppPalette, inset: CGFloat = HevyMetrics.dividerInset) {
+        self.palette = palette
+        self.inset = inset
+    }
+
+    public var body: some View {
+        Rectangle()
+            .fill(palette.sep)
+            .frame(height: 0.5)
+            .padding(.leading, inset)
+    }
+}
+
+/// Web `.section-title`.
+public struct HevySectionTitle: View {
+    public let title: String
+    public let palette: AppPalette
+
+    public init(_ title: String, palette: AppPalette) {
+        self.title = title
+        self.palette = palette
+    }
+
+    public var body: some View {
+        Text(title)
+            .font(.system(size: 13.5, weight: .semibold))
+            .foregroundStyle(palette.text2)
+            .padding(.horizontal, 18)
+            .padding(.top, 19.8)
+            .padding(.bottom, 7.2)
+            .frame(maxWidth: .infinity, alignment: .leading)
+    }
+}
+
+/// Web `.scroll .gbtn.glass`: header buttons sit on the page, so they are solid, not glass.
+public struct HevyHeaderButtonStyle: ButtonStyle {
+    public let palette: AppPalette
+    public var circle: Bool = false
+
+    public init(palette: AppPalette, circle: Bool = false) {
+        self.palette = palette
+        self.circle = circle
+    }
+
+    public func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .font(.system(size: 15.3, weight: .medium))
+            .foregroundStyle(palette.text)
+            .padding(.horizontal, circle ? 0 : 12.6)
+            .frame(minWidth: HevyMetrics.headerButton, minHeight: HevyMetrics.headerButton)
+            .frame(width: circle ? HevyMetrics.headerButton : nil)
+            .background(Capsule().fill(palette.headerButtonFill))
+            .overlay(Capsule().strokeBorder(palette.headerButtonEdge, lineWidth: 0.5))
+            .scaleEffect(configuration.isPressed ? 0.94 : 1)
+            .animation(.spring(duration: 0.3), value: configuration.isPressed)
+    }
+}
+
+public extension AppPalette {
+    var headerButtonFill: Color { isDark ? Color(hex: "#1c1c1f") : surface2 }
+    var headerButtonEdge: Color { isDark ? Color.white.opacity(0.08) : sep }
+    /// Floating layers (mini bar, rest pill, toast): web `--glass` tint over the system glass.
+    var glassTint: Color { isDark ? Color(red: 28 / 255, green: 28 / 255, blue: 31 / 255).opacity(0.55) : Color.white.opacity(0.6) }
+}
+
+/// Web `.group` drawn row by row inside a plain `List`, so rows keep native swipe actions and
+/// reordering while the group looks like the web card (rounded ends, inset hairlines).
+public struct HevyListRowModifier: ViewModifier {
+    public let palette: AppPalette
+    public let isFirst: Bool
+    public let isLast: Bool
+    public var dividerInset: CGFloat = HevyMetrics.dividerInset
+
+    public func body(content: Content) -> some View {
+        let r = HevyMetrics.radius
+        content
+            .background(palette.surface)
+            .overlay(alignment: .top) {
+                if !isFirst {
+                    HevyDivider(palette: palette, inset: dividerInset)
+                }
+            }
+            .clipShape(
+                UnevenRoundedRectangle(
+                    topLeadingRadius: isFirst ? r : 0,
+                    bottomLeadingRadius: isLast ? r : 0,
+                    bottomTrailingRadius: isLast ? r : 0,
+                    topTrailingRadius: isFirst ? r : 0,
+                    style: .continuous
+                )
+            )
+            .listRowInsets(EdgeInsets(top: 0, leading: 16, bottom: 0, trailing: 16))
+            .listRowSeparator(.hidden)
+            .listRowBackground(Color.clear)
+    }
+}
+
+public extension View {
+    func hevyListRow(_ palette: AppPalette, isFirst: Bool, isLast: Bool, dividerInset: CGFloat = HevyMetrics.dividerInset) -> some View {
+        modifier(HevyListRowModifier(palette: palette, isFirst: isFirst, isLast: isLast, dividerInset: dividerInset))
+    }
+
+    /// A row that is page chrome inside a List (top bar, section title): no background, no separator.
+    func hevyListChrome(top: CGFloat = 0, bottom: CGFloat = 0) -> some View {
+        self
+            .listRowInsets(EdgeInsets(top: top, leading: 16, bottom: bottom, trailing: 16))
+            .listRowSeparator(.hidden)
+            .listRowBackground(Color.clear)
+    }
+}

@@ -12,10 +12,10 @@ public struct BootSplashView: View {
     public var body: some View {
         ZStack {
             (isDark ? Color.black : Color(hex: "#f2f2f7")).ignoresSafeArea()
-            VStack(spacing: 20) {
-                LogoMarkView(size: 112, isDark: isDark, animated: true)
+            VStack(spacing: 18) {
+                LogoMarkView(size: 100.8, isDark: isDark, animated: true)
                 Text("HEVY")
-                    .font(.system(size: 22, weight: .heavy, design: .rounded))
+                    .font(.system(size: 19.8, weight: .heavy, design: .rounded))
                     .tracking(4)
                     .foregroundStyle(isDark ? Color.white.opacity(0.9) : Color.black.opacity(0.85))
             }
@@ -48,26 +48,26 @@ public struct EmptySetsView: View {
     public let palette: AppPalette
 
     public var body: some View {
-        VStack(spacing: 14) {
+        VStack(spacing: 12.6) {
             ZStack {
                 Circle()
                     .fill(palette.accentSoft)
-                    .frame(width: 84, height: 84)
+                    .frame(width: 75.6, height: 75.6)
                 Image(systemName: "dumbbell.fill")
-                    .font(.system(size: 34, weight: .semibold))
+                    .font(.system(size: 30.6, weight: .semibold))
                     .foregroundStyle(palette.accentText)
             }
             Text(title)
-                .font(.system(size: 24, weight: .bold))
+                .font(.system(size: 21.6, weight: .bold))
                 .foregroundStyle(palette.text)
             Text(subtitle)
-                .font(.system(size: 15))
+                .font(.system(size: 13.5))
                 .foregroundStyle(palette.text2)
                 .multilineTextAlignment(.center)
         }
         .frame(maxWidth: .infinity)
-        .padding(.vertical, 48)
-        .padding(.horizontal, 24)
+        .padding(.vertical, 43.2)
+        .padding(.horizontal, 21.6)
     }
 }
 
@@ -77,26 +77,26 @@ public struct EmptySessionsView: View {
     public let palette: AppPalette
 
     public var body: some View {
-        VStack(spacing: 14) {
+        VStack(spacing: 12.6) {
             ZStack {
                 Circle()
                     .fill(palette.accentSoft)
-                    .frame(width: 84, height: 84)
+                    .frame(width: 75.6, height: 75.6)
                 Image(systemName: "stopwatch.fill")
-                    .font(.system(size: 36, weight: .semibold))
+                    .font(.system(size: 32.4, weight: .semibold))
                     .foregroundStyle(palette.accentText)
             }
             Text(title)
-                .font(.system(size: 24, weight: .bold))
+                .font(.system(size: 21.6, weight: .bold))
                 .foregroundStyle(palette.text)
             Text(subtitle)
-                .font(.system(size: 15))
+                .font(.system(size: 13.5))
                 .foregroundStyle(palette.text2)
                 .multilineTextAlignment(.center)
         }
         .frame(maxWidth: .infinity)
-        .padding(.vertical, 52)
-        .padding(.horizontal, 24)
+        .padding(.vertical, 46.8)
+        .padding(.horizontal, 21.6)
     }
 }
 
@@ -107,18 +107,18 @@ public struct WhatsNewSheetView: View {
     public let onDismiss: () -> Void
 
     public var body: some View {
-        VStack(alignment: .leading, spacing: 22) {
-            VStack(alignment: .leading, spacing: 6) {
+        VStack(alignment: .leading, spacing: 19.8) {
+            VStack(alignment: .leading, spacing: 5.4) {
                 Text("WHAT’S NEW")
-                    .font(.system(size: 12, weight: .heavy))
+                    .font(.system(size: 10.8, weight: .heavy))
                     .tracking(1.4)
                     .foregroundStyle(palette.accentText)
                 Text("HEVY for iOS 26")
-                    .font(.system(size: 28, weight: .heavy))
+                    .font(.system(size: 25.2, weight: .heavy))
                     .foregroundStyle(palette.text)
             }
 
-            VStack(alignment: .leading, spacing: 18) {
+            VStack(alignment: .leading, spacing: 16.2) {
                 featureRow(
                     icon: "sparkles",
                     tint: palette.accentColor,
@@ -142,23 +142,23 @@ public struct WhatsNewSheetView: View {
             AccentPillButton(title: "Continue", palette: palette) {
                 onDismiss()
             }
-            .padding(.top, 6)
+            .padding(.top, 5.4)
         }
-        .padding(24)
-        .background(RoundedRectangle(cornerRadius: 28, style: .continuous).fill(palette.surfaceSolid))
-        .overlay(RoundedRectangle(cornerRadius: 28, style: .continuous).strokeBorder(palette.sep, lineWidth: 0.5))
-        .padding(.horizontal, 20)
+        .padding(21.6)
+        .background(RoundedRectangle(cornerRadius: 25.2, style: .continuous).fill(palette.surfaceSolid))
+        .overlay(RoundedRectangle(cornerRadius: 25.2, style: .continuous).strokeBorder(palette.sep, lineWidth: 0.5))
+        .padding(.horizontal, 18)
     }
 
     private func featureRow(icon: String, tint: Color, title: String, sub: String) -> some View {
-        HStack(alignment: .top, spacing: 14) {
-            SettingsTileIcon(systemName: icon, color: tint, foreground: tint == palette.accentColor ? palette.onAccent : .white, size: 38)
-            VStack(alignment: .leading, spacing: 3) {
+        HStack(alignment: .top, spacing: 12.6) {
+            SettingsTileIcon(systemName: icon, color: tint, foreground: tint == palette.accentColor ? palette.onAccent : .white, size: 34.2)
+            VStack(alignment: .leading, spacing: 2.7) {
                 Text(title)
-                    .font(.system(size: 16, weight: .bold))
+                    .font(.system(size: 14.4, weight: .bold))
                     .foregroundStyle(palette.text)
                 Text(sub)
-                    .font(.system(size: 14))
+                    .font(.system(size: 12.6))
                     .foregroundStyle(palette.text2)
             }
         }
@@ -179,21 +179,21 @@ public struct RecoveryAlertSheetView: View {
         let formatted = RecoveryCodeService.formatCode(code)
         let urgentRed = Color(hex: "#ff3b47")
 
-        VStack(alignment: .leading, spacing: 16) {
-            HStack(spacing: 8) {
-                Circle().fill(urgentRed).frame(width: 8, height: 8)
+        VStack(alignment: .leading, spacing: 14.4) {
+            HStack(spacing: 7.2) {
+                Circle().fill(urgentRed).frame(width: 7.2, height: 7.2)
                 Text("IMPORTANT")
-                    .font(.system(size: 12, weight: .heavy))
+                    .font(.system(size: 10.8, weight: .heavy))
                     .tracking(1.4)
                     .foregroundStyle(urgentRed)
             }
 
             Text("Save your recovery code")
-                .font(.system(size: 26, weight: .heavy))
+                .font(.system(size: 23.4, weight: .heavy))
                 .foregroundStyle(palette.text)
 
             Text("There is no email or password in HEVY. This 16-character code is the only way to restore your workouts if you switch phones or reinstall.")
-                .font(.system(size: 15))
+                .font(.system(size: 13.5))
                 .foregroundStyle(palette.text2)
 
             Button {
@@ -203,7 +203,7 @@ public struct RecoveryAlertSheetView: View {
             } label: {
                 HStack {
                     Text(formatted)
-                        .font(.system(size: 18, weight: .bold, design: .monospaced))
+                        .font(.system(size: 16.2, weight: .bold, design: .monospaced))
                         .foregroundStyle(palette.text)
                     Spacer()
                     Image(systemName: "doc.on.doc.fill")
@@ -211,10 +211,10 @@ public struct RecoveryAlertSheetView: View {
                 }
                 .padding(16)
                 .background(
-                    RoundedRectangle(cornerRadius: 16, style: .continuous)
+                    RoundedRectangle(cornerRadius: 14.4, style: .continuous)
                         .fill(urgentRed.opacity(0.1))
                         .overlay(
-                            RoundedRectangle(cornerRadius: 16, style: .continuous)
+                            RoundedRectangle(cornerRadius: 14.4, style: .continuous)
                                 .strokeBorder(urgentRed.opacity(0.6), style: StrokeStyle(lineWidth: 1.5, dash: [6, 4]))
                         )
                 )
@@ -226,21 +226,21 @@ public struct RecoveryAlertSheetView: View {
                 onAcknowledge()
             } label: {
                 Text(remaining > 0 ? "Read this first · \(remaining)s" : "I’ve saved my code")
-                    .font(.system(size: 17, weight: .bold))
+                    .font(.system(size: 15.3, weight: .bold))
                     .foregroundStyle(.white)
                     .frame(maxWidth: .infinity)
-                    .frame(height: 52)
+                    .frame(height: 46.8)
                     .background(Capsule().fill(urgentRed))
                     .opacity(remaining > 0 ? 0.55 : 1)
             }
             .buttonStyle(.plain)
             .disabled(remaining > 0)
         }
-        .padding(24)
-        .background(RoundedRectangle(cornerRadius: 28, style: .continuous).fill(palette.surfaceSolid))
-        .overlay(RoundedRectangle(cornerRadius: 28, style: .continuous).strokeBorder(urgentRed.opacity(0.45), lineWidth: 1.5))
+        .padding(21.6)
+        .background(RoundedRectangle(cornerRadius: 25.2, style: .continuous).fill(palette.surfaceSolid))
+        .overlay(RoundedRectangle(cornerRadius: 25.2, style: .continuous).strokeBorder(urgentRed.opacity(0.45), lineWidth: 1.5))
         .shadow(color: urgentRed.opacity(0.25), radius: 28)
-        .padding(.horizontal, 20)
+        .padding(.horizontal, 18)
         .task {
             while remaining > 0 {
                 try? await Task.sleep(nanoseconds: 1_000_000_000)
@@ -264,36 +264,36 @@ public struct RestoreCloudSheetView: View {
     public var body: some View {
         let normalized = RecoveryCodeService.normalizeCode(rawCode)
 
-        VStack(alignment: .leading, spacing: 18) {
+        VStack(alignment: .leading, spacing: 16.2) {
             HStack {
-                SettingsTileIcon(systemName: "icloud.and.arrow.down.fill", color: TileColor.blue, size: 38)
+                SettingsTileIcon(systemName: "icloud.and.arrow.down.fill", color: TileColor.blue, size: 34.2)
                 Spacer()
                 Button {
                     onDismiss()
                 } label: {
                     Image(systemName: "xmark")
-                        .font(.system(size: 14, weight: .bold))
+                        .font(.system(size: 12.6, weight: .bold))
                         .foregroundStyle(palette.text2)
-                        .frame(width: 32, height: 32)
+                        .frame(width: 28.8, height: 28.8)
                         .glassEffect(.regular.interactive(), in: .circle)
                 }
                 .buttonStyle(.plain)
             }
 
             Text("Restore from cloud")
-                .font(.system(size: 26, weight: .heavy))
+                .font(.system(size: 23.4, weight: .heavy))
                 .foregroundStyle(palette.text)
 
             Text("Enter the 16-character recovery code from your other phone or HEVY web app.")
-                .font(.system(size: 15))
+                .font(.system(size: 13.5))
                 .foregroundStyle(palette.text2)
 
             TextField("XXXX-XXXX-XXXX-XXXX", text: $rawCode)
-                .font(.system(size: 18, weight: .bold, design: .monospaced))
+                .font(.system(size: 16.2, weight: .bold, design: .monospaced))
                 .textInputAutocapitalization(.characters)
                 .autocorrectionDisabled()
-                .padding(14)
-                .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(palette.surface2))
+                .padding(12.6)
+                .background(RoundedRectangle(cornerRadius: 12.6, style: .continuous).fill(palette.surface2))
                 .onChange(of: rawCode) { _, val in
                     let clean = String(RecoveryCodeService.normalizeCode(val).prefix(16))
                     let formatted = RecoveryCodeService.formatCode(clean)
@@ -303,7 +303,7 @@ public struct RestoreCloudSheetView: View {
 
             if let errorMsg {
                 Text(errorMsg)
-                    .font(.system(size: 14, weight: .medium))
+                    .font(.system(size: 12.6, weight: .medium))
                     .foregroundStyle(palette.bad)
             }
 
@@ -315,10 +315,10 @@ public struct RestoreCloudSheetView: View {
                 performRestore(code: normalized)
             }
         }
-        .padding(24)
-        .background(RoundedRectangle(cornerRadius: 28, style: .continuous).fill(palette.surfaceSolid))
-        .overlay(RoundedRectangle(cornerRadius: 28, style: .continuous).strokeBorder(palette.sep, lineWidth: 0.5))
-        .padding(.horizontal, 20)
+        .padding(21.6)
+        .background(RoundedRectangle(cornerRadius: 25.2, style: .continuous).fill(palette.surfaceSolid))
+        .overlay(RoundedRectangle(cornerRadius: 25.2, style: .continuous).strokeBorder(palette.sep, lineWidth: 0.5))
+        .padding(.horizontal, 18)
     }
 
     private func performRestore(code: String) {

@@ -12,238 +12,168 @@ public struct SetsTabView: View {
     }
 
     public var body: some View {
+        let routines = store.routines
         ZStack {
             BackdropBackgroundView(palette: palette)
 
+            // Web SetsTab: top bar, "My Workouts", one group (New Workout, New Custom Plan, My Exercises, routines).
             List {
-                // Header topbar inside scroll area matching screenshot 01-workouts.png
-                Section {
-                    topBar
-                        .listRowInsets(EdgeInsets(top: 6, leading: 16, bottom: 8, trailing: 16))
-                        .listRowBackground(Color.clear)
-                        .listRowSeparator(.hidden)
+                topBar
+                    .hevyListChrome(top: 14)
+
+                HevySectionTitle("My Workouts", palette: palette)
+                    .hevyListChrome()
+
+                Button {
+                    Haptics.tap()
+                    router.present(.routineEdit(id: nil))
+                } label: {
+                    HevyRowLabel(palette: palette, icon: "plus", title: "New Workout…", tone: .accent)
+                }
+                .buttonStyle(.plain)
+                .hevyListRow(palette, isFirst: true, isLast: false)
+
+                Button {
+                    Haptics.tap()
+                    router.present(.planWizard)
+                } label: {
+                    HevyRowLabel(palette: palette, icon: "wand.and.sparkles", title: "New Custom Plan…", tone: .accent)
+                }
+                .buttonStyle(.plain)
+                .hevyListRow(palette, isFirst: false, isLast: false)
+
+                Button {
+                    Haptics.tap()
+                    router.push(.exercises(library: false))
+                } label: {
+                    HevyRowLabel(
+                        palette: palette,
+                        icon: "books.vertical.fill",
+                        tint: TileColor.blue,
+                        title: "My Exercises",
+                        value: "\(store.myExerciseIds.count)",
+                        chevron: true
+                    )
+                }
+                .buttonStyle(.plain)
+                .hevyListRow(palette, isFirst: false, isLast: routines.isEmpty)
+
+                ForEach(Array(routines.enumerated()), id: \.element.id) { idx, routine in
+                    Button {
+                        guard editMode == .inactive else { return }
+                        Haptics.tap()
+                        router.push(.routine(id: routine.id))
+                    } label: {
+                        HStack(spacing: HevyMetrics.rowGap) {
+                            RoutineGlyphTile(routine: routine)
+                                .frame(width: HevyMetrics.iconColumn)
+                            Text(routine.name)
+                                .font(.system(size: HevyMetrics.rowFont))
+                                .foregroundStyle(palette.text)
+                                .lineLimit(1)
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                            Text("\(routine.exercises.count)")
+                                .font(.system(size: HevyMetrics.rowFont).monospacedDigit())
+                                .foregroundStyle(palette.text2)
+                            if editMode == .inactive {
+                                Image(systemName: "chevron.right")
+                                    .font(.system(size: 14, weight: .semibold))
+                                    .foregroundStyle(palette.text3)
+                            }
+                        }
+                        .padding(.horizontal, HevyMetrics.rowPadding)
+                        .frame(minHeight: HevyMetrics.rowMinHeight)
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .hevyListRow(palette, isFirst: false, isLast: idx == routines.count - 1)
+                    .swipeActions(edge: .leading, allowsFullSwipe: true) {
+                        Button {
+                            router.startRoutineFlow(routineId: routine.id, store: store)
+                        } label: {
+                            Label("Start", systemImage: "play.fill")
+                        }
+                        .tint(TileColor.green)
+                    }
+                    .swipeActions(edge: .trailing, allowsFullSwipe: true) {
+                        Button(role: .destructive) {
+                            deleteWithUndo(routine, index: idx)
+                        } label: {
+                            Label("Delete", systemImage: "trash.fill")
+                        }
+                        .tint(TileColor.red)
+                    }
+                }
+                .onMove { source, dest in
+                    Haptics.tick()
+                    store.moveRoutines(from: source, to: dest)
                 }
 
-                Section {
-                    // Quick Start
-                    Button {
-                        router.startRoutineFlow(routineId: nil, store: store)
-                    } label: {
-                        HStack(spacing: 14) {
-                            SettingsTileIcon(systemName: "play.fill", color: TileColor.green, size: 32)
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text("Quick Start")
-                                    .font(.system(size: 17, weight: .semibold))
-                                    .foregroundStyle(palette.text)
-                                Text("Empty workout, add exercises as you go")
-                                    .font(.system(size: 13))
-                                    .foregroundStyle(palette.text2)
-                            }
-                            Spacer()
-                        }
-                        .padding(.vertical, 4)
-                    }
-                    .listRowBackground(palette.surface)
-                    .listRowSeparatorTint(palette.sep)
-
-                    // New Workout…
-                    Button {
-                        Haptics.tap()
-                        router.present(.routineEdit(id: nil))
-                    } label: {
-                        HStack(spacing: 14) {
-                            Image(systemName: "plus")
-                                .font(.system(size: 18, weight: .bold))
-                                .foregroundStyle(palette.accentText)
-                                .frame(width: 32)
-                            Text("New Workout…")
-                                .font(.system(size: 17, weight: .semibold))
-                                .foregroundStyle(palette.accentText)
-                            Spacer()
-                        }
-                        .padding(.vertical, 4)
-                    }
-                    .listRowBackground(palette.surface)
-                    .listRowSeparatorTint(palette.sep)
-
-                    // New Custom Plan…
-                    Button {
-                        Haptics.tap()
-                        router.present(.planWizard)
-                    } label: {
-                        HStack(spacing: 14) {
-                            Image(systemName: "wand.and.sparkles")
-                                .font(.system(size: 18, weight: .semibold))
-                                .foregroundStyle(palette.accentText)
-                                .frame(width: 32)
-                            Text("New Custom Plan…")
-                                .font(.system(size: 17, weight: .semibold))
-                                .foregroundStyle(palette.accentText)
-                            Spacer()
-                        }
-                        .padding(.vertical, 4)
-                    }
-                    .listRowBackground(palette.surface)
-                    .listRowSeparatorTint(palette.sep)
-
-                    // My Exercises
-                    Button {
-                        Haptics.tap()
-                        router.push(.exercises(library: false))
-                    } label: {
-                        HStack(spacing: 14) {
-                            SettingsTileIcon(systemName: "books.vertical.fill", color: TileColor.blue, size: 32)
-                            Text("My Exercises")
-                                .font(.system(size: 17, weight: .medium))
-                                .foregroundStyle(palette.text)
-                            Spacer()
-                            Text("\(store.myExerciseIds.count)")
-                                .font(.system(size: 16, weight: .medium).monospacedDigit())
-                                .foregroundStyle(palette.text2)
-                            Image(systemName: "chevron.right")
-                                .font(.system(size: 13, weight: .semibold))
-                                .foregroundStyle(palette.text3)
-                        }
-                        .padding(.vertical, 4)
-                    }
-                    .listRowBackground(palette.surface)
-                    .listRowSeparatorTint(palette.sep)
-
-                    // User Routines
-                    ForEach(Array(store.routines.enumerated()), id: \.element.id) { idx, routine in
-                        Button {
-                            guard editMode == .inactive else { return }
-                            Haptics.tap()
-                            router.push(.routine(id: routine.id))
-                        } label: {
-                            HStack(spacing: 14) {
-                                RoutineGlyphTile(routine: routine, size: 32)
-                                Text(routine.name)
-                                    .font(.system(size: 17, weight: .medium))
-                                    .foregroundStyle(palette.text)
-                                    .lineLimit(1)
-                                Spacer()
-                                Text("\(routine.exercises.count)")
-                                    .font(.system(size: 16, weight: .medium).monospacedDigit())
-                                    .foregroundStyle(palette.text2)
-                                if editMode == .inactive {
-                                    Image(systemName: "chevron.right")
-                                        .font(.system(size: 13, weight: .semibold))
-                                        .foregroundStyle(palette.text3)
-                                }
-                            }
-                            .padding(.vertical, 4)
-                        }
-                        .listRowBackground(palette.surface)
-                        .listRowSeparatorTint(palette.sep)
-                        .swipeActions(edge: .leading, allowsFullSwipe: true) {
-                            Button {
-                                router.startRoutineFlow(routineId: routine.id, store: store)
-                            } label: {
-                                Label("Start", systemImage: "play.fill")
-                            }
-                            .tint(TileColor.green)
-                        }
-                        .swipeActions(edge: .trailing, allowsFullSwipe: true) {
-                            Button(role: .destructive) {
-                                deleteWithUndo(routine, index: idx)
-                            } label: {
-                                Label("Delete", systemImage: "trash.fill")
-                            }
-                        }
-                    }
-                    .onMove { source, dest in
-                        Haptics.tick()
-                        store.moveRoutines(from: source, to: dest)
-                    }
-                    .onDelete { offsets in
-                        for idx in offsets.sorted(by: >) where store.routines.indices.contains(idx) {
-                            deleteWithUndo(store.routines[idx], index: idx)
-                        }
-                    }
-                } header: {
-                    Text("My Workouts")
-                        .font(.system(size: 15, weight: .semibold))
+                if routines.isEmpty {
+                    Text("Create a workout or let a custom plan build your split.")
+                        .font(.system(size: 11.7))
                         .foregroundStyle(palette.text2)
-                        .textCase(nil)
-                } footer: {
-                    if store.routines.isEmpty {
-                        Text("Create a workout or let a custom plan build your split.")
-                            .font(.system(size: 14))
-                            .foregroundStyle(palette.text2)
-                            .frame(maxWidth: .infinity, alignment: .center)
-                            .padding(.top, 12)
-                    }
+                        .multilineTextAlignment(.center)
+                        .frame(maxWidth: .infinity)
+                        .hevyListChrome(top: 14.4)
                 }
             }
-            .listStyle(.insetGrouped)
+            .listStyle(.plain)
             .scrollContentBackground(.hidden)
+            .environment(\.defaultMinListRowHeight, 0)
             .environment(\.editMode, $editMode)
         }
         .toolbar(.hidden, for: .navigationBar)
     }
 
     private var topBar: some View {
-        HStack(spacing: 10) {
+        HStack(spacing: 9) {
             Button {
                 Haptics.tap()
                 router.present(.settings)
             } label: {
-                AvatarCircleView(profile: store.profile, palette: palette, size: 44)
+                AvatarCircleView(profile: store.profile, palette: palette, size: HevyMetrics.avatar)
             }
             .buttonStyle(.plain)
 
             Spacer()
 
-            GlassEffectContainer(spacing: 8) {
-                HStack(spacing: 8) {
-                    Button {
-                        Haptics.tap()
-                        router.present(.streak)
-                    } label: {
-                        HStack(spacing: 5) {
-                            Image(systemName: "flame.fill")
-                                .font(.system(size: 15, weight: .bold))
-                                .foregroundStyle(streak.current > 0 ? palette.accentText : palette.text2)
-                            Text("\(streak.current)")
-                                .font(.system(size: 15, weight: .bold).monospacedDigit())
-                                .foregroundStyle(palette.text)
-                        }
-                        .padding(.horizontal, 14)
-                        .frame(height: 40)
-                        .glassEffect(.regular.interactive(), in: .capsule)
-                    }
-                    .buttonStyle(.plain)
-
-                    Button {
-                        Haptics.tap()
-                        router.present(.aiCoach)
-                    } label: {
-                        Image(systemName: "sparkles")
-                            .font(.system(size: 16, weight: .semibold))
-                            .foregroundStyle(palette.text)
-                            .frame(width: 40, height: 40)
-                            .glassEffect(.regular.interactive(), in: .circle)
-                    }
-                    .buttonStyle(.plain)
-
-                    Button {
-                        Haptics.tap()
-                        withAnimation(.spring(duration: 0.3)) {
-                            editMode = editMode == .active ? .inactive : .active
-                        }
-                    } label: {
-                        Text(editMode == .active ? "Done" : "Edit")
-                            .font(.system(size: 15, weight: .semibold))
-                            .foregroundStyle(editMode == .active ? palette.accentText : palette.text)
-                            .padding(.horizontal, 14)
-                            .frame(height: 40)
-                            .glassEffect(.regular.interactive(), in: .capsule)
-                    }
-                    .buttonStyle(.plain)
+            Button {
+                Haptics.tap()
+                router.present(.streak)
+            } label: {
+                HStack(spacing: 5.4) {
+                    Image(systemName: "flame")
+                        .font(.system(size: 18, weight: .medium))
+                        .foregroundStyle(streak.current > 0 ? palette.accentText : palette.text)
+                    Text("\(streak.current)")
+                        .font(.system(size: 12.6, weight: .bold).monospacedDigit())
                 }
             }
+            .buttonStyle(HevyHeaderButtonStyle(palette: palette))
+
+            Button {
+                Haptics.tap()
+                router.present(.aiCoach)
+            } label: {
+                Image(systemName: "sparkles")
+                    .font(.system(size: 18, weight: .medium))
+            }
+            .buttonStyle(HevyHeaderButtonStyle(palette: palette, circle: true))
+            .accessibilityLabel("Send data to AI")
+
+            Button {
+                Haptics.tap()
+                withAnimation(.spring(duration: 0.3)) {
+                    editMode = editMode == .active ? .inactive : .active
+                }
+            } label: {
+                Text(editMode == .active ? "Done" : "Edit")
+            }
+            .buttonStyle(HevyHeaderButtonStyle(palette: palette))
         }
+        .frame(minHeight: 46.8)
+        .padding(.bottom, 5.4)
     }
 
     private func deleteWithUndo(_ r: Routine, index: Int) {

@@ -41,7 +41,7 @@ public struct CalendarSheetView: View {
                 BackdropBackgroundView(palette: palette)
 
                 ScrollView {
-                    VStack(spacing: 18) {
+                    VStack(spacing: 16.2) {
                         // Month switcher
                         HStack {
                             Button {
@@ -49,21 +49,21 @@ public struct CalendarSheetView: View {
                                 monthDate = cal.date(byAdding: .month, value: -1, to: monthDate) ?? monthDate
                             } label: {
                                 Image(systemName: "chevron.left")
-                                    .font(.system(size: 16, weight: .semibold))
+                                    .font(.system(size: 14.4, weight: .semibold))
                                     .foregroundStyle(palette.text)
-                                    .frame(width: 40, height: 40)
+                                    .frame(width: 36, height: 36)
                                     .glassEffect(.regular.interactive(), in: .circle)
                             }
                             .buttonStyle(.plain)
 
                             Spacer()
 
-                            VStack(spacing: 2) {
+                            VStack(spacing: 1.8) {
                                 Text(UnitFormat.fmtDate(firstOfMonth.timeIntervalSince1970 * 1000.0, style: .monthYear))
-                                    .font(.system(size: 18, weight: .bold))
+                                    .font(.system(size: 16.2, weight: .bold))
                                     .foregroundStyle(palette.text)
                                 Text("\(UnitFormat.plural(workoutDayCount, "workout day"))")
-                                    .font(.system(size: 13))
+                                    .font(.system(size: 11.7))
                                     .foregroundStyle(palette.text2)
                             }
 
@@ -74,28 +74,28 @@ public struct CalendarSheetView: View {
                                 monthDate = cal.date(byAdding: .month, value: 1, to: monthDate) ?? monthDate
                             } label: {
                                 Image(systemName: "chevron.right")
-                                    .font(.system(size: 16, weight: .semibold))
+                                    .font(.system(size: 14.4, weight: .semibold))
                                     .foregroundStyle(palette.text)
-                                    .frame(width: 40, height: 40)
+                                    .frame(width: 36, height: 36)
                                     .glassEffect(.regular.interactive(), in: .circle)
                             }
                             .buttonStyle(.plain)
                         }
 
                         // 7-column calendar grid
-                        let columns = Array(repeating: GridItem(.flexible(), spacing: 6), count: 7)
-                        VStack(spacing: 12) {
-                            LazyVGrid(columns: columns, spacing: 6) {
+                        let columns = Array(repeating: GridItem(.flexible(), spacing: 5.4), count: 7)
+                        VStack(spacing: 10.8) {
+                            LazyVGrid(columns: columns, spacing: 5.4) {
                                 ForEach(Array(headers.enumerated()), id: \.offset) { _, h in
                                     Text(h)
-                                        .font(.system(size: 12, weight: .bold))
+                                        .font(.system(size: 10.8, weight: .bold))
                                         .foregroundStyle(palette.text3)
                                 }
                             }
 
-                            LazyVGrid(columns: columns, spacing: 10) {
+                            LazyVGrid(columns: columns, spacing: 9) {
                                 ForEach(0..<leadBlanks, id: \.self) { _ in
-                                    Color.clear.frame(height: 44)
+                                    Color.clear.frame(height: 39.6)
                                 }
                                 ForEach(monthDays, id: \.self) { d in
                                     let dayNum = cal.component(.day, from: Date(timeIntervalSince1970: d / 1000.0))
@@ -120,10 +120,10 @@ public struct CalendarSheetView: View {
                                                     .rotationEffect(.degrees(-90))
                                             }
                                             Text("\(dayNum)")
-                                                .font(.system(size: 14, weight: isToday || sets > 0 ? .bold : .medium).monospacedDigit())
+                                                .font(.system(size: 12.6, weight: isToday || sets > 0 ? .bold : .medium).monospacedDigit())
                                                 .foregroundStyle(isToday ? palette.accentText : (isFuture ? palette.text3 : palette.text))
                                         }
-                                        .frame(width: 40, height: 40)
+                                        .frame(width: 36, height: 36)
                                     }
                                     .buttonStyle(.plain)
                                     .disabled(isFuture)

@@ -83,15 +83,15 @@ public struct BodyTabView: View {
             BackdropBackgroundView(palette: palette)
 
             ScrollView {
-                VStack(alignment: .leading, spacing: 14) {
+                VStack(alignment: .leading, spacing: 12.6) {
                     Text("Body")
-                        .font(.system(size: 34, weight: .bold))
+                        .font(.system(size: 30.6, weight: .bold))
                         .foregroundStyle(palette.text)
-                        .padding(.top, 6)
+                        .padding(.top, 5.4)
 
                     // 3 mode chips (matching screenshot 02-recovery.png)
                     ScrollView(.horizontal, showsIndicators: false) {
-                        HStack(spacing: 8) {
+                        HStack(spacing: 7.2) {
                             ForEach(BodyMapMode.allCases) { m in
                                 let on = mode == m
                                 Button {
@@ -99,10 +99,10 @@ public struct BodyTabView: View {
                                     mode = m
                                 } label: {
                                     Text(m.label)
-                                        .font(.system(size: 14, weight: .semibold))
+                                        .font(.system(size: 12.6, weight: .semibold))
                                         .foregroundStyle(on ? (palette.isDark ? .black : .white) : palette.text)
                                         .padding(.horizontal, 16)
-                                        .padding(.vertical, 10)
+                                        .padding(.vertical, 9)
                                         .background(Capsule().fill(on ? palette.text : palette.surface))
                                 }
                                 .buttonStyle(.plain)
@@ -123,25 +123,25 @@ public struct BodyTabView: View {
                     // Freshness state filter chips
                     if mode == .freshness {
                         ScrollView(.horizontal, showsIndicators: false) {
-                            HStack(spacing: 8) {
+                            HStack(spacing: 7.2) {
                                 ForEach(FreshFilter.allCases) { f in
                                     let on = filter == f
                                     Button {
                                         Haptics.tick()
                                         filter = f
                                     } label: {
-                                        HStack(spacing: 6) {
+                                        HStack(spacing: 5.4) {
                                             if f != .all {
                                                 Circle()
                                                     .fill(dotColor(for: f))
-                                                    .frame(width: 8, height: 8)
+                                                    .frame(width: 7.2, height: 7.2)
                                             }
                                             Text(f.label)
-                                                .font(.system(size: 14, weight: .semibold))
+                                                .font(.system(size: 12.6, weight: .semibold))
                                                 .foregroundStyle(on ? (palette.isDark ? .black : .white) : palette.text)
                                         }
-                                        .padding(.horizontal, 14)
-                                        .padding(.vertical, 9)
+                                        .padding(.horizontal, 12.6)
+                                        .padding(.vertical, 8.1)
                                         .background(Capsule().fill(on ? palette.text : palette.surface))
                                     }
                                     .buttonStyle(.plain)
@@ -151,15 +151,15 @@ public struct BodyTabView: View {
                     }
 
                     // Date Navigator Bar
-                    HStack(spacing: 8) {
+                    HStack(spacing: 7.2) {
                         Button {
                             Haptics.tick()
                             day = StatsEngine.addDays(day, -1)
                         } label: {
                             Image(systemName: "chevron.left")
-                                .font(.system(size: 15, weight: .semibold))
+                                .font(.system(size: 13.5, weight: .semibold))
                                 .foregroundStyle(palette.text)
-                                .frame(width: 42, height: 42)
+                                .frame(width: 37.8, height: 37.8)
                                 .glassEffect(.regular.interactive(), in: .circle)
                         }
                         .buttonStyle(.plain)
@@ -169,10 +169,10 @@ public struct BodyTabView: View {
                             day = today
                         } label: {
                             Text(dateBarLabel)
-                                .font(.system(size: 15, weight: .semibold))
+                                .font(.system(size: 13.5, weight: .semibold))
                                 .foregroundStyle(palette.text)
                                 .frame(maxWidth: .infinity)
-                                .frame(height: 42)
+                                .frame(height: 37.8)
                                 .glassEffect(.regular.interactive(), in: .capsule)
                         }
                         .buttonStyle(.plain)
@@ -184,9 +184,9 @@ public struct BodyTabView: View {
                             }))
                         } label: {
                             Image(systemName: "calendar")
-                                .font(.system(size: 15, weight: .semibold))
+                                .font(.system(size: 13.5, weight: .semibold))
                                 .foregroundStyle(palette.text)
-                                .frame(width: 42, height: 42)
+                                .frame(width: 37.8, height: 37.8)
                                 .glassEffect(.regular.interactive(), in: .circle)
                         }
                         .buttonStyle(.plain)
@@ -197,9 +197,9 @@ public struct BodyTabView: View {
                             day = min(today, StatsEngine.addDays(day, 1))
                         } label: {
                             Image(systemName: "chevron.right")
-                                .font(.system(size: 15, weight: .semibold))
+                                .font(.system(size: 13.5, weight: .semibold))
                                 .foregroundStyle(palette.text)
-                                .frame(width: 42, height: 42)
+                                .frame(width: 37.8, height: 37.8)
                                 .glassEffect(.regular.interactive(), in: .circle)
                                 .opacity(isToday ? 0.35 : 1)
                         }
@@ -210,7 +210,7 @@ public struct BodyTabView: View {
                     // Section header + sort toggle
                     HStack {
                         Text(mode == .freshness && filter != .all ? filter.label : "All Muscles")
-                            .font(.system(size: 18, weight: .bold))
+                            .font(.system(size: 16.2, weight: .bold))
                             .foregroundStyle(palette.text)
                         Spacer()
                         Button {
@@ -218,17 +218,17 @@ public struct BodyTabView: View {
                             ascending.toggle()
                         } label: {
                             Image(systemName: "arrow.up.arrow.down")
-                                .font(.system(size: 14, weight: .semibold))
+                                .font(.system(size: 12.6, weight: .semibold))
                                 .foregroundStyle(palette.accentText)
-                                .frame(width: 36, height: 36)
+                                .frame(width: 32.4, height: 32.4)
                                 .glassEffect(.regular.interactive(), in: .circle)
                         }
                         .buttonStyle(.plain)
                     }
-                    .padding(.top, 4)
+                    .padding(.top, 3.6)
 
                     // Muscle list cards
-                    VStack(spacing: 10) {
+                    VStack(spacing: 9) {
                         ForEach(sorted) { st in
                             let mColor = (mode == .freshness && !cal.calibrated)
                                 ? nil
@@ -251,14 +251,14 @@ public struct BodyTabView: View {
                                 Haptics.tap()
                                 router.present(.muscle(id: st.id, at: atTimestamp))
                             } label: {
-                                HStack(spacing: 12) {
+                                HStack(spacing: 10.8) {
                                     MiniBodyThumb(muscle: st.id, color: mColor, model: store.profile.bodyModel, palette: palette)
-                                    VStack(alignment: .leading, spacing: 3) {
+                                    VStack(alignment: .leading, spacing: 2.7) {
                                         Text(st.name)
-                                            .font(.system(size: 17, weight: .bold))
+                                            .font(.system(size: 15.3, weight: .bold))
                                             .foregroundStyle(palette.text)
                                         Text(subtitle(for: st, calibrated: cal.calibrated))
-                                            .font(.system(size: 14, weight: .medium))
+                                            .font(.system(size: 12.6, weight: .medium))
                                             .foregroundStyle(subtitleColor(for: st, calibrated: cal.calibrated))
                                     }
                                     Spacer()
@@ -269,14 +269,14 @@ public struct BodyTabView: View {
                                         palette: palette
                                     )
                                 }
-                                .hevyCard(palette, cornerRadius: 20, padding: 14)
+                                .hevyCard(palette, cornerRadius: 18, padding: 14)
                             }
                             .buttonStyle(.plain)
                         }
                     }
                 }
                 .padding(.horizontal, 16)
-                .padding(.bottom, 96)
+                .padding(.bottom, 86.4)
             }
 
             // Floating readiness suggestion pill
@@ -297,27 +297,27 @@ public struct BodyTabView: View {
                     readinessPillLabel(icon: "sparkles", text: "Learning your body · \(cal.done)/\(cal.needed) workouts", chevron: false)
                 }
             }
-            .padding(.bottom, 14)
+            .padding(.bottom, 12.6)
         }
         .toolbar(.hidden, for: .navigationBar)
     }
 
     private func readinessPillLabel(icon: String, text: String, chevron: Bool) -> some View {
-        HStack(spacing: 8) {
+        HStack(spacing: 7.2) {
             Image(systemName: icon)
-                .font(.system(size: 16, weight: .semibold))
+                .font(.system(size: 14.4, weight: .semibold))
                 .foregroundStyle(palette.accentText)
             Text(text)
-                .font(.system(size: 14, weight: .semibold))
+                .font(.system(size: 12.6, weight: .semibold))
                 .foregroundStyle(palette.text)
             if chevron {
                 Image(systemName: "chevron.right")
-                    .font(.system(size: 12, weight: .bold))
+                    .font(.system(size: 10.8, weight: .bold))
                     .foregroundStyle(palette.text3)
             }
         }
-        .padding(.horizontal, 18)
-        .padding(.vertical, 12)
+        .padding(.horizontal, 16.2)
+        .padding(.vertical, 10.8)
         .glassEffect(.regular.interactive(), in: .capsule)
         .shadow(color: .black.opacity(0.32), radius: 16, y: 6)
     }

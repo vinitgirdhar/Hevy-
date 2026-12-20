@@ -33,7 +33,7 @@ public struct ExercisePickerView: View {
             ZStack(alignment: .bottom) {
                 BackdropBackgroundView(palette: palette)
 
-                VStack(spacing: 10) {
+                VStack(spacing: 9) {
                     // Source switch
                     SegmentedGlassPicker(
                         options: [(.all, "All"), (.mine, "My Exercises · \(mineIds.count)")],
@@ -41,14 +41,14 @@ public struct ExercisePickerView: View {
                         palette: palette
                     )
                     .padding(.horizontal, 16)
-                    .padding(.top, 4)
+                    .padding(.top, 3.6)
 
                     // Search field
-                    HStack(spacing: 8) {
+                    HStack(spacing: 7.2) {
                         Image(systemName: "magnifyingglass")
                             .foregroundStyle(palette.text2)
                         TextField("Search exercises", text: $query)
-                            .font(.system(size: 16))
+                            .font(.system(size: 14.4))
                             .foregroundStyle(palette.text)
                             .autocorrectionDisabled()
                         if !query.isEmpty {
@@ -59,14 +59,14 @@ public struct ExercisePickerView: View {
                             .buttonStyle(.plain)
                         }
                     }
-                    .padding(.horizontal, 14)
-                    .frame(height: 42)
-                    .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(palette.surface2))
+                    .padding(.horizontal, 12.6)
+                    .frame(height: 37.8)
+                    .background(RoundedRectangle(cornerRadius: 12.6, style: .continuous).fill(palette.surface2))
                     .padding(.horizontal, 16)
 
                     // Muscle filter chips
                     ScrollView(.horizontal, showsIndicators: false) {
-                        HStack(spacing: 8) {
+                        HStack(spacing: 7.2) {
                             muscleChip(nil, label: "All")
                             ForEach(MuscleCatalog.orderedIds) { m in
                                 muscleChip(m, label: MuscleCatalog.profile(m).name)
@@ -77,14 +77,14 @@ public struct ExercisePickerView: View {
 
                     // List
                     ScrollView {
-                        LazyVStack(spacing: 10) {
+                        LazyVStack(spacing: 9) {
                             // Suggested section (e.g. superset partners)
                             if !request.suggest.isEmpty && typed.isEmpty && muscle == nil {
-                                VStack(alignment: .leading, spacing: 8) {
+                                VStack(alignment: .leading, spacing: 7.2) {
                                     Text("Suggested")
-                                        .font(.system(size: 14, weight: .bold))
+                                        .font(.system(size: 12.6, weight: .bold))
                                         .foregroundStyle(palette.accentText)
-                                        .padding(.horizontal, 4)
+                                        .padding(.horizontal, 3.6)
 
                                     VStack(spacing: 0) {
                                         ForEach(Array(request.suggest.enumerated()), id: \.element.id) { idx, pick in
@@ -105,48 +105,48 @@ public struct ExercisePickerView: View {
                                 Button {
                                     quickCreateAndPick(name: typed)
                                 } label: {
-                                    HStack(spacing: 12) {
+                                    HStack(spacing: 10.8) {
                                         Image(systemName: "plus.circle.fill")
-                                            .font(.system(size: 20))
+                                            .font(.system(size: 18))
                                             .foregroundStyle(palette.accentText)
-                                        VStack(alignment: .leading, spacing: 2) {
+                                        VStack(alignment: .leading, spacing: 1.8) {
                                             Text("Add “\(typed)”")
-                                                .font(.system(size: 16, weight: .semibold))
+                                                .font(.system(size: 14.4, weight: .semibold))
                                                 .foregroundStyle(palette.accentText)
                                             let g = GuessExerciseEngine.guessExercise(name: typed, library: store.exercises)
                                             if !g.primary.isEmpty {
                                                 Text(g.primary.map { MuscleCatalog.profile($0).name }.joined(separator: ", "))
-                                                    .font(.system(size: 12))
+                                                    .font(.system(size: 10.8))
                                                     .foregroundStyle(palette.text2)
                                             }
                                         }
                                         Spacer()
                                     }
-                                    .padding(14)
+                                    .padding(12.6)
                                     .hevyGroup(palette)
                                 }
                                 .buttonStyle(.plain)
                             }
 
                             if base.isEmpty && source == .mine {
-                                VStack(spacing: 10) {
+                                VStack(spacing: 9) {
                                     Text("No matching exercises in My Exercises")
-                                        .font(.system(size: 15, weight: .medium))
+                                        .font(.system(size: 13.5, weight: .medium))
                                         .foregroundStyle(palette.text2)
                                     Button {
                                         Haptics.tap()
                                         source = .all
                                     } label: {
                                         Text(typed.isEmpty ? "Show all exercises" : "Search all exercises")
-                                            .font(.system(size: 14, weight: .semibold))
+                                            .font(.system(size: 12.6, weight: .semibold))
                                             .foregroundStyle(palette.accentText)
                                             .padding(.horizontal, 16)
-                                            .padding(.vertical, 8)
+                                            .padding(.vertical, 7.2)
                                             .background(Capsule().fill(palette.accentSoft))
                                     }
                                     .buttonStyle(.plain)
                                 }
-                                .padding(.vertical, 30)
+                                .padding(.vertical, 27)
                             } else {
                                 VStack(spacing: 0) {
                                     ForEach(Array(base.enumerated()), id: \.element.id) { idx, ex in
@@ -175,7 +175,7 @@ public struct ExercisePickerView: View {
                             dismiss()
                         }
                         .padding(.horizontal, 16)
-                        .padding(.bottom, 12)
+                        .padding(.bottom, 10.8)
                     }
                     .background(
                         LinearGradient(colors: [palette.bg.opacity(0), palette.bg.opacity(0.95), palette.bg], startPoint: .top, endPoint: .bottom)
@@ -220,10 +220,10 @@ public struct ExercisePickerView: View {
             muscle = id
         } label: {
             Text(label)
-                .font(.system(size: 13, weight: .semibold))
+                .font(.system(size: 11.7, weight: .semibold))
                 .foregroundStyle(on ? palette.onAccent : palette.text2)
-                .padding(.horizontal, 13)
-                .padding(.vertical, 7)
+                .padding(.horizontal, 11.7)
+                .padding(.vertical, 6.3)
                 .background(Capsule().fill(on ? palette.accentColor : palette.surface))
         }
         .buttonStyle(.plain)
@@ -245,11 +245,11 @@ public struct ExercisePickerView: View {
                 }
             }
         } label: {
-            HStack(spacing: 12) {
+            HStack(spacing: 10.8) {
                 ExerciseAnatomyThumb(exercise: ex, model: store.profile.bodyModel, palette: palette, size: CGSize(width: 44, height: 50))
-                VStack(alignment: .leading, spacing: 3) {
+                VStack(alignment: .leading, spacing: 2.7) {
                     Text(ex.name)
-                        .font(.system(size: 16, weight: .semibold))
+                        .font(.system(size: 14.4, weight: .semibold))
                         .foregroundStyle(palette.text)
                     Text(
                         reason ?? (
@@ -257,7 +257,7 @@ public struct ExercisePickerView: View {
                                 + " · " + ex.equipment.label
                         )
                     )
-                    .font(.system(size: 13))
+                    .font(.system(size: 11.7))
                     .foregroundStyle(reason != nil ? palette.accentText : palette.text2)
                     .lineLimit(1)
                 }
@@ -269,14 +269,14 @@ public struct ExercisePickerView: View {
                             .background(Circle().fill(isPicked ? palette.accentColor : Color.clear))
                         if isPicked {
                             Image(systemName: "checkmark")
-                                .font(.system(size: 12, weight: .heavy))
+                                .font(.system(size: 10.8, weight: .heavy))
                                 .foregroundStyle(palette.onAccent)
                         }
                     }
-                    .frame(width: 24, height: 24)
+                    .frame(width: 21.6, height: 21.6)
                 }
             }
-            .padding(12)
+            .padding(10.8)
         }
         .buttonStyle(.plain)
     }

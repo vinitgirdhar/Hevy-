@@ -27,7 +27,7 @@ public struct IconRingView: View {
             // 12 o'clock marker
             Capsule()
                 .fill(color.color)
-                .frame(width: 5, height: 14)
+                .frame(width: 4.5, height: 12.6)
                 .offset(y: -(orbitR + 24))
 
             // 16 orbital icon cells
@@ -50,10 +50,10 @@ public struct IconRingView: View {
                             .fill(isSelected ? color.color : palette.surface2)
                             .shadow(color: isSelected && palette.finish == .vivid ? color.color.opacity(0.45) : .clear, radius: 10)
                         Image(systemName: icon.sfSymbol)
-                            .font(.system(size: 16, weight: .semibold))
+                            .font(.system(size: 14.4, weight: .semibold))
                             .foregroundStyle(isSelected ? ThemeEngine.inkOn(color.hex) : palette.text2)
                     }
-                    .frame(width: 40, height: 40)
+                    .frame(width: 36, height: 36)
                     .scaleEffect(scale)
                     .opacity(op)
                 }
@@ -62,15 +62,15 @@ public struct IconRingView: View {
             }
 
             // Center preview circle
-            VStack(spacing: 4) {
+            VStack(spacing: 3.6) {
                 Image(systemName: selected.sfSymbol)
-                    .font(.system(size: 36, weight: .bold))
+                    .font(.system(size: 32.4, weight: .bold))
                     .foregroundStyle(color.color)
                 Text(selected.label)
-                    .font(.system(size: 12, weight: .semibold))
+                    .font(.system(size: 10.8, weight: .semibold))
                     .foregroundStyle(palette.text2)
             }
-            .frame(width: 112, height: 112)
+            .frame(width: 100.8, height: 100.8)
             .background(
                 Circle()
                     .fill(color.color.opacity(0.12))

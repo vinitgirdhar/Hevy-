@@ -28,26 +28,26 @@ public struct RoutineEditorView: View {
                 BackdropBackgroundView(palette: palette)
 
                 ScrollView {
-                    VStack(spacing: 18) {
+                    VStack(spacing: 16.2) {
                         // Hero Card
-                        HStack(spacing: 14) {
-                            RoutineIconView(iconName: icon.rawValue, color: color, size: 24, withTile: true)
-                            VStack(alignment: .leading, spacing: 4) {
+                        HStack(spacing: 12.6) {
+                            RoutineIconView(iconName: icon.rawValue, color: color, size: 21.6, withTile: true)
+                            VStack(alignment: .leading, spacing: 3.6) {
                                 TextField("Workout name", text: $name)
-                                    .font(.system(size: 20, weight: .bold))
+                                    .font(.system(size: 18, weight: .bold))
                                     .foregroundStyle(palette.text)
                                     .onChange(of: name) { _, v in
                                         if v.count > 40 { name = String(v.prefix(40)) }
                                     }
                                 Text("\(UnitFormat.plural(exercises.count, "exercise")) · \(UnitFormat.plural(totalSets, "set")) · ~\(estMin) min")
-                                    .font(.system(size: 13))
+                                    .font(.system(size: 11.7))
                                     .foregroundStyle(palette.text2)
                             }
                         }
                         .hevyCard(palette)
 
                         // Icon Picker Section (Collapsible Orbital IconRing)
-                        VStack(spacing: 12) {
+                        VStack(spacing: 10.8) {
                             Button {
                                 Haptics.tap()
                                 withAnimation(.spring(duration: 0.35)) {
@@ -56,14 +56,14 @@ public struct RoutineEditorView: View {
                             } label: {
                                 HStack {
                                     Text("Icon")
-                                        .font(.system(size: 16, weight: .semibold))
+                                        .font(.system(size: 14.4, weight: .semibold))
                                         .foregroundStyle(palette.text)
                                     Spacer()
                                     Label(icon.label, systemImage: icon.sfSymbol)
-                                        .font(.system(size: 14, weight: .medium))
+                                        .font(.system(size: 12.6, weight: .medium))
                                         .foregroundStyle(color.color)
                                     Image(systemName: showIconRing ? "chevron.up" : "chevron.down")
-                                        .font(.system(size: 12, weight: .bold))
+                                        .font(.system(size: 10.8, weight: .bold))
                                         .foregroundStyle(palette.text3)
                                 }
                             }
@@ -71,18 +71,18 @@ public struct RoutineEditorView: View {
 
                             if showIconRing {
                                 IconRingView(selected: $icon, color: color, palette: palette)
-                                    .padding(.vertical, 6)
+                                    .padding(.vertical, 5.4)
                             }
                         }
                         .hevyCard(palette)
 
                         // Color Dots Card
-                        VStack(alignment: .leading, spacing: 12) {
+                        VStack(alignment: .leading, spacing: 10.8) {
                             Text("Colour")
-                                .font(.system(size: 15, weight: .semibold))
+                                .font(.system(size: 13.5, weight: .semibold))
                                 .foregroundStyle(palette.text2)
 
-                            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 10), count: 5), spacing: 12) {
+                            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 9), count: 5), spacing: 10.8) {
                                 ForEach(RoutineColor.allCases) { c in
                                     Button {
                                         Haptics.tap()
@@ -91,14 +91,14 @@ public struct RoutineEditorView: View {
                                         ZStack {
                                             Circle()
                                                 .fill(c.color)
-                                                .frame(width: 34, height: 34)
+                                                .frame(width: 30.6, height: 30.6)
                                             if color == c {
                                                 Circle()
                                                     .strokeBorder(palette.text, lineWidth: 2.5)
-                                                    .frame(width: 42, height: 42)
+                                                    .frame(width: 37.8, height: 37.8)
                                             }
                                         }
-                                        .frame(height: 44)
+                                        .frame(height: 39.6)
                                     }
                                     .buttonStyle(.plain)
                                 }
@@ -107,48 +107,48 @@ public struct RoutineEditorView: View {
                         .hevyCard(palette)
 
                         // Exercises Section
-                        VStack(alignment: .leading, spacing: 10) {
+                        VStack(alignment: .leading, spacing: 9) {
                             HStack {
                                 Text("Exercises")
-                                    .font(.system(size: 15, weight: .semibold))
+                                    .font(.system(size: 13.5, weight: .semibold))
                                     .foregroundStyle(palette.text2)
                                 Spacer()
                                 Text("\(exercises.count)")
-                                    .font(.system(size: 14, weight: .medium).monospacedDigit())
+                                    .font(.system(size: 12.6, weight: .medium).monospacedDigit())
                                     .foregroundStyle(palette.text3)
                             }
-                            .padding(.horizontal, 4)
+                            .padding(.horizontal, 3.6)
 
                             VStack(spacing: 0) {
                                 ForEach(Array(exercises.enumerated()), id: \.element.exerciseId) { i, re in
                                     let ex = store.exerciseMap[re.exerciseId]
-                                    VStack(spacing: 12) {
-                                        HStack(spacing: 10) {
+                                    VStack(spacing: 10.8) {
+                                        HStack(spacing: 9) {
                                             Text("\(i + 1)")
-                                                .font(.system(size: 13, weight: .bold).monospacedDigit())
+                                                .font(.system(size: 11.7, weight: .bold).monospacedDigit())
                                                 .foregroundStyle(palette.text3)
-                                                .frame(width: 22)
-                                            VStack(alignment: .leading, spacing: 2) {
+                                                .frame(width: 19.8)
+                                            VStack(alignment: .leading, spacing: 1.8) {
                                                 Text(ex?.name ?? re.exerciseId)
-                                                    .font(.system(size: 16, weight: .semibold))
+                                                    .font(.system(size: 14.4, weight: .semibold))
                                                     .foregroundStyle(palette.text)
                                                 if let primary = ex?.primary, !primary.isEmpty {
                                                     Text(primary.map { MuscleCatalog.profile($0).name }.joined(separator: ", "))
-                                                        .font(.system(size: 12))
+                                                        .font(.system(size: 10.8))
                                                         .foregroundStyle(palette.text2)
                                                 }
                                             }
                                             Spacer()
-                                            HStack(spacing: 6) {
+                                            HStack(spacing: 5.4) {
                                                 Button {
                                                     guard i > 0 else { return }
                                                     Haptics.tick()
                                                     exercises.swapAt(i, i - 1)
                                                 } label: {
                                                     Image(systemName: "arrow.up")
-                                                        .font(.system(size: 13, weight: .semibold))
+                                                        .font(.system(size: 11.7, weight: .semibold))
                                                         .foregroundStyle(i > 0 ? palette.text2 : palette.text3)
-                                                        .frame(width: 28, height: 28)
+                                                        .frame(width: 25.2, height: 25.2)
                                                         .background(Circle().fill(palette.surface2))
                                                 }
                                                 .buttonStyle(.plain)
@@ -160,9 +160,9 @@ public struct RoutineEditorView: View {
                                                     exercises.swapAt(i, i + 1)
                                                 } label: {
                                                     Image(systemName: "arrow.down")
-                                                        .font(.system(size: 13, weight: .semibold))
+                                                        .font(.system(size: 11.7, weight: .semibold))
                                                         .foregroundStyle(i + 1 < exercises.count ? palette.text2 : palette.text3)
-                                                        .frame(width: 28, height: 28)
+                                                        .frame(width: 25.2, height: 25.2)
                                                         .background(Circle().fill(palette.surface2))
                                                 }
                                                 .buttonStyle(.plain)
@@ -173,9 +173,9 @@ public struct RoutineEditorView: View {
                                                     exercises.remove(at: i)
                                                 } label: {
                                                     Image(systemName: "trash")
-                                                        .font(.system(size: 13, weight: .semibold))
+                                                        .font(.system(size: 11.7, weight: .semibold))
                                                         .foregroundStyle(palette.bad)
-                                                        .frame(width: 28, height: 28)
+                                                        .frame(width: 25.2, height: 25.2)
                                                         .background(Circle().fill(palette.bad.opacity(0.14)))
                                                 }
                                                 .buttonStyle(.plain)
@@ -183,9 +183,9 @@ public struct RoutineEditorView: View {
                                         }
 
                                         HStack {
-                                            HStack(spacing: 8) {
+                                            HStack(spacing: 7.2) {
                                                 Text("Sets")
-                                                    .font(.system(size: 13, weight: .medium))
+                                                    .font(.system(size: 11.7, weight: .medium))
                                                     .foregroundStyle(palette.text2)
                                                 HevyStepper(
                                                     value: Binding(
@@ -197,9 +197,9 @@ public struct RoutineEditorView: View {
                                                 )
                                             }
                                             Spacer()
-                                            HStack(spacing: 8) {
+                                            HStack(spacing: 7.2) {
                                                 Text("Reps")
-                                                    .font(.system(size: 13, weight: .medium))
+                                                    .font(.system(size: 11.7, weight: .medium))
                                                     .foregroundStyle(palette.text2)
                                                 HevyStepper(
                                                     value: Binding(
@@ -212,7 +212,7 @@ public struct RoutineEditorView: View {
                                             }
                                         }
                                     }
-                                    .padding(14)
+                                    .padding(12.6)
 
                                     Divider().overlay(palette.sep)
                                 }
@@ -226,10 +226,10 @@ public struct RoutineEditorView: View {
                                         }
                                     }))
                                 } label: {
-                                    HStack(spacing: 8) {
+                                    HStack(spacing: 7.2) {
                                         Image(systemName: "plus.circle.fill")
                                         Text("Add exercises")
-                                            .font(.system(size: 16, weight: .semibold))
+                                            .font(.system(size: 14.4, weight: .semibold))
                                     }
                                     .foregroundStyle(palette.accentText)
                                     .frame(maxWidth: .infinity)
@@ -248,11 +248,11 @@ public struct RoutineEditorView: View {
                                 }
                             } label: {
                                 Text("Delete workout")
-                                    .font(.system(size: 16, weight: .semibold))
+                                    .font(.system(size: 14.4, weight: .semibold))
                                     .foregroundStyle(palette.bad)
                                     .frame(maxWidth: .infinity)
-                                    .padding(.vertical, 14)
-                                    .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(palette.bad.opacity(0.12)))
+                                    .padding(.vertical, 12.6)
+                                    .background(RoundedRectangle(cornerRadius: 14.4, style: .continuous).fill(palette.bad.opacity(0.12)))
                             }
                             .buttonStyle(.plain)
                         }

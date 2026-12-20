@@ -51,21 +51,21 @@ public struct TodayTabView: View {
             BackdropBackgroundView(palette: palette)
 
             ScrollView {
-                VStack(alignment: .leading, spacing: 16) {
+                VStack(alignment: .leading, spacing: 14.4) {
                     // Top header (matching screenshot 03-today.png)
                     HStack(alignment: .top) {
-                        VStack(alignment: .leading, spacing: 2) {
+                        VStack(alignment: .leading, spacing: 1.8) {
                             Text(UnitFormat.fmtDate(selectedDay, style: .fullDayTitle).uppercased())
-                                .font(.system(size: 12, weight: .semibold))
+                                .font(.system(size: 10.8, weight: .semibold))
                                 .tracking(0.8)
                                 .foregroundStyle(palette.text2)
                             Text(pageTitle)
-                                .font(.system(size: 34, weight: .bold))
+                                .font(.system(size: 30.6, weight: .bold))
                                 .foregroundStyle(palette.text)
                         }
                         Spacer()
-                        GlassEffectContainer(spacing: 2) {
-                            HStack(spacing: 4) {
+                        GlassEffectContainer(spacing: 1.8) {
+                            HStack(spacing: 3.6) {
                                 Button {
                                     Haptics.tap()
                                     router.present(.calendar(CalendarRequest { picked in
@@ -73,9 +73,9 @@ public struct TodayTabView: View {
                                     }))
                                 } label: {
                                     Image(systemName: "calendar")
-                                        .font(.system(size: 16, weight: .semibold))
+                                        .font(.system(size: 14.4, weight: .semibold))
                                         .foregroundStyle(palette.text)
-                                        .frame(width: 40, height: 40)
+                                        .frame(width: 36, height: 36)
                                 }
                                 .buttonStyle(.plain)
 
@@ -84,17 +84,17 @@ public struct TodayTabView: View {
                                     router.present(.share(.day(day: selectedDay, title: pageTitle)))
                                 } label: {
                                     Image(systemName: "square.and.arrow.up")
-                                        .font(.system(size: 16, weight: .semibold))
+                                        .font(.system(size: 14.4, weight: .semibold))
                                         .foregroundStyle(palette.text)
-                                        .frame(width: 40, height: 40)
+                                        .frame(width: 36, height: 36)
                                 }
                                 .buttonStyle(.plain)
                             }
-                            .padding(.horizontal, 6)
+                            .padding(.horizontal, 5.4)
                             .glassEffect(.regular.interactive(), in: .capsule)
                         }
                     }
-                    .padding(.top, 6)
+                    .padding(.top, 5.4)
 
                     // Horizontal Week Strip (past 12 weeks swipeable, snapping to current week)
                     WeekStripView(
@@ -115,27 +115,27 @@ public struct TodayTabView: View {
 
                     // Selected-Day Summary Card
                     if !daySessions.isEmpty {
-                        VStack(alignment: .leading, spacing: 14) {
+                        VStack(alignment: .leading, spacing: 12.6) {
                             ScrollView(.horizontal, showsIndicators: false) {
-                                HStack(spacing: 8) {
+                                HStack(spacing: 7.2) {
                                     ForEach(daySessions) { s in
                                         Button {
                                             Haptics.tap()
                                             router.push(.session(id: s.id))
                                         } label: {
-                                            HStack(spacing: 6) {
+                                            HStack(spacing: 5.4) {
                                                 Circle()
                                                     .fill(palette.accentColor)
-                                                    .frame(width: 7, height: 7)
+                                                    .frame(width: 6.3, height: 6.3)
                                                 Text(s.name)
-                                                    .font(.system(size: 14, weight: .semibold))
+                                                    .font(.system(size: 12.6, weight: .semibold))
                                                     .foregroundStyle(palette.text)
                                                 Image(systemName: "chevron.right")
-                                                    .font(.system(size: 11, weight: .bold))
+                                                    .font(.system(size: 9.9, weight: .bold))
                                                     .foregroundStyle(palette.text3)
                                             }
-                                            .padding(.horizontal, 12)
-                                            .padding(.vertical, 6)
+                                            .padding(.horizontal, 10.8)
+                                            .padding(.vertical, 5.4)
                                             .background(Capsule().fill(palette.surface2))
                                         }
                                         .buttonStyle(.plain)
@@ -143,7 +143,7 @@ public struct TodayTabView: View {
                                 }
                             }
 
-                            HStack(spacing: 12) {
+                            HStack(spacing: 10.8) {
                                 bigStatButton(metric: .sets, title: "Sets", value: "\(daySum.sets)")
                                 bigStatButton(metric: .reps, title: "Reps", value: "\(daySum.reps)")
                                 bigStatButton(metric: .volume, title: "Volume", value: UnitFormat.fmtVolume(Double(daySum.volume), unit: unit))
@@ -160,62 +160,62 @@ public struct TodayTabView: View {
                             metricRow(icon: "timer", color: TileColor.orange, title: "Avg rest", value: UnitFormat.fmtRest(daySum.avgRestMs), metric: .rest)
                             if let firstStart = daySessions.map(\.startedAt).min() {
                                 Divider().overlay(palette.sep)
-                                HStack(spacing: 12) {
-                                    SettingsTileIcon(systemName: "sunrise.fill", color: TileColor.indigo, size: 30)
+                                HStack(spacing: 10.8) {
+                                    SettingsTileIcon(systemName: "sunrise.fill", color: TileColor.indigo, size: 27)
                                     Text("Started")
-                                        .font(.system(size: 16, weight: .medium))
+                                        .font(.system(size: 14.4, weight: .medium))
                                         .foregroundStyle(palette.text)
                                     Spacer()
                                     Text(UnitFormat.fmtTime(firstStart))
-                                        .font(.system(size: 15, weight: .medium).monospacedDigit())
+                                        .font(.system(size: 13.5, weight: .medium).monospacedDigit())
                                         .foregroundStyle(palette.text2)
                                 }
-                                .padding(.horizontal, 14)
-                                .padding(.vertical, 12)
+                                .padding(.horizontal, 12.6)
+                                .padding(.vertical, 10.8)
                             }
                         }
                         .hevyGroup(palette)
                     } else {
                         // Empty / Rest Day Card (matching screenshot 03-today.png)
-                        VStack(spacing: 12) {
+                        VStack(spacing: 10.8) {
                             Image(systemName: isToday ? "dumbbell.fill" : "bed.double.fill")
-                                .font(.system(size: 32, weight: .medium))
+                                .font(.system(size: 28.8, weight: .medium))
                                 .foregroundStyle(palette.text3)
                             Text(isToday ? "No workout yet" : "Rest day")
-                                .font(.system(size: 20, weight: .bold))
+                                .font(.system(size: 18, weight: .bold))
                                 .foregroundStyle(palette.text)
                             Text(isToday ? "Pick a workout from Sets to get going." : "Nothing logged this day.")
-                                .font(.system(size: 14))
+                                .font(.system(size: 12.6))
                                 .foregroundStyle(palette.text2)
                             if isToday {
                                 AccentPillButton(title: "Choose workout", palette: palette) {
                                     router.tab = .sets
                                 }
-                                .padding(.top, 4)
+                                .padding(.top, 3.6)
                             }
                         }
                         .frame(maxWidth: .infinity)
-                        .padding(.vertical, 10)
+                        .padding(.vertical, 9)
                         .hevyCard(palette)
                     }
 
                     // Overview 2-col Grid
                     Text("Overview")
-                        .font(.system(size: 15, weight: .semibold))
+                        .font(.system(size: 13.5, weight: .semibold))
                         .foregroundStyle(palette.text2)
-                        .padding(.horizontal, 4)
+                        .padding(.horizontal, 3.6)
 
-                    HStack(spacing: 12) {
+                    HStack(spacing: 10.8) {
                         Button {
                             Haptics.tap()
                             router.push(.metric(.volume))
                         } label: {
-                            VStack(alignment: .leading, spacing: 8) {
+                            VStack(alignment: .leading, spacing: 7.2) {
                                 Text("Volume this week")
-                                    .font(.system(size: 13, weight: .medium))
+                                    .font(.system(size: 11.7, weight: .medium))
                                     .foregroundStyle(palette.text2)
                                 Text(UnitFormat.fmtVolume(Double(thisWeekVol), unit: unit))
-                                    .font(.system(size: 22, weight: .bold).monospacedDigit())
+                                    .font(.system(size: 19.8, weight: .bold).monospacedDigit())
                                     .foregroundStyle(palette.text)
                                     .lineLimit(1)
                                     .minimumScaleFactor(0.7)
@@ -227,7 +227,7 @@ public struct TodayTabView: View {
                                     height: 54
                                 )
                             }
-                            .frame(maxWidth: .infinity, minHeight: 152, alignment: .topLeading)
+                            .frame(maxWidth: .infinity, minHeight: 136.8, alignment: .topLeading)
                             .hevyCard(palette)
                         }
                         .buttonStyle(.plain)
@@ -240,33 +240,33 @@ public struct TodayTabView: View {
                                 router.tab = .body
                             }
                         } label: {
-                            VStack(alignment: .leading, spacing: 10) {
-                                SettingsTileIcon(systemName: ready != nil ? "safari.fill" : "sparkles", color: ready != nil ? TileColor.green : TileColor.indigo, size: 36)
+                            VStack(alignment: .leading, spacing: 9) {
+                                SettingsTileIcon(systemName: ready != nil ? "safari.fill" : "sparkles", color: ready != nil ? TileColor.green : TileColor.indigo, size: 32.4)
                                 Spacer(minLength: 4)
                                 if let ready {
                                     Text("Ready for")
-                                        .font(.system(size: 13))
+                                        .font(.system(size: 11.7))
                                         .foregroundStyle(palette.text2)
                                     Text(ready.label)
-                                        .font(.system(size: 19, weight: .bold))
+                                        .font(.system(size: 17.1, weight: .bold))
                                         .foregroundStyle(palette.text)
                                         .lineLimit(2)
                                     Text("\(ready.score)% recovered")
-                                        .font(.system(size: 13, weight: .semibold))
+                                        .font(.system(size: 11.7, weight: .semibold))
                                         .foregroundStyle(palette.good)
                                 } else {
                                     Text("Calibrating")
-                                        .font(.system(size: 13))
+                                        .font(.system(size: 11.7))
                                         .foregroundStyle(palette.text2)
                                     Text("\(cal.done)/\(cal.needed) workouts")
-                                        .font(.system(size: 19, weight: .bold))
+                                        .font(.system(size: 17.1, weight: .bold))
                                         .foregroundStyle(palette.text)
                                     Text("Keep logging")
-                                        .font(.system(size: 13, weight: .medium))
+                                        .font(.system(size: 11.7, weight: .medium))
                                         .foregroundStyle(palette.text2)
                                 }
                             }
-                            .frame(maxWidth: .infinity, minHeight: 152, alignment: .topLeading)
+                            .frame(maxWidth: .infinity, minHeight: 136.8, alignment: .topLeading)
                             .hevyCard(palette)
                         }
                         .buttonStyle(.plain)
@@ -275,9 +275,9 @@ public struct TodayTabView: View {
                     // Your lifts section
                     if !lifts.isEmpty {
                         Text("Your lifts")
-                            .font(.system(size: 15, weight: .semibold))
+                            .font(.system(size: 13.5, weight: .semibold))
                             .foregroundStyle(palette.text2)
-                            .padding(.horizontal, 4)
+                            .padding(.horizontal, 3.6)
 
                         VStack(spacing: 0) {
                             ForEach(Array(lifts.enumerated()), id: \.element.id) { idx, lift in
@@ -291,19 +291,19 @@ public struct TodayTabView: View {
                                     Haptics.tap()
                                     router.push(.exercise(id: lift.exerciseId, pane: .chart))
                                 } label: {
-                                    HStack(spacing: 12) {
-                                        VStack(alignment: .leading, spacing: 3) {
+                                    HStack(spacing: 10.8) {
+                                        VStack(alignment: .leading, spacing: 2.7) {
                                             Text(exName)
-                                                .font(.system(size: 16, weight: .semibold))
+                                                .font(.system(size: 14.4, weight: .semibold))
                                                 .foregroundStyle(palette.text)
                                                 .lineLimit(1)
-                                            HStack(spacing: 6) {
+                                            HStack(spacing: 5.4) {
                                                 Text(valStr)
-                                                    .font(.system(size: 14, weight: .bold).monospacedDigit())
+                                                    .font(.system(size: 12.6, weight: .bold).monospacedDigit())
                                                     .foregroundStyle(palette.text2)
                                                 if pct != 0 {
                                                     Text(pct > 0 ? "+\(pct)%" : "\(pct)%")
-                                                        .font(.system(size: 12, weight: .bold).monospacedDigit())
+                                                        .font(.system(size: 10.8, weight: .bold).monospacedDigit())
                                                         .foregroundStyle(pct > 0 ? palette.good : palette.text2)
                                                 }
                                             }
@@ -316,12 +316,12 @@ public struct TodayTabView: View {
                                             height: 36,
                                             fit: true
                                         )
-                                        .frame(width: 78)
+                                        .frame(width: 70.2)
                                         Image(systemName: "chevron.right")
-                                            .font(.system(size: 12, weight: .semibold))
+                                            .font(.system(size: 10.8, weight: .semibold))
                                             .foregroundStyle(palette.text3)
                                     }
-                                    .padding(14)
+                                    .padding(12.6)
                                 }
                                 .buttonStyle(.plain)
 
@@ -334,7 +334,7 @@ public struct TodayTabView: View {
                     }
                 }
                 .padding(.horizontal, 16)
-                .padding(.bottom, 28)
+                .padding(.bottom, 25.2)
             }
         }
         .toolbar(.hidden, for: .navigationBar)
@@ -346,7 +346,7 @@ public struct TodayTabView: View {
         let remaining = max(0, goal - streak.thisWeek)
         let letters = ["S", "M", "T", "W", "T", "F", "S"]
 
-        return HStack(spacing: 16) {
+        return HStack(spacing: 14.4) {
             // Segmented ring
             ZStack {
                 ForEach(0..<goal, id: \.self) { i in
@@ -364,48 +364,48 @@ public struct TodayTabView: View {
                 }
                 VStack(spacing: 0) {
                     Text("\(streak.thisWeek)")
-                        .font(.system(size: 22, weight: .heavy).monospacedDigit())
+                        .font(.system(size: 19.8, weight: .heavy).monospacedDigit())
                         .foregroundStyle(palette.text)
                     Text("of \(goal)")
-                        .font(.system(size: 11, weight: .medium))
+                        .font(.system(size: 9.9, weight: .medium))
                         .foregroundStyle(palette.text2)
                 }
             }
-            .frame(width: 78, height: 78)
+            .frame(width: 70.2, height: 70.2)
 
-            VStack(alignment: .leading, spacing: 8) {
+            VStack(alignment: .leading, spacing: 7.2) {
                 HStack {
                     Text("THIS WEEK")
-                        .font(.system(size: 11, weight: .bold))
+                        .font(.system(size: 9.9, weight: .bold))
                         .tracking(0.8)
                         .foregroundStyle(palette.text2)
                     Spacer()
-                    HStack(spacing: 4) {
+                    HStack(spacing: 3.6) {
                         Image(systemName: "flame.fill")
-                            .font(.system(size: 12, weight: .bold))
+                            .font(.system(size: 10.8, weight: .bold))
                             .foregroundStyle(streak.current > 0 ? palette.accentText : palette.text3)
                         Text("\(streak.current)")
-                            .font(.system(size: 13, weight: .bold).monospacedDigit())
+                            .font(.system(size: 11.7, weight: .bold).monospacedDigit())
                             .foregroundStyle(palette.text)
                     }
-                    .padding(.horizontal, 10)
-                    .padding(.vertical, 4)
+                    .padding(.horizontal, 9)
+                    .padding(.vertical, 3.6)
                     .background(Capsule().fill(palette.accentSoft))
                 }
 
                 Text(remaining == 0 ? "Goal reached" : "\(UnitFormat.plural(remaining, "workout")) to go")
-                    .font(.system(size: 18, weight: .bold))
+                    .font(.system(size: 16.2, weight: .bold))
                     .foregroundStyle(palette.text)
 
-                HStack(spacing: 6) {
+                HStack(spacing: 5.4) {
                     ForEach(0..<7, id: \.self) { i in
                         let d = StatsEngine.addDays(weekStart, i)
                         let trained = trainedDays.contains(d)
                         Text(letters[i])
-                            .font(.system(size: 11, weight: .bold))
+                            .font(.system(size: 9.9, weight: .bold))
                             .foregroundStyle(trained ? palette.onAccent : palette.text3)
-                            .frame(width: 24, height: 24)
-                            .background(RoundedRectangle(cornerRadius: 7, style: .continuous).fill(trained ? palette.accentColor : palette.surface2))
+                            .frame(width: 21.6, height: 21.6)
+                            .background(RoundedRectangle(cornerRadius: 6.3, style: .continuous).fill(trained ? palette.accentColor : palette.surface2))
                     }
                 }
             }
@@ -418,12 +418,12 @@ public struct TodayTabView: View {
             Haptics.tap()
             router.push(.metric(metric))
         } label: {
-            VStack(alignment: .leading, spacing: 4) {
+            VStack(alignment: .leading, spacing: 3.6) {
                 Text(title)
-                    .font(.system(size: 13, weight: .medium))
+                    .font(.system(size: 11.7, weight: .medium))
                     .foregroundStyle(palette.text2)
                 Text(value)
-                    .font(.system(size: 22, weight: .bold).monospacedDigit())
+                    .font(.system(size: 19.8, weight: .bold).monospacedDigit())
                     .foregroundStyle(palette.text)
                     .lineLimit(1)
                     .minimumScaleFactor(0.65)
@@ -438,21 +438,21 @@ public struct TodayTabView: View {
             Haptics.tap()
             router.push(.metric(metric))
         } label: {
-            HStack(spacing: 12) {
-                SettingsTileIcon(systemName: icon, color: color, size: 30)
+            HStack(spacing: 10.8) {
+                SettingsTileIcon(systemName: icon, color: color, size: 27)
                 Text(title)
-                    .font(.system(size: 16, weight: .medium))
+                    .font(.system(size: 14.4, weight: .medium))
                     .foregroundStyle(palette.text)
                 Spacer()
                 Text(value)
-                    .font(.system(size: 15, weight: .semibold).monospacedDigit())
+                    .font(.system(size: 13.5, weight: .semibold).monospacedDigit())
                     .foregroundStyle(palette.text2)
                 Image(systemName: "chevron.right")
-                    .font(.system(size: 12, weight: .semibold))
+                    .font(.system(size: 10.8, weight: .semibold))
                     .foregroundStyle(palette.text3)
             }
-            .padding(.horizontal, 14)
-            .padding(.vertical, 12)
+            .padding(.horizontal, 12.6)
+            .padding(.vertical, 10.8)
         }
         .buttonStyle(.plain)
     }
@@ -489,18 +489,18 @@ private struct WeekStripView: View {
                                     Haptics.tick()
                                     selectedDay = d
                                 } label: {
-                                    VStack(spacing: 6) {
+                                    VStack(spacing: 5.4) {
                                         Text(letters[offset])
-                                            .font(.system(size: 12, weight: .semibold))
+                                            .font(.system(size: 10.8, weight: .semibold))
                                             .foregroundStyle(palette.text2)
                                         Text("\(dayNum)")
-                                            .font(.system(size: 16, weight: .bold).monospacedDigit())
+                                            .font(.system(size: 14.4, weight: .bold).monospacedDigit())
                                             .foregroundStyle(isSelected ? palette.onAccent : (isFuture ? palette.text3 : palette.text))
-                                            .frame(width: 36, height: 36)
+                                            .frame(width: 32.4, height: 32.4)
                                             .background(Circle().fill(isSelected ? palette.accentColor : Color.clear))
                                         Circle()
                                             .fill(hasWorkout ? palette.accentColor : Color.clear)
-                                            .frame(width: 5, height: 5)
+                                            .frame(width: 4.5, height: 4.5)
                                     }
                                     .frame(maxWidth: .infinity)
                                 }
@@ -524,6 +524,6 @@ private struct WeekStripView: View {
                 }
             }
         }
-        .frame(height: 76)
+        .frame(height: 68.4)
     }
 }

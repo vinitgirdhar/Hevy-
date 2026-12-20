@@ -14,19 +14,19 @@ public struct PlanPasteSheetView: View {
             palette.halfSheetBg.ignoresSafeArea()
 
             ScrollView {
-                VStack(alignment: .leading, spacing: 16) {
-                    SettingsTileIcon(systemName: "wand.and.sparkles", color: palette.accentColor, foreground: palette.onAccent, size: 42)
-                        .padding(.top, 8)
+                VStack(alignment: .leading, spacing: 14.4) {
+                    SettingsTileIcon(systemName: "wand.and.sparkles", color: palette.accentColor, foreground: palette.onAccent, size: 37.8)
+                        .padding(.top, 7.2)
 
                     Text("Paste your new plan")
-                        .font(.system(size: 26, weight: .heavy))
+                        .font(.system(size: 23.4, weight: .heavy))
                         .foregroundStyle(palette.text)
 
-                    VStack(alignment: .leading, spacing: 6) {
+                    VStack(alignment: .leading, spacing: 5.4) {
                         Text("1. In ChatGPT or Claude, copy the whole reply")
                         Text("2. Tap Paste: HEVY builds the workouts for you")
                     }
-                    .font(.system(size: 14))
+                    .font(.system(size: 12.6))
                     .foregroundStyle(palette.text2)
 
                     AccentPillButton(title: "Paste & build workouts", systemImage: "doc.on.clipboard.fill", palette: palette) {
@@ -39,14 +39,14 @@ public struct PlanPasteSheetView: View {
                     }
 
                     TextEditor(text: $reply)
-                        .frame(minHeight: 88)
+                        .frame(minHeight: 79.2)
                         .scrollContentBackground(.hidden)
-                        .padding(10)
-                        .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(palette.surface2))
+                        .padding(9)
+                        .background(RoundedRectangle(cornerRadius: 12.6, style: .continuous).fill(palette.surface2))
                         .overlay(alignment: .topLeading) {
                             if reply.isEmpty {
                                 Text("…or paste the reply here")
-                                    .font(.system(size: 14))
+                                    .font(.system(size: 12.6))
                                     .foregroundStyle(palette.text3)
                                     .padding(16)
                                     .allowsHitTesting(false)
@@ -58,10 +58,10 @@ public struct PlanPasteSheetView: View {
                             build(reply)
                         } label: {
                             Text("Build workouts")
-                                .font(.system(size: 16, weight: .semibold))
+                                .font(.system(size: 14.4, weight: .semibold))
                                 .foregroundStyle(palette.text)
                                 .frame(maxWidth: .infinity)
-                                .frame(height: 46)
+                                .frame(height: 41.4)
                                 .glassEffect(.regular.interactive(), in: .capsule)
                         }
                         .buttonStyle(.plain)
@@ -72,14 +72,14 @@ public struct PlanPasteSheetView: View {
                         dismiss()
                     } label: {
                         Text("Not now")
-                            .font(.system(size: 15, weight: .semibold))
+                            .font(.system(size: 13.5, weight: .semibold))
                             .foregroundStyle(palette.text2)
                             .frame(maxWidth: .infinity)
-                            .padding(.vertical, 6)
+                            .padding(.vertical, 5.4)
                     }
                     .buttonStyle(.plain)
                 }
-                .padding(20)
+                .padding(18)
             }
         }
     }
@@ -122,33 +122,33 @@ public struct PlanImportView: View {
 
                 switch parsedResult {
                 case .failure(let err):
-                    VStack(spacing: 12) {
+                    VStack(spacing: 10.8) {
                         Image(systemName: "exclamationmark.triangle.fill")
-                            .font(.system(size: 40))
+                            .font(.system(size: 36))
                             .foregroundStyle(palette.warn)
                         Text("Couldn’t import that")
-                            .font(.system(size: 22, weight: .bold))
+                            .font(.system(size: 19.8, weight: .bold))
                             .foregroundStyle(palette.text)
                         Text(err.localizedDescription)
-                            .font(.system(size: 15))
+                            .font(.system(size: 13.5))
                             .foregroundStyle(palette.text2)
                             .multilineTextAlignment(.center)
                     }
-                    .padding(32)
+                    .padding(28.8)
 
                 case .success(let plan):
                     if step < 3 {
-                        VStack(spacing: 22) {
+                        VStack(spacing: 19.8) {
                             Image(systemName: "sparkles")
-                                .font(.system(size: 44, weight: .bold))
+                                .font(.system(size: 39.6, weight: .bold))
                                 .foregroundStyle(palette.accentText)
-                            VStack(alignment: .leading, spacing: 12) {
+                            VStack(alignment: .leading, spacing: 10.8) {
                                 stepRow("Reading the plan", done: step >= 1)
                                 stepRow("Matching exercises", done: step >= 2)
                                 stepRow("Building your workouts", done: step >= 3)
                             }
                         }
-                        .padding(32)
+                        .padding(28.8)
                         .task {
                             for i in 1...3 {
                                 try? await Task.sleep(nanoseconds: 450_000_000)
@@ -161,30 +161,30 @@ public struct PlanImportView: View {
                         let newCount = Set(allEx.filter(\.isNew).map(\.exercise.id)).count
 
                         ScrollView {
-                            VStack(alignment: .leading, spacing: 16) {
+                            VStack(alignment: .leading, spacing: 14.4) {
                                 Text("\(UnitFormat.plural(plan.days.count, "workout")) · \(UnitFormat.plural(allEx.count, "exercise"))\(newCount > 0 ? " · \(newCount) new to your library" : "")")
-                                    .font(.system(size: 14, weight: .medium))
+                                    .font(.system(size: 12.6, weight: .medium))
                                     .foregroundStyle(palette.text2)
 
                                 ForEach(Array(plan.days.enumerated()), id: \.offset) { di, day in
-                                    VStack(alignment: .leading, spacing: 10) {
+                                    VStack(alignment: .leading, spacing: 9) {
                                         Text(day.name)
-                                            .font(.system(size: 18, weight: .bold))
+                                            .font(.system(size: 16.2, weight: .bold))
                                             .foregroundStyle(palette.text)
 
                                         ForEach(Array(resolved[di].enumerated()), id: \.offset) { ei, item in
                                             HStack {
-                                                VStack(alignment: .leading, spacing: 2) {
-                                                    HStack(spacing: 6) {
+                                                VStack(alignment: .leading, spacing: 1.8) {
+                                                    HStack(spacing: 5.4) {
                                                         Text(item.exercise.name)
-                                                            .font(.system(size: 15, weight: .semibold))
+                                                            .font(.system(size: 13.5, weight: .semibold))
                                                             .foregroundStyle(palette.text)
                                                         if item.isNew {
                                                             Text("New")
-                                                                .font(.system(size: 10, weight: .bold))
+                                                                .font(.system(size: 9, weight: .bold))
                                                                 .foregroundStyle(palette.onAccent)
-                                                                .padding(.horizontal, 6)
-                                                                .padding(.vertical, 2)
+                                                                .padding(.horizontal, 5.4)
+                                                                .padding(.vertical, 1.8)
                                                                 .background(Capsule().fill(palette.accentColor))
                                                         }
                                                     }
@@ -193,12 +193,12 @@ public struct PlanImportView: View {
                                                             ? "Muscles unknown"
                                                             : item.exercise.primary.map { MuscleCatalog.profile($0).name }.joined(separator: ", ")
                                                     )
-                                                    .font(.system(size: 12))
+                                                    .font(.system(size: 10.8))
                                                     .foregroundStyle(palette.text2)
                                                 }
                                                 Spacer()
                                                 Text("\(item.plan.sets) × \(item.plan.reps)")
-                                                    .font(.system(size: 14, weight: .semibold).monospacedDigit())
+                                                    .font(.system(size: 12.6, weight: .semibold).monospacedDigit())
                                                     .foregroundStyle(palette.text2)
                                             }
                                             if ei < resolved[di].count - 1 {
@@ -211,12 +211,12 @@ public struct PlanImportView: View {
 
                                 if !store.routines.isEmpty {
                                     Toggle(isOn: $replaceExisting) {
-                                        VStack(alignment: .leading, spacing: 2) {
+                                        VStack(alignment: .leading, spacing: 1.8) {
                                             Text("Replace my current workouts")
-                                                .font(.system(size: 16, weight: .semibold))
+                                                .font(.system(size: 14.4, weight: .semibold))
                                                 .foregroundStyle(palette.text)
                                             Text("Otherwise the plan is added next to them")
-                                                .font(.system(size: 13))
+                                                .font(.system(size: 11.7))
                                                 .foregroundStyle(palette.text2)
                                         }
                                     }
@@ -249,11 +249,11 @@ public struct PlanImportView: View {
     }
 
     private func stepRow(_ title: String, done: Bool) -> some View {
-        HStack(spacing: 12) {
+        HStack(spacing: 10.8) {
             Image(systemName: done ? "checkmark.circle.fill" : "circle")
                 .foregroundStyle(done ? palette.accentText : palette.text3)
             Text(title)
-                .font(.system(size: 16, weight: done ? .semibold : .regular))
+                .font(.system(size: 14.4, weight: done ? .semibold : .regular))
                 .foregroundStyle(done ? palette.text : palette.text2)
         }
     }

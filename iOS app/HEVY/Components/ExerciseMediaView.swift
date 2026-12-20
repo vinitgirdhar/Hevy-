@@ -20,7 +20,7 @@ public struct ExerciseMediaView: View {
     public var body: some View {
         if ExerciseCatalog.shared.hasImage(for: exerciseId) {
             ZStack {
-                RoundedRectangle(cornerRadius: 24, style: .continuous)
+                RoundedRectangle(cornerRadius: 21.6, style: .continuous)
                     .fill(palette.surface2)
 
                 if let img0 = frame0 {
@@ -40,9 +40,9 @@ public struct ExerciseMediaView: View {
             }
             .frame(maxWidth: .infinity)
             .frame(height: height)
-            .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
+            .clipShape(RoundedRectangle(cornerRadius: 21.6, style: .continuous))
             .overlay(
-                RoundedRectangle(cornerRadius: 24, style: .continuous)
+                RoundedRectangle(cornerRadius: 21.6, style: .continuous)
                     .strokeBorder(palette.sep, lineWidth: 0.5)
             )
             .task(id: exerciseId) {

@@ -57,11 +57,11 @@ public struct SimpleBarChartView: View {
 
     public var body: some View {
         let maxVal = max(1.0, data.map(\.value).max() ?? 1.0)
-        HStack(alignment: .bottom, spacing: 6) {
+        HStack(alignment: .bottom, spacing: 5.4) {
             ForEach(Array(data.enumerated()), id: \.offset) { idx, item in
                 let isLast = idx == data.count - 1
                 let h = max(3, CGFloat(item.value / maxVal) * (height - 24))
-                VStack(spacing: 6) {
+                VStack(spacing: 5.4) {
                     Spacer(minLength: 0)
                     UnevenRoundedRectangle(
                         topLeadingRadius: 6,
@@ -72,7 +72,7 @@ public struct SimpleBarChartView: View {
                     .fill(isLast ? palette.accentColor : palette.surface3)
                     .frame(height: h)
                     Text(item.label)
-                        .font(.system(size: 10.5, weight: .medium))
+                        .font(.system(size: 9.5, weight: .medium))
                         .foregroundStyle(isLast ? palette.text : palette.text3)
                         .lineLimit(1)
                         .minimumScaleFactor(0.75)
@@ -149,7 +149,7 @@ public struct ProgressChartView: View {
                     ctx.stroke(grid, with: .color(palette.sep), lineWidth: 0.75)
 
                     let label = Text(UnitFormat.fmtNum(tick, maxFractionDigits: 0))
-                        .font(.system(size: 10.5, weight: .medium).monospacedDigit())
+                        .font(.system(size: 9.5, weight: .medium).monospacedDigit())
                         .foregroundStyle(palette.text3)
                     ctx.draw(label, at: CGPoint(x: padL - 6, y: y), anchor: .trailing)
                 }
@@ -160,7 +160,7 @@ public struct ProgressChartView: View {
                     for (k, i) in idxs.enumerated() {
                         let pt = points[i]
                         let txt = Text(UnitFormat.fmtDate(pt.t, style: .dayMonth))
-                            .font(.system(size: 10.5, weight: .medium))
+                            .font(.system(size: 9.5, weight: .medium))
                             .foregroundStyle(palette.text3)
                         let anchor: UnitPoint = idxs.count == 1 ? .center : (k == 0 ? .leading : (k == idxs.count - 1 ? .trailing : .center))
                         ctx.draw(txt, at: CGPoint(x: xPos(pt.t), y: h - 8), anchor: anchor)
@@ -240,7 +240,7 @@ public struct ProgressChartView: View {
                     }
             )
         }
-        .frame(height: 174)
+        .frame(height: 156.6)
     }
 }
 
@@ -281,7 +281,7 @@ public struct ExerciseProgressCardView: View {
         let lastVal = points.last?.v ?? 0
         let deltaPct: Int? = points.count >= 2 && firstVal > 0 ? Int((((lastVal - firstVal) / firstVal) * 100.0).rounded()) : nil
 
-        VStack(alignment: .leading, spacing: 14) {
+        VStack(alignment: .leading, spacing: 12.6) {
             HStack {
                 Menu {
                     ForEach(available) { m in
@@ -298,20 +298,20 @@ public struct ExerciseProgressCardView: View {
                         }
                     }
                 } label: {
-                    HStack(spacing: 6) {
+                    HStack(spacing: 5.4) {
                         Text(effectiveMetric.label)
-                            .font(.system(size: 15, weight: .semibold))
+                            .font(.system(size: 13.5, weight: .semibold))
                             .foregroundStyle(palette.text)
                         Image(systemName: "chevron.up.chevron.down")
-                            .font(.system(size: 11, weight: .bold))
+                            .font(.system(size: 9.9, weight: .bold))
                             .foregroundStyle(palette.text2)
                     }
-                    .padding(.horizontal, 12)
-                    .padding(.vertical, 7)
+                    .padding(.horizontal, 10.8)
+                    .padding(.vertical, 6.3)
                     .glassEffect(.regular.interactive(), in: .capsule)
                 }
                 Spacer()
-                HStack(spacing: 4) {
+                HStack(spacing: 3.6) {
                     ForEach(ProgressRange.allCases) { r in
                         Button {
                             Haptics.tick()
@@ -319,10 +319,10 @@ public struct ExerciseProgressCardView: View {
                             scrubbed = nil
                         } label: {
                             Text(r.label)
-                                .font(.system(size: 12, weight: .semibold))
+                                .font(.system(size: 10.8, weight: .semibold))
                                 .foregroundStyle(range == r ? palette.onAccent : palette.text2)
-                                .padding(.horizontal, 9)
-                                .padding(.vertical, 5)
+                                .padding(.horizontal, 8.1)
+                                .padding(.vertical, 4.5)
                                 .background(Capsule().fill(range == r ? palette.accentColor : palette.surface2))
                         }
                         .buttonStyle(.plain)
@@ -331,20 +331,20 @@ public struct ExerciseProgressCardView: View {
             }
 
             if let pt = currentPt {
-                VStack(alignment: .leading, spacing: 4) {
+                VStack(alignment: .leading, spacing: 3.6) {
                     Text(formatValue(pt.v, for: effectiveMetric))
-                        .font(.system(size: 32, weight: .bold).monospacedDigit())
+                        .font(.system(size: 28.8, weight: .bold).monospacedDigit())
                         .foregroundStyle(palette.text)
-                    HStack(spacing: 8) {
+                    HStack(spacing: 7.2) {
                         Text(UnitFormat.fmtDate(pt.t, style: .shortWithYear))
-                            .font(.system(size: 13, weight: .medium))
+                            .font(.system(size: 11.7, weight: .medium))
                             .foregroundStyle(palette.text2)
                         if scrubbed == nil, let dp = deltaPct {
                             Text(dp == 0 ? "0%" : (dp > 0 ? "+\(dp)%" : "\(dp)%"))
-                                .font(.system(size: 12, weight: .bold).monospacedDigit())
+                                .font(.system(size: 10.8, weight: .bold).monospacedDigit())
                                 .foregroundStyle(dp > 0 ? palette.good : palette.text2)
-                                .padding(.horizontal, 7)
-                                .padding(.vertical, 2)
+                                .padding(.horizontal, 6.3)
+                                .padding(.vertical, 1.8)
                                 .background(Capsule().fill((dp > 0 ? palette.good : palette.text3).opacity(0.16)))
                         }
                     }
@@ -355,10 +355,10 @@ public struct ExerciseProgressCardView: View {
                 }
             } else {
                 Text("Log working sets to see your progress curve.")
-                    .font(.system(size: 15))
+                    .font(.system(size: 13.5))
                     .foregroundStyle(palette.text2)
                     .frame(maxWidth: .infinity, alignment: .center)
-                    .padding(.vertical, 36)
+                    .padding(.vertical, 32.4)
             }
         }
         .hevyCard(palette)
@@ -384,12 +384,12 @@ public struct RecoveryRingView: View {
                 .stroke(color, style: StrokeStyle(lineWidth: 16, lineCap: .round))
                 .rotationEffect(.degrees(-90))
                 .shadow(color: palette.finish == .vivid ? color.opacity(0.35) : .clear, radius: 10)
-            VStack(spacing: 4) {
+            VStack(spacing: 3.6) {
                 Text(centerTitle)
-                    .font(.system(size: 44, weight: .heavy).monospacedDigit())
+                    .font(.system(size: 39.6, weight: .heavy).monospacedDigit())
                     .foregroundStyle(palette.text)
                 Text(centerSub)
-                    .font(.system(size: 14, weight: .semibold))
+                    .font(.system(size: 12.6, weight: .semibold))
                     .foregroundStyle(color)
             }
         }
@@ -473,7 +473,7 @@ public struct RecoveryCurveView: View {
                 ctx.draw(Text(lbl).font(.system(size: 10, weight: .medium)).foregroundStyle(h == 0 ? palette.text : palette.text3), at: CGPoint(x: xFor(h), y: size.height - 8))
             }
         }
-        .frame(height: 150)
+        .frame(height: 135)
     }
 }
 
@@ -532,38 +532,38 @@ public struct RecapHeroView: View {
         let list = bars
         let sum = StatsEngine.summarize([session])
 
-        VStack(alignment: .leading, spacing: 14) {
+        VStack(alignment: .leading, spacing: 12.6) {
             // Header: total vs inspected bar
             if let idx = inspectedIdx, list.indices.contains(idx) {
                 let b = list[idx]
-                VStack(alignment: .leading, spacing: 4) {
-                    HStack(spacing: 6) {
+                VStack(alignment: .leading, spacing: 3.6) {
+                    HStack(spacing: 5.4) {
                         Text(b.exerciseName)
-                            .font(.system(size: 14, weight: .bold))
+                            .font(.system(size: 12.6, weight: .bold))
                             .foregroundStyle(palette.accentText)
                             .lineLimit(1)
                         Text(b.set.isWarmup ? "· Warm-up" : (b.isTop ? "· Top set" : "· Set \(b.setNum)"))
-                            .font(.system(size: 13, weight: .medium))
+                            .font(.system(size: 11.7, weight: .medium))
                             .foregroundStyle(palette.text2)
                     }
                     Text(UnitFormat.fmtSet(b.set, unit: unit))
-                        .font(.system(size: 30, weight: .heavy).monospacedDigit())
+                        .font(.system(size: 27, weight: .heavy).monospacedDigit())
                         .foregroundStyle(palette.text)
                 }
-                .frame(height: 60, alignment: .leading)
+                .frame(height: 54, alignment: .leading)
             } else {
-                VStack(alignment: .leading, spacing: 4) {
-                    HStack(spacing: 8) {
+                VStack(alignment: .leading, spacing: 3.6) {
+                    HStack(spacing: 7.2) {
                         Text(sum.volume > 0 ? "Total volume" : "Sets completed")
-                            .font(.system(size: 13, weight: .semibold))
+                            .font(.system(size: 11.7, weight: .semibold))
                             .foregroundStyle(palette.text2)
                         DeltaBadgeView(ratio: recap.volume.ratio, palette: palette)
                     }
                     Text(sum.volume > 0 ? UnitFormat.fmtVolume(Double(sum.volume), unit: unit) : "\(sum.sets)")
-                        .font(.system(size: 34, weight: .heavy).monospacedDigit())
+                        .font(.system(size: 30.6, weight: .heavy).monospacedDigit())
                         .foregroundStyle(palette.text)
                 }
-                .frame(height: 60, alignment: .leading)
+                .frame(height: 54, alignment: .leading)
             }
 
             // Interactive rhythm bars
@@ -573,13 +573,13 @@ public struct RecapHeroView: View {
                         ForEach(Array(list.enumerated()), id: \.element.id) { i, b in
                             let selected = inspectedIdx == i
                             let dimmed = inspectedIdx != nil && !selected
-                            VStack(spacing: 3) {
+                            VStack(spacing: 2.7) {
                                 if b.isTop {
                                     Circle()
                                         .fill(palette.gold)
-                                        .frame(width: 6, height: 6)
+                                        .frame(width: 5.4, height: 5.4)
                                 }
-                                RoundedRectangle(cornerRadius: 4, style: .continuous)
+                                RoundedRectangle(cornerRadius: 3.6, style: .continuous)
                                     .fill(barFill(b))
                                     .frame(height: max(12, CGFloat(b.heightFrac) * 76))
                                     .opacity(dimmed ? 0.28 : 1.0)
@@ -588,7 +588,7 @@ public struct RecapHeroView: View {
                             .frame(maxWidth: .infinity)
                         }
                     }
-                    .frame(height: 92, alignment: .bottom)
+                    .frame(height: 82.8, alignment: .bottom)
                     .contentShape(Rectangle())
                     .gesture(
                         DragGesture(minimumDistance: 0)
@@ -606,7 +606,7 @@ public struct RecapHeroView: View {
                             }
                     )
                 }
-                .frame(height: 92)
+                .frame(height: 82.8)
             }
 
             // Footer 3 stats
@@ -617,13 +617,13 @@ public struct RecapHeroView: View {
                 Spacer()
                 statCol(value: "\(sum.exercises)", label: "exercises")
             }
-            .padding(.top, 4)
+            .padding(.top, 3.6)
         }
-        .padding(18)
+        .padding(16.2)
         .background(
             ZStack {
-                RoundedRectangle(cornerRadius: 24, style: .continuous).fill(palette.surface)
-                RoundedRectangle(cornerRadius: 24, style: .continuous)
+                RoundedRectangle(cornerRadius: 21.6, style: .continuous).fill(palette.surface)
+                RoundedRectangle(cornerRadius: 21.6, style: .continuous)
                     .fill(
                         RadialGradient(
                             colors: [palette.accentColor.opacity(0.18), .clear],
@@ -634,7 +634,7 @@ public struct RecapHeroView: View {
                     )
             }
         )
-        .overlay(RoundedRectangle(cornerRadius: 24, style: .continuous).strokeBorder(palette.sep, lineWidth: 0.5))
+        .overlay(RoundedRectangle(cornerRadius: 21.6, style: .continuous).strokeBorder(palette.sep, lineWidth: 0.5))
     }
 
     private func barFill(_ b: RhythmBar) -> AnyShapeStyle {
@@ -646,12 +646,12 @@ public struct RecapHeroView: View {
     }
 
     private func statCol(value: String, label: String) -> some View {
-        VStack(alignment: .leading, spacing: 2) {
+        VStack(alignment: .leading, spacing: 1.8) {
             Text(value)
-                .font(.system(size: 20, weight: .bold).monospacedDigit())
+                .font(.system(size: 18, weight: .bold).monospacedDigit())
                 .foregroundStyle(palette.text)
             Text(label)
-                .font(.system(size: 12, weight: .medium))
+                .font(.system(size: 10.8, weight: .medium))
                 .foregroundStyle(palette.text2)
         }
     }
@@ -666,16 +666,16 @@ public struct DeltaBadgeView: View {
             let pct = Int(((ratio - 1.0) * 100.0).rounded())
             if pct == 0 {
                 Text("Same as last")
-                    .font(.system(size: 12, weight: .semibold))
+                    .font(.system(size: 10.8, weight: .semibold))
                     .foregroundStyle(palette.text2)
             } else {
                 Text(pct > 0 ? "↑ \(pct)% vs last" : "↓ \(abs(pct))% vs last")
-                    .font(.system(size: 12, weight: .bold).monospacedDigit())
+                    .font(.system(size: 10.8, weight: .bold).monospacedDigit())
                     .foregroundStyle(pct > 0 ? palette.good : palette.warn)
             }
         } else {
             Text("First time")
-                .font(.system(size: 12, weight: .semibold))
+                .font(.system(size: 10.8, weight: .semibold))
                 .foregroundStyle(palette.accentText)
         }
     }

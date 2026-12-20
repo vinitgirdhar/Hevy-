@@ -12,12 +12,12 @@ public struct EffortSheetView: View {
         ZStack {
             palette.halfSheetBg.ignoresSafeArea()
 
-            VStack(spacing: 14) {
+            VStack(spacing: 12.6) {
                 Text(request.title)
-                    .font(.system(size: 13, weight: .semibold))
+                    .font(.system(size: 11.7, weight: .semibold))
                     .foregroundStyle(palette.text2)
                 Text("How close to failure?")
-                    .font(.system(size: 24, weight: .bold))
+                    .font(.system(size: 21.6, weight: .bold))
                     .foregroundStyle(palette.text)
 
                 EffortDialView(value: selected ?? request.value, palette: palette) { lvl in
@@ -32,7 +32,7 @@ public struct EffortSheetView: View {
                     }
                 }
             }
-            .padding(24)
+            .padding(21.6)
         }
     }
 }

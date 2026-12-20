@@ -24,7 +24,7 @@ public struct PlanWizardView: View {
                 BackdropBackgroundView(palette: palette)
 
                 ScrollView {
-                    VStack(alignment: .leading, spacing: 18) {
+                    VStack(alignment: .leading, spacing: 16.2) {
                         // Settings pickers card
                         VStack(spacing: 0) {
                             pickerRow("Days per week") {
@@ -116,37 +116,37 @@ public struct PlanWizardView: View {
                         .hevyGroup(palette)
 
                         Text(plan.program.blurb)
-                            .font(.system(size: 14))
+                            .font(.system(size: 12.6))
                             .foregroundStyle(palette.text2)
-                            .padding(.horizontal, 4)
+                            .padding(.horizontal, 3.6)
 
                         // Your week section
                         HStack {
                             Text("Your week")
-                                .font(.system(size: 16, weight: .bold))
+                                .font(.system(size: 14.4, weight: .bold))
                                 .foregroundStyle(palette.text)
                             Spacer()
                             Text("\(totalSets) sets · ~\(totalMin) min")
-                                .font(.system(size: 13, weight: .medium))
+                                .font(.system(size: 11.7, weight: .medium))
                                 .foregroundStyle(palette.text2)
                         }
-                        .padding(.horizontal, 4)
+                        .padding(.horizontal, 3.6)
 
                         ForEach(Array(plan.days.enumerated()), id: \.offset) { di, day in
                             let badgeColor = dayColors[di % dayColors.count].color
-                            VStack(alignment: .leading, spacing: 10) {
-                                HStack(spacing: 10) {
+                            VStack(alignment: .leading, spacing: 9) {
+                                HStack(spacing: 9) {
                                     Text("\(di + 1)")
-                                        .font(.system(size: 13, weight: .heavy).monospacedDigit())
+                                        .font(.system(size: 11.7, weight: .heavy).monospacedDigit())
                                         .foregroundStyle(ThemeEngine.inkOn(dayColors[di % dayColors.count].hex))
-                                        .frame(width: 24, height: 24)
+                                        .frame(width: 21.6, height: 21.6)
                                         .background(Circle().fill(badgeColor))
                                     Text(day.name)
-                                        .font(.system(size: 17, weight: .bold))
+                                        .font(.system(size: 15.3, weight: .bold))
                                         .foregroundStyle(palette.text)
                                     Spacer()
                                     Text("~\(day.minutes) min")
-                                        .font(.system(size: 13, weight: .medium))
+                                        .font(.system(size: 11.7, weight: .medium))
                                         .foregroundStyle(palette.text2)
                                 }
 
@@ -160,19 +160,19 @@ public struct PlanWizardView: View {
                                         } label: {
                                             HStack {
                                                 Text(exName)
-                                                    .font(.system(size: 15, weight: item.main ? .semibold : .regular))
+                                                    .font(.system(size: 13.5, weight: item.main ? .semibold : .regular))
                                                     .foregroundStyle(palette.text)
                                                 Spacer()
                                                 Text("\(item.sets) × \(item.reps)")
-                                                    .font(.system(size: 14, weight: .semibold).monospacedDigit())
+                                                    .font(.system(size: 12.6, weight: .semibold).monospacedDigit())
                                                     .foregroundStyle(palette.text2)
                                                 if item.alternatives >= 2 {
                                                     Image(systemName: "arrow.triangle.2.circlepath")
-                                                        .font(.system(size: 12, weight: .semibold))
+                                                        .font(.system(size: 10.8, weight: .semibold))
                                                         .foregroundStyle(palette.accentText)
                                                 }
                                             }
-                                            .padding(.vertical, 9)
+                                            .padding(.vertical, 8.1)
                                         }
                                         .buttonStyle(.plain)
                                         .disabled(item.alternatives < 2)
@@ -187,12 +187,12 @@ public struct PlanWizardView: View {
                         }
 
                         Text("Tap an exercise to swap it")
-                            .font(.system(size: 13))
+                            .font(.system(size: 11.7))
                             .foregroundStyle(palette.text2)
                             .frame(maxWidth: .infinity, alignment: .center)
 
                         // Weekly sets per muscle accordion
-                        VStack(alignment: .leading, spacing: 12) {
+                        VStack(alignment: .leading, spacing: 10.8) {
                             Button {
                                 Haptics.tap()
                                 withAnimation(.spring(duration: 0.3)) {
@@ -201,30 +201,30 @@ public struct PlanWizardView: View {
                             } label: {
                                 HStack {
                                     Text("Weekly sets per muscle")
-                                        .font(.system(size: 15, weight: .semibold))
+                                        .font(.system(size: 13.5, weight: .semibold))
                                         .foregroundStyle(palette.text)
                                     Spacer()
                                     Image(systemName: showVolumeBreakdown ? "chevron.up" : "chevron.down")
-                                        .font(.system(size: 12, weight: .bold))
+                                        .font(.system(size: 10.8, weight: .bold))
                                         .foregroundStyle(palette.text3)
                                 }
                             }
                             .buttonStyle(.plain)
 
                             if showVolumeBreakdown {
-                                VStack(spacing: 10) {
+                                VStack(spacing: 9) {
                                     ForEach(MuscleCatalog.orderedIds) { m in
                                         let sets = plan.weeklySets[m] ?? 0
                                         if sets > 0 {
                                             let barColor: Color = sets >= 10 && sets <= 20 ? palette.good : (sets < 10 ? palette.warn : palette.bad)
-                                            VStack(alignment: .leading, spacing: 4) {
+                                            VStack(alignment: .leading, spacing: 3.6) {
                                                 HStack {
                                                     Text(MuscleCatalog.profile(m).name)
-                                                        .font(.system(size: 13, weight: .medium))
+                                                        .font(.system(size: 11.7, weight: .medium))
                                                         .foregroundStyle(palette.text)
                                                     Spacer()
                                                     Text("\(UnitFormat.fmtNum(sets)) sets")
-                                                        .font(.system(size: 13, weight: .semibold).monospacedDigit())
+                                                        .font(.system(size: 11.7, weight: .semibold).monospacedDigit())
                                                         .foregroundStyle(barColor)
                                                 }
                                                 GeometryReader { geo in
@@ -235,29 +235,29 @@ public struct PlanWizardView: View {
                                                             .frame(width: min(geo.size.width, geo.size.width * CGFloat(sets / 22.0)))
                                                     }
                                                 }
-                                                .frame(height: 6)
+                                                .frame(height: 5.4)
                                             }
                                         }
                                     }
                                     Text("Target 10–20 sets a week. Secondary muscles count half.")
-                                        .font(.system(size: 12))
+                                        .font(.system(size: 10.8))
                                         .foregroundStyle(palette.text2)
-                                        .padding(.top, 4)
+                                        .padding(.top, 3.6)
                                 }
                             }
                         }
                         .hevyCard(palette)
 
                         // Optional name prefix
-                        VStack(alignment: .leading, spacing: 8) {
+                        VStack(alignment: .leading, spacing: 7.2) {
                             Text("Name prefix (optional)")
-                                .font(.system(size: 14, weight: .semibold))
+                                .font(.system(size: 12.6, weight: .semibold))
                                 .foregroundStyle(palette.text2)
                             TextField("e.g. Summer Block", text: $prefix)
-                                .font(.system(size: 16))
+                                .font(.system(size: 14.4))
                                 .foregroundStyle(palette.text)
-                                .padding(12)
-                                .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(palette.surface2))
+                                .padding(10.8)
+                                .background(RoundedRectangle(cornerRadius: 10.8, style: .continuous).fill(palette.surface2))
                                 .onChange(of: prefix) { _, v in
                                     if v.count > 24 { prefix = String(v.prefix(24)) }
                                 }
@@ -265,7 +265,7 @@ public struct PlanWizardView: View {
                         .hevyCard(palette)
                     }
                     .padding(16)
-                    .padding(.bottom, 92)
+                    .padding(.bottom, 82.8)
                 }
 
                 // Pinned bottom CTA
@@ -278,7 +278,7 @@ public struct PlanWizardView: View {
                         dismiss()
                     }
                     .padding(.horizontal, 16)
-                    .padding(.bottom, 12)
+                    .padding(.bottom, 10.8)
                 }
                 .background(
                     LinearGradient(colors: [palette.bg.opacity(0), palette.bg.opacity(0.92), palette.bg], startPoint: .top, endPoint: .bottom)
@@ -305,13 +305,13 @@ public struct PlanWizardView: View {
     private func pickerRow<Content: View>(_ label: String, @ViewBuilder content: () -> Content) -> some View {
         HStack {
             Text(label)
-                .font(.system(size: 16, weight: .medium))
+                .font(.system(size: 14.4, weight: .medium))
                 .foregroundStyle(palette.text)
             Spacer()
             content()
                 .tint(palette.accentText)
         }
         .padding(.horizontal, 16)
-        .padding(.vertical, 10)
+        .padding(.vertical, 9)
     }
 }

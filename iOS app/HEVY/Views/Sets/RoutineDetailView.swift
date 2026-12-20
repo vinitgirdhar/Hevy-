@@ -47,18 +47,18 @@ public struct RoutineDetailView: View {
                         // Muscle readiness card
                         if !targetMuscles.isEmpty {
                             Section {
-                                VStack(alignment: .leading, spacing: 12) {
+                                VStack(alignment: .leading, spacing: 10.8) {
                                     HStack {
                                         Text("Muscle readiness")
-                                            .font(.system(size: 16, weight: .bold))
+                                            .font(.system(size: 14.4, weight: .bold))
                                             .foregroundStyle(palette.text)
                                         Spacer()
                                         Text(cal.calibrated ? "recovered" : "calibrating · \(cal.done)/\(cal.needed)")
-                                            .font(.system(size: 13, weight: .medium))
+                                            .font(.system(size: 11.7, weight: .medium))
                                             .foregroundStyle(palette.text2)
                                     }
 
-                                    LazyVGrid(columns: [GridItem(.flexible(), spacing: 14), GridItem(.flexible(), spacing: 14)], spacing: 12) {
+                                    LazyVGrid(columns: [GridItem(.flexible(), spacing: 12.6), GridItem(.flexible(), spacing: 12.6)], spacing: 10.8) {
                                         ForEach(targetMuscles) { m in
                                             let st = statusMap[m]
                                             let pct = st?.pct ?? 100
@@ -67,15 +67,15 @@ public struct RoutineDetailView: View {
                                                 Haptics.tap()
                                                 router.present(.muscle(id: m, at: now))
                                             } label: {
-                                                VStack(alignment: .leading, spacing: 6) {
+                                                VStack(alignment: .leading, spacing: 5.4) {
                                                     HStack {
                                                         Text(MuscleCatalog.profile(m).name)
-                                                            .font(.system(size: 14, weight: .medium))
+                                                            .font(.system(size: 12.6, weight: .medium))
                                                             .foregroundStyle(palette.text2)
                                                             .lineLimit(1)
                                                         Spacer()
                                                         Text(cal.calibrated ? "\(pct)%" : "—")
-                                                            .font(.system(size: 14, weight: .bold).monospacedDigit())
+                                                            .font(.system(size: 12.6, weight: .bold).monospacedDigit())
                                                             .foregroundStyle(col)
                                                     }
                                                     GeometryReader { geo in
@@ -86,14 +86,14 @@ public struct RoutineDetailView: View {
                                                                 .frame(width: cal.calibrated ? geo.size.width * CGFloat(pct) / 100.0 : 0)
                                                         }
                                                     }
-                                                    .frame(height: 5)
+                                                    .frame(height: 4.5)
                                                 }
                                             }
                                             .buttonStyle(.plain)
                                         }
                                     }
                                 }
-                                .padding(.vertical, 6)
+                                .padding(.vertical, 5.4)
                                 .listRowBackground(palette.surface)
                             }
                         }
@@ -101,16 +101,16 @@ public struct RoutineDetailView: View {
                         // Exercises list
                         Section {
                             if routine.exercises.isEmpty {
-                                VStack(spacing: 6) {
+                                VStack(spacing: 5.4) {
                                     Text("No exercises")
-                                        .font(.system(size: 17, weight: .semibold))
+                                        .font(.system(size: 15.3, weight: .semibold))
                                         .foregroundStyle(palette.text)
                                     Text("Search below to add some.")
-                                        .font(.system(size: 14))
+                                        .font(.system(size: 12.6))
                                         .foregroundStyle(palette.text2)
                                 }
                                 .frame(maxWidth: .infinity)
-                                .padding(.vertical, 28)
+                                .padding(.vertical, 25.2)
                                 .listRowBackground(palette.surface)
                             } else {
                                 ForEach(Array(routine.exercises.enumerated()), id: \.element.exerciseId) { _, re in
@@ -120,23 +120,23 @@ public struct RoutineDetailView: View {
                                             Haptics.tap()
                                             router.push(.exercise(id: ex.id, pane: .sets))
                                         } label: {
-                                            HStack(spacing: 12) {
+                                            HStack(spacing: 10.8) {
                                                 ExerciseAnatomyThumb(exercise: ex, model: store.profile.bodyModel, palette: palette, size: CGSize(width: 48, height: 56))
-                                                VStack(alignment: .leading, spacing: 3) {
+                                                VStack(alignment: .leading, spacing: 2.7) {
                                                     Text(ex.name)
-                                                        .font(.system(size: 17, weight: .semibold))
+                                                        .font(.system(size: 15.3, weight: .semibold))
                                                         .foregroundStyle(palette.text)
                                                         .lineLimit(1)
                                                     Text(lastDone.map { "\(UnitFormat.fmtDate($0, style: .slashShort)) · \(re.sets) × \(re.reps)" } ?? "\(re.sets) × \(re.reps) · not done yet")
-                                                        .font(.system(size: 13))
+                                                        .font(.system(size: 11.7))
                                                         .foregroundStyle(palette.text2)
                                                 }
                                                 Spacer()
                                                 Image(systemName: "chevron.right")
-                                                    .font(.system(size: 13, weight: .semibold))
+                                                    .font(.system(size: 11.7, weight: .semibold))
                                                     .foregroundStyle(palette.text3)
                                             }
-                                            .padding(.vertical, 2)
+                                            .padding(.vertical, 1.8)
                                         }
                                         .listRowBackground(palette.surface)
                                         .listRowSeparatorTint(palette.sep)
@@ -172,17 +172,17 @@ public struct RoutineDetailView: View {
                     .environment(\.editMode, $editMode)
 
                     // Bottom Liquid Glass Dock (matching screenshot 05-workout.png)
-                    VStack(spacing: 10) {
-                        GlassEffectContainer(spacing: 10) {
-                            HStack(spacing: 10) {
+                    VStack(spacing: 9) {
+                        GlassEffectContainer(spacing: 9) {
+                            HStack(spacing: 9) {
                                 Button {
                                     Haptics.tap()
                                     router.present(.routineEdit(id: routine.id))
                                 } label: {
                                     Image(systemName: "square.and.pencil")
-                                        .font(.system(size: 18, weight: .semibold))
+                                        .font(.system(size: 16.2, weight: .semibold))
                                         .foregroundStyle(palette.text)
-                                        .frame(width: 46, height: 46)
+                                        .frame(width: 41.4, height: 41.4)
                                         .glassEffect(.regular.interactive(), in: .circle)
                                 }
                                 .buttonStyle(.plain)
@@ -191,16 +191,16 @@ public struct RoutineDetailView: View {
                                     Haptics.tap()
                                     openExercisePicker(for: routine)
                                 } label: {
-                                    HStack(spacing: 8) {
+                                    HStack(spacing: 7.2) {
                                         Image(systemName: "magnifyingglass")
                                             .foregroundStyle(palette.text2)
                                         Text("Search or add exercises")
-                                            .font(.system(size: 15, weight: .medium))
+                                            .font(.system(size: 13.5, weight: .medium))
                                             .foregroundStyle(palette.text2)
                                         Spacer()
                                     }
                                     .padding(.horizontal, 16)
-                                    .frame(height: 46)
+                                    .frame(height: 41.4)
                                     .glassEffect(.regular.interactive(), in: .capsule)
                                 }
                                 .buttonStyle(.plain)
@@ -209,49 +209,49 @@ public struct RoutineDetailView: View {
                                     duplicateRoutine(routine)
                                 } label: {
                                     Image(systemName: "plus.square.on.square")
-                                        .font(.system(size: 18, weight: .semibold))
+                                        .font(.system(size: 16.2, weight: .semibold))
                                         .foregroundStyle(palette.text)
-                                        .frame(width: 46, height: 46)
+                                        .frame(width: 41.4, height: 41.4)
                                         .glassEffect(.regular.interactive(), in: .circle)
                                 }
                                 .buttonStyle(.plain)
                             }
                         }
 
-                        HStack(spacing: 14) {
-                            VStack(alignment: .leading, spacing: 2) {
+                        HStack(spacing: 12.6) {
+                            VStack(alignment: .leading, spacing: 1.8) {
                                 Text(UnitFormat.plural(routine.exercises.count, "exercise"))
-                                    .font(.system(size: 16, weight: .bold))
+                                    .font(.system(size: 14.4, weight: .bold))
                                     .foregroundStyle(palette.text)
                                 Text("\(UnitFormat.plural(totalSets, "set")) · ~\(estMin) min")
-                                    .font(.system(size: 13))
+                                    .font(.system(size: 11.7))
                                     .foregroundStyle(palette.text2)
                             }
                             Spacer()
                             Button {
                                 router.startRoutineFlow(routineId: routine.id, store: store)
                             } label: {
-                                HStack(spacing: 6) {
+                                HStack(spacing: 5.4) {
                                     Image(systemName: "play.fill")
-                                        .font(.system(size: 14, weight: .bold))
+                                        .font(.system(size: 12.6, weight: .bold))
                                     Text("Start")
-                                        .font(.system(size: 17, weight: .bold))
+                                        .font(.system(size: 15.3, weight: .bold))
                                 }
                                 .foregroundStyle(palette.onAccent)
-                                .padding(.horizontal, 26)
-                                .frame(height: 48)
+                                .padding(.horizontal, 23.4)
+                                .frame(height: 43.2)
                                 .background(Capsule().fill(palette.accentColor))
                             }
                             .buttonStyle(.plain)
                         }
-                        .padding(.leading, 18)
-                        .padding(.trailing, 8)
-                        .padding(.vertical, 8)
+                        .padding(.leading, 16.2)
+                        .padding(.trailing, 7.2)
+                        .padding(.vertical, 7.2)
                         .glassEffect(.regular.interactive(), in: .capsule)
                     }
                     .padding(.horizontal, 16)
-                    .padding(.bottom, 12)
-                    .padding(.top, 6)
+                    .padding(.bottom, 10.8)
+                    .padding(.top, 5.4)
                 }
                 .navigationTitle(routine.name)
                 .navigationBarTitleDisplayMode(.inline)

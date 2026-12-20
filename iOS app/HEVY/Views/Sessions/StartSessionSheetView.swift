@@ -11,33 +11,33 @@ public struct StartSessionSheetView: View {
             palette.halfSheetBg.ignoresSafeArea()
 
             ScrollView {
-                VStack(alignment: .leading, spacing: 16) {
+                VStack(alignment: .leading, spacing: 14.4) {
                     Text("Start a session")
-                        .font(.system(size: 24, weight: .bold))
+                        .font(.system(size: 21.6, weight: .bold))
                         .foregroundStyle(palette.text)
-                        .padding(.top, 8)
+                        .padding(.top, 7.2)
 
                     VStack(spacing: 0) {
                         Button {
                             dismiss()
                             router.startRoutineFlow(routineId: nil, store: store)
                         } label: {
-                            HStack(spacing: 14) {
-                                SettingsTileIcon(systemName: "play.fill", color: TileColor.green, size: 34)
-                                VStack(alignment: .leading, spacing: 2) {
+                            HStack(spacing: 12.6) {
+                                SettingsTileIcon(systemName: "play.fill", color: TileColor.green, size: 30.6)
+                                VStack(alignment: .leading, spacing: 1.8) {
                                     Text("Empty workout")
-                                        .font(.system(size: 17, weight: .semibold))
+                                        .font(.system(size: 15.3, weight: .semibold))
                                         .foregroundStyle(palette.text)
                                     Text("Add exercises as you go")
-                                        .font(.system(size: 13))
+                                        .font(.system(size: 11.7))
                                         .foregroundStyle(palette.text2)
                                 }
                                 Spacer()
                                 Image(systemName: "chevron.right")
-                                    .font(.system(size: 13, weight: .semibold))
+                                    .font(.system(size: 11.7, weight: .semibold))
                                     .foregroundStyle(palette.text3)
                             }
-                            .padding(14)
+                            .padding(12.6)
                         }
                         .buttonStyle(.plain)
 
@@ -48,29 +48,29 @@ public struct StartSessionSheetView: View {
                                 dismiss()
                                 router.startRoutineFlow(routineId: r.id, store: store)
                             } label: {
-                                HStack(spacing: 14) {
-                                    RoutineGlyphTile(routine: r, size: 34)
-                                    VStack(alignment: .leading, spacing: 2) {
+                                HStack(spacing: 12.6) {
+                                    RoutineGlyphTile(routine: r, size: 30.6)
+                                    VStack(alignment: .leading, spacing: 1.8) {
                                         Text(r.name)
-                                            .font(.system(size: 17, weight: .semibold))
+                                            .font(.system(size: 15.3, weight: .semibold))
                                             .foregroundStyle(palette.text)
                                         Text("\(UnitFormat.plural(r.exercises.count, "exercise")) · \(UnitFormat.plural(sets, "set"))")
-                                            .font(.system(size: 13))
+                                            .font(.system(size: 11.7))
                                             .foregroundStyle(palette.text2)
                                     }
                                     Spacer()
                                     Image(systemName: "chevron.right")
-                                        .font(.system(size: 13, weight: .semibold))
+                                        .font(.system(size: 11.7, weight: .semibold))
                                         .foregroundStyle(palette.text3)
                                 }
-                                .padding(14)
+                                .padding(12.6)
                             }
                             .buttonStyle(.plain)
                         }
                     }
                     .hevyGroup(palette)
                 }
-                .padding(20)
+                .padding(18)
             }
         }
     }

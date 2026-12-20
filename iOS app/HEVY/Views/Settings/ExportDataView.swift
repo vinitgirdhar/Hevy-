@@ -54,11 +54,11 @@ public struct ExportDataView: View {
             BackdropBackgroundView(palette: palette)
 
             ScrollView {
-                VStack(alignment: .leading, spacing: 18) {
+                VStack(alignment: .leading, spacing: 16.2) {
                     Text("Format")
-                        .font(.system(size: 14, weight: .semibold))
+                        .font(.system(size: 12.6, weight: .semibold))
                         .foregroundStyle(palette.text2)
-                        .padding(.horizontal, 4)
+                        .padding(.horizontal, 3.6)
 
                     SegmentedGlassPicker(
                         options: [(.csv, "Spreadsheet (CSV)"), (.json, "Backup (JSON)")],
@@ -71,15 +71,15 @@ public struct ExportDataView: View {
                             ? "Opens cleanly in Excel, Numbers or Google Sheets — one row per set."
                             : "Complete portable backup that you can re-import into HEVY anytime."
                     )
-                    .font(.system(size: 13))
+                    .font(.system(size: 11.7))
                     .foregroundStyle(palette.text2)
-                    .padding(.horizontal, 4)
+                    .padding(.horizontal, 3.6)
 
                     if format == .csv || incHistory {
                         Text("Workout history")
-                            .font(.system(size: 14, weight: .semibold))
+                            .font(.system(size: 12.6, weight: .semibold))
                             .foregroundStyle(palette.text2)
-                            .padding(.horizontal, 4)
+                            .padding(.horizontal, 3.6)
 
                         SegmentedGlassPicker(
                             options: DateRange.allCases.map { ($0, $0.rawValue) },
@@ -88,52 +88,52 @@ public struct ExportDataView: View {
                         )
 
                         Text("\(range.rawValue) · \(UnitFormat.plural(filteredSessions.count, "workout")) · \(UnitFormat.plural(totalSets, "set"))")
-                            .font(.system(size: 13, weight: .medium))
+                            .font(.system(size: 11.7, weight: .medium))
                             .foregroundStyle(palette.text2)
-                            .padding(.horizontal, 4)
+                            .padding(.horizontal, 3.6)
                     }
 
                     Text(format == .csv ? "Options" : "Include")
-                        .font(.system(size: 14, weight: .semibold))
+                        .font(.system(size: 12.6, weight: .semibold))
                         .foregroundStyle(palette.text2)
-                        .padding(.horizontal, 4)
+                        .padding(.horizontal, 3.6)
 
                     VStack(spacing: 0) {
                         if format == .csv {
                             Toggle("Warm-up sets", isOn: $includeWarmups)
                                 .tint(palette.accentColor)
-                                .padding(14)
+                                .padding(12.6)
                             Divider().overlay(palette.sep)
                             Toggle("Weights in pounds", isOn: $usePounds)
                                 .tint(palette.accentColor)
-                                .padding(14)
+                                .padding(12.6)
                         } else {
                             Toggle("Workout history", isOn: $incHistory)
                                 .tint(palette.accentColor)
-                                .padding(14)
+                                .padding(12.6)
                             Divider().overlay(palette.sep)
                             Toggle("My Workouts", isOn: $incRoutines)
                                 .tint(palette.accentColor)
-                                .padding(14)
+                                .padding(12.6)
                             Divider().overlay(palette.sep)
                             Toggle("Custom exercises", isOn: $incCustomEx)
                                 .tint(palette.accentColor)
-                                .padding(14)
+                                .padding(12.6)
                             Divider().overlay(palette.sep)
                             Toggle("Profile & settings", isOn: $incProfile)
                                 .tint(palette.accentColor)
-                                .padding(14)
+                                .padding(12.6)
                         }
                     }
-                    .font(.system(size: 16, weight: .medium))
+                    .font(.system(size: 14.4, weight: .medium))
                     .foregroundStyle(palette.text)
                     .hevyGroup(palette)
 
                     if isPartialJSON {
                         Text("Partial backups won’t include everything on this device.")
-                            .font(.system(size: 13))
+                            .font(.system(size: 11.7))
                             .foregroundStyle(palette.warn)
-                            .padding(.horizontal, 4)
+                            .padding(.horizontal, 3.6)
                     }
 
                     AccentPillButton(
@@ -146,7 +146,7 @@ public struct ExportDataView: View {
                     ) {
                         performExport(sessions: filteredSessions)
                     }
-                    .padding(.top, 6)
+                    .padding(.top, 5.4)
                 }
                 .padding(16)
             }

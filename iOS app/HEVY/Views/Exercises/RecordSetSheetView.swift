@@ -48,46 +48,46 @@ public struct RecordSetSheetView: View {
         ZStack {
             palette.halfSheetBg.ignoresSafeArea()
 
-            VStack(spacing: 14) {
+            VStack(spacing: 12.6) {
                 // Split Values Row (matching screenshot 07-record-set.png)
-                HStack(spacing: 10) {
+                HStack(spacing: 9) {
                     // Left: Reps or Effort
                     Button {
                         Haptics.tick()
                         field = isToFailure ? .effort : .reps
                         fresh = true
                     } label: {
-                        HStack(spacing: 8) {
+                        HStack(spacing: 7.2) {
                             if isToFailure {
-                                VStack(alignment: .leading, spacing: 2) {
+                                VStack(alignment: .leading, spacing: 1.8) {
                                     Text(effort.map { "\($0)/5" } ?? "–")
-                                        .font(.system(size: 32, weight: .regular).monospacedDigit())
+                                        .font(.system(size: 28.8, weight: .regular).monospacedDigit())
                                         .foregroundStyle(palette.text)
                                     Text(effort.map { EffortCatalog.meta($0).label } ?? "Effort")
-                                        .font(.system(size: 13))
+                                        .font(.system(size: 11.7))
                                         .foregroundStyle(palette.text2)
                                 }
                                 Spacer()
                             } else {
-                                HStack(alignment: .firstTextBaseline, spacing: 4) {
+                                HStack(alignment: .firstTextBaseline, spacing: 3.6) {
                                     Text(repsStr.isEmpty ? "0" : repsStr)
                                         .font(.system(size: repsStr.count > 3 ? 30 : 38, weight: .regular).monospacedDigit())
                                         .foregroundStyle(palette.text)
                                     Text("rep")
-                                        .font(.system(size: 15))
+                                        .font(.system(size: 13.5))
                                         .foregroundStyle(palette.text2)
                                 }
                                 Spacer(minLength: 4)
-                                HStack(spacing: 10) {
+                                HStack(spacing: 9) {
                                     stepperIcon("minus") { bumpReps(-1) }
                                     stepperIcon("plus") { bumpReps(1) }
                                 }
                             }
                         }
-                        .padding(.horizontal, 14)
-                        .frame(height: 82)
+                        .padding(.horizontal, 12.6)
+                        .frame(height: 73.8)
                         .background(
-                            RoundedRectangle(cornerRadius: 20, style: .continuous)
+                            RoundedRectangle(cornerRadius: 18, style: .continuous)
                                 .fill((field == .reps || field == .effort) ? palette.accentSoft : palette.surface2.opacity(0.6))
                         )
                     }
@@ -99,41 +99,41 @@ public struct RecordSetSheetView: View {
                         field = .weight
                         fresh = true
                     } label: {
-                        HStack(spacing: 8) {
-                            HStack(alignment: .firstTextBaseline, spacing: 3) {
+                        HStack(spacing: 7.2) {
+                            HStack(alignment: .firstTextBaseline, spacing: 2.7) {
                                 Text(weightStr.isEmpty ? "0" : weightStr)
                                     .font(.system(size: weightStr.count > 4 ? 28 : 36, weight: .regular).monospacedDigit())
                                     .foregroundStyle(palette.text)
                                     .lineLimit(1)
                                     .minimumScaleFactor(0.7)
                                 Text(unit.rawValue)
-                                    .font(.system(size: 15))
+                                    .font(.system(size: 13.5))
                                     .foregroundStyle(palette.text2)
                             }
                             Spacer(minLength: 4)
-                            VStack(spacing: 8) {
-                                HStack(spacing: 8) {
+                            VStack(spacing: 7.2) {
+                                HStack(spacing: 7.2) {
                                     stepperIcon("minus") { bumpWeight(-steps.small) }
                                     Text(UnitFormat.fmtNum(steps.small))
-                                        .font(.system(size: 12, weight: .semibold).monospacedDigit())
+                                        .font(.system(size: 10.8, weight: .semibold).monospacedDigit())
                                         .foregroundStyle(palette.text2)
-                                        .frame(width: 22)
+                                        .frame(width: 19.8)
                                     stepperIcon("plus") { bumpWeight(steps.small) }
                                 }
-                                HStack(spacing: 8) {
+                                HStack(spacing: 7.2) {
                                     stepperIcon("minus") { bumpWeight(-steps.big) }
                                     Text(UnitFormat.fmtNum(steps.big))
-                                        .font(.system(size: 12, weight: .semibold).monospacedDigit())
+                                        .font(.system(size: 10.8, weight: .semibold).monospacedDigit())
                                         .foregroundStyle(palette.text2)
-                                        .frame(width: 22)
+                                        .frame(width: 19.8)
                                     stepperIcon("plus") { bumpWeight(steps.big) }
                                 }
                             }
                         }
-                        .padding(.horizontal, 14)
-                        .frame(height: 82)
+                        .padding(.horizontal, 12.6)
+                        .frame(height: 73.8)
                         .background(
-                            RoundedRectangle(cornerRadius: 20, style: .continuous)
+                            RoundedRectangle(cornerRadius: 18, style: .continuous)
                                 .fill(field == .weight ? palette.accentSoft : palette.surface2.opacity(0.6))
                         )
                     }
@@ -142,16 +142,16 @@ public struct RecordSetSheetView: View {
 
                 // Action Chips Row (Label, Last Set, Now)
                 ScrollView(.horizontal, showsIndicators: false) {
-                    HStack(spacing: 8) {
+                    HStack(spacing: 7.2) {
                         Button {
                             Haptics.tick()
                             labelChoice = labelChoice.next
                         } label: {
                             Label(labelChoice.title, systemImage: "tag.fill")
-                                .font(.system(size: 13, weight: .semibold))
+                                .font(.system(size: 11.7, weight: .semibold))
                                 .foregroundStyle(labelChoice == .normal ? palette.text : palette.accentText)
-                                .padding(.horizontal, 12)
-                                .padding(.vertical, 8)
+                                .padding(.horizontal, 10.8)
+                                .padding(.vertical, 7.2)
                                 .background(Capsule().fill(labelChoice == .normal ? palette.surface2 : palette.accentSoft))
                         }
                         .buttonStyle(.plain)
@@ -162,31 +162,31 @@ public struct RecordSetSheetView: View {
                                 applyPrefill(prev)
                             } label: {
                                 Label("Last \(UnitFormat.fmtSet(prev, unit: unit))", systemImage: "clock.arrow.circlepath")
-                                    .font(.system(size: 13, weight: .semibold))
+                                    .font(.system(size: 11.7, weight: .semibold))
                                     .foregroundStyle(palette.text)
-                                    .padding(.horizontal, 12)
-                                    .padding(.vertical, 8)
+                                    .padding(.horizontal, 10.8)
+                                    .padding(.vertical, 7.2)
                                     .background(Capsule().fill(palette.surface2))
                             }
                             .buttonStyle(.plain)
                         }
 
                         Label("Now · \(UnitFormat.fmtTime(UnitFormat.nowMs()))", systemImage: "clock")
-                            .font(.system(size: 13, weight: .medium))
+                            .font(.system(size: 11.7, weight: .medium))
                             .foregroundStyle(palette.text2)
-                            .padding(.horizontal, 12)
-                            .padding(.vertical, 8)
+                            .padding(.horizontal, 10.8)
+                            .padding(.vertical, 7.2)
                             .background(Capsule().fill(palette.surface2.opacity(0.7)))
                     }
                 }
 
                 // Note + Accent Save Check Button
-                HStack(spacing: 12) {
+                HStack(spacing: 10.8) {
                     TextField("Add note", text: $note)
-                        .font(.system(size: 16))
+                        .font(.system(size: 14.4))
                         .foregroundStyle(palette.text)
-                        .padding(.horizontal, 12)
-                        .frame(height: 48)
+                        .padding(.horizontal, 10.8)
+                        .frame(height: 43.2)
                         .onChange(of: note) { _, v in
                             if v.count > 200 { note = String(v.prefix(200)) }
                         }
@@ -195,9 +195,9 @@ public struct RecordSetSheetView: View {
                         saveSet()
                     } label: {
                         Image(systemName: "checkmark")
-                            .font(.system(size: 22, weight: .bold))
+                            .font(.system(size: 19.8, weight: .bold))
                             .foregroundStyle(palette.onAccent)
-                            .frame(width: 148, height: 50)
+                            .frame(width: 133.2, height: 45)
                             .background(Capsule().fill(palette.accentColor))
                     }
                     .buttonStyle(.plain)
@@ -208,14 +208,14 @@ public struct RecordSetSheetView: View {
                     EffortDialView(value: effort, palette: palette) { lvl in
                         effort = lvl
                     }
-                    .padding(.vertical, 4)
+                    .padding(.vertical, 3.6)
                 } else {
                     customKeypad
                 }
             }
-            .padding(.horizontal, 14)
-            .padding(.top, 18)
-            .padding(.bottom, 10)
+            .padding(.horizontal, 12.6)
+            .padding(.top, 16.2)
+            .padding(.bottom, 9)
         }
         .onAppear {
             guard !initialized else { return }
@@ -235,9 +235,9 @@ public struct RecordSetSheetView: View {
             ["7", "8", "9"],
             [".", "0", "del"],
         ]
-        return VStack(spacing: 8) {
+        return VStack(spacing: 7.2) {
             ForEach(keys, id: \.self) { row in
-                HStack(spacing: 8) {
+                HStack(spacing: 7.2) {
                     ForEach(row, id: \.self) { key in
                         let isDotDisabled = key == "." && (field == .reps || weightStr.contains("."))
                         Button {
@@ -248,16 +248,16 @@ public struct RecordSetSheetView: View {
                             Group {
                                 if key == "del" {
                                     Image(systemName: "delete.left")
-                                        .font(.system(size: 20, weight: .medium))
+                                        .font(.system(size: 18, weight: .medium))
                                 } else {
                                     Text(key)
-                                        .font(.system(size: 24, weight: .regular))
+                                        .font(.system(size: 21.6, weight: .regular))
                                 }
                             }
                             .foregroundStyle(isDotDisabled ? palette.text3 : palette.text)
                             .frame(maxWidth: .infinity)
-                            .frame(height: 50)
-                            .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(key == "." || key == "del" ? Color.clear : palette.surface2))
+                            .frame(height: 45)
+                            .background(RoundedRectangle(cornerRadius: 10.8, style: .continuous).fill(key == "." || key == "del" ? Color.clear : palette.surface2))
                         }
                         .buttonStyle(.plain)
                         .disabled(isDotDisabled)
@@ -273,9 +273,9 @@ public struct RecordSetSheetView: View {
             action()
         } label: {
             Image(systemName: name)
-                .font(.system(size: 14, weight: .bold))
+                .font(.system(size: 12.6, weight: .bold))
                 .foregroundStyle(palette.text)
-                .frame(width: 24, height: 24)
+                .frame(width: 21.6, height: 21.6)
         }
         .buttonStyle(.plain)
     }
