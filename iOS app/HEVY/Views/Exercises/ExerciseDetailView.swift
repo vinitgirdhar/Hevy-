@@ -18,7 +18,7 @@ public struct ExerciseDetailView: View {
     }
 
     public var body: some View {
-        ZStack(alignment: .bottom) {
+        ZStack {
             BackdropBackgroundView(palette: palette)
 
             if let ex = exercise {
@@ -49,8 +49,8 @@ public struct ExerciseDetailView: View {
                         recordsPane(ex: ex, logged: logged, days: dayGroups, unit: unit)
                     }
                 }
-
-                // Docked + primary FAB & Repeat-last Layers FAB (matching screenshot 06-exercise.png)
+                // Docked FAB as a bottom inset so content scrolls clear of it
+                .safeAreaInset(edge: .bottom) {
                 HStack(spacing: 12.6) {
                     Button {
                         Haptics.tap()
@@ -77,6 +77,7 @@ public struct ExerciseDetailView: View {
                     .buttonStyle(.hevyPress)
                 }
                 .padding(.bottom, 16.2)
+                }
                 .navigationTitle(ex.name)
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar {
@@ -329,7 +330,7 @@ public struct ExerciseDetailView: View {
             .listStyle(.insetGrouped)
             .environment(\.defaultMinListRowHeight, HevyMetrics.rowMinHeight)
             .scrollContentBackground(.hidden)
-            .contentMargins(.bottom, 96, for: .scrollContent)
+            .contentMargins(.bottom, 16, for: .scrollContent)
         }
     }
 
@@ -341,7 +342,7 @@ public struct ExerciseDetailView: View {
                 summaryFooter(ex)
             }
             .padding(16)
-            .padding(.bottom, 81)
+            .padding(.bottom, 16)
         }
     }
 
@@ -367,7 +368,7 @@ public struct ExerciseDetailView: View {
                 summaryFooter(ex)
             }
             .padding(16)
-            .padding(.bottom, 81)
+            .padding(.bottom, 16)
         }
     }
 
@@ -442,7 +443,7 @@ public struct ExerciseDetailView: View {
                 summaryFooter(ex)
             }
             .padding(16)
-            .padding(.bottom, 81)
+            .padding(.bottom, 16)
         }
     }
 

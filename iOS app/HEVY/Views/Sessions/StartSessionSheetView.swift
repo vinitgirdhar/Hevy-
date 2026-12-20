@@ -19,7 +19,7 @@ public struct StartSessionSheetView: View {
 
                     VStack(spacing: 0) {
                         Button {
-                            dismiss()
+                            // clearAllAndGo dismisses and opens the logger once the sheet is gone
                             router.startRoutineFlow(routineId: nil, store: store)
                         } label: {
                             HStack(spacing: 12.6) {
@@ -45,7 +45,7 @@ public struct StartSessionSheetView: View {
                             let sets = r.exercises.reduce(0) { $0 + $1.sets }
                             Divider().overlay(palette.sep)
                             Button {
-                                dismiss()
+                                // clearAllAndGo dismisses and opens the logger once the sheet is gone
                                 router.startRoutineFlow(routineId: r.id, store: store)
                             } label: {
                                 HStack(spacing: 12.6) {

@@ -67,39 +67,10 @@ public struct RootContentView: View {
                 }
             }
 
-            // Global Floating Liquid Glass Toast
-            if let toast = store.toast {
-                VStack {
-                    ToastBannerView(toast: toast, palette: palette) {
-                        store.triggerToastAction()
-                    }
-                    .padding(.top, 10.8)
-                    Spacer()
-                }
-                .zIndex(900)
-            }
         }
         .preferredColorScheme(store.profile.theme.colorScheme)
         .tint(palette.accentText)
-        .confirmationDialog(
-            store.confirmRequest?.message ?? "",
-            isPresented: Binding(
-                get: { store.confirmRequest != nil },
-                set: { if !$0 { store.confirmRequest = nil } }
-            ),
-            titleVisibility: .visible
-        ) {
-            if let req = store.confirmRequest {
-                Button(req.okTitle, role: req.destructive ? .destructive : nil) {
-                    let action = req.onConfirm
-                    store.confirmRequest = nil
-                    action()
-                }
-                Button("Cancel", role: .cancel) {
-                    store.confirmRequest = nil
-                }
-            }
-        }
+        .hevyOverlayHost(palette, isTop: router.activeSheet == nil && !router.workoutOpen)
         .task {
             await store.loadInitialData()
         }
@@ -147,7 +118,7 @@ public struct RootContentView: View {
                 NavigationStack(path: router.bindingPath(for: .sets)) {
                     SetsTabView(palette: palette)
                         .navigationDestination(for: PushRoute.self) { dest in
-                            pushDestinationView(dest)
+                            pushDestinationView(dest).hevyKeyboardDone()
                         }
                 }
             }
@@ -156,7 +127,7 @@ public struct RootContentView: View {
                 NavigationStack(path: router.bindingPath(for: .sessions)) {
                     SessionsTabView(palette: palette)
                         .navigationDestination(for: PushRoute.self) { dest in
-                            pushDestinationView(dest)
+                            pushDestinationView(dest).hevyKeyboardDone()
                         }
                 }
             }
@@ -165,7 +136,7 @@ public struct RootContentView: View {
                 NavigationStack(path: router.bindingPath(for: .body)) {
                     BodyTabView(palette: palette)
                         .navigationDestination(for: PushRoute.self) { dest in
-                            pushDestinationView(dest)
+                            pushDestinationView(dest).hevyKeyboardDone()
                         }
                 }
             }
@@ -174,7 +145,7 @@ public struct RootContentView: View {
                 NavigationStack(path: router.bindingPath(for: .today)) {
                     TodayTabView(palette: palette)
                         .navigationDestination(for: PushRoute.self) { dest in
-                            pushDestinationView(dest)
+                            pushDestinationView(dest).hevyKeyboardDone()
                         }
                 }
             }
@@ -188,20 +159,25 @@ public struct RootContentView: View {
         .sheet(item: mainSheetBinding, onDismiss: { router.sheetDidDismiss() }) { sheet in
             sheetContentView(sheet)
                 .hevyKeyboardDone()
+                .hevyOverlayHost(palette, isTop: router.secondarySheet == nil)
                 .sheet(item: secondaryBinding, onDismiss: { router.sheetDidDismiss() }) { nested in
                     sheetContentView(nested)
                         .hevyKeyboardDone()
+                        .hevyOverlayHost(palette, isTop: true)
                 }
         }
         .fullScreenCover(isPresented: workoutOpenBinding) {
             WorkoutLoggerView(palette: palette)
                 .hevyKeyboardDone()
+                .hevyOverlayHost(palette, isTop: router.activeSheet == nil)
                 .sheet(item: workoutSheetBinding, onDismiss: { router.sheetDidDismiss() }) { sheet in
                     sheetContentView(sheet)
-                .hevyKeyboardDone()
+                        .hevyKeyboardDone()
+                        .hevyOverlayHost(palette, isTop: router.secondarySheet == nil)
                         .sheet(item: secondaryBinding, onDismiss: { router.sheetDidDismiss() }) { nested in
                             sheetContentView(nested)
-                        .hevyKeyboardDone()
+                                .hevyKeyboardDone()
+                                .hevyOverlayHost(palette, isTop: true)
                         }
                 }
         }

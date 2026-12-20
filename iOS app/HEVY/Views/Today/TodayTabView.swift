@@ -357,7 +357,7 @@ public struct TodayTabView: View {
                     let start = -90.0 + Double(i) * seg + gap / 2.0
                     let end = -90.0 + Double(i + 1) * seg - gap / 2.0
                     let filled = i < streak.thisWeek
-                    ArcSegmentShape(startAngle: .degrees(start), endAngle: .degrees(end))
+                    ArcSegmentShape(startAngle: .degrees(start), endAngle: .degrees(end), inset: 5)
                         .stroke(
                             filled ? palette.accentColor : palette.surface3,
                             style: StrokeStyle(lineWidth: 6.5, lineCap: .round)

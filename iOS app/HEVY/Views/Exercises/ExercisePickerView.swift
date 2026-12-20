@@ -148,15 +148,22 @@ public struct ExercisePickerView: View {
                                 }
                                 .padding(.vertical, 27)
                             } else {
-                                VStack(spacing: 0) {
-                                    ForEach(Array(base.enumerated()), id: \.element.id) { idx, ex in
-                                        pickerRow(ex, reason: nil)
-                                        if idx < base.count - 1 {
-                                            Divider().overlay(palette.sep)
+                                // Lazy rows (a plain VStack built all ~500 Canvas thumbnails at once).
+                                LazyVStack(spacing: 0) {
+                                ForEach(Array(base.enumerated()), id: \.element.id) { idx, ex in
+                                    let r: CGFloat = 22
+                                    let top: CGFloat = idx == 0 ? r : 0
+                                    let bottom: CGFloat = idx == base.count - 1 ? r : 0
+                                    pickerRow(ex, reason: nil)
+                                        .overlay(alignment: .bottom) {
+                                            if idx < base.count - 1 {
+                                                Rectangle().fill(palette.sep).frame(height: 0.5)
+                                            }
                                         }
-                                    }
+                                        .background(palette.surface)
+                                        .clipShape(UnevenRoundedRectangle(topLeadingRadius: top, bottomLeadingRadius: bottom, bottomTrailingRadius: bottom, topTrailingRadius: top, style: .continuous))
                                 }
-                                .hevyGroup(palette)
+                                }
                             }
                         }
                         .padding(.horizontal, 16)

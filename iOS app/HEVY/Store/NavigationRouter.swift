@@ -148,6 +148,7 @@ public final class NavigationRouter {
     /// Shown once the sheet being closed has finished its dismissal (see `replaceSheet`).
     private var pendingSheet: SheetRoute? = nil
     public var workoutOpen: Bool = false
+    private var pendingWorkoutOpen = false
 
     public func bindingPath(for t: AppTab) -> Binding<[PushRoute]> {
         Binding(
@@ -175,7 +176,7 @@ public final class NavigationRouter {
     }
 
     public func present(_ sheet: SheetRoute) {
-        if activeSheet != nil && !workoutOpen {
+        if activeSheet != nil {
             secondarySheet = sheet
         } else {
             activeSheet = sheet
@@ -198,6 +199,11 @@ public final class NavigationRouter {
 
     /// Called from every sheet's `onDismiss`.
     public func sheetDidDismiss() {
+        if pendingWorkoutOpen, activeSheet == nil, secondarySheet == nil {
+            pendingWorkoutOpen = false
+            workoutOpen = true
+            return
+        }
         guard let next = pendingSheet else { return }
         pendingSheet = nil
         present(next)
@@ -209,11 +215,18 @@ public final class NavigationRouter {
     }
 
     public func clearAllAndGo(tab newTab: AppTab? = nil, openWorkout: Bool = false) {
+        // A cover presented while a sheet is still animating away is dropped: wait for onDismiss.
+        let sheetShowing = activeSheet != nil || secondarySheet != nil
         secondarySheet = nil
         activeSheet = nil
+        pendingSheet = nil
         for t in AppTab.allCases { paths[t] = [] }
         if let newTab { self.tab = newTab }
-        self.workoutOpen = openWorkout
+        if openWorkout && sheetShowing && !workoutOpen {
+            pendingWorkoutOpen = true
+        } else {
+            self.workoutOpen = openWorkout
+        }
     }
 
     /// Launches a routine (or empty workout if routineId == nil), prompting if one is already running.

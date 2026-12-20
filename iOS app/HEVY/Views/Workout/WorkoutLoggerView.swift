@@ -330,6 +330,7 @@ public struct WorkoutLoggerView: View {
             .font(.system(size: 9.9, weight: .bold))
             .foregroundStyle(palette.text3)
             .padding(.top, 1.8)
+            .padding(.horizontal, 5.4)
 
             // Set Rows (own sets + paired superset rows right below each parent)
             VStack(spacing: 5.4) {
@@ -522,18 +523,6 @@ public struct WorkoutLoggerView: View {
         }()
 
         let shownW = UnitFormat.toShown(st.weight, unit: unit)
-        let weightBinding = Binding<String>(
-            get: {
-                if shownW == 0 { return "" }
-                return shownW == floor(shownW) ? "\(Int(shownW))" : "\(shownW)"
-            },
-            set: { raw in
-                bumpActivity()
-                let clean = raw.replacingOccurrences(of: ",", with: ".")
-                let kg = UnitFormat.fromShown(max(0, Double(clean) ?? 0), unit: unit)
-                editSetWithCatchUp(exId: sessEx.id, setId: st.id) { $0.weight = kg }
-            }
-        )
         let repsBinding = Binding<String>(
             get: { st.reps > 0 ? "\(st.reps)" : "" },
             set: { raw in
@@ -628,8 +617,11 @@ public struct WorkoutLoggerView: View {
             }
 
             // Weight input
-            TextField("0", text: weightBinding)
-                .keyboardType(.decimalPad)
+            HevyDecimalField(value: shownW) { v in
+                bumpActivity()
+                let kg = UnitFormat.fromShown(v, unit: unit)
+                editSetWithCatchUp(exId: sessEx.id, setId: st.id) { $0.weight = kg }
+            }
                 .multilineTextAlignment(.center)
                 .font(.system(size: 14.4, weight: .bold).monospacedDigit())
                 .foregroundStyle(palette.text)
@@ -1008,7 +1000,9 @@ public struct WorkoutLoggerView: View {
     }
 
     private func bumpActivity() {
-        lastInteraction = Date()
+        // Throttled: the root drag gesture fires at display rate, and each @State write re-renders every card.
+        let now = Date()
+        if now.timeIntervalSince(lastInteraction) >= 1 { lastInteraction = now }
         if standbyActive {
             withAnimation(.easeOut(duration: 0.25)) {
                 standbyActive = false

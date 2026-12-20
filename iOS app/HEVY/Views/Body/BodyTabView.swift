@@ -79,7 +79,7 @@ public struct BodyTabView: View {
             return out
         }()
 
-        ZStack(alignment: .bottom) {
+        ZStack {
             BackdropBackgroundView(palette: palette)
 
             ScrollView {
@@ -313,6 +313,8 @@ public struct BodyTabView: View {
             Text(text)
                 .font(.system(size: 12.6, weight: .semibold))
                 .foregroundStyle(palette.text)
+                .lineLimit(1)
+                .minimumScaleFactor(0.85)
             if chevron {
                 Image(systemName: "chevron.right")
                     .font(.system(size: 10.8, weight: .bold))
@@ -321,8 +323,7 @@ public struct BodyTabView: View {
         }
         .padding(.horizontal, 16.2)
         .padding(.vertical, 10.8)
-        .hevyFloatingGlass(palette, in: .capsule)
-        .shadow(color: .black.opacity(palette.isDark ? 0.32 : 0.12), radius: 16, y: 6)
+        .hevySolid(palette, in: .capsule)
     }
 
     private var dateBarLabel: String {

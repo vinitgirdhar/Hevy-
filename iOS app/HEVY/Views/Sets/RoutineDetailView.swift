@@ -105,7 +105,7 @@ public struct RoutineDetailView: View {
                                     Text("No exercises")
                                         .font(.system(size: 15.3, weight: .semibold))
                                         .foregroundStyle(palette.text)
-                                    Text("Search below to add some.")
+                                    Text("Add some to build this workout.")
                                         .font(.system(size: 12.6))
                                         .foregroundStyle(palette.text2)
                                 }
@@ -165,6 +165,24 @@ public struct RoutineDetailView: View {
                                     store.saveRoutine(updated)
                                 }
                             }
+
+                            if editMode != .active {
+                                Button {
+                                    Haptics.tap()
+                                    openExercisePicker(for: routine)
+                                } label: {
+                                    HStack(spacing: 10.8) {
+                                        Image(systemName: "plus.circle.fill")
+                                            .font(.system(size: 20))
+                                        Text("Add exercises")
+                                            .font(.system(size: 15.3, weight: .semibold))
+                                        Spacer()
+                                    }
+                                    .foregroundStyle(palette.accentText)
+                                }
+                                .buttonStyle(.hevyPress)
+                                .listRowBackground(palette.surface)
+                            }
                         }
                     }
                     .listStyle(.insetGrouped)
@@ -199,6 +217,8 @@ public struct RoutineDetailView: View {
                                 .background(Capsule().fill(palette.accentColor))
                             }
                             .buttonStyle(.hevyPress)
+                            .disabled(routine.exercises.isEmpty)
+                            .opacity(routine.exercises.isEmpty ? 0.45 : 1)
                         }
                         .padding(.leading, 16.2)
                         .padding(.trailing, 7.2)
@@ -213,6 +233,15 @@ public struct RoutineDetailView: View {
                 .navigationTitle(routine.name)
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar {
+                    if editMode == .active {
+                        ToolbarItem(placement: .topBarTrailing) {
+                            Button("Done") {
+                                Haptics.tap()
+                                withAnimation { editMode = .inactive }
+                            }
+                            .fontWeight(.semibold)
+                        }
+                    } else {
                     ToolbarItemGroup(placement: .topBarTrailing) {
                         Button {
                             Haptics.tap()
@@ -254,6 +283,7 @@ public struct RoutineDetailView: View {
                         } label: {
                             Image(systemName: "ellipsis")
                         }
+                    }
                     }
                 }
             } else {

@@ -13,6 +13,7 @@ public struct ShareCardsView: View {
     @State private var shareImage: UIImage? = nil
     @State private var showActivity: Bool = false
     @State private var initialized: Bool = false
+    @State private var renderCache = CardImageCache()
 
     private let styleKey = "hevy-card-style"
     private let inkKey = "hevy-sticker-ink"
@@ -47,7 +48,7 @@ public struct ShareCardsView: View {
                             // Swipeable carousel of all 6 card styles
                             TabView(selection: $selectedStyle) {
                                 ForEach(CardStyle.allCases) { style in
-                                    let img = ShareCardRenderer.render(style: style, model: model, theme: cardTheme)
+                                    let img = renderCache.image(style: style, model: model, theme: cardTheme)
                                     ZStack {
                                         if style.isSticker {
                                             RoundedRectangle(cornerRadius: 21.6, style: .continuous)
@@ -200,5 +201,20 @@ public struct ShareCardsView: View {
         let url = FileManager.default.temporaryDirectory.appendingPathComponent("hevy-\(selectedStyle.rawValue).png")
         try? data.write(to: url, options: .atomic)
         return url
+    }
+}
+
+/// Renders each card once per style/theme instead of all six on every body pass.
+/// ponytail: keyed by style + theme description; model is fixed for the sheet's lifetime.
+@MainActor
+final class CardImageCache {
+    private var images: [String: UIImage] = [:]
+
+    func image(style: CardStyle, model: CardModel, theme: CardTheme) -> UIImage {
+        let key = "\(style)|\(String(describing: theme))"
+        if let hit = images[key] { return hit }
+        let img = ShareCardRenderer.render(style: style, model: model, theme: theme)
+        images[key] = img
+        return img
     }
 }

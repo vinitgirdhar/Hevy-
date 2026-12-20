@@ -319,3 +319,87 @@ public struct HevyKeyboardDoneModifier: ViewModifier {
 public extension View {
     func hevyKeyboardDone() -> some View { modifier(HevyKeyboardDoneModifier()) }
 }
+
+/// Toast + confirm dialog for one presentation level. SwiftUI can't show a root overlay or dialog
+/// above a sheet/cover, so every level hosts its own; only the topmost (`isTop`) is live.
+public struct HevyOverlayHostModifier: ViewModifier {
+    @Environment(AppStore.self) private var store
+    let palette: AppPalette
+    let isTop: Bool
+
+    public func body(content: Content) -> some View {
+        content
+            .overlay(alignment: .top) {
+                if isTop, let toast = store.toast {
+                    ToastBannerView(toast: toast, palette: palette) {
+                        store.triggerToastAction()
+                    }
+                    .padding(.top, 10.8)
+                    .transition(.move(edge: .top).combined(with: .opacity))
+                }
+            }
+            .confirmationDialog(
+                store.confirmRequest?.message ?? "",
+                isPresented: Binding(
+                    get: { isTop && store.confirmRequest != nil },
+                    set: { if !$0 { store.confirmRequest = nil } }
+                ),
+                titleVisibility: .visible
+            ) {
+                if let req = store.confirmRequest {
+                    Button(req.okTitle, role: req.destructive ? .destructive : nil) {
+                        let action = req.onConfirm
+                        store.confirmRequest = nil
+                        action()
+                    }
+                    Button("Cancel", role: .cancel) {
+                        store.confirmRequest = nil
+                    }
+                }
+            }
+    }
+}
+
+public extension View {
+    func hevyOverlayHost(_ palette: AppPalette, isTop: Bool) -> some View {
+        modifier(HevyOverlayHostModifier(palette: palette, isTop: isTop))
+    }
+}
+
+/// Decimal text field that keeps the user's draft ("7.", "62.") while editing and only
+/// reformats from the model when not focused. A formatted binding would eat the decimal point.
+public struct HevyDecimalField: View {
+    let value: Double
+    let onChange: (Double) -> Void
+    @State private var draft: String = ""
+    @FocusState private var focused: Bool
+
+    public init(value: Double, onChange: @escaping (Double) -> Void) {
+        self.value = value
+        self.onChange = onChange
+    }
+
+    static func format(_ v: Double) -> String {
+        if v == 0 { return "" }
+        return v == v.rounded() ? "\(Int(v))" : "\(v)"
+    }
+
+    public var body: some View {
+        TextField("0", text: $draft)
+            .keyboardType(.decimalPad)
+            .focused($focused)
+            .onAppear { draft = Self.format(value) }
+            .onChange(of: value) { _, v in
+                if !focused { draft = Self.format(v) }
+            }
+            .onChange(of: focused) { _, f in
+                if !f { draft = Self.format(value) }
+            }
+            .onChange(of: draft) { _, raw in
+                let clean = raw.replacingOccurrences(of: ",", with: ".")
+                let parsed = clean.isEmpty ? 0 : Double(clean)
+                guard let parsed, parsed >= 0, parsed != value else { return }
+                onChange(parsed)
+            }
+    }
+}

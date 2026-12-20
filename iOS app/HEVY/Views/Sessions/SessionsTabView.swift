@@ -77,7 +77,7 @@ public struct SessionsTabView: View {
         let weekSessions = store.sessions.filter { $0.startedAt >= weekStart }
         let weekSum = StatsEngine.summarize(weekSessions)
 
-        ZStack(alignment: .bottomTrailing) {
+        ZStack {
             BackdropBackgroundView(palette: palette)
 
             List {
@@ -216,6 +216,12 @@ public struct SessionsTabView: View {
                                     .font(.system(size: 12.6, weight: .semibold).monospacedDigit())
                                     .foregroundStyle(palette.text2)
                             }
+                            .padding(.vertical, 6)
+                            .padding(.horizontal, 16)
+                            .frame(maxWidth: .infinity)
+                            .background(.ultraThinMaterial)
+                            .environment(\.colorScheme, palette.isDark ? .dark : .light)
+                            .listRowInsets(EdgeInsets())
                         }
                     }
                 }
@@ -282,6 +288,9 @@ public struct SessionsTabView: View {
 
         }
         .toolbar(.hidden, for: .navigationBar)
+        .onChange(of: filterChips.map(\.key)) { _, keys in
+            if !keys.contains(filterKey) { filterKey = "all" }
+        }
     }
 
     private func routineDotColor(for s: Session) -> Color {
