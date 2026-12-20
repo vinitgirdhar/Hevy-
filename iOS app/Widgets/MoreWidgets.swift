@@ -224,7 +224,7 @@ private struct RoutineTile: View {
         }
         .padding(.horizontal, 8)
         .padding(.vertical, tall ? 14 : 8)
-        .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(.quaternary.opacity(0.6)))
+        .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Color.primary.opacity(0.08)))
         .accessibilityLabel("Start \(routine.name)")
     }
 }
@@ -282,7 +282,7 @@ private struct LastWorkoutWidgetView: View {
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
                 if let at = s.lastWorkoutAt {
-                    Text(at, format: .relative(presentation: .named))
+                    Text(at, style: .relative)
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }

@@ -249,7 +249,7 @@ public struct PlanImportView: View {
             Image(systemName: done ? "checkmark.circle.fill" : "circle")
                 .foregroundStyle(done ? palette.accentText : palette.text3)
             Text(title)
-                .font(.system(size: 14.4, weight: done ? .semibold : .regular))
+                .hevyFont(14.4, weight: done ? .semibold : .regular)
                 .foregroundStyle(done ? palette.text : palette.text2)
         }
     }

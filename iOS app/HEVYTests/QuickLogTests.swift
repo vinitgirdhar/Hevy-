@@ -60,4 +60,23 @@ struct QuickLogTests {
         store.adjustRest(seconds: -120)
         #expect(store.active?.restEnd == nil)
     }
+
+    @Test("Superset sets are logged in logger order: a1, b1, a2, b2")
+    func supersetOrder() {
+        let (store, _) = makeStore(sets: [
+            SetEntry(id: "a1", weight: 60, reps: 8, done: false),
+            SetEntry(id: "a2", weight: 60, reps: 8, done: false),
+        ])
+        let partner = store.exercises.first { !$0.isToFailure && $0.id != store.active?.exercises[0].exerciseId }!
+        store.active?.exercises.append(SessionExercise(id: "e2", exerciseId: partner.id, sets: [
+            SetEntry(id: "b1", weight: 20, reps: 10, done: false, pairedWith: "a1"),
+            SetEntry(id: "b2", weight: 20, reps: 10, done: false, pairedWith: "a2"),
+        ], supersetOf: "e1"))
+        store.active?.exercises[0].supersetWith = "e2"
+
+        var order: [String] = []
+        while case .logged(let set) = store.quickLogNextSet() { order.append(set.setId) }
+        #expect(order == ["a1", "b1", "a2", "b2"])
+        #expect(store.active?.restEnd != nil) // rest only after the pair finished
+    }
 }

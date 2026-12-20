@@ -149,7 +149,7 @@ public struct ProgressChartView: View {
                     ctx.stroke(grid, with: .color(palette.sep), lineWidth: 0.75)
 
                     let label = Text(UnitFormat.fmtNum(tick, maxFractionDigits: 0))
-                        .hevyFont(9.5, weight: .medium, mono: true)
+                        .font(.system(size: 9.5, weight: .medium).monospacedDigit())
                         .foregroundStyle(palette.text3)
                     ctx.draw(label, at: CGPoint(x: padL - 6, y: y), anchor: .trailing)
                 }
@@ -160,7 +160,7 @@ public struct ProgressChartView: View {
                     for (k, i) in idxs.enumerated() {
                         let pt = points[i]
                         let txt = Text(UnitFormat.fmtDate(pt.t, style: .dayMonth))
-                            .hevyFont(9.5, weight: .medium)
+                            .font(.system(size: 9.5, weight: .medium))
                             .foregroundStyle(palette.text3)
                         let anchor: UnitPoint = idxs.count == 1 ? .center : (k == 0 ? .leading : (k == idxs.count - 1 ? .trailing : .center))
                         ctx.draw(txt, at: CGPoint(x: xPos(pt.t), y: h - 8), anchor: anchor)

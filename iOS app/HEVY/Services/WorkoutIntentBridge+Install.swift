@@ -11,20 +11,19 @@ extension WorkoutIntentBridge {
                 // Lock Screen can't collect reps or an effort rating; the button is hidden in that case anyway.
                 return
             }
-            Haptics.success()
-            await store.saveNow()
+            await store.finishBackgroundAction()
         }
         adjustRest = { [weak store] seconds in
             guard let store else { return }
             await store.loadInitialData()
             store.adjustRest(seconds: seconds)
-            await store.saveNow()
+            await store.finishBackgroundAction()
         }
         skipRest = { [weak store] in
             guard let store else { return }
             await store.loadInitialData()
             store.skipRest()
-            await store.saveNow()
+            await store.finishBackgroundAction()
         }
     }
 }

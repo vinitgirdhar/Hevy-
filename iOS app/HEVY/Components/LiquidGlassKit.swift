@@ -229,7 +229,7 @@ public struct SegmentedGlassPicker<T: Hashable>: View {
                     }
                 } label: {
                     Text(opt.label)
-                        .font(.system(size: compact ? 11.7 : 13.5, weight: compact ? .semibold : .medium))
+                        .hevyFont(compact ? 11.7 : 13.5, weight: compact ? .semibold : .medium)
                         .foregroundStyle(isSelected ? palette.text : palette.text2)
                         .lineLimit(1)
                         .minimumScaleFactor(0.8)

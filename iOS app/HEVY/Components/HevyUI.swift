@@ -78,12 +78,12 @@ public struct HevyRowLabel<Trailing: View>: View {
             }
             VStack(alignment: .leading, spacing: 1.8) {
                 Text(title)
-                    .font(.system(size: HevyMetrics.rowFont))
+                    .hevyFont(HevyMetrics.rowFont)
                     .foregroundStyle(titleColor)
                     .lineLimit(1)
                 if let sub {
                     Text(sub)
-                        .font(.system(size: HevyMetrics.subFont))
+                        .hevyFont(HevyMetrics.subFont)
                         .foregroundStyle(palette.text2)
                         .fixedSize(horizontal: false, vertical: true)
                         .multilineTextAlignment(.leading)
@@ -92,7 +92,7 @@ public struct HevyRowLabel<Trailing: View>: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             if let value {
                 Text(value)
-                    .font(.system(size: HevyMetrics.rowFont).monospacedDigit())
+                    .hevyFont(HevyMetrics.rowFont, mono: true)
                     .foregroundStyle(palette.text2)
                     .lineLimit(1)
             }

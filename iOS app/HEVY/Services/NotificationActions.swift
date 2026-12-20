@@ -14,8 +14,9 @@ public final class NotificationActions: NSObject, UNUserNotificationCenterDelega
     nonisolated static let addRestAction = "HEVY_ADD_REST"
     private let followUpId = "hevy-quicklog-result"
 
-    private weak var store: AppStore?
-    private weak var router: NavigationRouter?
+    // Strong: both live for the whole app run, and a dropped reference would silently lose an action.
+    private var store: AppStore?
+    private var router: NavigationRouter?
 
     /// Call from `App.init` so actions tapped while the app is closed are delivered.
     public func install(store: AppStore, router: NavigationRouter) {
@@ -73,47 +74,54 @@ public final class NotificationActions: NSObject, UNUserNotificationCenterDelega
 
         switch action {
         case Self.logSetAction:
-            report(store.quickLogNextSet(), store: store)
+            await report(store.quickLogNextSet(), store: store)
         case Self.logRepsAction:
             let digits = (typed ?? "").filter(\.isNumber)
             guard let reps = Int(digits), reps > 0, reps < 1000 else {
                 await post(title: "Set not logged", body: "Type the number of reps, for example 10.")
                 return
             }
-            report(store.quickLogNextSet(reps: reps), store: store)
+            await report(store.quickLogNextSet(reps: reps), store: store)
         case Self.addRestAction:
+            guard store.active != nil else { return }
             // The rest already ended, so start a fresh 30 s rest.
             store.updateActive { $0.restEnd = UnitFormat.nowMs() + 30_000 }
-            store.scheduleRestNotification(endMs: UnitFormat.nowMs() + 30_000)
         case UNNotificationDefaultActionIdentifier:
             if store.active != nil { router?.clearAllAndGo(openWorkout: true) }
             return
         default:
             return
         }
-        await store.saveNow()
+        await store.finishBackgroundAction()
     }
 
-    private func report(_ result: QuickLogResult, store: AppStore) {
+    private func report(_ result: QuickLogResult, store: AppStore) async {
         switch result {
         case .logged:
-            // Success is shown by the next rest alert (or the Live Activity); no extra banner.
-            if store.active?.restEnd == nil {
-                Task { await post(title: "Set logged", body: store.nextPendingSet().map { "Next: \($0.exerciseName) · set \($0.setNumber)" } ?? "All sets done. Open the app to finish.") }
+            // With rest running, the next rest alert confirms it. Without rest (drop set / superset
+            // follow-up, or rest set to 0) post the next set now so the chain continues.
+            guard store.active?.restEnd == nil else { return }
+            if let next = store.nextPendingSet() {
+                let plan = next.plan(unit: store.weightUnit).map { " · \($0)" } ?? ""
+                let canLog = !next.isToFailure && next.reps > 0
+                await post(title: "Set logged · next set", body: "\(next.exerciseName) · set \(next.setNumber) of \(next.setCount)\(plan)", category: canLog ? Self.restCategory : nil)
+            } else {
+                await post(title: "All sets done", body: "Open the app to finish your workout.")
             }
         case .needsApp:
-            Task { await post(title: "Open the app to log this set", body: "It needs reps or an effort rating.") }
+            await post(title: "Open the app to log this set", body: "It needs reps or an effort rating.")
         case .allDone:
-            Task { await post(title: "All sets done", body: "Open the app to finish your workout.") }
+            await post(title: "All sets done", body: "Open the app to finish your workout.")
         case .noWorkout:
-            Task { await post(title: "No workout running", body: "Start one in the app.") }
+            await post(title: "No workout running", body: "Start one in the app.")
         }
     }
 
-    private func post(title: String, body: String) async {
+    private func post(title: String, body: String, category: String? = nil) async {
         let content = UNMutableNotificationContent()
         content.title = title
         content.body = body
+        if let category { content.categoryIdentifier = category }
         content.threadIdentifier = "hevy-workout"
         let req = UNNotificationRequest(identifier: followUpId, content: content, trigger: nil)
         try? await UNUserNotificationCenter.current().add(req)

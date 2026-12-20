@@ -28,24 +28,36 @@ public enum QuickLogResult: Equatable {
 /// Set completion shared by the logger, notification actions and Live Activity buttons,
 /// so all three start rest and reschedule the rest notification the same way.
 public extension AppStore {
+    /// Same order as the logger: each own set, then its superset partner sets, then the next own set.
     func nextPendingSet() -> PendingSet? {
         guard let active else { return nil }
+        for ex in active.exercises where ex.supersetOf == nil {
+            for (set, i) in SetOperations.ownSets(ex) {
+                if !set.done { return pending(ex, set, i) }
+                if let p = SetOperations.pairedSets(in: active, setId: set.id).first(where: { !$0.set.done }) {
+                    return pending(p.exercise, p.set, p.index)
+                }
+            }
+        }
+        // Anything left over (e.g. a partner card whose owner was removed), in list order.
         for ex in active.exercises {
-            guard let i = ex.sets.firstIndex(where: { !$0.done }) else { continue }
-            let set = ex.sets[i]
-            let model = exerciseMap[ex.exerciseId]
-            return PendingSet(
-                exerciseEntryId: ex.id,
-                setId: set.id,
-                exerciseName: model?.name ?? "Exercise",
-                setNumber: i + 1,
-                setCount: ex.sets.count,
-                weightKg: set.weight,
-                reps: set.reps,
-                isToFailure: model?.isToFailure ?? false
-            )
+            if let i = ex.sets.firstIndex(where: { !$0.done }) { return pending(ex, ex.sets[i], i) }
         }
         return nil
+    }
+
+    private func pending(_ ex: SessionExercise, _ set: SetEntry, _ i: Int) -> PendingSet {
+        let model = exerciseMap[ex.exerciseId]
+        return PendingSet(
+            exerciseEntryId: ex.id,
+            setId: set.id,
+            exerciseName: model?.name ?? "Exercise",
+            setNumber: i + 1,
+            setCount: ex.sets.count,
+            weightKg: set.weight,
+            reps: set.reps,
+            isToFailure: model?.isToFailure ?? false
+        )
     }
 
     /// Marks a set done (and earlier filled sets of the same exercise), then starts rest.
@@ -120,6 +132,30 @@ public extension AppStore {
 
     /// Rest-over alert that names the next set and carries the log actions.
     func scheduleRestNotification(endMs: Double) {
+        let request = restAlertRequest()
+        Task { await NotificationService.shared.scheduleRestDone(endMs: endMs, nextLine: request.line, hasNextSet: request.hasNext, canQuickLog: request.canLog) }
+    }
+
+    /// Awaitable version for background launches (notification actions, Live Activity buttons),
+    /// where the process may suspend right after the action returns.
+    func syncRestAlertNow() async {
+        guard let end = active?.restEnd, end > UnitFormat.nowMs() else {
+            await NotificationService.shared.cancelRestTimer()
+            return
+        }
+        let request = restAlertRequest()
+        await NotificationService.shared.scheduleRestDone(endMs: end, nextLine: request.line, hasNextSet: request.hasNext, canQuickLog: request.canLog)
+    }
+
+    /// Finishes a background action: alert scheduled, store on disk, Live Activity given time to update.
+    func finishBackgroundAction() async {
+        await syncRestAlertNow()
+        await saveNow()
+        // ponytail: activity update is fire-and-forget inside LiveSurfaces; a short grace period lets it land.
+        try? await Task.sleep(for: .milliseconds(400))
+    }
+
+    private func restAlertRequest() -> (line: String, hasNext: Bool, canLog: Bool) {
         let next = nextPendingSet()
         let unit = weightUnit
         let workoutName = active?.name ?? "Workout"
@@ -131,13 +167,6 @@ public extension AppStore {
         } else {
             line = "All sets done. Finish \(workoutName) when you're ready."
         }
-        Task {
-            await NotificationService.shared.scheduleRestDone(
-                endMs: endMs,
-                nextLine: line,
-                hasNextSet: next != nil,
-                canQuickLog: canQuickLog
-            )
-        }
+        return (line, next != nil, canQuickLog)
     }
 }

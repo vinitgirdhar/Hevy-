@@ -157,7 +157,7 @@ public struct SettingsView: View {
                 .foregroundStyle(palette.text)
                 .frame(width: 20)
             Text(title)
-                .font(.system(size: HevyMetrics.rowFont, weight: .bold))
+                .hevyFont(HevyMetrics.rowFont, weight: .bold)
                 .foregroundStyle(palette.text)
             Spacer()
         }
@@ -211,10 +211,10 @@ public struct SettingsView: View {
                         .frame(width: 41.4, height: 41.4)
                     VStack(alignment: .leading, spacing: 1) {
                         Text("Background")
-                            .font(.system(size: HevyMetrics.rowFont, weight: .bold))
+                            .hevyFont(HevyMetrics.rowFont, weight: .bold)
                             .foregroundStyle(palette.text)
                         Text(currentBackdrop?.label ?? "Plain")
-                            .font(.system(size: HevyMetrics.subFont))
+                            .hevyFont(HevyMetrics.subFont)
                             .foregroundStyle(palette.text2)
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)

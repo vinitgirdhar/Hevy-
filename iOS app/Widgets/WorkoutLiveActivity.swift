@@ -183,7 +183,7 @@ private struct WorkoutActionRow: View {
     let compact: Bool
 
     var body: some View {
-        let canLog = context.state.canLog && !context.isStale
+        let canLog = context.state.canLog
         if canLog || resting {
             HStack(spacing: 8) {
                 if resting {

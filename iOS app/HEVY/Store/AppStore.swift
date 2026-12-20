@@ -67,6 +67,7 @@ public final class AppStore {
 
     /// Writes the store to disk now (background actions may be suspended before a debounced save).
     public func saveNow() async {
+        guard isLoaded else { return } // never overwrite a store that failed to load
         let state = PersistedStoreState(profile: profile, exercises: exercises, routines: routines, sessions: sessions, active: active)
         await persistence.saveImmediately(state)
     }

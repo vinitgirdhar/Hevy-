@@ -160,7 +160,7 @@ public struct PlanWizardView: View {
                                         } label: {
                                             HStack {
                                                 Text(exName)
-                                                    .font(.system(size: 13.5, weight: item.main ? .semibold : .regular))
+                                                    .hevyFont(13.5, weight: item.main ? .semibold : .regular)
                                                     .foregroundStyle(palette.text)
                                                 Spacer()
                                                 Text("\(item.sets) × \(item.reps)")
