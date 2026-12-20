@@ -256,7 +256,7 @@ private struct LastWorkoutWidgetView: View {
                     .font(.headline)
                     .lineLimit(1)
                 if let at = s.lastWorkoutAt {
-                    Text(at, style: .relative)
+                    Text("\(at, style: .relative) ago")
                         .font(.caption)
                 }
                 Text("\(s.lastSets) sets · \(s.lastVolume ?? "–")")
@@ -282,7 +282,7 @@ private struct LastWorkoutWidgetView: View {
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
                 if let at = s.lastWorkoutAt {
-                    Text(at, style: .relative)
+                    Text("\(at, style: .relative) ago")
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }
