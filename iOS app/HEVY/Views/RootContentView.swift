@@ -171,11 +171,11 @@ public struct RootContentView: View {
             }
         }
         .tabBarMinimizeBehavior(.onScrollDown)
-        .tabViewBottomAccessory(isEnabled: showMiniBar) {
+        .modifier(WorkoutMiniAccessoryModifier(isEnabled: showMiniBar) {
             if let active = store.active {
                 miniWorkoutAccessory(active: active)
             }
-        }
+        })
         .sheet(item: mainSheetBinding) { sheet in
             sheetContentView(sheet)
                 .sheet(item: secondaryBinding) { nested in
@@ -330,5 +330,28 @@ public struct RootContentView: View {
         guard router.activeSheet == nil && !router.workoutOpen else { return }
         PlanImportService.snoozePlan()
         router.present(.planPaste)
+    }
+}
+
+private struct WorkoutMiniAccessoryModifier<Accessory: View>: ViewModifier {
+    let isEnabled: Bool
+    @ViewBuilder let accessory: () -> Accessory
+
+    func body(content: Content) -> some View {
+        if #available(iOS 26.1, *) {
+            content.tabViewBottomAccessory(isEnabled: isEnabled) {
+                accessory()
+            }
+        } else {
+            content.overlay(alignment: .bottom) {
+                if isEnabled {
+                    accessory()
+                        .glassEffect(.regular.interactive(), in: .capsule)
+                        .shadow(color: .black.opacity(0.35), radius: 16, y: 6)
+                        .padding(.horizontal, 16)
+                        .padding(.bottom, 64)
+                }
+            }
+        }
     }
 }
