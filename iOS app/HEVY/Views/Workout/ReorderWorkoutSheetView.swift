@@ -1,0 +1,75 @@
+import SwiftUI
+
+public struct ReorderWorkoutSheetView: View {
+    @Environment(AppStore.self) private var store
+    @Environment(\.dismiss) private var dismiss
+    public let palette: AppPalette
+
+    public var body: some View {
+        let primaryCards: [SessionExercise] = (store.active?.exercises ?? []).filter { $0.supersetOf == nil }
+
+        NavigationStack {
+            ZStack {
+                palette.halfSheetBg.ignoresSafeArea()
+
+                VStack(spacing: 12) {
+                    Text("Drag handles to reorder your exercises.")
+                        .font(.system(size: 14))
+                        .foregroundStyle(palette.text2)
+                        .padding(.top, 4)
+
+                    List {
+                        ForEach(primaryCards) { ex in
+                            let model = store.exerciseMap[ex.exerciseId]
+                            let done = ex.sets.filter(\.done).count
+                            HStack(spacing: 12) {
+                                if let model {
+                                    ExerciseAnatomyThumb(exercise: model, model: store.profile.bodyModel, palette: palette, size: CGSize(width: 40, height: 46))
+                                }
+                                VStack(alignment: .leading, spacing: 2) {
+                                    Text(model?.name ?? ex.exerciseId)
+                                        .font(.system(size: 16, weight: .semibold))
+                                        .foregroundStyle(palette.text)
+                                    Text("\(done) of \(ex.sets.count) sets done")
+                                        .font(.system(size: 13))
+                                        .foregroundStyle(palette.text2)
+                                }
+                                Spacer()
+                            }
+                            .listRowBackground(palette.surface)
+                        }
+                        .onMove { source, dest in
+                            Haptics.tick()
+                            movePrimaryCards(primaryCards: primaryCards, from: source, to: dest)
+                        }
+                    }
+                    .listStyle(.insetGrouped)
+                    .scrollContentBackground(.hidden)
+                    .environment(\.editMode, .constant(.active))
+
+                    AccentPillButton(title: "Done", palette: palette) {
+                        dismiss()
+                    }
+                    .padding(.horizontal, 20)
+                    .padding(.bottom, 12)
+                }
+            }
+            .navigationTitle("Reorder exercises")
+            .navigationBarTitleDisplayMode(.inline)
+        }
+    }
+
+    private func movePrimaryCards(primaryCards: [SessionExercise], from source: IndexSet, to dest: Int) {
+        var reordered = primaryCards
+        reordered.move(fromOffsets: source, toOffset: dest)
+        store.updateActive { sess in
+            let partners = sess.exercises.filter { $0.supersetOf != nil }
+            var rebuilt: [SessionExercise] = []
+            for card in reordered {
+                rebuilt.append(card)
+                rebuilt.append(contentsOf: partners.filter { $0.supersetOf == card.id })
+            }
+            sess.exercises = rebuilt
+        }
+    }
+}

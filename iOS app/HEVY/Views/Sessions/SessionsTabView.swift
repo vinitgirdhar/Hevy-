@@ -1,0 +1,384 @@
+import SwiftUI
+
+public struct SessionsTabView: View {
+    @Environment(AppStore.self) private var store
+    @Environment(NavigationRouter.self) private var router
+    public let palette: AppPalette
+
+    public enum SortMode: String, CaseIterable {
+        case recent, duration, volume
+
+        var label: String { rawValue }
+        var next: SortMode {
+            switch self {
+            case .recent: .duration
+            case .duration: .volume
+            case .volume: .recent
+            }
+        }
+    }
+
+    @State private var sortMode: SortMode = .recent
+    @State private var compact: Bool = false
+    @State private var filterKey: String = "all"
+
+    private var unit: WeightUnit { store.weightUnit }
+
+    private var filterChips: [(key: String, label: String)] {
+        var seen = Set<String>()
+        var out: [(String, String)] = [("all", "All")]
+        for s in store.sessions.sorted(by: { $0.startedAt > $1.startedAt }) {
+            let k = s.routineId ?? s.name
+            if !seen.contains(k) {
+                seen.insert(k)
+                out.append((k, s.name))
+            }
+        }
+        return out
+    }
+
+    private var filteredSessions: [Session] {
+        let base = store.sessions.filter { s in
+            filterKey == "all" || (s.routineId ?? s.name) == filterKey
+        }
+        switch sortMode {
+        case .recent:
+            return base.sorted { $0.startedAt > $1.startedAt }
+        case .duration:
+            return base.sorted {
+                max(0, ($0.endedAt ?? $0.startedAt) - $0.startedAt) > max(0, ($1.endedAt ?? $1.startedAt) - $1.startedAt)
+            }
+        case .volume:
+            return base.sorted {
+                StatsEngine.summarize([$0]).volume > StatsEngine.summarize([$1]).volume
+            }
+        }
+    }
+
+    private var groupedSessions: [(title: String, items: [Session])] {
+        let list = filteredSessions
+        guard !list.isEmpty else { return [] }
+        if sortMode != .recent {
+            return [(sortMode == .duration ? "Duration" : "Volume", list)]
+        }
+        var order: [String] = []
+        var buckets: [String: [Session]] = [:]
+        for s in list {
+            let key = UnitFormat.fmtDate(s.startedAt, style: .monthYear)
+            if buckets[key] == nil { order.append(key) }
+            buckets[key, default: []].append(s)
+        }
+        return order.map { ($0, buckets[$0] ?? []) }
+    }
+
+    public var body: some View {
+        let now = UnitFormat.nowMs()
+        let weekStart = StatsEngine.startOfWeek(now)
+        let weekSessions = store.sessions.filter { $0.startedAt >= weekStart }
+        let weekSum = StatsEngine.summarize(weekSessions)
+
+        ZStack(alignment: .bottomTrailing) {
+            BackdropBackgroundView(palette: palette)
+
+            List {
+                // Header
+                Section {
+                    HStack(alignment: .top) {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text("Sessions")
+                                .font(.system(size: 34, weight: .bold))
+                                .foregroundStyle(palette.text)
+                            Text("Sorted by \(sortMode.label)")
+                                .font(.system(size: 14))
+                                .foregroundStyle(palette.text2)
+                        }
+                        Spacer()
+                        GlassEffectContainer(spacing: 8) {
+                            HStack(spacing: 8) {
+                                Button {
+                                    Haptics.tap()
+                                    sortMode = sortMode.next
+                                } label: {
+                                    Image(systemName: "arrow.up.arrow.down")
+                                        .font(.system(size: 16, weight: .semibold))
+                                        .foregroundStyle(palette.text)
+                                        .frame(width: 40, height: 40)
+                                        .glassEffect(.regular.interactive(), in: .circle)
+                                }
+                                .buttonStyle(.plain)
+
+                                Button {
+                                    Haptics.tap()
+                                    withAnimation(.spring(duration: 0.25)) { compact.toggle() }
+                                } label: {
+                                    Image(systemName: compact ? "rectangle.grid.1x2" : "list.bullet")
+                                        .font(.system(size: 16, weight: .semibold))
+                                        .foregroundStyle(palette.text)
+                                        .frame(width: 40, height: 40)
+                                        .glassEffect(.regular.interactive(), in: .circle)
+                                }
+                                .buttonStyle(.plain)
+                            }
+                        }
+                    }
+                    .listRowInsets(EdgeInsets(top: 6, leading: 16, bottom: 4, trailing: 16))
+                    .listRowBackground(Color.clear)
+                    .listRowSeparator(.hidden)
+
+                    // Filter chips & weekly summary when sessions exist
+                    if !store.sessions.isEmpty {
+                        ScrollView(.horizontal, showsIndicators: false) {
+                            HStack(spacing: 8) {
+                                ForEach(filterChips, id: \.key) { chip in
+                                    let on = filterKey == chip.key
+                                    Button {
+                                        Haptics.tick()
+                                        filterKey = chip.key
+                                    } label: {
+                                        Text(chip.label)
+                                            .font(.system(size: 14, weight: .semibold))
+                                            .foregroundStyle(on ? palette.onAccent : palette.text)
+                                            .padding(.horizontal, 14)
+                                            .padding(.vertical, 8)
+                                            .background(Capsule().fill(on ? palette.accentColor : palette.surface))
+                                    }
+                                    .buttonStyle(.plain)
+                                }
+                            }
+                            .padding(.horizontal, 16)
+                        }
+                        .listRowInsets(EdgeInsets(top: 6, leading: 0, bottom: 8, trailing: 0))
+                        .listRowBackground(Color.clear)
+                        .listRowSeparator(.hidden)
+
+                        // This week 3-col summary card (matching screenshot 04-sessions.png)
+                        VStack(alignment: .leading, spacing: 10) {
+                            HStack(spacing: 12) {
+                                VStack(alignment: .leading, spacing: 4) {
+                                    Text("Workouts")
+                                        .font(.system(size: 13, weight: .semibold))
+                                        .foregroundStyle(TileColor.red)
+                                    Text("\(weekSessions.count)")
+                                        .font(.system(size: 24, weight: .bold).monospacedDigit())
+                                        .foregroundStyle(palette.text)
+                                }
+                                .frame(maxWidth: .infinity, alignment: .leading)
+
+                                VStack(alignment: .leading, spacing: 4) {
+                                    Text("Time")
+                                        .font(.system(size: 13, weight: .semibold))
+                                        .foregroundStyle(TileColor.green)
+                                    Text(weekSum.durationMs > 0 ? UnitFormat.fmtDuration(weekSum.durationMs) : "0m")
+                                        .font(.system(size: 24, weight: .bold).monospacedDigit())
+                                        .foregroundStyle(palette.text)
+                                }
+                                .frame(maxWidth: .infinity, alignment: .leading)
+
+                                VStack(alignment: .leading, spacing: 4) {
+                                    Text("Volume")
+                                        .font(.system(size: 13, weight: .semibold))
+                                        .foregroundStyle(TileColor.blue)
+                                    Text(UnitFormat.fmtVolume(Double(weekSum.volume), unit: unit))
+                                        .font(.system(size: 22, weight: .bold).monospacedDigit())
+                                        .foregroundStyle(palette.text)
+                                        .lineLimit(1)
+                                        .minimumScaleFactor(0.75)
+                                }
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                            }
+                            Text("This week")
+                                .font(.system(size: 13))
+                                .foregroundStyle(palette.text2)
+                        }
+                        .hevyCard(palette)
+                        .listRowInsets(EdgeInsets(top: 4, leading: 16, bottom: 8, trailing: 16))
+                        .listRowBackground(Color.clear)
+                        .listRowSeparator(.hidden)
+                    }
+                }
+
+                if store.sessions.isEmpty {
+                    Section {
+                        EmptySessionsView(
+                            title: "No Sessions",
+                            subtitle: "Start a session to track the duration of your training.",
+                            palette: palette
+                        )
+                        .listRowBackground(Color.clear)
+                        .listRowSeparator(.hidden)
+                    }
+                } else {
+                    ForEach(groupedSessions, id: \.title) { group in
+                        Section {
+                            ForEach(group.items) { session in
+                                Button {
+                                    Haptics.tap()
+                                    router.push(.session(id: session.id))
+                                } label: {
+                                    if compact {
+                                        compactSessionRow(session)
+                                    } else {
+                                        fullSessionCard(session)
+                                    }
+                                }
+                                .buttonStyle(.plain)
+                                .listRowInsets(EdgeInsets(top: 5, leading: 16, bottom: 5, trailing: 16))
+                                .listRowBackground(Color.clear)
+                                .listRowSeparator(.hidden)
+                                .swipeActions(edge: .leading, allowsFullSwipe: true) {
+                                    Button {
+                                        Haptics.tap()
+                                        router.present(.share(.session(id: session.id)))
+                                    } label: {
+                                        Label("Share", systemImage: "square.and.arrow.up")
+                                    }
+                                    .tint(TileColor.blue)
+                                }
+                                .swipeActions(edge: .trailing, allowsFullSwipe: true) {
+                                    Button(role: .destructive) {
+                                        Haptics.tap()
+                                        store.deleteSession(session.id)
+                                        store.showToast("Session deleted", actionLabel: "Undo") {
+                                            store.restoreSession(session)
+                                        }
+                                    } label: {
+                                        Label("Delete", systemImage: "trash.fill")
+                                    }
+                                }
+                            }
+                        } header: {
+                            HStack {
+                                Text(group.title)
+                                    .font(.system(size: 15, weight: .semibold))
+                                    .foregroundStyle(palette.text2)
+                                    .textCase(nil)
+                                Spacer()
+                                Text("\(group.items.count)")
+                                    .font(.system(size: 14, weight: .semibold).monospacedDigit())
+                                    .foregroundStyle(palette.text2)
+                            }
+                        }
+                    }
+                }
+            }
+            .listStyle(.plain)
+            .scrollContentBackground(.hidden)
+            .contentMargins(.bottom, 96, for: .scrollContent)
+
+            // Floating + FAB when no active workout
+            if store.active == nil {
+                Button {
+                    Haptics.tap()
+                    router.present(.startSession)
+                } label: {
+                    Image(systemName: "plus")
+                        .font(.system(size: 26, weight: .bold))
+                        .foregroundStyle(palette.onAccent)
+                        .frame(width: 60, height: 60)
+                        .background(Circle().fill(palette.accentColor))
+                        .shadow(color: palette.accentColor.opacity(0.35), radius: 14, y: 6)
+                }
+                .buttonStyle(.plain)
+                .padding(.trailing, 20)
+                .padding(.bottom, 22)
+            }
+        }
+        .toolbar(.hidden, for: .navigationBar)
+    }
+
+    private func routineDotColor(for s: Session) -> Color {
+        if let rid = s.routineId, let r = store.routines.first(where: { $0.id == rid }) {
+            return r.color.color
+        }
+        return palette.accentColor
+    }
+
+    private func fullSessionCard(_ s: Session) -> some View {
+        let sum = StatsEngine.summarize([s])
+        let prs = StatsEngine.sessionPRs(s, all: store.sessions).count
+        let exs = s.exercises.filter { $0.sets.contains(where: \.done) }
+
+        return VStack(alignment: .leading, spacing: 10) {
+            HStack(spacing: 8) {
+                Circle()
+                    .fill(routineDotColor(for: s))
+                    .frame(width: 9, height: 9)
+                Text(s.name)
+                    .font(.system(size: 19, weight: .bold))
+                    .foregroundStyle(palette.text)
+                    .lineLimit(1)
+                Spacer()
+                Text(UnitFormat.fmtTime(s.startedAt))
+                    .font(.system(size: 13))
+                    .foregroundStyle(palette.text2)
+            }
+
+            HStack(spacing: 14) {
+                if sum.durationMs > 0 {
+                    Label(UnitFormat.fmtDuration(sum.durationMs), systemImage: "clock")
+                        .foregroundStyle(TileColor.green)
+                }
+                if sum.volume > 0 {
+                    Label(UnitFormat.fmtVolume(Double(sum.volume), unit: unit), systemImage: "scalemass")
+                        .foregroundStyle(TileColor.blue)
+                }
+                Label(UnitFormat.plural(sum.sets, "set"), systemImage: "dumbbell")
+                    .foregroundStyle(TileColor.red)
+                if prs > 0 {
+                    Label("\(prs) PR", systemImage: "trophy.fill")
+                        .foregroundStyle(palette.gold)
+                }
+            }
+            .font(.system(size: 13, weight: .medium).monospacedDigit())
+
+            if !exs.isEmpty {
+                VStack(alignment: .leading, spacing: 3) {
+                    ForEach(exs.prefix(4)) { ex in
+                        let done = ex.sets.filter(\.done).count
+                        let exName = store.exerciseMap[ex.exerciseId]?.name ?? ex.exerciseId
+                        Text("\(done) × \(exName)")
+                            .font(.system(size: 14))
+                            .foregroundStyle(palette.text2)
+                            .lineLimit(1)
+                    }
+                    if exs.count > 4 {
+                        Text("+\(exs.count - 4) more")
+                            .font(.system(size: 13, weight: .medium))
+                            .foregroundStyle(palette.text3)
+                    }
+                }
+                .padding(.top, 2)
+            }
+        }
+        .hevyCard(palette)
+    }
+
+    private func compactSessionRow(_ s: Session) -> some View {
+        let sum = StatsEngine.summarize([s])
+        return HStack(spacing: 12) {
+            Circle()
+                .fill(routineDotColor(for: s))
+                .frame(width: 8, height: 8)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(s.name)
+                    .font(.system(size: 16, weight: .semibold))
+                    .foregroundStyle(palette.text)
+                Text(UnitFormat.fmtDate(s.startedAt, style: .short))
+                    .font(.system(size: 13))
+                    .foregroundStyle(palette.text2)
+            }
+            Spacer()
+            VStack(alignment: .trailing, spacing: 2) {
+                Text(sum.durationMs > 0 ? UnitFormat.fmtDuration(sum.durationMs) : "\(sum.sets) sets")
+                    .font(.system(size: 14, weight: .semibold).monospacedDigit())
+                    .foregroundStyle(palette.text)
+                if sum.volume > 0 {
+                    Text(UnitFormat.fmtVolume(Double(sum.volume), unit: unit))
+                        .font(.system(size: 12).monospacedDigit())
+                        .foregroundStyle(palette.text2)
+                }
+            }
+        }
+        .hevyCard(palette, cornerRadius: 16, padding: 14)
+    }
+}

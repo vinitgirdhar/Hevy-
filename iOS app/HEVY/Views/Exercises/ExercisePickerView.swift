@@ -1,0 +1,305 @@
+import SwiftUI
+
+public struct ExercisePickerView: View {
+    @Environment(AppStore.self) private var store
+    @Environment(NavigationRouter.self) private var router
+    @Environment(\.dismiss) private var dismiss
+
+    public let request: PickerRequest
+    public let palette: AppPalette
+
+    public enum SourceFilter: String { case all, mine }
+
+    @State private var source: SourceFilter = .all
+    @State private var query: String = ""
+    @State private var muscle: MuscleId? = nil
+    @State private var picked: [String] = []
+    @State private var initialized: Bool = false
+
+    public var body: some View {
+        let mineIds = store.myExerciseIds
+        let typed = query.trimmingCharacters(in: .whitespacesAndNewlines)
+
+        let base: [Exercise] = {
+            var list = source == .mine ? store.exercises.filter { mineIds.contains($0.id) } : store.exercises
+            if let muscle {
+                list = list.filter { $0.primary.contains(muscle) || $0.secondary.contains(muscle) }
+            }
+            return SearchEngine.searchExercises(query: typed, in: list)
+        }()
+        let exactExists = !typed.isEmpty && store.exercises.contains { $0.name.lowercased() == typed.lowercased() }
+
+        NavigationStack {
+            ZStack(alignment: .bottom) {
+                BackdropBackgroundView(palette: palette)
+
+                VStack(spacing: 10) {
+                    // Source switch
+                    SegmentedGlassPicker(
+                        options: [(.all, "All"), (.mine, "My Exercises · \(mineIds.count)")],
+                        selection: $source,
+                        palette: palette
+                    )
+                    .padding(.horizontal, 16)
+                    .padding(.top, 4)
+
+                    // Search field
+                    HStack(spacing: 8) {
+                        Image(systemName: "magnifyingglass")
+                            .foregroundStyle(palette.text2)
+                        TextField("Search exercises", text: $query)
+                            .font(.system(size: 16))
+                            .foregroundStyle(palette.text)
+                            .autocorrectionDisabled()
+                        if !query.isEmpty {
+                            Button { query = "" } label: {
+                                Image(systemName: "xmark.circle.fill")
+                                    .foregroundStyle(palette.text3)
+                            }
+                            .buttonStyle(.plain)
+                        }
+                    }
+                    .padding(.horizontal, 14)
+                    .frame(height: 42)
+                    .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(palette.surface2))
+                    .padding(.horizontal, 16)
+
+                    // Muscle filter chips
+                    ScrollView(.horizontal, showsIndicators: false) {
+                        HStack(spacing: 8) {
+                            muscleChip(nil, label: "All")
+                            ForEach(MuscleCatalog.orderedIds) { m in
+                                muscleChip(m, label: MuscleCatalog.profile(m).name)
+                            }
+                        }
+                        .padding(.horizontal, 16)
+                    }
+
+                    // List
+                    ScrollView {
+                        LazyVStack(spacing: 10) {
+                            // Suggested section (e.g. superset partners)
+                            if !request.suggest.isEmpty && typed.isEmpty && muscle == nil {
+                                VStack(alignment: .leading, spacing: 8) {
+                                    Text("Suggested")
+                                        .font(.system(size: 14, weight: .bold))
+                                        .foregroundStyle(palette.accentText)
+                                        .padding(.horizontal, 4)
+
+                                    VStack(spacing: 0) {
+                                        ForEach(Array(request.suggest.enumerated()), id: \.element.id) { idx, pick in
+                                            if let ex = store.exerciseMap[pick.id] {
+                                                pickerRow(ex, reason: pick.reason)
+                                                if idx < request.suggest.count - 1 {
+                                                    Divider().overlay(palette.sep)
+                                                }
+                                            }
+                                        }
+                                    }
+                                    .hevyGroup(palette)
+                                }
+                            }
+
+                            // Quick create
+                            if !typed.isEmpty && !exactExists && (source == .all || base.isEmpty) {
+                                Button {
+                                    quickCreateAndPick(name: typed)
+                                } label: {
+                                    HStack(spacing: 12) {
+                                        Image(systemName: "plus.circle.fill")
+                                            .font(.system(size: 20))
+                                            .foregroundStyle(palette.accentText)
+                                        VStack(alignment: .leading, spacing: 2) {
+                                            Text("Add “\(typed)”")
+                                                .font(.system(size: 16, weight: .semibold))
+                                                .foregroundStyle(palette.accentText)
+                                            let g = GuessExerciseEngine.guessExercise(name: typed, library: store.exercises)
+                                            if !g.primary.isEmpty {
+                                                Text(g.primary.map { MuscleCatalog.profile($0).name }.joined(separator: ", "))
+                                                    .font(.system(size: 12))
+                                                    .foregroundStyle(palette.text2)
+                                            }
+                                        }
+                                        Spacer()
+                                    }
+                                    .padding(14)
+                                    .hevyGroup(palette)
+                                }
+                                .buttonStyle(.plain)
+                            }
+
+                            if base.isEmpty && source == .mine {
+                                VStack(spacing: 10) {
+                                    Text("No matching exercises in My Exercises")
+                                        .font(.system(size: 15, weight: .medium))
+                                        .foregroundStyle(palette.text2)
+                                    Button {
+                                        Haptics.tap()
+                                        source = .all
+                                    } label: {
+                                        Text(typed.isEmpty ? "Show all exercises" : "Search all exercises")
+                                            .font(.system(size: 14, weight: .semibold))
+                                            .foregroundStyle(palette.accentText)
+                                            .padding(.horizontal, 16)
+                                            .padding(.vertical, 8)
+                                            .background(Capsule().fill(palette.accentSoft))
+                                    }
+                                    .buttonStyle(.plain)
+                                }
+                                .padding(.vertical, 30)
+                            } else {
+                                VStack(spacing: 0) {
+                                    ForEach(Array(base.enumerated()), id: \.element.id) { idx, ex in
+                                        pickerRow(ex, reason: nil)
+                                        if idx < base.count - 1 {
+                                            Divider().overlay(palette.sep)
+                                        }
+                                    }
+                                }
+                                .hevyGroup(palette)
+                            }
+                        }
+                        .padding(.horizontal, 16)
+                        .padding(.bottom, picked.isEmpty ? 28 : 96)
+                    }
+                }
+
+                if !picked.isEmpty && !request.single {
+                    VStack {
+                        AccentPillButton(
+                            title: "Add \(UnitFormat.plural(picked.count, "exercise"))",
+                            palette: palette
+                        ) {
+                            Haptics.success()
+                            request.onPick(picked)
+                            dismiss()
+                        }
+                        .padding(.horizontal, 16)
+                        .padding(.bottom, 12)
+                    }
+                    .background(
+                        LinearGradient(colors: [palette.bg.opacity(0), palette.bg.opacity(0.95), palette.bg], startPoint: .top, endPoint: .bottom)
+                            .ignoresSafeArea()
+                    )
+                }
+            }
+            .navigationTitle(request.title)
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Close") { dismiss() }
+                }
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button {
+                        Haptics.tap()
+                        router.present(.exerciseNew(initialName: typed.isEmpty ? nil : typed) { newId in
+                            if request.single {
+                                request.onPick([newId])
+                                dismiss()
+                            } else if !picked.contains(newId) {
+                                picked.append(newId)
+                            }
+                        })
+                    } label: {
+                        Image(systemName: "plus")
+                    }
+                }
+            }
+            .onAppear {
+                guard !initialized else { return }
+                initialized = true
+                source = mineIds.count >= 6 ? .mine : .all
+            }
+        }
+    }
+
+    private func muscleChip(_ id: MuscleId?, label: String) -> some View {
+        let on = muscle == id
+        return Button {
+            Haptics.tick()
+            muscle = id
+        } label: {
+            Text(label)
+                .font(.system(size: 13, weight: .semibold))
+                .foregroundStyle(on ? palette.onAccent : palette.text2)
+                .padding(.horizontal, 13)
+                .padding(.vertical, 7)
+                .background(Capsule().fill(on ? palette.accentColor : palette.surface))
+        }
+        .buttonStyle(.plain)
+    }
+
+    private func pickerRow(_ ex: Exercise, reason: String?) -> some View {
+        let isPicked = picked.contains(ex.id)
+        return Button {
+            Haptics.tap()
+            if request.single {
+                request.onPick([ex.id])
+                dismiss()
+            } else {
+                if let idx = picked.firstIndex(of: ex.id) {
+                    picked.remove(at: idx)
+                } else {
+                    picked.append(ex.id)
+                    if !query.isEmpty { query = "" }
+                }
+            }
+        } label: {
+            HStack(spacing: 12) {
+                ExerciseAnatomyThumb(exercise: ex, model: store.profile.bodyModel, palette: palette, size: CGSize(width: 44, height: 50))
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(ex.name)
+                        .font(.system(size: 16, weight: .semibold))
+                        .foregroundStyle(palette.text)
+                    Text(
+                        reason ?? (
+                            ex.primary.map { MuscleCatalog.profile($0).name }.joined(separator: ", ")
+                                + " · " + ex.equipment.label
+                        )
+                    )
+                    .font(.system(size: 13))
+                    .foregroundStyle(reason != nil ? palette.accentText : palette.text2)
+                    .lineLimit(1)
+                }
+                Spacer()
+                if !request.single {
+                    ZStack {
+                        Circle()
+                            .strokeBorder(isPicked ? palette.accentColor : palette.text3, lineWidth: 2)
+                            .background(Circle().fill(isPicked ? palette.accentColor : Color.clear))
+                        if isPicked {
+                            Image(systemName: "checkmark")
+                                .font(.system(size: 12, weight: .heavy))
+                                .foregroundStyle(palette.onAccent)
+                        }
+                    }
+                    .frame(width: 24, height: 24)
+                }
+            }
+            .padding(12)
+        }
+        .buttonStyle(.plain)
+    }
+
+    private func quickCreateAndPick(name: String) {
+        let g = GuessExerciseEngine.guessExercise(name: name, library: store.exercises)
+        let created = Exercise(
+            id: UnitFormat.uid(),
+            name: name,
+            primary: g.primary,
+            secondary: g.secondary,
+            equipment: g.equipment,
+            custom: true
+        )
+        store.saveExercise(created)
+        Haptics.success()
+        if request.single {
+            request.onPick([created.id])
+            dismiss()
+        } else {
+            picked.append(created.id)
+            query = ""
+            store.showToast("\(created.name) added")
+        }
+    }
+}

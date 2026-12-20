@@ -1,0 +1,97 @@
+name: Build iOS 26 IPA
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ "ios-app", "main" ]
+    paths:
+      - "iOS app/**"
+      - ".github/workflows/ios-ipa.yml"
+
+jobs:
+  build-ipa:
+    name: Compile, Test & Package HEVY.ipa (Xcode 26)
+    runs-on: macos-26
+    timeout-minutes: 35
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Select latest Xcode 26
+        run: |
+          ls -la /Applications | grep -i Xcode || true
+          XCODE_APP=$(ls -d /Applications/Xcode_26*.app /Applications/Xcode.app 2>/dev/null | head -n 1)
+          echo "Using Xcode: $XCODE_APP"
+          sudo xcode-select -s "$XCODE_APP"
+          xcodebuild -version
+          xcodebuild -showsdks
+
+      - name: Install XcodeGen
+        run: |
+          brew install xcodegen
+          xcodegen --version
+
+      - name: Generate Xcode project
+        working-directory: iOS app
+        run: |
+          xcodegen generate
+          ls -la
+
+      - name: Run Swift Testing unit tests on iOS Simulator
+        working-directory: iOS app
+        run: |
+          SIM_ID=$(xcrun simctl list devices available iPhone -j | python3 -c "
+          import json, sys
+          data = json.load(sys.stdin)['devices']
+          for runtime in sorted(data.keys(), reverse=True):
+              if 'iOS' not in runtime: continue
+              for dev in data[runtime]:
+                  if dev.get('isAvailable') and 'iPhone' in dev.get('name', ''):
+                      print(dev['udid'])
+                      sys.exit(0)
+          ")
+          echo "Selected Simulator UDID: $SIM_ID"
+          xcodebuild test \
+            -project HEVY.xcodeproj \
+            -scheme HEVY \
+            -sdk iphonesimulator \
+            -destination "platform=iOS Simulator,id=$SIM_ID" \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            | tail -n 120
+
+      - name: Build unsigned Release iOS device app (.app -> HEVY.ipa)
+        working-directory: iOS app
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
+        run: |
+          xcodebuild build \
+            -project HEVY.xcodeproj \
+            -scheme HEVY \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination "generic/platform=iOS" \
+            -derivedDataPath build/DerivedData \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            AD_HOC_CODE_SIGNING_ALLOWED=YES \
+            SUPABASE_URL="${SUPABASE_URL:-}" \
+            SUPABASE_PUBLISHABLE_KEY="${SUPABASE_PUBLISHABLE_KEY:-}"
+
+          APP_PATH="build/DerivedData/Build/Products/Release-iphoneos/HEVY.app"
+          test -d "$APP_PATH"
+          rm -rf build/Payload build/HEVY.ipa
+          mkdir -p build/Payload
+          cp -R "$APP_PATH" build/Payload/HEVY.app
+          (cd build && zip -qry HEVY.ipa Payload)
+          ls -lh build/HEVY.ipa
+
+      - name: Upload HEVY.ipa artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: HEVY-iOS26-IPA
+          path: iOS app/build/HEVY.ipa
+          retention-days: 30
