@@ -251,7 +251,7 @@ public struct SessionsTabView: View {
                                         .hevyFont(14.4, weight: .semibold)
                                         .foregroundStyle(palette.text)
                                         .frame(width: 36, height: 36)
-                                        .hevySolid(palette, in: .circle)
+                                        .hevyGlass(palette, in: .circle)
                                 }
                                 .buttonStyle(.hevyPress)
 
@@ -264,7 +264,7 @@ public struct SessionsTabView: View {
                                         .hevyFont(14.4, weight: .semibold)
                                         .foregroundStyle(palette.text)
                                         .frame(width: 36, height: 36)
-                                        .hevySolid(palette, in: .circle)
+                                        .hevyGlass(palette, in: .circle)
                                 }
                                 .buttonStyle(.hevyPress)
 

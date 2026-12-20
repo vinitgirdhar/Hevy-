@@ -276,7 +276,7 @@ public struct RestoreCloudSheetView: View {
                         .hevyFont(12.6, weight: .bold)
                         .foregroundStyle(palette.text2)
                         .frame(width: 28.8, height: 28.8)
-                        .hevySolid(palette, in: .circle)
+                        .hevyGlass(palette, in: .circle)
                 }
                 .buttonStyle(.hevyPress)
             }

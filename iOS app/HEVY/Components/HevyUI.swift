@@ -183,8 +183,7 @@ public struct HevyHeaderButtonStyle: ButtonStyle {
             .padding(.horizontal, circle ? 0 : 12.6)
             .frame(minWidth: HevyMetrics.headerButton, minHeight: HevyMetrics.headerButton)
             .frame(width: circle ? HevyMetrics.headerButton : nil)
-            .background(Capsule().fill(palette.headerButtonFill))
-            .overlay(Capsule().strokeBorder(palette.headerButtonEdge, lineWidth: 0.5))
+            .hevyGlass(palette, in: .capsule)
             .scaleEffect(configuration.isPressed ? 0.94 : 1)
             .animation(.spring(duration: 0.3), value: configuration.isPressed)
     }
@@ -249,6 +248,13 @@ public extension View {
         self
             .background(shape.fill(fill ?? palette.headerButtonFill))
             .overlay(shape.stroke(palette.headerButtonEdge, lineWidth: 0.5))
+    }
+
+    /// Round/capsule page buttons (header actions, date bar, steppers): system Liquid Glass like the
+    /// tab bar, forced to the app's theme so it stays dark glass on the black page.
+    func hevyGlass<S: Shape>(_ palette: AppPalette, in shape: S) -> some View {
+        glassEffect(.regular.interactive(), in: shape)
+            .environment(\.colorScheme, palette.isDark ? .dark : .light)
     }
 
     /// Floating layers (mini bar, rest pill, toast, docks): glass tinted like web `--glass`.

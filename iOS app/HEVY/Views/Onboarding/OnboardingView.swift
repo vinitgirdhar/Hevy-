@@ -42,7 +42,7 @@ public struct OnboardingView: View {
                                 .hevyFont(15.3, weight: .bold)
                                 .foregroundStyle(palette.text)
                                 .frame(width: 36, height: 36)
-                                .hevySolid(palette, in: .circle)
+                                .hevyGlass(palette, in: .circle)
                         }
                         .buttonStyle(.hevyPress)
                     } else {
@@ -274,7 +274,7 @@ public struct OnboardingView: View {
                             .hevyFont(18, weight: .bold)
                             .foregroundStyle(palette.text)
                             .frame(width: 43.2, height: 43.2)
-                            .hevySolid(palette, in: .circle)
+                            .hevyGlass(palette, in: .circle)
                     }
                     .buttonStyle(.hevyPress)
 
@@ -291,7 +291,7 @@ public struct OnboardingView: View {
                             .hevyFont(18, weight: .bold)
                             .foregroundStyle(palette.text)
                             .frame(width: 43.2, height: 43.2)
-                            .hevySolid(palette, in: .circle)
+                            .hevyGlass(palette, in: .circle)
                     }
                     .buttonStyle(.hevyPress)
                 }

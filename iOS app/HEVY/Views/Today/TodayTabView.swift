@@ -335,7 +335,7 @@ public struct TodayTabView: View {
                                 .buttonStyle(.hevyPress)
                             }
                             .padding(.horizontal, 5.4)
-                            .hevySolid(palette, in: .capsule)
+                            .hevyGlass(palette, in: .capsule)
                         }
                     }
                 .hevyHeaderBar(palette)

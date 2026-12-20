@@ -74,7 +74,7 @@ public struct ExerciseDetailView: View {
                             .hevyFont(18, weight: .semibold)
                             .foregroundStyle(palette.text)
                             .frame(width: 43.2, height: 43.2)
-                            .hevySolid(palette, in: .circle)
+                            .hevyGlass(palette, in: .circle)
                     }
                     .buttonStyle(.hevyPress)
                 }

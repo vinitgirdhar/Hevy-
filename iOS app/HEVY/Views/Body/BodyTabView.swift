@@ -176,7 +176,7 @@ public struct BodyTabView: View {
                                 .hevyFont(13.5, weight: .semibold)
                                 .foregroundStyle(palette.text)
                                 .frame(width: 37.8, height: 37.8)
-                                .hevySolid(palette, in: .circle)
+                                .hevyGlass(palette, in: .circle)
                         }
                         .buttonStyle(.hevyPress)
 
@@ -189,7 +189,7 @@ public struct BodyTabView: View {
                                 .foregroundStyle(palette.text)
                                 .frame(maxWidth: .infinity)
                                 .frame(height: 37.8)
-                                .hevySolid(palette, in: .capsule)
+                                .hevyGlass(palette, in: .capsule)
                         }
                         .buttonStyle(.hevyPress)
 
@@ -204,7 +204,7 @@ public struct BodyTabView: View {
                                 .hevyFont(13.5, weight: .semibold)
                                 .foregroundStyle(palette.text)
                                 .frame(width: 37.8, height: 37.8)
-                                .hevySolid(palette, in: .circle)
+                                .hevyGlass(palette, in: .circle)
                         }
                         .buttonStyle(.hevyPress)
 
@@ -218,7 +218,7 @@ public struct BodyTabView: View {
                                 .hevyFont(13.5, weight: .semibold)
                                 .foregroundStyle(palette.text)
                                 .frame(width: 37.8, height: 37.8)
-                                .hevySolid(palette, in: .circle)
+                                .hevyGlass(palette, in: .circle)
                                 .opacity(isToday ? 0.35 : 1)
                         }
                         .buttonStyle(.hevyPress)
@@ -240,7 +240,7 @@ public struct BodyTabView: View {
                                 .hevyFont(12.6, weight: .semibold)
                                 .foregroundStyle(palette.accentText)
                                 .frame(width: 32.4, height: 32.4)
-                                .hevySolid(palette, in: .circle)
+                                .hevyGlass(palette, in: .circle)
                         }
                         .buttonStyle(.hevyPress)
                     }
@@ -327,7 +327,7 @@ public struct BodyTabView: View {
         }
         .padding(.horizontal, 16.2)
         .padding(.vertical, 10.8)
-        .hevySolid(palette, in: .capsule)
+        .hevyGlass(palette, in: .capsule)
     }
 
     private var dateBarLabel: String {

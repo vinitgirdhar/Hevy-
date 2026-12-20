@@ -197,14 +197,13 @@ public struct RoutineGlyphTile: View {
 
 // MARK: - Segmented Control (web `.seg` / `.seg-sm`)
 
-/// Track in surface-2 with a sliding thumb drawn under the labels, so the selected label always
-/// stays readable (a glass thumb rendered over the text and hid it).
+/// The system segmented control: on iOS 26 it is Liquid Glass, and the thumb follows the finger
+/// (drag across to change) with the system's own spring and haptics.
 public struct SegmentedGlassPicker<T: Hashable>: View {
     public let options: [(value: T, label: String)]
     @Binding public var selection: T
     public let palette: AppPalette
     public var compact: Bool = false
-    @Namespace private var thumbNS
 
     public init(options: [(T, String)], selection: Binding<T>, palette: AppPalette, compact: Bool = false) {
         self.options = options.map { (value: $0.0, label: $0.1) }
@@ -214,49 +213,16 @@ public struct SegmentedGlassPicker<T: Hashable>: View {
     }
 
     public var body: some View {
-        let height: CGFloat = compact ? 23.4 : 32.4
-        let inset: CGFloat = compact ? 1.8 : 2.7
-        let thumbRadius: CGFloat = compact ? height / 2 : 8.1
-        let trackRadius: CGFloat = compact ? height / 2 + inset : 10.8
-        HStack(spacing: 0) {
+        Picker("", selection: $selection.animation(.spring(duration: 0.36, bounce: 0.18))) {
             ForEach(Array(options.enumerated()), id: \.offset) { _, opt in
-                let isSelected = opt.value == selection
-                Button {
-                    guard selection != opt.value else { return }
-                    Haptics.tick()
-                    withAnimation(.spring(duration: 0.36, bounce: 0.18)) {
-                        selection = opt.value
-                    }
-                } label: {
-                    Text(opt.label)
-                        .hevyFont(compact ? 11.7 : 13.5, weight: compact ? .semibold : .medium)
-                        .foregroundStyle(isSelected ? palette.text : palette.text2)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.8)
-                        .frame(maxWidth: .infinity)
-                        .frame(height: height)
-                        .background {
-                            if isSelected {
-                                RoundedRectangle(cornerRadius: thumbRadius, style: .continuous)
-                                    .fill(palette.isDark ? Color(hex: "#3a3a3f") : Color.white)
-                                    .overlay(
-                                        RoundedRectangle(cornerRadius: thumbRadius, style: .continuous)
-                                            .strokeBorder(palette.isDark ? Color.white.opacity(0.14) : Color.black.opacity(0.06), lineWidth: 0.5)
-                                    )
-                                    .shadow(color: .black.opacity(palette.isDark ? 0.28 : 0.12), radius: 4.5, y: 2.7)
-                                    .matchedGeometryEffect(id: "seg-thumb", in: thumbNS)
-                            }
-                        }
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(.hevyPress)
+                Text(opt.label).tag(opt.value)
             }
         }
-        .padding(inset)
-        .background(
-            RoundedRectangle(cornerRadius: trackRadius, style: .continuous)
-                .fill(palette.surface2)
-        )
+        .pickerStyle(.segmented)
+        .labelsHidden()
+        .controlSize(compact ? .small : .large)
+        .environment(\.colorScheme, palette.isDark ? .dark : .light)
+        .sensoryFeedback(.selection, trigger: selection)
     }
 }
 
@@ -268,6 +234,7 @@ public struct HueSliderView: View {
     public let onChange: (String) -> Void
 
     @State private var hue: Double = 68
+    @State private var dragging = false
 
     public init(currentHex: String, palette: AppPalette, onChange: @escaping (String) -> Void) {
         self.currentHex = currentHex
@@ -292,17 +259,21 @@ public struct HueSliderView: View {
                         .fill(LinearGradient(colors: Self.spectrumColors, startPoint: .leading, endPoint: .trailing))
                         .frame(height: 27)
 
+                    // Liquid Glass thumb with the picked colour inside; grows while dragging like system sliders.
                     Circle()
                         .fill(Color(hex: activeHex))
-                        .frame(width: 30.6, height: 30.6)
-                        .overlay(Circle().strokeBorder(Color.white, lineWidth: 4))
-                        .shadow(color: .black.opacity(0.35), radius: 6, y: 2)
-                        .offset(x: thumbX)
+                        .padding(5)
+                        .frame(width: 34, height: 34)
+                        .glassEffect(.regular.interactive(), in: .circle)
+                        .scaleEffect(dragging ? 1.18 : 1)
+                        .animation(.spring(duration: 0.25, bounce: 0.3), value: dragging)
+                        .offset(x: thumbX - 1.7)
                 }
                 .contentShape(Rectangle())
                 .gesture(
                     DragGesture(minimumDistance: 0)
                         .onChanged { val in
+                            if !dragging { dragging = true }
                             let frac = max(0, min(1, (val.location.x - 17) / trackW))
                             let next = (frac * 359.0).rounded()
                             if abs(next - hue) >= 1 {
@@ -311,6 +282,7 @@ public struct HueSliderView: View {
                             }
                         }
                         .onEnded { _ in
+                            dragging = false
                             Haptics.tap()
                         }
                 )
@@ -381,7 +353,7 @@ public struct HevyStepper: View {
             .buttonStyle(.hevyPress)
             .disabled(value >= range.upperBound)
         }
-        .background(RoundedRectangle(cornerRadius: 9, style: .continuous).fill(palette.surface2))
+        .glassEffect(.regular.interactive(), in: .capsule)
     }
 }
 

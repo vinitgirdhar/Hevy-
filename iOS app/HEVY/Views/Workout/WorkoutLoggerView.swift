@@ -37,7 +37,7 @@ public struct WorkoutLoggerView: View {
                                     .hevyFont(16.2, weight: .bold)
                                     .foregroundStyle(palette.text)
                                     .frame(width: 36, height: 36)
-                                    .hevySolid(palette, in: .circle)
+                                    .hevyGlass(palette, in: .circle)
                             }
                             .buttonStyle(.hevyPress)
 
@@ -63,7 +63,7 @@ public struct WorkoutLoggerView: View {
                                     .hevyFont(13.5, weight: .semibold)
                                     .foregroundStyle(palette.text)
                                     .frame(width: 36, height: 36)
-                                    .hevySolid(palette, in: .circle)
+                                    .hevyGlass(palette, in: .circle)
                             }
                             .buttonStyle(.hevyPress)
 
