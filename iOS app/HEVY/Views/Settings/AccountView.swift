@@ -26,7 +26,7 @@ public struct AccountView: View {
                                         .fill(palette.accentColor)
                                         .frame(width: 30.6, height: 30.6)
                                     Image(systemName: "camera.fill")
-                                        .hevyFont(13.5, weight: .bold)
+                                        .font(.system(size: 13.5, weight: .bold)) // PhotosPicker label is nonisolated; hevyFont is MainActor
                                         .foregroundStyle(palette.onAccent)
                                 }
                                 .overlay(Circle().strokeBorder(palette.bg, lineWidth: 3))
