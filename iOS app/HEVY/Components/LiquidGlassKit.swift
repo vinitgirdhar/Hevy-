@@ -234,7 +234,7 @@ public struct HueSliderView: View {
     public let onChange: (String) -> Void
 
     @State private var hue: Double = 68
-    @State private var dragging = false
+    @GestureState private var dragging = false // resets even if a ScrollView steals the touch
 
     public init(currentHex: String, palette: AppPalette, onChange: @escaping (String) -> Void) {
         self.currentHex = currentHex
@@ -264,16 +264,16 @@ public struct HueSliderView: View {
                         .fill(Color(hex: activeHex))
                         .padding(5)
                         .frame(width: 34, height: 34)
-                        .glassEffect(.regular.interactive(), in: .circle)
+                        .glassEffect(.regular, in: .circle) // not interactive: the parent drag owns the touch
                         .scaleEffect(dragging ? 1.18 : 1)
                         .animation(.spring(duration: 0.25, bounce: 0.3), value: dragging)
-                        .offset(x: thumbX - 1.7)
+                        .offset(x: thumbX)
                 }
                 .contentShape(Rectangle())
                 .gesture(
                     DragGesture(minimumDistance: 0)
+                        .updating($dragging) { _, state, _ in state = true }
                         .onChanged { val in
-                            if !dragging { dragging = true }
                             let frac = max(0, min(1, (val.location.x - 17) / trackW))
                             let next = (frac * 359.0).rounded()
                             if abs(next - hue) >= 1 {
@@ -282,7 +282,6 @@ public struct HueSliderView: View {
                             }
                         }
                         .onEnded { _ in
-                            dragging = false
                             Haptics.tap()
                         }
                 )
@@ -353,7 +352,7 @@ public struct HevyStepper: View {
             .buttonStyle(.hevyPress)
             .disabled(value >= range.upperBound)
         }
-        .glassEffect(.regular.interactive(), in: .capsule)
+        .hevyGlass(palette, in: .capsule)
     }
 }
 

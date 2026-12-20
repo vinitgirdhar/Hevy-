@@ -404,7 +404,7 @@ public struct SettingsView: View {
                     ),
                     palette: palette
                 )
-                .frame(width: 135)
+                .frame(width: 156)
             }
             HevyDivider(palette: palette)
 

@@ -166,7 +166,7 @@ public struct HevySectionTitle: View {
     }
 }
 
-/// Web `.scroll .gbtn.glass`: header buttons sit on the page, so they are solid, not glass.
+/// Web `.scroll .gbtn.glass`: header buttons in Liquid Glass, like the system tab bar.
 public struct HevyHeaderButtonStyle: ButtonStyle {
     public let palette: AppPalette
     public var circle: Bool = false
@@ -243,7 +243,7 @@ public extension View {
 }
 
 public extension View {
-    /// Web `.gbtn.glass` on the page: a solid, crisp surface (iOS glass read as a whitish haze on black).
+    /// Solid chip on a card surface (used where a glass chip would sit on another fill).
     func hevySolid<S: Shape>(_ palette: AppPalette, in shape: S, fill: Color? = nil) -> some View {
         self
             .background(shape.fill(fill ?? palette.headerButtonFill))
@@ -253,7 +253,8 @@ public extension View {
     /// Round/capsule page buttons (header actions, date bar, steppers): system Liquid Glass like the
     /// tab bar, forced to the app's theme so it stays dark glass on the black page.
     func hevyGlass<S: Shape>(_ palette: AppPalette, in shape: S) -> some View {
-        glassEffect(.regular.interactive(), in: shape)
+        // Tinted like the floating glass so it doesn't read as a whitish haze on the black page.
+        glassEffect(.regular.tint(palette.glassTint).interactive(), in: shape)
             .environment(\.colorScheme, palette.isDark ? .dark : .light)
     }
 
