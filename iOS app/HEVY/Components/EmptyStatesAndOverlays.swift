@@ -275,7 +275,7 @@ public struct RestoreCloudSheetView: View {
                         .font(.system(size: 12.6, weight: .bold))
                         .foregroundStyle(palette.text2)
                         .frame(width: 28.8, height: 28.8)
-                        .glassEffect(.regular.interactive(), in: .circle)
+                        .hevySolid(palette, in: .circle)
                 }
                 .buttonStyle(.plain)
             }

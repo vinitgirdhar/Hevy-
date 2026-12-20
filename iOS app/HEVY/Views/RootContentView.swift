@@ -7,6 +7,7 @@ public struct RootContentView: View {
     @Environment(\.scenePhase) private var scenePhase
 
     @State private var booting: Bool = true
+    @State private var pendingLink: URL?
 
     private var palette: AppPalette {
         AppPalette.make(profile: store.profile, systemScheme: systemScheme)
@@ -100,6 +101,13 @@ public struct RootContentView: View {
         }
         .task {
             await store.loadInitialData()
+        }
+        .onOpenURL { url in
+            pendingLink = url
+            openPendingLink()
+        }
+        .onChange(of: store.isLoaded) { _, _ in
+            openPendingLink()
         }
         .onChange(of: scenePhase) { _, phase in
             switch phase {
@@ -322,6 +330,32 @@ public struct RootContentView: View {
         }
         .preferredColorScheme(store.profile.theme.colorScheme)
         .tint(palette.accentText)
+    }
+
+    /// Widget and Live Activity links (`hevy://start`, `workout`, `body`, `today`). Held until the store
+    /// has loaded, since a cold launch from a widget delivers the link before the data is read.
+    private func openPendingLink() {
+        guard let url = pendingLink, store.isLoaded else { return }
+        pendingLink = nil
+        guard url.scheme == "hevy", store.profile.isOnboarded else { return }
+        switch url.host {
+        case "start":
+            if store.active != nil {
+                router.clearAllAndGo(openWorkout: true)
+            } else {
+                router.startRoutineFlow(routineId: nil, store: store)
+            }
+        case "workout":
+            if store.active != nil {
+                router.clearAllAndGo(openWorkout: true)
+            }
+        case "body":
+            router.clearAllAndGo(tab: .body)
+        case "today":
+            router.clearAllAndGo(tab: .today)
+        default:
+            break
+        }
     }
 
     private func checkPendingAIPlanOffer() {

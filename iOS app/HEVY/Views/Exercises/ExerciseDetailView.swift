@@ -72,7 +72,7 @@ public struct ExerciseDetailView: View {
                             .font(.system(size: 18, weight: .semibold))
                             .foregroundStyle(palette.text)
                             .frame(width: 43.2, height: 43.2)
-                            .glassEffect(.regular.interactive(), in: .circle)
+                            .hevySolid(palette, in: .circle)
                     }
                     .buttonStyle(.plain)
                 }

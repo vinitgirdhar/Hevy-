@@ -175,7 +175,7 @@ public struct ShareCardsView: View {
                 .foregroundStyle(palette.text)
                 .frame(maxWidth: .infinity)
                 .frame(height: 43.2)
-                .glassEffect(.regular.interactive(), in: .capsule)
+                .hevySolid(palette, in: .capsule, fill: palette.surface2)
         }
         .buttonStyle(.plain)
     }

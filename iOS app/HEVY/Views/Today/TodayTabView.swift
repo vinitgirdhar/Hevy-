@@ -91,7 +91,7 @@ public struct TodayTabView: View {
                                 .buttonStyle(.plain)
                             }
                             .padding(.horizontal, 5.4)
-                            .glassEffect(.regular.interactive(), in: .capsule)
+                            .hevySolid(palette, in: .capsule)
                         }
                     }
                     .padding(.top, 5.4)

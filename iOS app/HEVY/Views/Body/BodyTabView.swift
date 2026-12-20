@@ -160,7 +160,7 @@ public struct BodyTabView: View {
                                 .font(.system(size: 13.5, weight: .semibold))
                                 .foregroundStyle(palette.text)
                                 .frame(width: 37.8, height: 37.8)
-                                .glassEffect(.regular.interactive(), in: .circle)
+                                .hevySolid(palette, in: .circle)
                         }
                         .buttonStyle(.plain)
 
@@ -173,7 +173,7 @@ public struct BodyTabView: View {
                                 .foregroundStyle(palette.text)
                                 .frame(maxWidth: .infinity)
                                 .frame(height: 37.8)
-                                .glassEffect(.regular.interactive(), in: .capsule)
+                                .hevySolid(palette, in: .capsule)
                         }
                         .buttonStyle(.plain)
 
@@ -187,7 +187,7 @@ public struct BodyTabView: View {
                                 .font(.system(size: 13.5, weight: .semibold))
                                 .foregroundStyle(palette.text)
                                 .frame(width: 37.8, height: 37.8)
-                                .glassEffect(.regular.interactive(), in: .circle)
+                                .hevySolid(palette, in: .circle)
                         }
                         .buttonStyle(.plain)
 
@@ -200,7 +200,7 @@ public struct BodyTabView: View {
                                 .font(.system(size: 13.5, weight: .semibold))
                                 .foregroundStyle(palette.text)
                                 .frame(width: 37.8, height: 37.8)
-                                .glassEffect(.regular.interactive(), in: .circle)
+                                .hevySolid(palette, in: .circle)
                                 .opacity(isToday ? 0.35 : 1)
                         }
                         .buttonStyle(.plain)
@@ -221,7 +221,7 @@ public struct BodyTabView: View {
                                 .font(.system(size: 12.6, weight: .semibold))
                                 .foregroundStyle(palette.accentText)
                                 .frame(width: 32.4, height: 32.4)
-                                .glassEffect(.regular.interactive(), in: .circle)
+                                .hevySolid(palette, in: .circle)
                         }
                         .buttonStyle(.plain)
                     }
@@ -318,7 +318,7 @@ public struct BodyTabView: View {
         }
         .padding(.horizontal, 16.2)
         .padding(.vertical, 10.8)
-        .glassEffect(.regular.interactive(), in: .capsule)
+        .hevyFloatingGlass(palette, in: .capsule)
         .shadow(color: .black.opacity(0.32), radius: 16, y: 6)
     }
 

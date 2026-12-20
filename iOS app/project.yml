@@ -30,6 +30,7 @@ targets:
       - path: HEVY
         excludes:
           - "Info.plist"
+          - "HEVY.entitlements"
           - "Resources/**"
           - "Assets.xcassets"
           - "Assets.xcassets/**"
@@ -41,15 +42,43 @@ targets:
       - path: HEVY/Resources/ex
         type: folder
         buildPhase: resources
+      - path: Shared
+    dependencies:
+      - target: HEVYWidgets
+        embed: true
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: app.hevy.ios
         PRODUCT_NAME: HEVY
         INFOPLIST_FILE: HEVY/Info.plist
+        CODE_SIGN_ENTITLEMENTS: HEVY/HEVY.entitlements
         CODE_SIGN_STYLE: Manual
         CODE_SIGNING_ALLOWED: NO
         CODE_SIGNING_REQUIRED: NO
         ENABLE_PREVIEWS: YES
+
+  # Live Activity (Lock Screen + Dynamic Island) and Home/Lock Screen widgets.
+  HEVYWidgets:
+    type: app-extension
+    platform: iOS
+    deploymentTarget: "26.0"
+    sources:
+      - path: Widgets
+        excludes:
+          - "Info.plist"
+          - "Widgets.entitlements"
+      - path: Shared
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: app.hevy.ios.widgets
+        PRODUCT_NAME: HEVYWidgets
+        INFOPLIST_FILE: Widgets/Info.plist
+        CODE_SIGN_ENTITLEMENTS: Widgets/Widgets.entitlements
+        CODE_SIGN_STYLE: Manual
+        CODE_SIGNING_ALLOWED: NO
+        CODE_SIGNING_REQUIRED: NO
+        SKIP_INSTALL: YES
+        APPLICATION_EXTENSION_API_ONLY: YES
 
   HEVYTests:
     type: bundle.unit-test

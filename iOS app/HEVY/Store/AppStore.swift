@@ -1,3 +1,4 @@
+import ActivityKit
 import Foundation
 import Observation
 import SwiftUI
@@ -72,6 +73,7 @@ public final class AppStore {
         }
         rebuildExerciseMap()
         isLoaded = true
+        LiveSurfaces.shared.sync(self)
         evaluatePostBootPrompts()
         scheduleCloudBackup(delaySeconds: 3)
     }
@@ -420,10 +422,18 @@ public final class AppStore {
 
     public func flushOnBackground() {
         let state = PersistedStoreState(profile: profile, exercises: exercises, routines: routines, sessions: sessions, active: active)
+        LiveSurfaces.shared.publishWidgets(self)
+        let lastWorkoutAt = sessions.filter { $0.endedAt != nil }.map(\.startedAt).max()
+        let streak = StatsEngine.weeklyStreak(sessions, goal: profile.weeklyGoal, now: UnitFormat.nowMs()).current
         Task {
             await persistence.saveImmediately(state)
             if let active {
-                await NotificationService.shared.scheduleLiveWorkoutBanner(session: active, exercises: exerciseMap)
+                // the Live Activity already shows the workout; the banner is the fallback when it is off
+                if !ActivityAuthorizationInfo().areActivitiesEnabled {
+                    await NotificationService.shared.scheduleLiveWorkoutBanner(session: active, exercises: exerciseMap)
+                }
+            } else {
+                await NotificationService.shared.scheduleWorkoutReminder(lastWorkoutMs: lastWorkoutAt, streak: streak)
             }
             if profile.isOnboarded {
                 await runCloudBackup()
@@ -442,6 +452,7 @@ public final class AppStore {
         Task {
             await persistence.scheduleSave(state)
         }
+        LiveSurfaces.shared.sync(self)
         if syncCloud && profile.isOnboarded {
             scheduleCloudBackup(delaySeconds: 4)
         }

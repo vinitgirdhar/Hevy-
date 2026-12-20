@@ -183,7 +183,7 @@ public struct RoutineDetailView: View {
                                         .font(.system(size: 16.2, weight: .semibold))
                                         .foregroundStyle(palette.text)
                                         .frame(width: 41.4, height: 41.4)
-                                        .glassEffect(.regular.interactive(), in: .circle)
+                                        .hevySolid(palette, in: .circle)
                                 }
                                 .buttonStyle(.plain)
 
@@ -201,7 +201,7 @@ public struct RoutineDetailView: View {
                                     }
                                     .padding(.horizontal, 16)
                                     .frame(height: 41.4)
-                                    .glassEffect(.regular.interactive(), in: .capsule)
+                                    .hevySolid(palette, in: .capsule)
                                 }
                                 .buttonStyle(.plain)
 
@@ -212,7 +212,7 @@ public struct RoutineDetailView: View {
                                         .font(.system(size: 16.2, weight: .semibold))
                                         .foregroundStyle(palette.text)
                                         .frame(width: 41.4, height: 41.4)
-                                        .glassEffect(.regular.interactive(), in: .circle)
+                                        .hevySolid(palette, in: .circle)
                                 }
                                 .buttonStyle(.plain)
                             }
@@ -247,7 +247,7 @@ public struct RoutineDetailView: View {
                         .padding(.leading, 16.2)
                         .padding(.trailing, 7.2)
                         .padding(.vertical, 7.2)
-                        .glassEffect(.regular.interactive(), in: .capsule)
+                        .hevyFloatingGlass(palette, in: .capsule)
                     }
                     .padding(.horizontal, 16)
                     .padding(.bottom, 10.8)

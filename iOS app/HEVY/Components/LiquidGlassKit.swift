@@ -465,7 +465,7 @@ public struct ToastBannerView: View {
         }
         .padding(.horizontal, 16.2)
         .padding(.vertical, 10.8)
-        .glassEffect(.regular.interactive(), in: .capsule)
+        .hevyFloatingGlass(palette, in: .capsule)
         .shadow(color: .black.opacity(0.32), radius: 18, y: 8)
         .transition(.move(edge: .top).combined(with: .opacity))
     }

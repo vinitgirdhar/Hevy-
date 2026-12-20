@@ -308,7 +308,7 @@ public struct ExerciseProgressCardView: View {
                     }
                     .padding(.horizontal, 10.8)
                     .padding(.vertical, 6.3)
-                    .glassEffect(.regular.interactive(), in: .capsule)
+                    .hevySolid(palette, in: .capsule)
                 }
                 Spacer()
                 HStack(spacing: 3.6) {

@@ -62,7 +62,7 @@ public struct PlanPasteSheetView: View {
                                 .foregroundStyle(palette.text)
                                 .frame(maxWidth: .infinity)
                                 .frame(height: 41.4)
-                                .glassEffect(.regular.interactive(), in: .capsule)
+                                .hevySolid(palette, in: .capsule, fill: palette.surface2)
                         }
                         .buttonStyle(.plain)
                     }

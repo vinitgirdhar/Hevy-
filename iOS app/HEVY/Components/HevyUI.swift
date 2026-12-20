@@ -241,3 +241,17 @@ public extension View {
             .listRowBackground(Color.clear)
     }
 }
+
+public extension View {
+    /// Web `.gbtn.glass` on the page: a solid, crisp surface (iOS glass read as a whitish haze on black).
+    func hevySolid<S: Shape>(_ palette: AppPalette, in shape: S, fill: Color? = nil) -> some View {
+        self
+            .background(shape.fill(fill ?? palette.headerButtonFill))
+            .overlay(shape.stroke(palette.headerButtonEdge, lineWidth: 0.5))
+    }
+
+    /// Floating layers (mini bar, rest pill, toast, docks): glass tinted like web `--glass`.
+    func hevyFloatingGlass<S: Shape>(_ palette: AppPalette, in shape: S) -> some View {
+        glassEffect(.regular.tint(palette.glassTint).interactive(), in: shape)
+    }
+}

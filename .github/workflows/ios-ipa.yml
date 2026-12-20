@@ -86,6 +86,13 @@ jobs:
 
           APP_PATH="build/DerivedData/Build/Products/Release-iphoneos/HEVY.app"
           test -d "$APP_PATH"
+          test -d "$APP_PATH/PlugIns/HEVYWidgets.appex"
+          # Ad-hoc sign with the App Group entitlement (shared data for the widgets). Sideloading tools
+          # re-sign with your own certificate and carry these entitlements over. Extension first, then app.
+          codesign --force --sign - --entitlements Widgets/Widgets.entitlements "$APP_PATH/PlugIns/HEVYWidgets.appex"
+          codesign --force --sign - --entitlements HEVY/HEVY.entitlements "$APP_PATH"
+          ENTS=$(codesign -d --entitlements - "$APP_PATH" 2>&1 || true)
+          grep -q "group.app.hevy.ios" <<< "$ENTS" || { echo "App Group entitlement missing"; echo "$ENTS"; exit 1; }
           python3 -c "
           import plistlib, sys
           p = plistlib.loads(open('$APP_PATH/Info.plist', 'rb').read())
@@ -98,6 +105,7 @@ jobs:
           print('SUPABASE_PUBLISHABLE_KEY set:', bool(p.get('SUPABASE_PUBLISHABLE_KEY')))
           assert p.get('CFBundleShortVersionString') == '5.1.1', 'Wrong version'
           assert p.get('NSPhotoLibraryUsageDescription'), 'Missing photo permission'
+          assert p.get('NSSupportsLiveActivities'), 'Missing Live Activities flag'
           "
           rm -rf build/Payload build/HEVY.ipa
           mkdir -p build/Payload

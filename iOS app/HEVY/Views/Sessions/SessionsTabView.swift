@@ -103,7 +103,7 @@ public struct SessionsTabView: View {
                                         .font(.system(size: 14.4, weight: .semibold))
                                         .foregroundStyle(palette.text)
                                         .frame(width: 36, height: 36)
-                                        .glassEffect(.regular.interactive(), in: .circle)
+                                        .hevySolid(palette, in: .circle)
                                 }
                                 .buttonStyle(.plain)
 
@@ -115,7 +115,7 @@ public struct SessionsTabView: View {
                                         .font(.system(size: 14.4, weight: .semibold))
                                         .foregroundStyle(palette.text)
                                         .frame(width: 36, height: 36)
-                                        .glassEffect(.regular.interactive(), in: .circle)
+                                        .hevySolid(palette, in: .circle)
                                 }
                                 .buttonStyle(.plain)
                             }
