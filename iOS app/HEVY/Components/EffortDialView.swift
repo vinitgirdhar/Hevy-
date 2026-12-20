@@ -89,10 +89,10 @@ public struct EffortBadgeView: View {
                 let lit = n <= active
                 let opacity = 0.45 + (0.55 * Double(n - 1)) / 4.0
 
-                ArcSegmentShape(startAngle: .degrees(startDeg), endAngle: .degrees(endDeg))
+                ArcSegmentShape(startAngle: .degrees(startDeg), endAngle: .degrees(endDeg), inset: 2.5)
                     .stroke(
                         lit ? palette.accentColor.opacity(opacity) : palette.text.opacity(0.16),
-                        style: StrokeStyle(lineWidth: 3.6, lineCap: .round)
+                        style: StrokeStyle(lineWidth: 3, lineCap: .round)
                     )
             }
             Text(active > 0 ? "\(active)" : "–")
@@ -106,11 +106,13 @@ public struct EffortBadgeView: View {
 public struct ArcSegmentShape: Shape {
     public var startAngle: Angle
     public var endAngle: Angle
+    /// Distance from the frame edge to the arc centre line (12 suits the large dial).
+    public var inset: CGFloat = 12
 
     public func path(in rect: CGRect) -> Path {
         var p = Path()
         let center = CGPoint(x: rect.midX, y: rect.midY)
-        let radius = min(rect.width, rect.height) / 2.0 - 12
+        let radius = min(rect.width, rect.height) / 2.0 - inset
         p.addArc(center: center, radius: max(4, radius), startAngle: startAngle, endAngle: endAngle, clockwise: false)
         return p
     }

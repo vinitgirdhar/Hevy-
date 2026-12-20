@@ -58,7 +58,7 @@ struct WorkoutLiveActivity: Widget {
                                 .font(.subheadline)
                                 .foregroundStyle(.secondary)
                         }
-                        progressBar(context, accent: accent)
+                        SetsProgressBar(context: context, accent: accent)
                     }
                     .padding(.horizontal, 4)
                 }
@@ -102,11 +102,16 @@ private func isResting(_ context: ActivityViewContext<WorkoutActivityAttributes>
     return end > Date()
 }
 
-private func progressBar(_ context: ActivityViewContext<WorkoutActivityAttributes>, accent: Color) -> some View {
-    let total = max(1, context.state.totalSets)
-    return ProgressView(value: Double(min(context.state.doneSets, total)), total: Double(total))
-        .progressViewStyle(.linear)
-        .tint(accent)
+private struct SetsProgressBar: View {
+    let context: ActivityViewContext<WorkoutActivityAttributes>
+    let accent: Color
+
+    var body: some View {
+        let total = max(1, context.state.totalSets)
+        ProgressView(value: Double(min(context.state.doneSets, total)), total: Double(total))
+            .progressViewStyle(.linear)
+            .tint(accent)
+    }
 }
 
 private struct LockScreenWorkoutView: View {
@@ -151,7 +156,7 @@ private struct LockScreenWorkoutView: View {
                 }
             }
             HStack(spacing: 8) {
-                progressBar(context, accent: accent)
+                SetsProgressBar(context: context, accent: accent)
                 Text("\(context.state.doneSets)/\(context.state.totalSets) sets")
                     .font(.caption.weight(.semibold).monospacedDigit())
                     .foregroundStyle(.white.opacity(0.7))

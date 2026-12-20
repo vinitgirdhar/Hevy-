@@ -172,53 +172,8 @@ public struct RoutineDetailView: View {
                     .scrollContentBackground(.hidden)
                     .environment(\.editMode, $editMode)
 
-                    // Bottom Liquid Glass Dock (matching screenshot 05-workout.png)
+                    .safeAreaInset(edge: .bottom) {
                     VStack(spacing: 9) {
-                        GlassEffectContainer(spacing: 9) {
-                            HStack(spacing: 9) {
-                                Button {
-                                    Haptics.tap()
-                                    router.present(.routineEdit(id: routine.id))
-                                } label: {
-                                    Image(systemName: "square.and.pencil")
-                                        .font(.system(size: 16.2, weight: .semibold))
-                                        .foregroundStyle(palette.text)
-                                        .frame(width: 41.4, height: 41.4)
-                                        .hevySolid(palette, in: .circle)
-                                }
-                                .buttonStyle(.hevyPress)
-
-                                Button {
-                                    Haptics.tap()
-                                    openExercisePicker(for: routine)
-                                } label: {
-                                    HStack(spacing: 7.2) {
-                                        Image(systemName: "magnifyingglass")
-                                            .foregroundStyle(palette.text2)
-                                        Text("Search or add exercises")
-                                            .font(.system(size: 13.5, weight: .medium))
-                                            .foregroundStyle(palette.text2)
-                                        Spacer()
-                                    }
-                                    .padding(.horizontal, 16)
-                                    .frame(height: 41.4)
-                                    .hevySolid(palette, in: .capsule)
-                                }
-                                .buttonStyle(.hevyPress)
-
-                                Button {
-                                    duplicateRoutine(routine)
-                                } label: {
-                                    Image(systemName: "plus.square.on.square")
-                                        .font(.system(size: 16.2, weight: .semibold))
-                                        .foregroundStyle(palette.text)
-                                        .frame(width: 41.4, height: 41.4)
-                                        .hevySolid(palette, in: .circle)
-                                }
-                                .buttonStyle(.hevyPress)
-                            }
-                        }
-
                         HStack(spacing: 12.6) {
                             VStack(alignment: .leading, spacing: 1.8) {
                                 Text(UnitFormat.plural(routine.exercises.count, "exercise"))
@@ -253,6 +208,7 @@ public struct RoutineDetailView: View {
                     .padding(.horizontal, 16)
                     .padding(.bottom, 10.8)
                     .padding(.top, 5.4)
+                    }
                 }
                 .navigationTitle(routine.name)
                 .navigationBarTitleDisplayMode(.inline)
@@ -266,6 +222,11 @@ public struct RoutineDetailView: View {
                         }
 
                         Menu {
+                            Button {
+                                openExercisePicker(for: routine)
+                            } label: {
+                                Label("Add exercises", systemImage: "plus")
+                            }
                             Button {
                                 router.present(.routineEdit(id: routine.id))
                             } label: {

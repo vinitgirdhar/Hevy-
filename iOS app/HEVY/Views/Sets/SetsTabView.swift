@@ -18,11 +18,8 @@ public struct SetsTabView: View {
 
             // Web SetsTab: top bar, "My Workouts", one group (New Workout, New Custom Plan, My Exercises, routines).
             List {
-                topBar
-                    .hevyListChrome(top: 14)
-
                 HevySectionTitle("My Workouts", palette: palette)
-                    .hevyListChrome()
+                    .hevyListChrome(top: 6)
 
                 Button {
                     Haptics.tap()
@@ -122,6 +119,9 @@ public struct SetsTabView: View {
             .scrollContentBackground(.hidden)
             .environment(\.defaultMinListRowHeight, 0)
             .environment(\.editMode, $editMode)
+            .safeAreaInset(edge: .top, spacing: 0) {
+                topBar.hevyHeaderBar(palette)
+            }
         }
         .toolbar(.hidden, for: .navigationBar)
     }

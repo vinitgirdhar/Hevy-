@@ -52,49 +52,6 @@ public struct TodayTabView: View {
 
             ScrollView {
                 VStack(alignment: .leading, spacing: 14.4) {
-                    // Top header (matching screenshot 03-today.png)
-                    HStack(alignment: .top) {
-                        VStack(alignment: .leading, spacing: 1.8) {
-                            Text(UnitFormat.fmtDate(selectedDay, style: .fullDayTitle).uppercased())
-                                .font(.system(size: 10.8, weight: .semibold))
-                                .tracking(0.8)
-                                .foregroundStyle(palette.text2)
-                            Text(pageTitle)
-                                .font(.system(size: 30.6, weight: .bold))
-                                .foregroundStyle(palette.text)
-                        }
-                        Spacer()
-                        GlassEffectContainer(spacing: 1.8) {
-                            HStack(spacing: 3.6) {
-                                Button {
-                                    Haptics.tap()
-                                    router.present(.calendar(CalendarRequest { picked in
-                                        selectedDay = picked
-                                    }))
-                                } label: {
-                                    Image(systemName: "calendar")
-                                        .font(.system(size: 14.4, weight: .semibold))
-                                        .foregroundStyle(palette.text)
-                                        .frame(width: 36, height: 36)
-                                }
-                                .buttonStyle(.hevyPress)
-
-                                Button {
-                                    Haptics.tap()
-                                    router.present(.share(.day(day: selectedDay, title: pageTitle)))
-                                } label: {
-                                    Image(systemName: "square.and.arrow.up")
-                                        .font(.system(size: 14.4, weight: .semibold))
-                                        .foregroundStyle(palette.text)
-                                        .frame(width: 36, height: 36)
-                                }
-                                .buttonStyle(.hevyPress)
-                            }
-                            .padding(.horizontal, 5.4)
-                            .hevySolid(palette, in: .capsule)
-                        }
-                    }
-                    .padding(.top, 5.4)
 
                     // Horizontal Week Strip (past 12 weeks swipeable, snapping to current week)
                     WeekStripView(
@@ -335,6 +292,51 @@ public struct TodayTabView: View {
                 }
                 .padding(.horizontal, 16)
                 .padding(.bottom, 25.2)
+            }
+            .safeAreaInset(edge: .top, spacing: 0) {
+                    // Top header (matching screenshot 03-today.png)
+                    HStack(alignment: .top) {
+                        VStack(alignment: .leading, spacing: 1.8) {
+                            Text(UnitFormat.fmtDate(selectedDay, style: .fullDayTitle).uppercased())
+                                .font(.system(size: 10.8, weight: .semibold))
+                                .tracking(0.8)
+                                .foregroundStyle(palette.text2)
+                            Text(pageTitle)
+                                .font(.system(size: 30.6, weight: .bold))
+                                .foregroundStyle(palette.text)
+                        }
+                        Spacer()
+                        GlassEffectContainer(spacing: 1.8) {
+                            HStack(spacing: 3.6) {
+                                Button {
+                                    Haptics.tap()
+                                    router.present(.calendar(CalendarRequest { picked in
+                                        selectedDay = picked
+                                    }))
+                                } label: {
+                                    Image(systemName: "calendar")
+                                        .font(.system(size: 14.4, weight: .semibold))
+                                        .foregroundStyle(palette.text)
+                                        .frame(width: 36, height: 36)
+                                }
+                                .buttonStyle(.hevyPress)
+
+                                Button {
+                                    Haptics.tap()
+                                    router.present(.share(.day(day: selectedDay, title: pageTitle)))
+                                } label: {
+                                    Image(systemName: "square.and.arrow.up")
+                                        .font(.system(size: 14.4, weight: .semibold))
+                                        .foregroundStyle(palette.text)
+                                        .frame(width: 36, height: 36)
+                                }
+                                .buttonStyle(.hevyPress)
+                            }
+                            .padding(.horizontal, 5.4)
+                            .hevySolid(palette, in: .capsule)
+                        }
+                    }
+                .hevyHeaderBar(palette)
             }
         }
         .toolbar(.hidden, for: .navigationBar)

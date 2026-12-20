@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 
 /// Sizes of the web app's shared CSS (`.row`, `.section-title`, `.gbtn`, `.group`) at its 90% content zoom.
 public enum HevyMetrics {
@@ -270,4 +271,51 @@ public struct HevyPressStyle: ButtonStyle {
 
 public extension ButtonStyle where Self == HevyPressStyle {
     static var hevyPress: HevyPressStyle { HevyPressStyle() }
+}
+
+/// Pinned tab header: stays on top while content scrolls under a blurred band.
+public struct HevyHeaderBarModifier: ViewModifier {
+    let palette: AppPalette
+    public func body(content: Content) -> some View {
+        content
+            .padding(.horizontal, 16)
+            .padding(.top, 4)
+            .padding(.bottom, 8)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background {
+                Rectangle()
+                    .fill(.ultraThinMaterial)
+                    .overlay(alignment: .bottom) {
+                        Rectangle().fill(palette.sep).frame(height: 0.5)
+                    }
+                    .ignoresSafeArea(edges: .top)
+            }
+            .environment(\.colorScheme, palette.isDark ? .dark : .light)
+    }
+}
+
+public extension View {
+    func hevyHeaderBar(_ palette: AppPalette) -> some View {
+        modifier(HevyHeaderBarModifier(palette: palette))
+    }
+}
+
+/// One "Done" bar above every keyboard in this presentation (number pads have no return key).
+/// Apply once per presentation root, not per field, or the bar repeats.
+public struct HevyKeyboardDoneModifier: ViewModifier {
+    public func body(content: Content) -> some View {
+        content.toolbar {
+            ToolbarItemGroup(placement: .keyboard) {
+                Spacer()
+                Button("Done") {
+                    UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
+                }
+                .fontWeight(.semibold)
+            }
+        }
+    }
+}
+
+public extension View {
+    func hevyKeyboardDone() -> some View { modifier(HevyKeyboardDoneModifier()) }
 }

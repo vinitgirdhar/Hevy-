@@ -30,8 +30,8 @@ public struct SettingsView: View {
 
                 ScrollView {
                     VStack(alignment: .leading, spacing: 0) {
-                        header
                         profileCard
+                            .padding(.top, 8)
 
                         HevySectionTitle("Personal", palette: palette)
                         personalCard
@@ -83,6 +83,10 @@ public struct SettingsView: View {
                     }
                     .padding(.horizontal, 16)
                 }
+                .scrollDismissesKeyboard(.interactively)
+                .safeAreaInset(edge: .top, spacing: 0) {
+                    header.hevyHeaderBar(palette)
+                }
             }
             .toolbar(.hidden, for: .navigationBar)
             .fileImporter(isPresented: $showJSONImporter, allowedContentTypes: [.json]) { result in
@@ -121,8 +125,7 @@ public struct SettingsView: View {
             Color.clear.frame(width: HevyMetrics.headerButton, height: 1)
         }
         .frame(minHeight: 46.8)
-        .padding(.top, 14)
-        .padding(.bottom, 5.4)
+        .padding(.top, 6)
     }
 
     private var profileCard: some View {

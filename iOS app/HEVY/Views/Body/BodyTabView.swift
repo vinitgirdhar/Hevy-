@@ -84,10 +84,25 @@ public struct BodyTabView: View {
 
             ScrollView {
                 VStack(alignment: .leading, spacing: 12.6) {
-                    Text("Body")
-                        .font(.system(size: 30.6, weight: .bold))
-                        .foregroundStyle(palette.text)
-                        .padding(.top, 5.4)
+            // Readiness suggestion (inline, never covers the list)
+            Group {
+                if let ready {
+                    if let rid = ready.routineId {
+                        Button {
+                            Haptics.tap()
+                            router.push(.routine(id: rid))
+                        } label: {
+                            readinessPillLabel(icon: "safari.fill", text: "Ready for \(ready.label) · \(ready.score)%", chevron: true)
+                        }
+                        .buttonStyle(.hevyPress)
+                    } else {
+                        readinessPillLabel(icon: "safari.fill", text: "Ready for \(ready.label) · \(ready.score)%", chevron: false)
+                    }
+                } else {
+                    readinessPillLabel(icon: "sparkles", text: "Learning your body · \(cal.done)/\(cal.needed) workouts", chevron: false)
+                }
+            }
+            .frame(maxWidth: .infinity)
 
                     // 3 mode chips (matching screenshot 02-recovery.png)
                     ScrollView(.horizontal, showsIndicators: false) {
@@ -276,28 +291,16 @@ public struct BodyTabView: View {
                     }
                 }
                 .padding(.horizontal, 16)
-                .padding(.bottom, 86.4)
+                .padding(.top, 8)
+                .padding(.bottom, 16)
+            }
+            .safeAreaInset(edge: .top, spacing: 0) {
+                    Text("Body")
+                        .font(.system(size: 30.6, weight: .bold))
+                        .foregroundStyle(palette.text)
+                .hevyHeaderBar(palette)
             }
 
-            // Floating readiness suggestion pill
-            Group {
-                if let ready {
-                    if let rid = ready.routineId {
-                        Button {
-                            Haptics.tap()
-                            router.push(.routine(id: rid))
-                        } label: {
-                            readinessPillLabel(icon: "safari.fill", text: "Ready for \(ready.label) · \(ready.score)%", chevron: true)
-                        }
-                        .buttonStyle(.hevyPress)
-                    } else {
-                        readinessPillLabel(icon: "safari.fill", text: "Ready for \(ready.label) · \(ready.score)%", chevron: false)
-                    }
-                } else {
-                    readinessPillLabel(icon: "sparkles", text: "Learning your body · \(cal.done)/\(cal.needed) workouts", chevron: false)
-                }
-            }
-            .padding(.bottom, 12.6)
         }
         .toolbar(.hidden, for: .navigationBar)
     }

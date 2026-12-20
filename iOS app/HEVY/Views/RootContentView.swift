@@ -20,6 +20,7 @@ public struct RootContentView: View {
                     mainTabShell()
                 } else {
                     OnboardingView(palette: palette)
+                        .hevyKeyboardDone()
                 }
             } else {
                 Color.black.ignoresSafeArea()
@@ -178,7 +179,7 @@ public struct RootContentView: View {
                 }
             }
         }
-        .tabBarMinimizeBehavior(.onScrollDown)
+        .tabBarMinimizeBehavior(.never)
         .modifier(WorkoutMiniAccessoryModifier(isEnabled: showMiniBar) {
             if let active = store.active {
                 miniWorkoutAccessory(active: active)
@@ -186,16 +187,21 @@ public struct RootContentView: View {
         })
         .sheet(item: mainSheetBinding, onDismiss: { router.sheetDidDismiss() }) { sheet in
             sheetContentView(sheet)
+                .hevyKeyboardDone()
                 .sheet(item: secondaryBinding, onDismiss: { router.sheetDidDismiss() }) { nested in
                     sheetContentView(nested)
+                        .hevyKeyboardDone()
                 }
         }
         .fullScreenCover(isPresented: workoutOpenBinding) {
             WorkoutLoggerView(palette: palette)
+                .hevyKeyboardDone()
                 .sheet(item: workoutSheetBinding, onDismiss: { router.sheetDidDismiss() }) { sheet in
                     sheetContentView(sheet)
+                .hevyKeyboardDone()
                         .sheet(item: secondaryBinding, onDismiss: { router.sheetDidDismiss() }) { nested in
                             sheetContentView(nested)
+                        .hevyKeyboardDone()
                         }
                 }
         }

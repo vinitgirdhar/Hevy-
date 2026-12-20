@@ -12,24 +12,20 @@ public struct ReorderWorkoutSheetView: View {
             ZStack {
                 palette.halfSheetBg.ignoresSafeArea()
 
-                VStack(spacing: 10.8) {
-                    Text("Drag handles to reorder your exercises.")
-                        .font(.system(size: 12.6))
-                        .foregroundStyle(palette.text2)
-                        .padding(.top, 3.6)
-
-                    List {
+                List {
+                    Section {
                         ForEach(primaryCards) { ex in
                             let model = store.exerciseMap[ex.exerciseId]
                             let done = ex.sets.filter(\.done).count
                             HStack(spacing: 10.8) {
                                 if let model {
-                                    ExerciseAnatomyThumb(exercise: model, model: store.profile.bodyModel, palette: palette, size: CGSize(width: 40, height: 46))
+                                    ExerciseAnatomyThumb(exercise: model, model: store.profile.bodyModel, palette: palette, size: CGSize(width: 44, height: 50))
                                 }
                                 VStack(alignment: .leading, spacing: 1.8) {
                                     Text(model?.name ?? ex.exerciseId)
                                         .font(.system(size: 14.4, weight: .semibold))
                                         .foregroundStyle(palette.text)
+                                        .lineLimit(1)
                                     Text("\(done) of \(ex.sets.count) sets done")
                                         .font(.system(size: 11.7))
                                         .foregroundStyle(palette.text2)
@@ -42,12 +38,18 @@ public struct ReorderWorkoutSheetView: View {
                             Haptics.tick()
                             movePrimaryCards(primaryCards: primaryCards, from: source, to: dest)
                         }
+                    } header: {
+                        Text("Drag the handles to reorder")
+                            .font(.system(size: 12.6))
+                            .foregroundStyle(palette.text2)
+                            .textCase(nil)
                     }
-                    .listStyle(.insetGrouped)
-                    .environment(\.defaultMinListRowHeight, HevyMetrics.rowMinHeight)
-                    .scrollContentBackground(.hidden)
-                    .environment(\.editMode, .constant(.active))
-
+                }
+                .listStyle(.insetGrouped)
+                .environment(\.defaultMinListRowHeight, HevyMetrics.rowMinHeight)
+                .scrollContentBackground(.hidden)
+                .environment(\.editMode, .constant(.active))
+                .safeAreaInset(edge: .bottom) {
                     AccentPillButton(title: "Done", palette: palette) {
                         dismiss()
                     }

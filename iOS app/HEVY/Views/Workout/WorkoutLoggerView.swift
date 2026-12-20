@@ -698,6 +698,8 @@ public struct WorkoutLoggerView: View {
                 Text(UnitFormat.fmtClock(remMs))
                     .font(.system(size: 18, weight: .bold).monospacedDigit())
                     .foregroundStyle(palette.text)
+                    .lineLimit(1)
+                    .fixedSize()
 
                 GeometryReader { geo in
                     ZStack(alignment: .leading) {
@@ -708,20 +710,29 @@ public struct WorkoutLoggerView: View {
                     }
                 }
                 .frame(height: 4.5)
+                .frame(minWidth: 24)
+                .layoutPriority(-1)
 
                 HStack(spacing: 5.4) {
                     restAdjustBtn("−15") { adjustRest(-15_000) }
                     restAdjustBtn("+15") { adjustRest(15_000) }
-                    Button("Skip") {
+                    Button {
                         bumpActivity()
                         Haptics.tap()
                         store.updateActive { $0.restEnd = nil }
                         Task { await NotificationService.shared.cancelRestTimer() }
+                    } label: {
+                        Text("Skip")
+                            .font(.system(size: 11.7, weight: .bold))
+                            .foregroundStyle(palette.accentText)
+                            .lineLimit(1)
+                            .fixedSize()
+                            .padding(.horizontal, 7.2)
+                            .padding(.vertical, 4.5)
                     }
-                    .font(.system(size: 11.7, weight: .bold))
-                    .foregroundStyle(palette.accentText)
-                    .padding(.horizontal, 7.2)
+                    .buttonStyle(.hevyPress)
                 }
+                .fixedSize()
             }
             .padding(.horizontal, 16)
             .padding(.vertical, 10.8)
@@ -737,6 +748,8 @@ public struct WorkoutLoggerView: View {
             action()
         } label: {
             Text(title)
+                .lineLimit(1)
+                .fixedSize()
                 .font(.system(size: 10.8, weight: .bold).monospacedDigit())
                 .foregroundStyle(palette.text)
                 .padding(.horizontal, 7.2)

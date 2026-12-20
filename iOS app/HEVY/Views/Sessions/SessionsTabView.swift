@@ -83,47 +83,6 @@ public struct SessionsTabView: View {
             List {
                 // Header
                 Section {
-                    HStack(alignment: .top) {
-                        VStack(alignment: .leading, spacing: 1.8) {
-                            Text("Sessions")
-                                .font(.system(size: 30.6, weight: .bold))
-                                .foregroundStyle(palette.text)
-                            Text("Sorted by \(sortMode.label)")
-                                .font(.system(size: 12.6))
-                                .foregroundStyle(palette.text2)
-                        }
-                        Spacer()
-                        GlassEffectContainer(spacing: 7.2) {
-                            HStack(spacing: 7.2) {
-                                Button {
-                                    Haptics.tap()
-                                    sortMode = sortMode.next
-                                } label: {
-                                    Image(systemName: "arrow.up.arrow.down")
-                                        .font(.system(size: 14.4, weight: .semibold))
-                                        .foregroundStyle(palette.text)
-                                        .frame(width: 36, height: 36)
-                                        .hevySolid(palette, in: .circle)
-                                }
-                                .buttonStyle(.hevyPress)
-
-                                Button {
-                                    Haptics.tap()
-                                    withAnimation(.spring(duration: 0.25)) { compact.toggle() }
-                                } label: {
-                                    Image(systemName: compact ? "rectangle.grid.1x2" : "list.bullet")
-                                        .font(.system(size: 14.4, weight: .semibold))
-                                        .foregroundStyle(palette.text)
-                                        .frame(width: 36, height: 36)
-                                        .hevySolid(palette, in: .circle)
-                                }
-                                .buttonStyle(.hevyPress)
-                            }
-                        }
-                    }
-                    .listRowInsets(EdgeInsets(top: 6, leading: 16, bottom: 4, trailing: 16))
-                    .listRowBackground(Color.clear)
-                    .listRowSeparator(.hidden)
 
                     // Filter chips & weekly summary when sessions exist
                     if !store.sessions.isEmpty {
@@ -263,25 +222,64 @@ public struct SessionsTabView: View {
             }
             .listStyle(.plain)
             .scrollContentBackground(.hidden)
-            .contentMargins(.bottom, 96, for: .scrollContent)
+            .contentMargins(.bottom, 16, for: .scrollContent)
+            .safeAreaInset(edge: .top, spacing: 0) {
+                    HStack(alignment: .top) {
+                        VStack(alignment: .leading, spacing: 1.8) {
+                            Text("Sessions")
+                                .font(.system(size: 30.6, weight: .bold))
+                                .foregroundStyle(palette.text)
+                            Text("Sorted by \(sortMode.label)")
+                                .font(.system(size: 12.6))
+                                .foregroundStyle(palette.text2)
+                        }
+                        Spacer()
+                        GlassEffectContainer(spacing: 7.2) {
+                            HStack(spacing: 7.2) {
+                                Button {
+                                    Haptics.tap()
+                                    sortMode = sortMode.next
+                                } label: {
+                                    Image(systemName: "arrow.up.arrow.down")
+                                        .font(.system(size: 14.4, weight: .semibold))
+                                        .foregroundStyle(palette.text)
+                                        .frame(width: 36, height: 36)
+                                        .hevySolid(palette, in: .circle)
+                                }
+                                .buttonStyle(.hevyPress)
 
-            // Floating + FAB when no active workout
-            if store.active == nil {
-                Button {
-                    Haptics.tap()
-                    router.present(.startSession)
-                } label: {
-                    Image(systemName: "plus")
-                        .font(.system(size: 23.4, weight: .bold))
-                        .foregroundStyle(palette.onAccent)
-                        .frame(width: 54, height: 54)
-                        .background(Circle().fill(palette.accentColor))
-                        .shadow(color: palette.accentColor.opacity(0.35), radius: 14, y: 6)
-                }
-                .buttonStyle(.hevyPress)
-                .padding(.trailing, 18)
-                .padding(.bottom, 19.8)
+                                Button {
+                                    Haptics.tap()
+                                    withAnimation(.spring(duration: 0.25)) { compact.toggle() }
+                                } label: {
+                                    Image(systemName: compact ? "rectangle.grid.1x2" : "list.bullet")
+                                        .font(.system(size: 14.4, weight: .semibold))
+                                        .foregroundStyle(palette.text)
+                                        .frame(width: 36, height: 36)
+                                        .hevySolid(palette, in: .circle)
+                                }
+                                .buttonStyle(.hevyPress)
+
+                                if store.active == nil {
+                                    Button {
+                                        Haptics.tap()
+                                        router.present(.startSession)
+                                    } label: {
+                                        Image(systemName: "plus")
+                                            .font(.system(size: 15.3, weight: .bold))
+                                            .foregroundStyle(palette.onAccent)
+                                            .frame(width: 36, height: 36)
+                                            .background(Circle().fill(palette.accentColor))
+                                    }
+                                    .buttonStyle(.hevyPress)
+                                    .accessibilityLabel("Log a session")
+                                }
+                            }
+                        }
+                    }
+                .hevyHeaderBar(palette)
             }
+
         }
         .toolbar(.hidden, for: .navigationBar)
     }
