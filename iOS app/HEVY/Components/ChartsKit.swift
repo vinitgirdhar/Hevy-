@@ -129,11 +129,11 @@ public struct ProgressChartView: View {
             let minT = points.first?.t ?? 0
             let maxT = max(points.last?.t ?? 1, minT + 1)
 
-            func xPos(_ t: Double) -> CGFloat {
+            let xPos: (Double) -> CGFloat = { t in
                 guard points.count > 1 else { return padL + plotW / 2 }
                 return padL + CGFloat((t - minT) / (maxT - minT)) * plotW
             }
-            func yPos(_ v: Double) -> CGFloat {
+            let yPos: (Double) -> CGFloat = { v in
                 padT + CGFloat(1.0 - (v - yMin) / (yMax - yMin)) * plotH
             }
 

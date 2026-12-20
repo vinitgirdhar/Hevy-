@@ -19,12 +19,15 @@ public struct CalendarSheetView: View {
         let leadBlanks = cal.component(.weekday, from: firstOfMonth) - 1
         let dayRange = cal.range(of: .day, in: .month, for: firstOfMonth) ?? (1..<31)
 
-        var setsPerDay: [Double: Int] = [:]
-        for s in store.sessions {
-            let d = StatsEngine.startOfDay(s.startedAt)
-            let cnt = s.exercises.reduce(0) { $0 + $1.sets.filter(\.done).count }
-            setsPerDay[d, default: 0] += cnt
-        }
+        let setsPerDay: [Double: Int] = {
+            var map: [Double: Int] = [:]
+            for s in store.sessions {
+                let d = StatsEngine.startOfDay(s.startedAt)
+                let cnt = s.exercises.reduce(0) { $0 + $1.sets.filter(\.done).count }
+                map[d, default: 0] += cnt
+            }
+            return map
+        }()
 
         let monthDays: [Double] = dayRange.compactMap { day -> Double? in
             var c = comps

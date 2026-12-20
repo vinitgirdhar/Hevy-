@@ -58,7 +58,8 @@ jobs:
             -destination "platform=iOS Simulator,id=$SIM_ID" \
             CODE_SIGNING_ALLOWED=NO \
             CODE_SIGNING_REQUIRED=NO \
-            2>&1 | tee test.log | tail -n 120
+            > test.log 2>&1 || { grep -E "error:|Expectation failed|Test |FAILED" test.log | tail -n 80; exit 1; }
+          grep -E "Test |Suite |TEST SUCCEEDED|passed" test.log | tail -n 50 || true
 
       - name: Build unsigned Release iOS device app (.app -> HEVY.ipa)
         working-directory: iOS app
@@ -80,7 +81,8 @@ jobs:
             AD_HOC_CODE_SIGNING_ALLOWED=YES \
             SUPABASE_URL="${SUPABASE_URL:-}" \
             SUPABASE_PUBLISHABLE_KEY="${SUPABASE_PUBLISHABLE_KEY:-}" \
-            2>&1 | tee build.log | tail -n 120
+            > build.log 2>&1 || { grep -E "error:|BUILD FAILED" build.log | tail -n 80; exit 1; }
+          tail -n 20 build.log
 
           APP_PATH="build/DerivedData/Build/Products/Release-iphoneos/HEVY.app"
           test -d "$APP_PATH"
