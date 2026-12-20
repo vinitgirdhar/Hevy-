@@ -15,7 +15,7 @@ public struct BootSplashView: View {
             VStack(spacing: 18) {
                 LogoMarkView(size: 100.8, isDark: isDark, animated: true)
                 Text("HEVY")
-                    .font(.system(size: 19.8, weight: .heavy, design: .rounded))
+                    .hevyFont(19.8, weight: .heavy, design: .rounded)
                     .tracking(4)
                     .foregroundStyle(isDark ? Color.white.opacity(0.9) : Color.black.opacity(0.85))
             }
@@ -54,14 +54,14 @@ public struct EmptySetsView: View {
                     .fill(palette.accentSoft)
                     .frame(width: 75.6, height: 75.6)
                 Image(systemName: "dumbbell.fill")
-                    .font(.system(size: 30.6, weight: .semibold))
+                    .hevyFont(30.6, weight: .semibold)
                     .foregroundStyle(palette.accentText)
             }
             Text(title)
-                .font(.system(size: 21.6, weight: .bold))
+                .hevyFont(21.6, weight: .bold)
                 .foregroundStyle(palette.text)
             Text(subtitle)
-                .font(.system(size: 13.5))
+                .hevyFont(13.5)
                 .foregroundStyle(palette.text2)
                 .multilineTextAlignment(.center)
         }
@@ -83,14 +83,14 @@ public struct EmptySessionsView: View {
                     .fill(palette.accentSoft)
                     .frame(width: 75.6, height: 75.6)
                 Image(systemName: "stopwatch.fill")
-                    .font(.system(size: 32.4, weight: .semibold))
+                    .hevyFont(32.4, weight: .semibold)
                     .foregroundStyle(palette.accentText)
             }
             Text(title)
-                .font(.system(size: 21.6, weight: .bold))
+                .hevyFont(21.6, weight: .bold)
                 .foregroundStyle(palette.text)
             Text(subtitle)
-                .font(.system(size: 13.5))
+                .hevyFont(13.5)
                 .foregroundStyle(palette.text2)
                 .multilineTextAlignment(.center)
         }
@@ -110,11 +110,11 @@ public struct WhatsNewSheetView: View {
         VStack(alignment: .leading, spacing: 19.8) {
             VStack(alignment: .leading, spacing: 5.4) {
                 Text("WHAT’S NEW")
-                    .font(.system(size: 10.8, weight: .heavy))
+                    .hevyFont(10.8, weight: .heavy)
                     .tracking(1.4)
                     .foregroundStyle(palette.accentText)
                 Text("HEVY for iOS 26")
-                    .font(.system(size: 25.2, weight: .heavy))
+                    .hevyFont(25.2, weight: .heavy)
                     .foregroundStyle(palette.text)
             }
 
@@ -155,10 +155,10 @@ public struct WhatsNewSheetView: View {
             SettingsTileIcon(systemName: icon, color: tint, foreground: tint == palette.accentColor ? palette.onAccent : .white, size: 34.2)
             VStack(alignment: .leading, spacing: 2.7) {
                 Text(title)
-                    .font(.system(size: 14.4, weight: .bold))
+                    .hevyFont(14.4, weight: .bold)
                     .foregroundStyle(palette.text)
                 Text(sub)
-                    .font(.system(size: 12.6))
+                    .hevyFont(12.6)
                     .foregroundStyle(palette.text2)
             }
         }
@@ -183,17 +183,17 @@ public struct RecoveryAlertSheetView: View {
             HStack(spacing: 7.2) {
                 Circle().fill(urgentRed).frame(width: 7.2, height: 7.2)
                 Text("IMPORTANT")
-                    .font(.system(size: 10.8, weight: .heavy))
+                    .hevyFont(10.8, weight: .heavy)
                     .tracking(1.4)
                     .foregroundStyle(urgentRed)
             }
 
             Text("Save your recovery code")
-                .font(.system(size: 23.4, weight: .heavy))
+                .hevyFont(23.4, weight: .heavy)
                 .foregroundStyle(palette.text)
 
             Text("There is no email or password in HEVY. This 16-character code is the only way to restore your workouts if you switch phones or reinstall.")
-                .font(.system(size: 13.5))
+                .hevyFont(13.5)
                 .foregroundStyle(palette.text2)
 
             Button {
@@ -203,7 +203,7 @@ public struct RecoveryAlertSheetView: View {
             } label: {
                 HStack {
                     Text(formatted)
-                        .font(.system(size: 16.2, weight: .bold, design: .monospaced))
+                        .hevyFont(16.2, weight: .bold, design: .monospaced)
                         .foregroundStyle(palette.text)
                     Spacer()
                     Image(systemName: "doc.on.doc.fill")
@@ -226,7 +226,7 @@ public struct RecoveryAlertSheetView: View {
                 onAcknowledge()
             } label: {
                 Text(remaining > 0 ? "Read this first · \(remaining)s" : "I’ve saved my code")
-                    .font(.system(size: 15.3, weight: .bold))
+                    .hevyFont(15.3, weight: .bold)
                     .foregroundStyle(.white)
                     .frame(maxWidth: .infinity)
                     .frame(height: 46.8)
@@ -272,7 +272,8 @@ public struct RestoreCloudSheetView: View {
                     onDismiss()
                 } label: {
                     Image(systemName: "xmark")
-                        .font(.system(size: 12.6, weight: .bold))
+                .accessibilityLabel("Close")
+                        .hevyFont(12.6, weight: .bold)
                         .foregroundStyle(palette.text2)
                         .frame(width: 28.8, height: 28.8)
                         .hevySolid(palette, in: .circle)
@@ -281,15 +282,15 @@ public struct RestoreCloudSheetView: View {
             }
 
             Text("Restore from cloud")
-                .font(.system(size: 23.4, weight: .heavy))
+                .hevyFont(23.4, weight: .heavy)
                 .foregroundStyle(palette.text)
 
             Text("Enter the 16-character recovery code from your other phone or HEVY web app.")
-                .font(.system(size: 13.5))
+                .hevyFont(13.5)
                 .foregroundStyle(palette.text2)
 
             TextField("XXXX-XXXX-XXXX-XXXX", text: $rawCode)
-                .font(.system(size: 16.2, weight: .bold, design: .monospaced))
+                .hevyFont(16.2, weight: .bold, design: .monospaced)
                 .textInputAutocapitalization(.characters)
                 .autocorrectionDisabled()
                 .padding(12.6)
@@ -303,7 +304,7 @@ public struct RestoreCloudSheetView: View {
 
             if let errorMsg {
                 Text(errorMsg)
-                    .font(.system(size: 12.6, weight: .medium))
+                    .hevyFont(12.6, weight: .medium)
                     .foregroundStyle(palette.bad)
             }
 

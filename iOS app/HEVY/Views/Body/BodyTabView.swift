@@ -114,7 +114,7 @@ public struct BodyTabView: View {
                                     withAnimation(.snappy(duration: 0.25)) { mode = m }
                                 } label: {
                                     Text(m.label)
-                                        .font(.system(size: 12.6, weight: .semibold))
+                                        .hevyFont(12.6, weight: .semibold)
                                         .foregroundStyle(on ? (palette.isDark ? .black : .white) : palette.text)
                                         .padding(.horizontal, 16)
                                         .padding(.vertical, 9)
@@ -152,7 +152,7 @@ public struct BodyTabView: View {
                                                     .frame(width: 7.2, height: 7.2)
                                             }
                                             Text(f.label)
-                                                .font(.system(size: 12.6, weight: .semibold))
+                                                .hevyFont(12.6, weight: .semibold)
                                                 .foregroundStyle(on ? (palette.isDark ? .black : .white) : palette.text)
                                         }
                                         .padding(.horizontal, 12.6)
@@ -172,7 +172,8 @@ public struct BodyTabView: View {
                             day = StatsEngine.addDays(day, -1)
                         } label: {
                             Image(systemName: "chevron.left")
-                                .font(.system(size: 13.5, weight: .semibold))
+                .accessibilityLabel("Previous")
+                                .hevyFont(13.5, weight: .semibold)
                                 .foregroundStyle(palette.text)
                                 .frame(width: 37.8, height: 37.8)
                                 .hevySolid(palette, in: .circle)
@@ -184,7 +185,7 @@ public struct BodyTabView: View {
                             day = today
                         } label: {
                             Text(dateBarLabel)
-                                .font(.system(size: 13.5, weight: .semibold))
+                                .hevyFont(13.5, weight: .semibold)
                                 .foregroundStyle(palette.text)
                                 .frame(maxWidth: .infinity)
                                 .frame(height: 37.8)
@@ -199,7 +200,8 @@ public struct BodyTabView: View {
                             }))
                         } label: {
                             Image(systemName: "calendar")
-                                .font(.system(size: 13.5, weight: .semibold))
+                .accessibilityLabel("Calendar")
+                                .hevyFont(13.5, weight: .semibold)
                                 .foregroundStyle(palette.text)
                                 .frame(width: 37.8, height: 37.8)
                                 .hevySolid(palette, in: .circle)
@@ -212,7 +214,8 @@ public struct BodyTabView: View {
                             day = min(today, StatsEngine.addDays(day, 1))
                         } label: {
                             Image(systemName: "chevron.right")
-                                .font(.system(size: 13.5, weight: .semibold))
+                .accessibilityLabel("Next")
+                                .hevyFont(13.5, weight: .semibold)
                                 .foregroundStyle(palette.text)
                                 .frame(width: 37.8, height: 37.8)
                                 .hevySolid(palette, in: .circle)
@@ -225,7 +228,7 @@ public struct BodyTabView: View {
                     // Section header + sort toggle
                     HStack {
                         Text(mode == .freshness && filter != .all ? filter.label : "All Muscles")
-                            .font(.system(size: 16.2, weight: .bold))
+                            .hevyFont(16.2, weight: .bold)
                             .foregroundStyle(palette.text)
                         Spacer()
                         Button {
@@ -233,7 +236,8 @@ public struct BodyTabView: View {
                             ascending.toggle()
                         } label: {
                             Image(systemName: "arrow.up.arrow.down")
-                                .font(.system(size: 12.6, weight: .semibold))
+                .accessibilityLabel("Sort")
+                                .hevyFont(12.6, weight: .semibold)
                                 .foregroundStyle(palette.accentText)
                                 .frame(width: 32.4, height: 32.4)
                                 .hevySolid(palette, in: .circle)
@@ -270,10 +274,10 @@ public struct BodyTabView: View {
                                     MiniBodyThumb(muscle: st.id, color: mColor, model: store.profile.bodyModel, palette: palette)
                                     VStack(alignment: .leading, spacing: 2.7) {
                                         Text(st.name)
-                                            .font(.system(size: 15.3, weight: .bold))
+                                            .hevyFont(15.3, weight: .bold)
                                             .foregroundStyle(palette.text)
                                         Text(subtitle(for: st, calibrated: cal.calibrated))
-                                            .font(.system(size: 12.6, weight: .medium))
+                                            .hevyFont(12.6, weight: .medium)
                                             .foregroundStyle(subtitleColor(for: st, calibrated: cal.calibrated))
                                     }
                                     Spacer()
@@ -296,7 +300,7 @@ public struct BodyTabView: View {
             }
             .safeAreaInset(edge: .top, spacing: 0) {
                     Text("Body")
-                        .font(.system(size: 30.6, weight: .bold))
+                        .hevyFont(30.6, weight: .bold)
                         .foregroundStyle(palette.text)
                 .hevyHeaderBar(palette)
             }
@@ -308,16 +312,16 @@ public struct BodyTabView: View {
     private func readinessPillLabel(icon: String, text: String, chevron: Bool) -> some View {
         HStack(spacing: 7.2) {
             Image(systemName: icon)
-                .font(.system(size: 14.4, weight: .semibold))
+                .hevyFont(14.4, weight: .semibold)
                 .foregroundStyle(palette.accentText)
             Text(text)
-                .font(.system(size: 12.6, weight: .semibold))
+                .hevyFont(12.6, weight: .semibold)
                 .foregroundStyle(palette.text)
                 .lineLimit(1)
                 .minimumScaleFactor(0.85)
             if chevron {
                 Image(systemName: "chevron.right")
-                    .font(.system(size: 10.8, weight: .bold))
+                    .hevyFont(10.8, weight: .bold)
                     .foregroundStyle(palette.text3)
             }
         }

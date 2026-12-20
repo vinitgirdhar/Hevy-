@@ -50,7 +50,7 @@ public struct IconRingView: View {
                             .fill(isSelected ? color.color : palette.surface2)
                             .shadow(color: isSelected && palette.finish == .vivid ? color.color.opacity(0.45) : .clear, radius: 10)
                         Image(systemName: icon.sfSymbol)
-                            .font(.system(size: 14.4, weight: .semibold))
+                            .hevyFont(14.4, weight: .semibold)
                             .foregroundStyle(isSelected ? ThemeEngine.inkOn(color.hex) : palette.text2)
                     }
                     .frame(width: 36, height: 36)
@@ -64,10 +64,10 @@ public struct IconRingView: View {
             // Center preview circle
             VStack(spacing: 3.6) {
                 Image(systemName: selected.sfSymbol)
-                    .font(.system(size: 32.4, weight: .bold))
+                    .hevyFont(32.4, weight: .bold)
                     .foregroundStyle(color.color)
                 Text(selected.label)
-                    .font(.system(size: 10.8, weight: .semibold))
+                    .hevyFont(10.8, weight: .semibold)
                     .foregroundStyle(palette.text2)
             }
             .frame(width: 100.8, height: 100.8)

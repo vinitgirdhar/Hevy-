@@ -37,13 +37,13 @@ public struct MetricDetailView: View {
 
                     VStack(alignment: .leading, spacing: 10.8) {
                         Text(unitMode == .week ? "This week" : "Today")
-                            .font(.system(size: 12.6, weight: .semibold))
+                            .hevyFont(12.6, weight: .semibold)
                             .foregroundStyle(palette.text2)
                         Text(formatMetric(currentVal))
-                            .font(.system(size: 36, weight: .heavy).monospacedDigit())
+                            .hevyFont(36, weight: .heavy, mono: true)
                             .foregroundStyle(palette.text)
                         Text("Avg \(formatMetric(avgVal)) per active \(unitMode == .week ? "week" : "day")")
-                            .font(.system(size: 11.7))
+                            .hevyFont(11.7)
                             .foregroundStyle(palette.text2)
 
                         SimpleBarChartView(data: chartData, palette: palette, height: 170)
@@ -52,16 +52,16 @@ public struct MetricDetailView: View {
                     .hevyCard(palette)
 
                     Text("All time")
-                        .font(.system(size: 13.5, weight: .semibold))
+                        .hevyFont(13.5, weight: .semibold)
                         .foregroundStyle(palette.text2)
                         .padding(.horizontal, 3.6)
 
                     VStack(alignment: .leading, spacing: 5.4) {
                         Text(formatMetric(allVal))
-                            .font(.system(size: 27, weight: .heavy).monospacedDigit())
+                            .hevyFont(27, weight: .heavy, mono: true)
                             .foregroundStyle(palette.text)
                         Text("Across \(UnitFormat.plural(store.sessions.count, "session"))")
-                            .font(.system(size: 12.6))
+                            .hevyFont(12.6)
                             .foregroundStyle(palette.text2)
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)

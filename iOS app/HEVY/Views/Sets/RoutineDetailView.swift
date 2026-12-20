@@ -50,11 +50,11 @@ public struct RoutineDetailView: View {
                                 VStack(alignment: .leading, spacing: 10.8) {
                                     HStack {
                                         Text("Muscle readiness")
-                                            .font(.system(size: 14.4, weight: .bold))
+                                            .hevyFont(14.4, weight: .bold)
                                             .foregroundStyle(palette.text)
                                         Spacer()
                                         Text(cal.calibrated ? "recovered" : "calibrating · \(cal.done)/\(cal.needed)")
-                                            .font(.system(size: 11.7, weight: .medium))
+                                            .hevyFont(11.7, weight: .medium)
                                             .foregroundStyle(palette.text2)
                                     }
 
@@ -70,12 +70,12 @@ public struct RoutineDetailView: View {
                                                 VStack(alignment: .leading, spacing: 5.4) {
                                                     HStack {
                                                         Text(MuscleCatalog.profile(m).name)
-                                                            .font(.system(size: 12.6, weight: .medium))
+                                                            .hevyFont(12.6, weight: .medium)
                                                             .foregroundStyle(palette.text2)
                                                             .lineLimit(1)
                                                         Spacer()
                                                         Text(cal.calibrated ? "\(pct)%" : "—")
-                                                            .font(.system(size: 12.6, weight: .bold).monospacedDigit())
+                                                            .hevyFont(12.6, weight: .bold, mono: true)
                                                             .foregroundStyle(col)
                                                     }
                                                     GeometryReader { geo in
@@ -103,10 +103,10 @@ public struct RoutineDetailView: View {
                             if routine.exercises.isEmpty {
                                 VStack(spacing: 5.4) {
                                     Text("No exercises")
-                                        .font(.system(size: 15.3, weight: .semibold))
+                                        .hevyFont(15.3, weight: .semibold)
                                         .foregroundStyle(palette.text)
                                     Text("Add some to build this workout.")
-                                        .font(.system(size: 12.6))
+                                        .hevyFont(12.6)
                                         .foregroundStyle(palette.text2)
                                 }
                                 .frame(maxWidth: .infinity)
@@ -124,16 +124,16 @@ public struct RoutineDetailView: View {
                                                 ExerciseAnatomyThumb(exercise: ex, model: store.profile.bodyModel, palette: palette, size: CGSize(width: 48, height: 56))
                                                 VStack(alignment: .leading, spacing: 2.7) {
                                                     Text(ex.name)
-                                                        .font(.system(size: 15.3, weight: .semibold))
+                                                        .hevyFont(15.3, weight: .semibold)
                                                         .foregroundStyle(palette.text)
                                                         .lineLimit(1)
                                                     Text(lastDone.map { "\(UnitFormat.fmtDate($0, style: .slashShort)) · \(re.sets) × \(re.reps)" } ?? "\(re.sets) × \(re.reps) · not done yet")
-                                                        .font(.system(size: 11.7))
+                                                        .hevyFont(11.7)
                                                         .foregroundStyle(palette.text2)
                                                 }
                                                 Spacer()
                                                 Image(systemName: "chevron.right")
-                                                    .font(.system(size: 11.7, weight: .semibold))
+                                                    .hevyFont(11.7, weight: .semibold)
                                                     .foregroundStyle(palette.text3)
                                             }
                                             .padding(.vertical, 1.8)
@@ -173,9 +173,9 @@ public struct RoutineDetailView: View {
                                 } label: {
                                     HStack(spacing: 10.8) {
                                         Image(systemName: "plus.circle.fill")
-                                            .font(.system(size: 20))
+                                            .hevyFont(20)
                                         Text("Add exercises")
-                                            .font(.system(size: 15.3, weight: .semibold))
+                                            .hevyFont(15.3, weight: .semibold)
                                         Spacer()
                                     }
                                     .foregroundStyle(palette.accentText)
@@ -195,10 +195,10 @@ public struct RoutineDetailView: View {
                         HStack(spacing: 12.6) {
                             VStack(alignment: .leading, spacing: 1.8) {
                                 Text(UnitFormat.plural(routine.exercises.count, "exercise"))
-                                    .font(.system(size: 14.4, weight: .bold))
+                                    .hevyFont(14.4, weight: .bold)
                                     .foregroundStyle(palette.text)
                                 Text("\(UnitFormat.plural(totalSets, "set")) · ~\(estMin) min")
-                                    .font(.system(size: 11.7))
+                                    .hevyFont(11.7)
                                     .foregroundStyle(palette.text2)
                             }
                             Spacer()
@@ -207,9 +207,9 @@ public struct RoutineDetailView: View {
                             } label: {
                                 HStack(spacing: 5.4) {
                                     Image(systemName: "play.fill")
-                                        .font(.system(size: 12.6, weight: .bold))
+                                        .hevyFont(12.6, weight: .bold)
                                     Text("Start")
-                                        .font(.system(size: 15.3, weight: .bold))
+                                        .hevyFont(15.3, weight: .bold)
                                 }
                                 .foregroundStyle(palette.onAccent)
                                 .padding(.horizontal, 23.4)
@@ -248,6 +248,7 @@ public struct RoutineDetailView: View {
                             router.present(.share(.routine(id: routine.id)))
                         } label: {
                             Image(systemName: "square.and.arrow.up")
+                .accessibilityLabel("Share")
                         }
 
                         Menu {
@@ -282,6 +283,7 @@ public struct RoutineDetailView: View {
                             }
                         } label: {
                             Image(systemName: "ellipsis")
+                .accessibilityLabel("More")
                         }
                     }
                     }

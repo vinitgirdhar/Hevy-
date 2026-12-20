@@ -71,6 +71,8 @@ public struct RootContentView: View {
         .preferredColorScheme(store.profile.theme.colorScheme)
         .tint(palette.accentText)
         .hevyOverlayHost(palette, isTop: router.activeSheet == nil && !router.workoutOpen)
+        // Dynamic Type follows the user's setting, capped so fixed-width rows still fit.
+        .dynamicTypeSize(...DynamicTypeSize.xxLarge)
         .task {
             await store.loadInitialData()
         }
@@ -199,16 +201,16 @@ public struct RootContentView: View {
                         .frame(width: 8.1, height: 8.1)
                     VStack(alignment: .leading, spacing: 0.9) {
                         Text(active.name)
-                            .font(.system(size: 12.6, weight: .bold))
+                            .hevyFont(12.6, weight: .bold)
                             .foregroundStyle(palette.text)
                             .lineLimit(1)
                         Text("\(UnitFormat.fmtClock(nowMs - active.startedAt)) · \(done) sets")
-                            .font(.system(size: 10.8, weight: .medium).monospacedDigit())
+                            .hevyFont(10.8, weight: .medium, mono: true)
                             .foregroundStyle(palette.text2)
                     }
                     Spacer()
                     Image(systemName: "chevron.up")
-                        .font(.system(size: 12.6, weight: .bold))
+                        .hevyFont(12.6, weight: .bold)
                         .foregroundStyle(palette.onAccent)
                         .frame(width: 28.8, height: 28.8)
                         .background(Circle().fill(palette.accentColor))

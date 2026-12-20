@@ -56,7 +56,7 @@ public struct ExportDataView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 16.2) {
                     Text("Format")
-                        .font(.system(size: 12.6, weight: .semibold))
+                        .hevyFont(12.6, weight: .semibold)
                         .foregroundStyle(palette.text2)
                         .padding(.horizontal, 3.6)
 
@@ -71,13 +71,13 @@ public struct ExportDataView: View {
                             ? "Opens cleanly in Excel, Numbers or Google Sheets — one row per set."
                             : "Complete portable backup that you can re-import into HEVY anytime."
                     )
-                    .font(.system(size: 11.7))
+                    .hevyFont(11.7)
                     .foregroundStyle(palette.text2)
                     .padding(.horizontal, 3.6)
 
                     if format == .csv || incHistory {
                         Text("Workout history")
-                            .font(.system(size: 12.6, weight: .semibold))
+                            .hevyFont(12.6, weight: .semibold)
                             .foregroundStyle(palette.text2)
                             .padding(.horizontal, 3.6)
 
@@ -88,13 +88,13 @@ public struct ExportDataView: View {
                         )
 
                         Text("\(range.rawValue) · \(UnitFormat.plural(filteredSessions.count, "workout")) · \(UnitFormat.plural(totalSets, "set"))")
-                            .font(.system(size: 11.7, weight: .medium))
+                            .hevyFont(11.7, weight: .medium)
                             .foregroundStyle(palette.text2)
                             .padding(.horizontal, 3.6)
                     }
 
                     Text(format == .csv ? "Options" : "Include")
-                        .font(.system(size: 12.6, weight: .semibold))
+                        .hevyFont(12.6, weight: .semibold)
                         .foregroundStyle(palette.text2)
                         .padding(.horizontal, 3.6)
 
@@ -125,13 +125,13 @@ public struct ExportDataView: View {
                                 .padding(12.6)
                         }
                     }
-                    .font(.system(size: 14.4, weight: .medium))
+                    .hevyFont(14.4, weight: .medium)
                     .foregroundStyle(palette.text)
                     .hevyGroup(palette)
 
                     if isPartialJSON {
                         Text("Partial backups won’t include everything on this device.")
-                            .font(.system(size: 11.7))
+                            .hevyFont(11.7)
                             .foregroundStyle(palette.warn)
                             .padding(.horizontal, 3.6)
                     }

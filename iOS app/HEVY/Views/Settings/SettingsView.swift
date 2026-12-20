@@ -72,7 +72,7 @@ public struct SettingsView: View {
                         VStack(spacing: 5.4) {
                             LogoMarkView(size: 36, isDark: palette.isDark)
                             Text("HEVY")
-                                .font(.system(size: 11.7, weight: .bold))
+                                .hevyFont(11.7, weight: .bold)
                                 .tracking(3.5)
                                 .foregroundStyle(palette.text2)
                         }
@@ -113,13 +113,14 @@ public struct SettingsView: View {
                 dismiss()
             } label: {
                 Image(systemName: "xmark")
-                    .font(.system(size: 17, weight: .semibold))
+                .accessibilityLabel("Close")
+                    .hevyFont(17, weight: .semibold)
             }
             .buttonStyle(HevyHeaderButtonStyle(palette: palette, circle: true))
             .accessibilityLabel("Close")
             Spacer()
             Text("Settings")
-                .font(.system(size: 17.1, weight: .semibold))
+                .hevyFont(17.1, weight: .semibold)
                 .foregroundStyle(palette.text)
             Spacer()
             Color.clear.frame(width: HevyMetrics.headerButton, height: 1)
@@ -135,12 +136,12 @@ public struct SettingsView: View {
             HStack(spacing: 12.6) {
                 AvatarCircleView(profile: store.profile, palette: palette, size: 54)
                 Text(store.profile.name)
-                    .font(.system(size: 18.9, weight: .bold))
+                    .hevyFont(18.9, weight: .bold)
                     .foregroundStyle(palette.text)
                     .lineLimit(1)
                     .frame(maxWidth: .infinity, alignment: .leading)
                 Image(systemName: "chevron.right")
-                    .font(.system(size: 14, weight: .semibold))
+                    .hevyFont(14, weight: .semibold)
                     .foregroundStyle(palette.text3)
             }
             .hevyCard(palette, cornerRadius: HevyMetrics.radius, padding: 16.2)
@@ -152,7 +153,7 @@ public struct SettingsView: View {
     private func cardHeading(_ icon: String, _ title: String) -> some View {
         HStack(spacing: 9) {
             Image(systemName: icon)
-                .font(.system(size: 16, weight: .medium))
+                .hevyFont(16, weight: .medium)
                 .foregroundStyle(palette.text)
                 .frame(width: 20)
             Text(title)
@@ -218,7 +219,7 @@ public struct SettingsView: View {
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                     Image(systemName: "chevron.right")
-                        .font(.system(size: 14, weight: .semibold))
+                        .hevyFont(14, weight: .semibold)
                         .foregroundStyle(palette.text3)
                 }
                 .padding(9)
@@ -278,11 +279,11 @@ public struct SettingsView: View {
         } label: {
             HStack(spacing: 4) {
                 Text(choices.first(where: { $0.0 == selection.wrappedValue })?.1 ?? "\(selection.wrappedValue)s")
-                    .font(.system(size: 14.4))
+                    .hevyFont(14.4)
                     .foregroundStyle(palette.text)
                 Spacer(minLength: 0)
                 Image(systemName: "chevron.up.chevron.down")
-                    .font(.system(size: 10, weight: .semibold))
+                    .hevyFont(10, weight: .semibold)
                     .foregroundStyle(palette.text2)
             }
             .padding(.horizontal, 9)
@@ -373,7 +374,7 @@ public struct SettingsView: View {
         TextField("—", text: text)
             .keyboardType(digits ? .numberPad : .decimalPad)
             .multilineTextAlignment(.center)
-            .font(.system(size: 14.4, weight: .semibold).monospacedDigit())
+            .hevyFont(14.4, weight: .semibold, mono: true)
             .foregroundStyle(palette.text)
             .frame(width: width, height: 30.6)
             .background(RoundedRectangle(cornerRadius: 8.1, style: .continuous).fill(palette.surface2))
@@ -381,7 +382,7 @@ public struct SettingsView: View {
 
     private func persUnit(_ text: String) -> some View {
         Text(text)
-            .font(.system(size: 12.6))
+            .hevyFont(12.6)
             .foregroundStyle(palette.text2)
             .padding(.trailing, 3.6)
     }

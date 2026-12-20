@@ -49,7 +49,8 @@ public struct CalendarSheetView: View {
                                 monthDate = cal.date(byAdding: .month, value: -1, to: monthDate) ?? monthDate
                             } label: {
                                 Image(systemName: "chevron.left")
-                                    .font(.system(size: 14.4, weight: .semibold))
+                .accessibilityLabel("Previous")
+                                    .hevyFont(14.4, weight: .semibold)
                                     .foregroundStyle(palette.text)
                                     .frame(width: 36, height: 36)
                                     .hevySolid(palette, in: .circle)
@@ -60,10 +61,10 @@ public struct CalendarSheetView: View {
 
                             VStack(spacing: 1.8) {
                                 Text(UnitFormat.fmtDate(firstOfMonth.timeIntervalSince1970 * 1000.0, style: .monthYear))
-                                    .font(.system(size: 16.2, weight: .bold))
+                                    .hevyFont(16.2, weight: .bold)
                                     .foregroundStyle(palette.text)
                                 Text("\(UnitFormat.plural(workoutDayCount, "workout day"))")
-                                    .font(.system(size: 11.7))
+                                    .hevyFont(11.7)
                                     .foregroundStyle(palette.text2)
                             }
 
@@ -74,7 +75,8 @@ public struct CalendarSheetView: View {
                                 monthDate = cal.date(byAdding: .month, value: 1, to: monthDate) ?? monthDate
                             } label: {
                                 Image(systemName: "chevron.right")
-                                    .font(.system(size: 14.4, weight: .semibold))
+                .accessibilityLabel("Next")
+                                    .hevyFont(14.4, weight: .semibold)
                                     .foregroundStyle(palette.text)
                                     .frame(width: 36, height: 36)
                                     .hevySolid(palette, in: .circle)
@@ -88,7 +90,7 @@ public struct CalendarSheetView: View {
                             LazyVGrid(columns: columns, spacing: 5.4) {
                                 ForEach(Array(headers.enumerated()), id: \.offset) { _, h in
                                     Text(h)
-                                        .font(.system(size: 10.8, weight: .bold))
+                                        .hevyFont(10.8, weight: .bold)
                                         .foregroundStyle(palette.text3)
                                 }
                             }

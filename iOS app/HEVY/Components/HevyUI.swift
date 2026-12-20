@@ -70,7 +70,7 @@ public struct HevyRowLabel<Trailing: View>: View {
                         SettingsTileIcon(systemName: icon, color: tint)
                     } else {
                         Image(systemName: icon)
-                            .font(.system(size: 19, weight: .medium))
+                            .hevyFont(19, weight: .medium)
                             .foregroundStyle(titleColor)
                     }
                 }
@@ -99,7 +99,7 @@ public struct HevyRowLabel<Trailing: View>: View {
             trailing
             if chevron {
                 Image(systemName: "chevron.right")
-                    .font(.system(size: 14, weight: .semibold))
+                    .hevyFont(14, weight: .semibold)
                     .foregroundStyle(palette.text3)
             }
         }
@@ -157,7 +157,7 @@ public struct HevySectionTitle: View {
 
     public var body: some View {
         Text(title)
-            .font(.system(size: 13.5, weight: .semibold))
+            .hevyFont(13.5, weight: .semibold)
             .foregroundStyle(palette.text2)
             .padding(.horizontal, 18)
             .padding(.top, 19.8)
@@ -178,7 +178,7 @@ public struct HevyHeaderButtonStyle: ButtonStyle {
 
     public func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .font(.system(size: 15.3, weight: .medium))
+            .hevyFont(15.3, weight: .medium)
             .foregroundStyle(palette.text)
             .padding(.horizontal, circle ? 0 : 12.6)
             .frame(minWidth: HevyMetrics.headerButton, minHeight: HevyMetrics.headerButton)
@@ -402,5 +402,32 @@ public struct HevyDecimalField: View {
                 guard let parsed, parsed >= 0, parsed != value else { return }
                 onChange(parsed)
             }
+    }
+}
+
+/// Fixed design size that follows the user's text size setting (Dynamic Type).
+/// Scaling is capped app-wide with `.dynamicTypeSize(...)` at the root so layouts hold.
+public struct HevyScaledFont: ViewModifier {
+    @ScaledMetric private var size: CGFloat
+    let weight: Font.Weight
+    let design: Font.Design
+    let mono: Bool
+
+    public init(size: CGFloat, weight: Font.Weight, design: Font.Design, mono: Bool) {
+        _size = ScaledMetric(wrappedValue: size, relativeTo: .body)
+        self.weight = weight
+        self.design = design
+        self.mono = mono
+    }
+
+    public func body(content: Content) -> some View {
+        let f = Font.system(size: size, weight: weight, design: design)
+        content.font(mono ? f.monospacedDigit() : f)
+    }
+}
+
+public extension View {
+    func hevyFont(_ size: CGFloat, weight: Font.Weight = .regular, design: Font.Design = .default, mono: Bool = false) -> some View {
+        modifier(HevyScaledFont(size: size, weight: weight, design: design, mono: mono))
     }
 }

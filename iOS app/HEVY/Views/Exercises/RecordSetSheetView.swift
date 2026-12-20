@@ -61,10 +61,10 @@ public struct RecordSetSheetView: View {
                             if isToFailure {
                                 VStack(alignment: .leading, spacing: 1.8) {
                                     Text(effort.map { "\($0)/5" } ?? "–")
-                                        .font(.system(size: 28.8, weight: .regular).monospacedDigit())
+                                        .hevyFont(28.8, weight: .regular, mono: true)
                                         .foregroundStyle(palette.text)
                                     Text(effort.map { EffortCatalog.meta($0).label } ?? "Effort")
-                                        .font(.system(size: 11.7))
+                                        .hevyFont(11.7)
                                         .foregroundStyle(palette.text2)
                                 }
                                 Spacer()
@@ -74,7 +74,7 @@ public struct RecordSetSheetView: View {
                                         .font(.system(size: repsStr.count > 3 ? 30 : 38, weight: .regular).monospacedDigit())
                                         .foregroundStyle(palette.text)
                                     Text("rep")
-                                        .font(.system(size: 13.5))
+                                        .hevyFont(13.5)
                                         .foregroundStyle(palette.text2)
                                 }
                                 Spacer(minLength: 4)
@@ -107,7 +107,7 @@ public struct RecordSetSheetView: View {
                                     .lineLimit(1)
                                     .minimumScaleFactor(0.7)
                                 Text(unit.rawValue)
-                                    .font(.system(size: 13.5))
+                                    .hevyFont(13.5)
                                     .foregroundStyle(palette.text2)
                             }
                             Spacer(minLength: 4)
@@ -115,7 +115,7 @@ public struct RecordSetSheetView: View {
                                 HStack(spacing: 7.2) {
                                     stepperIcon("minus") { bumpWeight(-steps.small) }
                                     Text(UnitFormat.fmtNum(steps.small))
-                                        .font(.system(size: 10.8, weight: .semibold).monospacedDigit())
+                                        .hevyFont(10.8, weight: .semibold, mono: true)
                                         .foregroundStyle(palette.text2)
                                         .frame(width: 19.8)
                                     stepperIcon("plus") { bumpWeight(steps.small) }
@@ -123,7 +123,7 @@ public struct RecordSetSheetView: View {
                                 HStack(spacing: 7.2) {
                                     stepperIcon("minus") { bumpWeight(-steps.big) }
                                     Text(UnitFormat.fmtNum(steps.big))
-                                        .font(.system(size: 10.8, weight: .semibold).monospacedDigit())
+                                        .hevyFont(10.8, weight: .semibold, mono: true)
                                         .foregroundStyle(palette.text2)
                                         .frame(width: 19.8)
                                     stepperIcon("plus") { bumpWeight(steps.big) }
@@ -148,7 +148,7 @@ public struct RecordSetSheetView: View {
                             labelChoice = labelChoice.next
                         } label: {
                             Label(labelChoice.title, systemImage: "tag.fill")
-                                .font(.system(size: 11.7, weight: .semibold))
+                                .hevyFont(11.7, weight: .semibold)
                                 .foregroundStyle(labelChoice == .normal ? palette.text : palette.accentText)
                                 .padding(.horizontal, 10.8)
                                 .padding(.vertical, 7.2)
@@ -162,7 +162,7 @@ public struct RecordSetSheetView: View {
                                 applyPrefill(prev)
                             } label: {
                                 Label("Last \(UnitFormat.fmtSet(prev, unit: unit))", systemImage: "clock.arrow.circlepath")
-                                    .font(.system(size: 11.7, weight: .semibold))
+                                    .hevyFont(11.7, weight: .semibold)
                                     .foregroundStyle(palette.text)
                                     .padding(.horizontal, 10.8)
                                     .padding(.vertical, 7.2)
@@ -172,7 +172,7 @@ public struct RecordSetSheetView: View {
                         }
 
                         Label("Now · \(UnitFormat.fmtTime(UnitFormat.nowMs()))", systemImage: "clock")
-                            .font(.system(size: 11.7, weight: .medium))
+                            .hevyFont(11.7, weight: .medium)
                             .foregroundStyle(palette.text2)
                             .padding(.horizontal, 10.8)
                             .padding(.vertical, 7.2)
@@ -183,7 +183,7 @@ public struct RecordSetSheetView: View {
                 // Note + Accent Save Check Button
                 HStack(spacing: 10.8) {
                     TextField("Add note", text: $note)
-                        .font(.system(size: 14.4))
+                        .hevyFont(14.4)
                         .foregroundStyle(palette.text)
                         .padding(.horizontal, 10.8)
                         .frame(height: 43.2)
@@ -195,7 +195,8 @@ public struct RecordSetSheetView: View {
                         saveSet()
                     } label: {
                         Image(systemName: "checkmark")
-                            .font(.system(size: 19.8, weight: .bold))
+                .accessibilityLabel("Mark done")
+                            .hevyFont(19.8, weight: .bold)
                             .foregroundStyle(palette.onAccent)
                             .frame(width: 133.2, height: 45)
                             .background(Capsule().fill(palette.accentColor))
@@ -248,10 +249,10 @@ public struct RecordSetSheetView: View {
                             Group {
                                 if key == "del" {
                                     Image(systemName: "delete.left")
-                                        .font(.system(size: 18, weight: .medium))
+                                        .hevyFont(18, weight: .medium)
                                 } else {
                                     Text(key)
-                                        .font(.system(size: 21.6, weight: .regular))
+                                        .hevyFont(21.6, weight: .regular)
                                 }
                             }
                             .foregroundStyle(isDotDisabled ? palette.text3 : palette.text)
@@ -273,7 +274,7 @@ public struct RecordSetSheetView: View {
             action()
         } label: {
             Image(systemName: name)
-                .font(.system(size: 12.6, weight: .bold))
+                .hevyFont(12.6, weight: .bold)
                 .foregroundStyle(palette.text)
                 .frame(width: 21.6, height: 21.6)
         }

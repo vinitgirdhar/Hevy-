@@ -15,10 +15,10 @@ public struct FormSheetView: View {
                     VStack(alignment: .leading, spacing: 14.4) {
                         VStack(alignment: .leading, spacing: 3.6) {
                             Text(ex.name)
-                                .font(.system(size: 21.6, weight: .heavy))
+                                .hevyFont(21.6, weight: .heavy)
                                 .foregroundStyle(palette.text)
                             Text(ex.primary.map { MuscleCatalog.profile($0).name }.joined(separator: ", "))
-                                .font(.system(size: 12.6, weight: .medium))
+                                .hevyFont(12.6, weight: .medium)
                                 .foregroundStyle(palette.text2)
                         }
                         .padding(.top, 7.2)
@@ -30,12 +30,12 @@ public struct FormSheetView: View {
                                 ForEach(Array(cues.enumerated()), id: \.offset) { idx, cue in
                                     HStack(alignment: .top, spacing: 10.8) {
                                         Text("\(idx + 1)")
-                                            .font(.system(size: 11.7, weight: .heavy).monospacedDigit())
+                                            .hevyFont(11.7, weight: .heavy, mono: true)
                                             .foregroundStyle(palette.onAccent)
                                             .frame(width: 21.6, height: 21.6)
                                             .background(Circle().fill(palette.accentColor))
                                         Text(markdownCue(cue))
-                                            .font(.system(size: 13.5))
+                                            .hevyFont(13.5)
                                             .foregroundStyle(palette.text)
                                     }
                                 }

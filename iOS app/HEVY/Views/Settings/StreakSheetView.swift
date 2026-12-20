@@ -33,14 +33,14 @@ public struct StreakSheetView: View {
                                     .fill(info.current > 0 ? palette.accentSoft : palette.surface2)
                                     .frame(width: 75.6, height: 75.6)
                                 Image(systemName: "flame.fill")
-                                    .font(.system(size: 36, weight: .bold))
+                                    .hevyFont(36, weight: .bold)
                                     .foregroundStyle(info.current > 0 ? palette.accentText : palette.text3)
                             }
                             Text("\(info.current)")
-                                .font(.system(size: 48.6, weight: .heavy).monospacedDigit())
+                                .hevyFont(48.6, weight: .heavy, mono: true)
                                 .foregroundStyle(palette.text)
                             Text("week streak")
-                                .font(.system(size: 14.4, weight: .semibold))
+                                .hevyFont(14.4, weight: .semibold)
                                 .foregroundStyle(palette.text2)
 
                             HStack(spacing: 5.4) {
@@ -58,7 +58,7 @@ public struct StreakSheetView: View {
                                     ? "This week is locked in 🔒"
                                     : "\(UnitFormat.plural(remaining, "more workout")) this week to extend it"
                             )
-                            .font(.system(size: 12.6, weight: .medium))
+                            .hevyFont(12.6, weight: .medium)
                             .foregroundStyle(remaining == 0 ? palette.good : palette.text2)
                         }
                         .frame(maxWidth: .infinity)
@@ -66,17 +66,17 @@ public struct StreakSheetView: View {
 
                         // Goal Stepper Card
                         Text("Goal")
-                            .font(.system(size: 12.6, weight: .semibold))
+                            .hevyFont(12.6, weight: .semibold)
                             .foregroundStyle(palette.text2)
                             .padding(.horizontal, 3.6)
 
                         HStack {
                             VStack(alignment: .leading, spacing: 2.7) {
                                 Text("Workouts per week")
-                                    .font(.system(size: 14.4, weight: .semibold))
+                                    .hevyFont(14.4, weight: .semibold)
                                     .foregroundStyle(palette.text)
                                 Text("Weeks run Sunday → Saturday")
-                                    .font(.system(size: 11.7))
+                                    .hevyFont(11.7)
                                     .foregroundStyle(palette.text2)
                             }
                             Spacer()
@@ -94,11 +94,11 @@ public struct StreakSheetView: View {
                         // Last 12 weeks bar chart
                         HStack {
                             Text("Last 12 weeks")
-                                .font(.system(size: 12.6, weight: .semibold))
+                                .hevyFont(12.6, weight: .semibold)
                                 .foregroundStyle(palette.text2)
                             Spacer()
                             Label("best \(info.best)", systemImage: "trophy.fill")
-                                .font(.system(size: 11.7, weight: .bold))
+                                .hevyFont(11.7, weight: .bold)
                                 .foregroundStyle(palette.gold)
                         }
                         .padding(.horizontal, 3.6)
@@ -112,7 +112,7 @@ public struct StreakSheetView: View {
                                     VStack(spacing: 3.6) {
                                         Spacer(minLength: 0)
                                         Text(wk.count > 0 ? "\(wk.count)" : "")
-                                            .font(.system(size: 9, weight: .bold).monospacedDigit())
+                                            .hevyFont(9, weight: .bold, mono: true)
                                             .foregroundStyle(met ? palette.accentText : palette.text3)
                                         RoundedRectangle(cornerRadius: 4.5, style: .continuous)
                                             .fill(col)
@@ -128,7 +128,7 @@ public struct StreakSheetView: View {
                                 Spacer()
                                 Text("This week")
                             }
-                            .font(.system(size: 9.9, weight: .medium))
+                            .hevyFont(9.9, weight: .medium)
                             .foregroundStyle(palette.text3)
                         }
                         .hevyCard(palette)

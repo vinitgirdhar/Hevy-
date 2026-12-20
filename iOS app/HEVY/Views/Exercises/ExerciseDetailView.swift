@@ -57,7 +57,8 @@ public struct ExerciseDetailView: View {
                         router.present(.recordSet(exerciseId: ex.id))
                     } label: {
                         Image(systemName: "plus")
-                            .font(.system(size: 25.2, weight: .bold))
+                .accessibilityLabel("Add")
+                            .hevyFont(25.2, weight: .bold)
                             .foregroundStyle(palette.onAccent)
                             .frame(width: 57.6, height: 57.6)
                             .background(Circle().fill(palette.accentColor))
@@ -69,7 +70,8 @@ public struct ExerciseDetailView: View {
                         repeatLastSet(ex: ex, logged: logged, unit: unit)
                     } label: {
                         Image(systemName: "square.3.layers.3d")
-                            .font(.system(size: 18, weight: .semibold))
+                .accessibilityLabel("Repeat last set")
+                            .hevyFont(18, weight: .semibold)
                             .foregroundStyle(palette.text)
                             .frame(width: 43.2, height: 43.2)
                             .hevySolid(palette, in: .circle)
@@ -87,6 +89,7 @@ public struct ExerciseDetailView: View {
                             withAnimation { newestFirst.toggle() }
                         } label: {
                             Image(systemName: "line.3.horizontal.decrease")
+                .accessibilityLabel("Sort order")
                                 .rotationEffect(.degrees(newestFirst ? 0 : 180))
                         }
 
@@ -115,6 +118,7 @@ public struct ExerciseDetailView: View {
                             }
                         } label: {
                             Image(systemName: "ellipsis")
+                .accessibilityLabel("More")
                         }
                     }
                 }
@@ -138,10 +142,10 @@ public struct ExerciseDetailView: View {
         } label: {
             HStack(spacing: 5.4) {
                 Image(systemName: icon)
-                    .font(.system(size: 14.4, weight: .semibold))
+                    .hevyFont(14.4, weight: .semibold)
                 if active {
                     Text(label)
-                        .font(.system(size: 13.5, weight: .bold))
+                        .hevyFont(13.5, weight: .bold)
                 }
             }
             .foregroundStyle(active ? (palette.isDark ? .black : .white) : palette.text)
@@ -166,14 +170,14 @@ public struct ExerciseDetailView: View {
                     Section {
                         HStack(spacing: 10.8) {
                             Image(systemName: "hand.wave.fill")
-                                .font(.system(size: 18))
+                                .hevyFont(18)
                                 .foregroundStyle(TileColor.orange)
                             VStack(alignment: .leading, spacing: 1.8) {
                                 Text("Repeat Sets Instantly")
-                                    .font(.system(size: 13.5, weight: .bold))
+                                    .hevyFont(13.5, weight: .bold)
                                     .foregroundStyle(palette.text)
                                 Text("Swipe right to record the same set again.")
-                                    .font(.system(size: 11.7))
+                                    .hevyFont(11.7)
                                     .foregroundStyle(palette.text2)
                             }
                             Spacer()
@@ -182,7 +186,8 @@ public struct ExerciseDetailView: View {
                                 withAnimation { tipDismissed = true }
                             } label: {
                                 Image(systemName: "xmark")
-                                    .font(.system(size: 11.7, weight: .bold))
+                .accessibilityLabel("Close")
+                                    .hevyFont(11.7, weight: .bold)
                                     .foregroundStyle(palette.text2)
                             }
                             .buttonStyle(.hevyPress)
@@ -205,26 +210,26 @@ public struct ExerciseDetailView: View {
                             } label: {
                                 HStack(spacing: 9) {
                                     Text("\(idx + 1)")
-                                        .font(.system(size: 11.7, weight: .bold).monospacedDigit())
+                                        .hevyFont(11.7, weight: .bold, mono: true)
                                         .foregroundStyle(palette.text3)
                                         .frame(width: 18, alignment: .leading)
 
                                     if showRestPill, let gapMs {
                                         Text("+ \(UnitFormat.fmtClock(gapMs))")
-                                            .font(.system(size: 10.8, weight: .semibold).monospacedDigit())
+                                            .hevyFont(10.8, weight: .semibold, mono: true)
                                             .foregroundStyle(palette.text2)
                                             .padding(.horizontal, 9)
                                             .padding(.vertical, 3.6)
                                             .background(Capsule().strokeBorder(palette.sep, lineWidth: 1))
                                     } else {
                                         Text(UnitFormat.fmtTime(item.t))
-                                            .font(.system(size: 12.6, weight: .medium))
+                                            .hevyFont(12.6, weight: .medium)
                                             .foregroundStyle(palette.text2)
                                     }
 
                                     if item.pr {
                                         Image(systemName: "trophy.fill")
-                                            .font(.system(size: 10.8))
+                                            .hevyFont(10.8)
                                             .foregroundStyle(palette.gold)
                                     }
                                     if item.set.isWarmup {
@@ -240,30 +245,30 @@ public struct ExerciseDetailView: View {
                                     if item.set.reps > 0 {
                                         HStack(alignment: .firstTextBaseline, spacing: 2.7) {
                                             Text("\(item.set.reps)")
-                                                .font(.system(size: 17.1, weight: .bold).monospacedDigit())
+                                                .hevyFont(17.1, weight: .bold, mono: true)
                                                 .foregroundStyle(palette.accentText)
                                             Text("rep")
-                                                .font(.system(size: 10.8))
+                                                .hevyFont(10.8)
                                                 .foregroundStyle(palette.accentText.opacity(0.8))
                                         }
                                     } else if let eff = item.set.effort {
                                         Text("\(eff)/5")
-                                            .font(.system(size: 14.4, weight: .bold).monospacedDigit())
+                                            .hevyFont(14.4, weight: .bold, mono: true)
                                             .foregroundStyle(palette.accentText)
                                     }
 
                                     HStack(alignment: .firstTextBaseline, spacing: 2.7) {
                                         Text(UnitFormat.fmtNum(UnitFormat.toShown(item.set.weight, unit: unit)))
-                                            .font(.system(size: 17.1, weight: .bold).monospacedDigit())
+                                            .hevyFont(17.1, weight: .bold, mono: true)
                                             .foregroundStyle(palette.accentText)
                                         Text(unit.rawValue)
-                                            .font(.system(size: 10.8))
+                                            .hevyFont(10.8)
                                             .foregroundStyle(palette.accentText.opacity(0.8))
                                     }
                                     .frame(minWidth: 66.6, alignment: .trailing)
 
                                     Image(systemName: "chevron.right")
-                                        .font(.system(size: 9.9, weight: .semibold))
+                                        .hevyFont(9.9, weight: .semibold)
                                         .foregroundStyle(palette.text3)
                                 }
                                 .padding(.vertical, 3.6)
@@ -301,16 +306,16 @@ public struct ExerciseDetailView: View {
                     } header: {
                         HStack {
                             Text(UnitFormat.fmtDate(group.day, style: .shortWithYear))
-                                .font(.system(size: 13.5, weight: .semibold))
+                                .hevyFont(13.5, weight: .semibold)
                                 .foregroundStyle(palette.text2)
                                 .textCase(nil)
                             Spacer()
                             if group.volumePR {
                                 HStack(spacing: 3.6) {
                                     Image(systemName: "trophy.fill")
-                                        .font(.system(size: 9.9))
+                                        .hevyFont(9.9)
                                     Text("Volume")
-                                        .font(.system(size: 10.8, weight: .bold))
+                                        .hevyFont(10.8, weight: .bold)
                                 }
                                 .foregroundStyle(.black)
                                 .padding(.horizontal, 9)
@@ -383,10 +388,10 @@ public struct ExerciseDetailView: View {
                 MiniBodyThumb(muscle: m, color: calibrated ? col : palette.accentColor, model: store.profile.bodyModel, palette: palette)
                 VStack(alignment: .leading, spacing: 2.7) {
                     Text(MuscleCatalog.profile(m).name)
-                        .font(.system(size: 15.3, weight: .bold))
+                        .hevyFont(15.3, weight: .bold)
                         .foregroundStyle(palette.text)
                     Text(calibrated ? "\(role) · \(pct)% fresh" : role)
-                        .font(.system(size: 11.7))
+                        .hevyFont(11.7)
                         .foregroundStyle(palette.text2)
                 }
                 Spacer()
@@ -409,7 +414,7 @@ public struct ExerciseDetailView: View {
             VStack(spacing: 14.4) {
                 if working.isEmpty {
                     Text("No working sets logged yet.")
-                        .font(.system(size: 13.5))
+                        .hevyFont(13.5)
                         .foregroundStyle(palette.text2)
                         .padding(.top, 43.2)
                 } else {
@@ -437,7 +442,7 @@ public struct ExerciseDetailView: View {
                     .hevyGroup(palette)
 
                     Text("\(UnitFormat.plural(working.count, "working set")) · \(UnitFormat.plural(days.count, "day")) logged")
-                        .font(.system(size: 11.7))
+                        .hevyFont(11.7)
                         .foregroundStyle(palette.text2)
                 }
                 summaryFooter(ex)
@@ -450,20 +455,20 @@ public struct ExerciseDetailView: View {
     private func recordRow(_ title: String, value: String, date: Double) -> some View {
         HStack(spacing: 10.8) {
             Image(systemName: "trophy.fill")
-                .font(.system(size: 14.4))
+                .hevyFont(14.4)
                 .foregroundStyle(palette.gold)
                 .frame(width: 25.2)
             VStack(alignment: .leading, spacing: 1.8) {
                 Text(title)
-                    .font(.system(size: 13.5, weight: .semibold))
+                    .hevyFont(13.5, weight: .semibold)
                     .foregroundStyle(palette.text)
                 Text(UnitFormat.fmtDate(date, style: .shortWithYear))
-                    .font(.system(size: 10.8))
+                    .hevyFont(10.8)
                     .foregroundStyle(palette.text2)
             }
             Spacer()
             Text(value)
-                .font(.system(size: 15.3, weight: .bold).monospacedDigit())
+                .hevyFont(15.3, weight: .bold, mono: true)
                 .foregroundStyle(palette.accentText)
         }
         .padding(12.6)
@@ -471,7 +476,7 @@ public struct ExerciseDetailView: View {
 
     private func tagBadge(_ text: String, color: Color) -> some View {
         Text(text)
-            .font(.system(size: 9.9, weight: .bold))
+            .hevyFont(9.9, weight: .bold)
             .foregroundStyle(color)
             .padding(.horizontal, 5.4)
             .padding(.vertical, 1.8)
@@ -480,7 +485,7 @@ public struct ExerciseDetailView: View {
 
     private func summaryFooter(_ ex: Exercise) -> some View {
         Text(ex.primary.map { MuscleCatalog.profile($0).name }.joined(separator: ", ") + " · " + ex.equipment.label)
-            .font(.system(size: 11.7))
+            .hevyFont(11.7)
             .foregroundStyle(palette.text3)
             .frame(maxWidth: .infinity, alignment: .center)
             .padding(.top, 7.2)

@@ -47,7 +47,7 @@ private struct NoDataView: View {
             Image(systemName: "dumbbell.fill")
                 .font(.title2)
                 .foregroundStyle(.secondary)
-            Text("Open the app to sync")
+            Text(SharedStore.containerURL == nil ? "Widget sharing is off in this install" : "Open the app to sync")
                 .font(.caption)
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)

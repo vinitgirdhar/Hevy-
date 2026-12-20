@@ -42,10 +42,10 @@ public struct BackdropStudioView: View {
                 // Hero label + mood
                 VStack(spacing: 5.4) {
                     Text(activeOption.label)
-                        .font(.system(size: 41.4, weight: .heavy))
+                        .hevyFont(41.4, weight: .heavy)
                         .foregroundStyle(previewPalette.text)
                     Text(activeOption.mood)
-                        .font(.system(size: 14.4, weight: .medium))
+                        .hevyFont(14.4, weight: .medium)
                         .foregroundStyle(previewPalette.text2)
                 }
 
@@ -54,15 +54,15 @@ public struct BackdropStudioView: View {
                     HStack {
                         VStack(alignment: .leading, spacing: 2.7) {
                             Text("Bench Press")
-                                .font(.system(size: 17.1, weight: .bold))
+                                .hevyFont(17.1, weight: .bold)
                                 .foregroundStyle(previewPalette.accentText)
                             Text("Set 3 of 4 · 60 kg × 8")
-                                .font(.system(size: 12.6, weight: .medium))
+                                .hevyFont(12.6, weight: .medium)
                                 .foregroundStyle(previewPalette.text2)
                         }
                         Spacer()
                         Image(systemName: "checkmark")
-                            .font(.system(size: 13.5, weight: .heavy))
+                            .hevyFont(13.5, weight: .heavy)
                             .foregroundStyle(previewPalette.onAccent)
                             .frame(width: 32.4, height: 32.4)
                             .background(Circle().fill(previewPalette.accentColor))
@@ -102,7 +102,7 @@ public struct BackdropStudioView: View {
                                             } else {
                                                 Circle().fill(palette.surface2)
                                                 Image(systemName: "circle.slash")
-                                                    .font(.system(size: 16.2))
+                                                    .hevyFont(16.2)
                                                     .foregroundStyle(palette.text2)
                                             }
                                         }

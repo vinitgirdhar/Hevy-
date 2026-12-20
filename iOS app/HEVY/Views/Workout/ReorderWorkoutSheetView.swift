@@ -23,11 +23,11 @@ public struct ReorderWorkoutSheetView: View {
                                 }
                                 VStack(alignment: .leading, spacing: 1.8) {
                                     Text(model?.name ?? ex.exerciseId)
-                                        .font(.system(size: 14.4, weight: .semibold))
+                                        .hevyFont(14.4, weight: .semibold)
                                         .foregroundStyle(palette.text)
                                         .lineLimit(1)
                                     Text("\(done) of \(ex.sets.count) sets done")
-                                        .font(.system(size: 11.7))
+                                        .hevyFont(11.7)
                                         .foregroundStyle(palette.text2)
                                 }
                                 Spacer()
@@ -40,7 +40,7 @@ public struct ReorderWorkoutSheetView: View {
                         }
                     } header: {
                         Text("Drag the handles to reorder")
-                            .font(.system(size: 12.6))
+                            .hevyFont(12.6)
                             .foregroundStyle(palette.text2)
                             .textCase(nil)
                     }

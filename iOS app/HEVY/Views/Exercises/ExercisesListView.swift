@@ -32,10 +32,10 @@ public struct ExercisesListView: View {
                     Section {
                         VStack(spacing: 7.2) {
                             Text("No exercises yet")
-                                .font(.system(size: 16.2, weight: .bold))
+                                .hevyFont(16.2, weight: .bold)
                                 .foregroundStyle(palette.text)
                             Text("Exercises you log or add to a workout show up here.")
-                                .font(.system(size: 12.6))
+                                .hevyFont(12.6)
                                 .foregroundStyle(palette.text2)
                                 .multilineTextAlignment(.center)
                         }
@@ -66,16 +66,16 @@ public struct ExercisesListView: View {
                         } label: {
                             HStack(spacing: 10.8) {
                                 Image(systemName: "plus.circle.fill")
-                                    .font(.system(size: 18))
+                                    .hevyFont(18)
                                     .foregroundStyle(palette.accentText)
                                 VStack(alignment: .leading, spacing: 1.8) {
                                     Text("Add “\(typed)”")
-                                        .font(.system(size: 14.4, weight: .semibold))
+                                        .hevyFont(14.4, weight: .semibold)
                                         .foregroundStyle(palette.accentText)
                                     let guess = GuessExerciseEngine.guessExercise(name: typed, library: store.exercises)
                                     if !guess.primary.isEmpty {
                                         Text(guess.primary.map { MuscleCatalog.profile($0).name }.joined(separator: ", ") + " · " + guess.equipment.label)
-                                            .font(.system(size: 10.8))
+                                            .hevyFont(10.8)
                                             .foregroundStyle(palette.text2)
                                     }
                                 }
@@ -96,14 +96,14 @@ public struct ExercisesListView: View {
                             HStack(spacing: 10.8) {
                                 SettingsTileIcon(systemName: "books.vertical.fill", color: TileColor.indigo, size: 27)
                                 Text("Browse exercise library")
-                                    .font(.system(size: 14.4, weight: .semibold))
+                                    .hevyFont(14.4, weight: .semibold)
                                     .foregroundStyle(palette.text)
                                 Spacer()
                                 Text("\(store.exercises.count)")
-                                    .font(.system(size: 13.5, weight: .medium).monospacedDigit())
+                                    .hevyFont(13.5, weight: .medium, mono: true)
                                     .foregroundStyle(palette.text2)
                                 Image(systemName: "chevron.right")
-                                    .font(.system(size: 10.8, weight: .semibold))
+                                    .hevyFont(10.8, weight: .semibold)
                                     .foregroundStyle(palette.text3)
                             }
                             .padding(.vertical, 1.8)
@@ -126,6 +126,7 @@ public struct ExercisesListView: View {
                     router.present(.exerciseNew(initialName: typed.isEmpty ? nil : typed, onCreated: nil))
                 } label: {
                     Image(systemName: "plus")
+                .accessibilityLabel("Add")
                 }
             }
         }
@@ -140,19 +141,19 @@ public struct ExercisesListView: View {
                 ExerciseAnatomyThumb(exercise: ex, model: store.profile.bodyModel, palette: palette, size: CGSize(width: 44, height: 52))
                 VStack(alignment: .leading, spacing: 2.7) {
                     Text(ex.name)
-                        .font(.system(size: 14.4, weight: .semibold))
+                        .hevyFont(14.4, weight: .semibold)
                         .foregroundStyle(palette.text)
                     Text(
                         (ex.primary.map { MuscleCatalog.profile($0).name }.joined(separator: ", "))
                             + " · " + ex.equipment.label
                     )
-                    .font(.system(size: 11.7))
+                    .hevyFont(11.7)
                     .foregroundStyle(palette.text2)
                     .lineLimit(1)
                 }
                 Spacer()
                 Image(systemName: "chevron.right")
-                    .font(.system(size: 10.8, weight: .semibold))
+                    .hevyFont(10.8, weight: .semibold)
                     .foregroundStyle(palette.text3)
             }
             .padding(.vertical, 1.8)

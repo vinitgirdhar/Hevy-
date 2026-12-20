@@ -322,7 +322,7 @@ public struct HueSliderView: View {
                     .fill(Color(hex: currentHex))
                     .frame(width: 12.6, height: 12.6)
                 Text(currentHex.uppercased())
-                    .font(.system(size: 11.7, weight: .semibold, design: .monospaced))
+                    .hevyFont(11.7, weight: .semibold, design: .monospaced)
                     .foregroundStyle(palette.text2)
                 Spacer()
             }
@@ -353,7 +353,8 @@ public struct HevyStepper: View {
                 }
             } label: {
                 Image(systemName: "minus")
-                    .font(.system(size: 12.6, weight: .bold))
+                .accessibilityLabel("Remove")
+                    .hevyFont(12.6, weight: .bold)
                     .frame(width: 34.2, height: 30.6)
                     .foregroundStyle(value > range.lowerBound ? palette.text : palette.text3)
             }
@@ -361,7 +362,7 @@ public struct HevyStepper: View {
             .disabled(value <= range.lowerBound)
 
             Text(suffix.isEmpty ? "\(value)" : "\(value)\(suffix)")
-                .font(.system(size: 14.4, weight: .bold).monospacedDigit())
+                .hevyFont(14.4, weight: .bold, mono: true)
                 .foregroundStyle(palette.text)
                 .frame(minWidth: 19.8)
 
@@ -372,7 +373,8 @@ public struct HevyStepper: View {
                 }
             } label: {
                 Image(systemName: "plus")
-                    .font(.system(size: 12.6, weight: .bold))
+                .accessibilityLabel("Add")
+                    .hevyFont(12.6, weight: .bold)
                     .frame(width: 34.2, height: 30.6)
                     .foregroundStyle(value < range.upperBound ? palette.text : palette.text3)
             }
@@ -451,7 +453,7 @@ public struct ToastBannerView: View {
     public var body: some View {
         HStack(spacing: 10.8) {
             Text(toast.text)
-                .font(.system(size: 12.6, weight: .semibold))
+                .hevyFont(12.6, weight: .semibold)
                 .foregroundStyle(palette.text)
                 .lineLimit(2)
             if let actionLabel = toast.actionLabel {
@@ -459,7 +461,7 @@ public struct ToastBannerView: View {
                     Haptics.tap()
                     onAction()
                 }
-                .font(.system(size: 12.6, weight: .bold))
+                .hevyFont(12.6, weight: .bold)
                 .foregroundStyle(palette.accentText)
             }
         }
@@ -489,10 +491,10 @@ public struct AccentPillButton: View {
             HStack(spacing: 7.2) {
                 if let systemImage {
                     Image(systemName: systemImage)
-                        .font(.system(size: 14.4, weight: .bold))
+                        .hevyFont(14.4, weight: .bold)
                 }
                 Text(title)
-                    .font(.system(size: 15.3, weight: .bold))
+                    .hevyFont(15.3, weight: .bold)
             }
             .foregroundStyle(palette.onAccent)
             .frame(maxWidth: fullWidth ? .infinity : nil)

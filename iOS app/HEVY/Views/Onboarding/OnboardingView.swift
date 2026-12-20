@@ -38,7 +38,8 @@ public struct OnboardingView: View {
                             }
                         } label: {
                             Image(systemName: "chevron.left")
-                                .font(.system(size: 15.3, weight: .bold))
+                .accessibilityLabel("Previous")
+                                .hevyFont(15.3, weight: .bold)
                                 .foregroundStyle(palette.text)
                                 .frame(width: 36, height: 36)
                                 .hevySolid(palette, in: .circle)
@@ -90,13 +91,13 @@ public struct OnboardingView: View {
                             Haptics.tap()
                             store.showRestoreSheet = true
                         }
-                        .font(.system(size: 13.5, weight: .semibold))
+                        .hevyFont(13.5, weight: .semibold)
                         .foregroundStyle(palette.accentText)
                     } else if step == .style {
                         Button("Skip for now") {
                             finishOnboarding()
                         }
-                        .font(.system(size: 13.5, weight: .semibold))
+                        .hevyFont(13.5, weight: .semibold)
                         .foregroundStyle(palette.text2)
                     }
                 }
@@ -131,10 +132,10 @@ public struct OnboardingView: View {
             Spacer().frame(height: 39.6)
             LogoMarkView(size: 93.6, isDark: palette.isDark, animated: true)
             Text("Train smarter.")
-                .font(.system(size: 32.4, weight: .heavy))
+                .hevyFont(32.4, weight: .heavy)
                 .foregroundStyle(palette.text)
             Text("Log sets fast, track muscle recovery, follow automatic double progression, and keep your data private on your iPhone.")
-                .font(.system(size: 14.4))
+                .hevyFont(14.4)
                 .foregroundStyle(palette.text2)
                 .multilineTextAlignment(.center)
                 .padding(.horizontal, 10.8)
@@ -144,10 +145,10 @@ public struct OnboardingView: View {
     private var nameStep: some View {
         VStack(alignment: .leading, spacing: 16.2) {
             Text("What should we call you?")
-                .font(.system(size: 27, weight: .bold))
+                .hevyFont(27, weight: .bold)
                 .foregroundStyle(palette.text)
             TextField("Your name", text: $name)
-                .font(.system(size: 21.6, weight: .bold))
+                .hevyFont(21.6, weight: .bold)
                 .foregroundStyle(palette.text)
                 .padding(16.2)
                 .background(RoundedRectangle(cornerRadius: 16.2, style: .continuous).fill(palette.surface))
@@ -163,33 +164,33 @@ public struct OnboardingView: View {
     private var bodyStep: some View {
         VStack(alignment: .leading, spacing: 14.4) {
             Text("About you")
-                .font(.system(size: 27, weight: .bold))
+                .hevyFont(27, weight: .bold)
                 .foregroundStyle(palette.text)
             Text("Optional — personalizes recovery speed and bodyweight load estimates.")
-                .font(.system(size: 13.5))
+                .hevyFont(13.5)
                 .foregroundStyle(palette.text2)
 
             VStack(spacing: 12.6) {
                 HStack {
-                    Text("Age").font(.system(size: 14.4, weight: .semibold)).foregroundStyle(palette.text)
+                    Text("Age").hevyFont(14.4, weight: .semibold).foregroundStyle(palette.text)
                     Spacer()
                     TextField("Optional", text: $ageStr)
                         .keyboardType(.numberPad)
                         .multilineTextAlignment(.trailing)
-                        .font(.system(size: 15.3, weight: .semibold).monospacedDigit())
+                        .hevyFont(15.3, weight: .semibold, mono: true)
                         .frame(width: 81)
                     Text("yrs").foregroundStyle(palette.text2)
                 }
                 .hevyCard(palette)
 
                 HStack {
-                    Text("Height").font(.system(size: 14.4, weight: .semibold)).foregroundStyle(palette.text)
+                    Text("Height").hevyFont(14.4, weight: .semibold).foregroundStyle(palette.text)
                     Spacer()
                     if heightUnit == .cm {
                         TextField("175", text: $heightCmStr)
                             .keyboardType(.decimalPad)
                             .multilineTextAlignment(.trailing)
-                            .font(.system(size: 15.3, weight: .semibold).monospacedDigit())
+                            .hevyFont(15.3, weight: .semibold, mono: true)
                             .frame(width: 64.8)
                     } else {
                         TextField("5", text: $heightFtStr)
@@ -209,12 +210,12 @@ public struct OnboardingView: View {
                 .hevyCard(palette)
 
                 HStack {
-                    Text("Weight").font(.system(size: 14.4, weight: .semibold)).foregroundStyle(palette.text)
+                    Text("Weight").hevyFont(14.4, weight: .semibold).foregroundStyle(palette.text)
                     Spacer()
                     TextField(weightUnit == .kg ? "75" : "165", text: $weightStr)
                         .keyboardType(.decimalPad)
                         .multilineTextAlignment(.trailing)
-                        .font(.system(size: 15.3, weight: .semibold).monospacedDigit())
+                        .hevyFont(15.3, weight: .semibold, mono: true)
                         .frame(width: 64.8)
                     SegmentedGlassPicker(options: [(.kg, "kg"), (.lb, "lb")], selection: $weightUnit, palette: palette, compact: true)
                         .frame(width: 81)
@@ -223,7 +224,7 @@ public struct OnboardingView: View {
 
                 VStack(alignment: .leading, spacing: 7.2) {
                     Text("Body model")
-                        .font(.system(size: 12.6, weight: .semibold))
+                        .hevyFont(12.6, weight: .semibold)
                         .foregroundStyle(palette.text2)
                     SegmentedGlassPicker(options: [(.male, "Male"), (.female, "Female")], selection: $bodyModel, palette: palette)
                 }
@@ -235,12 +236,12 @@ public struct OnboardingView: View {
     private var goalStep: some View {
         VStack(alignment: .leading, spacing: 18) {
             Text("Your training")
-                .font(.system(size: 27, weight: .bold))
+                .hevyFont(27, weight: .bold)
                 .foregroundStyle(palette.text)
 
             VStack(alignment: .leading, spacing: 9) {
                 Text("Main goal")
-                    .font(.system(size: 12.6, weight: .semibold))
+                    .hevyFont(12.6, weight: .semibold)
                     .foregroundStyle(palette.text2)
                 HStack(spacing: 9) {
                     goalOption(.muscle, icon: "dumbbell.fill", label: "Build muscle")
@@ -251,7 +252,7 @@ public struct OnboardingView: View {
 
             VStack(alignment: .leading, spacing: 9) {
                 Text("Experience")
-                    .font(.system(size: 12.6, weight: .semibold))
+                    .hevyFont(12.6, weight: .semibold)
                     .foregroundStyle(palette.text2)
                 HStack(spacing: 9) {
                     xpOption(.beginner, bars: 1, label: "Beginner")
@@ -262,14 +263,15 @@ public struct OnboardingView: View {
 
             VStack(spacing: 12.6) {
                 Text("Workouts per week")
-                    .font(.system(size: 13.5, weight: .semibold))
+                    .hevyFont(13.5, weight: .semibold)
                     .foregroundStyle(palette.text2)
                 HStack(spacing: 23.4) {
                     Button {
                         if weeklyGoal > 1 { weeklyGoal -= 1; Haptics.tick() }
                     } label: {
                         Image(systemName: "minus")
-                            .font(.system(size: 18, weight: .bold))
+                .accessibilityLabel("Remove")
+                            .hevyFont(18, weight: .bold)
                             .foregroundStyle(palette.text)
                             .frame(width: 43.2, height: 43.2)
                             .hevySolid(palette, in: .circle)
@@ -277,7 +279,7 @@ public struct OnboardingView: View {
                     .buttonStyle(.hevyPress)
 
                     Text("\(weeklyGoal)")
-                        .font(.system(size: 41.4, weight: .heavy).monospacedDigit())
+                        .hevyFont(41.4, weight: .heavy, mono: true)
                         .foregroundStyle(palette.accentText)
                         .frame(width: 50.4)
 
@@ -285,7 +287,8 @@ public struct OnboardingView: View {
                         if weeklyGoal < 7 { weeklyGoal += 1; Haptics.tick() }
                     } label: {
                         Image(systemName: "plus")
-                            .font(.system(size: 18, weight: .bold))
+                .accessibilityLabel("Add")
+                            .hevyFont(18, weight: .bold)
                             .foregroundStyle(palette.text)
                             .frame(width: 43.2, height: 43.2)
                             .hevySolid(palette, in: .circle)
@@ -303,22 +306,22 @@ public struct OnboardingView: View {
 
         return VStack(alignment: .leading, spacing: 14.4) {
             Text("Make it yours")
-                .font(.system(size: 27, weight: .bold))
+                .hevyFont(27, weight: .bold)
                 .foregroundStyle(palette.text)
 
             // Live preview card
             HStack {
                 VStack(alignment: .leading, spacing: 3.6) {
                     Text("Hey \(name.isEmpty ? "Athlete" : name) 👋")
-                        .font(.system(size: 17.1, weight: .bold))
+                        .hevyFont(17.1, weight: .bold)
                         .foregroundStyle(palette.text)
                     Text("3 of \(weeklyGoal) workouts this week")
-                        .font(.system(size: 11.7))
+                        .hevyFont(11.7)
                         .foregroundStyle(palette.text2)
                 }
                 Spacer()
                 Text("Start")
-                    .font(.system(size: 12.6, weight: .bold))
+                    .hevyFont(12.6, weight: .bold)
                     .foregroundStyle(palette.onAccent)
                     .padding(.horizontal, 16)
                     .padding(.vertical, 7.2)
@@ -328,14 +331,14 @@ public struct OnboardingView: View {
 
             VStack(alignment: .leading, spacing: 12.6) {
                 Text("Accent colour")
-                    .font(.system(size: 12.6, weight: .semibold))
+                    .hevyFont(12.6, weight: .semibold)
                     .foregroundStyle(palette.text2)
                 HueSliderView(currentHex: activeHex, palette: palette) { hex in
                     store.updateProfile { $0.accentHex = hex }
                 }
 
                 Text("Appearance")
-                    .font(.system(size: 12.6, weight: .semibold))
+                    .hevyFont(12.6, weight: .semibold)
                     .foregroundStyle(palette.text2)
                 SegmentedGlassPicker(
                     options: [(.dark, "Dark"), (.light, "Light"), (.system, "Auto")],
@@ -347,7 +350,7 @@ public struct OnboardingView: View {
                 )
 
                 Text("Rest between sets")
-                    .font(.system(size: 12.6, weight: .semibold))
+                    .hevyFont(12.6, weight: .semibold)
                     .foregroundStyle(palette.text2)
                 SegmentedGlassPicker(
                     options: [(60, "1m"), (90, "1.5m"), (120, "2m"), (180, "3m")],
@@ -359,7 +362,7 @@ public struct OnboardingView: View {
                 )
 
                 Text("Finish")
-                    .font(.system(size: 12.6, weight: .semibold))
+                    .hevyFont(12.6, weight: .semibold)
                     .foregroundStyle(palette.text2)
                 SegmentedGlassPicker(
                     options: [(.vivid, "Vivid"), (.matte, "Matte")],
@@ -382,9 +385,9 @@ public struct OnboardingView: View {
         } label: {
             VStack(spacing: 7.2) {
                 Image(systemName: icon)
-                    .font(.system(size: 18, weight: .bold))
+                    .hevyFont(18, weight: .bold)
                 Text(label)
-                    .font(.system(size: 11.7, weight: .semibold))
+                    .hevyFont(11.7, weight: .semibold)
                     .multilineTextAlignment(.center)
             }
             .foregroundStyle(on ? palette.onAccent : palette.text)
@@ -410,7 +413,7 @@ public struct OnboardingView: View {
                     }
                 }
                 Text(label)
-                    .font(.system(size: 11.7, weight: .semibold))
+                    .hevyFont(11.7, weight: .semibold)
             }
             .foregroundStyle(on ? palette.onAccent : palette.text)
             .frame(maxWidth: .infinity)

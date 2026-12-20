@@ -36,10 +36,10 @@ public struct ExerciseNewView: View {
                     VStack(alignment: .leading, spacing: 16.2) {
                         VStack(alignment: .leading, spacing: 7.2) {
                             Text("Exercise name")
-                                .font(.system(size: 12.6, weight: .semibold))
+                                .hevyFont(12.6, weight: .semibold)
                                 .foregroundStyle(palette.text2)
                             TextField("e.g. Cable Lateral Raise", text: $name)
-                                .font(.system(size: 16.2, weight: .semibold))
+                                .hevyFont(16.2, weight: .semibold)
                                 .foregroundStyle(palette.text)
                                 .padding(12.6)
                                 .background(RoundedRectangle(cornerRadius: 12.6, style: .continuous).fill(palette.surface2))
@@ -54,25 +54,25 @@ public struct ExerciseNewView: View {
                             VStack(alignment: .leading, spacing: 7.2) {
                                 HStack {
                                     Text("Trains")
-                                        .font(.system(size: 12.6, weight: .medium))
+                                        .hevyFont(12.6, weight: .medium)
                                         .foregroundStyle(palette.text2)
                                     Spacer()
                                     Text(activePrimary.isEmpty ? "None detected" : activePrimary.map { MuscleCatalog.profile($0).name }.joined(separator: ", "))
-                                        .font(.system(size: 13.5, weight: .semibold))
+                                        .hevyFont(13.5, weight: .semibold)
                                         .foregroundStyle(palette.text)
                                 }
                                 HStack {
                                     Text("Equipment")
-                                        .font(.system(size: 12.6, weight: .medium))
+                                        .hevyFont(12.6, weight: .medium)
                                         .foregroundStyle(palette.text2)
                                     Spacer()
                                     Text(activeEquip.label)
-                                        .font(.system(size: 13.5, weight: .semibold))
+                                        .hevyFont(13.5, weight: .semibold)
                                         .foregroundStyle(palette.text)
                                 }
                                 if !customAdjust, let like = guess.like {
                                     Text("Same muscles as \(like)")
-                                        .font(.system(size: 11.7))
+                                        .hevyFont(11.7)
                                         .foregroundStyle(palette.accentText)
                                         .padding(.top, 1.8)
                                 }
@@ -92,7 +92,7 @@ public struct ExerciseNewView: View {
                         } label: {
                             HStack {
                                 Text(customAdjust ? "Hide muscle picker" : (activePrimary.isEmpty ? "Pick the muscles" : "Adjust muscles or equipment"))
-                                    .font(.system(size: 13.5, weight: .semibold))
+                                    .hevyFont(13.5, weight: .semibold)
                                     .foregroundStyle(palette.accentText)
                                 Spacer()
                                 Image(systemName: customAdjust ? "chevron.up" : "chevron.down")
@@ -106,7 +106,7 @@ public struct ExerciseNewView: View {
                             // Equipment chips
                             VStack(alignment: .leading, spacing: 9) {
                                 Text("Equipment")
-                                    .font(.system(size: 12.6, weight: .semibold))
+                                    .hevyFont(12.6, weight: .semibold)
                                     .foregroundStyle(palette.text2)
                                 ScrollView(.horizontal, showsIndicators: false) {
                                     HStack(spacing: 7.2) {
@@ -117,7 +117,7 @@ public struct ExerciseNewView: View {
                                                 equipment = eq
                                             } label: {
                                                 Text(eq.label)
-                                                    .font(.system(size: 12.6, weight: .semibold))
+                                                    .hevyFont(12.6, weight: .semibold)
                                                     .foregroundStyle(on ? palette.onAccent : palette.text)
                                                     .padding(.horizontal, 12.6)
                                                     .padding(.vertical, 7.2)
@@ -133,7 +133,7 @@ public struct ExerciseNewView: View {
                             // Interactive body map muscle picker
                             VStack(alignment: .leading, spacing: 7.2) {
                                 Text("Tap the body to toggle primary muscles")
-                                    .font(.system(size: 11.7))
+                                    .hevyFont(11.7)
                                     .foregroundStyle(palette.text2)
                                     .padding(.horizontal, 3.6)
 

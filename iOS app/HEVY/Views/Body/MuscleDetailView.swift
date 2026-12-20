@@ -91,7 +91,7 @@ public struct MuscleDetailView: View {
                                     ? (status.readyInH > 0 ? "Ready to train again in ~\(status.readyInH) hours" : "Recovered and ready to train")
                                     : "Recovery shows after \(cal.needed) logged workouts"
                             )
-                            .font(.system(size: 12.6, weight: .medium))
+                            .hevyFont(12.6, weight: .medium)
                             .foregroundStyle(palette.text2)
                         }
                         .frame(maxWidth: .infinity)
@@ -101,7 +101,7 @@ public struct MuscleDetailView: View {
                         if cal.calibrated {
                             VStack(alignment: .leading, spacing: 9) {
                                 Text("Recovery")
-                                    .font(.system(size: 14.4, weight: .bold))
+                                    .hevyFont(14.4, weight: .bold)
                                     .foregroundStyle(palette.text)
                                 RecoveryCurveView(
                                     muscleId: muscleId,
@@ -126,11 +126,11 @@ public struct MuscleDetailView: View {
                         VStack(alignment: .leading, spacing: 9) {
                             HStack {
                                 Text("This week")
-                                    .font(.system(size: 14.4, weight: .bold))
+                                    .hevyFont(14.4, weight: .bold)
                                     .foregroundStyle(palette.text)
                                 Spacer()
                                 Text("Target 10–20 sets")
-                                    .font(.system(size: 10.8, weight: .medium))
+                                    .hevyFont(10.8, weight: .medium)
                                     .foregroundStyle(palette.text2)
                             }
                             SimpleBarChartView(data: weekBars, palette: palette, height: 128)
@@ -141,7 +141,7 @@ public struct MuscleDetailView: View {
                         if let shares, hasRegionWork {
                             VStack(alignment: .leading, spacing: 12.6) {
                                 Text("Which part you train")
-                                    .font(.system(size: 14.4, weight: .bold))
+                                    .hevyFont(14.4, weight: .bold)
                                     .foregroundStyle(palette.text)
 
                                 HStack(spacing: 14.4) {
@@ -152,11 +152,11 @@ public struct MuscleDetailView: View {
                                             VStack(alignment: .leading, spacing: 3.6) {
                                                 HStack {
                                                     Text(sh.name)
-                                                        .font(.system(size: 11.7, weight: .semibold))
+                                                        .hevyFont(11.7, weight: .semibold)
                                                         .foregroundStyle(palette.text)
                                                     Spacer()
                                                     Text("\(pct)%")
-                                                        .font(.system(size: 11.7, weight: .bold).monospacedDigit())
+                                                        .hevyFont(11.7, weight: .bold, mono: true)
                                                         .foregroundStyle(palette.accentText)
                                                 }
                                                 GeometryReader { geo in
@@ -177,7 +177,7 @@ public struct MuscleDetailView: View {
                                     let fixes = RegionEngine.exercisesFor(muscle: muscleId, region: weak.id, list: store.exercises, staples: ExerciseCatalog.shared.stapleIds).prefix(3)
                                     VStack(alignment: .leading, spacing: 7.2) {
                                         Text("\(weak.name) gets the least work over the last 4 weeks. Try adding:")
-                                            .font(.system(size: 11.7))
+                                            .hevyFont(11.7)
                                             .foregroundStyle(palette.text2)
                                         ScrollView(.horizontal, showsIndicators: false) {
                                             HStack(spacing: 7.2) {
@@ -187,7 +187,7 @@ public struct MuscleDetailView: View {
                                                         router.push(.exercise(id: ex.id, pane: .sets))
                                                     } label: {
                                                         Text(ex.name)
-                                                            .font(.system(size: 11.7, weight: .semibold))
+                                                            .hevyFont(11.7, weight: .semibold)
                                                             .foregroundStyle(palette.accentText)
                                                             .padding(.horizontal, 10.8)
                                                             .padding(.vertical, 6.3)
@@ -207,7 +207,7 @@ public struct MuscleDetailView: View {
                         // Train {muscle} list
                         if !trainExercises.isEmpty {
                             Text("Train \(prof.name)")
-                                .font(.system(size: 15.3, weight: .bold))
+                                .hevyFont(15.3, weight: .bold)
                                 .foregroundStyle(palette.text)
 
                             VStack(spacing: 0) {
@@ -221,15 +221,15 @@ public struct MuscleDetailView: View {
                                             ExerciseAnatomyThumb(exercise: ex, model: store.profile.bodyModel, palette: palette, size: CGSize(width: 44, height: 50))
                                             VStack(alignment: .leading, spacing: 1.8) {
                                                 Text(ex.name)
-                                                    .font(.system(size: 14.4, weight: .semibold))
+                                                    .hevyFont(14.4, weight: .semibold)
                                                     .foregroundStyle(palette.text)
                                                 Text(last.map { UnitFormat.fmtSet($0.set, unit: store.weightUnit) } ?? "Not done yet")
-                                                    .font(.system(size: 11.7))
+                                                    .hevyFont(11.7)
                                                     .foregroundStyle(palette.text2)
                                             }
                                             Spacer()
                                             Image(systemName: "chevron.right")
-                                                .font(.system(size: 10.8, weight: .semibold))
+                                                .hevyFont(10.8, weight: .semibold)
                                                 .foregroundStyle(palette.text3)
                                         }
                                         .padding(10.8)
@@ -250,11 +250,11 @@ public struct MuscleDetailView: View {
                                 Text("Each working set adds fatigue scaled by proximity to your best e1RM (or logged effort), drop/failure tags, eccentric stretch, novelty, and session rating. Primary muscles take 100%, secondary muscles take 50%.")
                                 Text("Your personal half-life for \(prof.name): ~\(effHalfLife)h (adjusted for age, sex & experience). Your calibrated session capacity: \(UnitFormat.fmtNum(effCap)) hard sets.")
                             }
-                            .font(.system(size: 11.7))
+                            .hevyFont(11.7)
                             .foregroundStyle(palette.text2)
                             .padding(.top, 7.2)
                         }
-                        .font(.system(size: 13.5, weight: .semibold))
+                        .hevyFont(13.5, weight: .semibold)
                         .foregroundStyle(palette.text)
                         .tint(palette.accentText)
                         .hevyCard(palette)
@@ -275,11 +275,11 @@ public struct MuscleDetailView: View {
     private func tile(_ title: String, _ value: String) -> some View {
         VStack(alignment: .leading, spacing: 3.6) {
             Text(title)
-                .font(.system(size: 10.8, weight: .medium))
+                .hevyFont(10.8, weight: .medium)
                 .foregroundStyle(palette.text2)
                 .lineLimit(1)
             Text(value)
-                .font(.system(size: 15.3, weight: .bold).monospacedDigit())
+                .hevyFont(15.3, weight: .bold, mono: true)
                 .foregroundStyle(palette.text)
                 .lineLimit(1)
                 .minimumScaleFactor(0.75)

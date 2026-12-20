@@ -95,7 +95,7 @@ public struct SessionsTabView: View {
                                         filterKey = chip.key
                                     } label: {
                                         Text(chip.label)
-                                            .font(.system(size: 12.6, weight: .semibold))
+                                            .hevyFont(12.6, weight: .semibold)
                                             .foregroundStyle(on ? palette.onAccent : palette.text)
                                             .padding(.horizontal, 12.6)
                                             .padding(.vertical, 7.2)
@@ -115,30 +115,30 @@ public struct SessionsTabView: View {
                             HStack(spacing: 10.8) {
                                 VStack(alignment: .leading, spacing: 3.6) {
                                     Text("Workouts")
-                                        .font(.system(size: 11.7, weight: .semibold))
+                                        .hevyFont(11.7, weight: .semibold)
                                         .foregroundStyle(TileColor.red)
                                     Text("\(weekSessions.count)")
-                                        .font(.system(size: 21.6, weight: .bold).monospacedDigit())
+                                        .hevyFont(21.6, weight: .bold, mono: true)
                                         .foregroundStyle(palette.text)
                                 }
                                 .frame(maxWidth: .infinity, alignment: .leading)
 
                                 VStack(alignment: .leading, spacing: 3.6) {
                                     Text("Time")
-                                        .font(.system(size: 11.7, weight: .semibold))
+                                        .hevyFont(11.7, weight: .semibold)
                                         .foregroundStyle(TileColor.green)
                                     Text(weekSum.durationMs > 0 ? UnitFormat.fmtDuration(weekSum.durationMs) : "0m")
-                                        .font(.system(size: 21.6, weight: .bold).monospacedDigit())
+                                        .hevyFont(21.6, weight: .bold, mono: true)
                                         .foregroundStyle(palette.text)
                                 }
                                 .frame(maxWidth: .infinity, alignment: .leading)
 
                                 VStack(alignment: .leading, spacing: 3.6) {
                                     Text("Volume")
-                                        .font(.system(size: 11.7, weight: .semibold))
+                                        .hevyFont(11.7, weight: .semibold)
                                         .foregroundStyle(TileColor.blue)
                                     Text(UnitFormat.fmtVolume(Double(weekSum.volume), unit: unit))
-                                        .font(.system(size: 19.8, weight: .bold).monospacedDigit())
+                                        .hevyFont(19.8, weight: .bold, mono: true)
                                         .foregroundStyle(palette.text)
                                         .lineLimit(1)
                                         .minimumScaleFactor(0.75)
@@ -146,7 +146,7 @@ public struct SessionsTabView: View {
                                 .frame(maxWidth: .infinity, alignment: .leading)
                             }
                             Text("This week")
-                                .font(.system(size: 11.7))
+                                .hevyFont(11.7)
                                 .foregroundStyle(palette.text2)
                         }
                         .hevyCard(palette)
@@ -208,12 +208,12 @@ public struct SessionsTabView: View {
                         } header: {
                             HStack {
                                 Text(group.title)
-                                    .font(.system(size: 13.5, weight: .semibold))
+                                    .hevyFont(13.5, weight: .semibold)
                                     .foregroundStyle(palette.text2)
                                     .textCase(nil)
                                 Spacer()
                                 Text("\(group.items.count)")
-                                    .font(.system(size: 12.6, weight: .semibold).monospacedDigit())
+                                    .hevyFont(12.6, weight: .semibold, mono: true)
                                     .foregroundStyle(palette.text2)
                             }
                             .padding(.vertical, 6)
@@ -233,10 +233,10 @@ public struct SessionsTabView: View {
                     HStack(alignment: .top) {
                         VStack(alignment: .leading, spacing: 1.8) {
                             Text("Sessions")
-                                .font(.system(size: 30.6, weight: .bold))
+                                .hevyFont(30.6, weight: .bold)
                                 .foregroundStyle(palette.text)
                             Text("Sorted by \(sortMode.label)")
-                                .font(.system(size: 12.6))
+                                .hevyFont(12.6)
                                 .foregroundStyle(palette.text2)
                         }
                         Spacer()
@@ -247,7 +247,8 @@ public struct SessionsTabView: View {
                                     sortMode = sortMode.next
                                 } label: {
                                     Image(systemName: "arrow.up.arrow.down")
-                                        .font(.system(size: 14.4, weight: .semibold))
+                .accessibilityLabel("Sort")
+                                        .hevyFont(14.4, weight: .semibold)
                                         .foregroundStyle(palette.text)
                                         .frame(width: 36, height: 36)
                                         .hevySolid(palette, in: .circle)
@@ -259,7 +260,8 @@ public struct SessionsTabView: View {
                                     withAnimation(.spring(duration: 0.25)) { compact.toggle() }
                                 } label: {
                                     Image(systemName: compact ? "rectangle.grid.1x2" : "list.bullet")
-                                        .font(.system(size: 14.4, weight: .semibold))
+                .accessibilityLabel("Toggle compact view")
+                                        .hevyFont(14.4, weight: .semibold)
                                         .foregroundStyle(palette.text)
                                         .frame(width: 36, height: 36)
                                         .hevySolid(palette, in: .circle)
@@ -272,7 +274,8 @@ public struct SessionsTabView: View {
                                         router.present(.startSession)
                                     } label: {
                                         Image(systemName: "plus")
-                                            .font(.system(size: 15.3, weight: .bold))
+                .accessibilityLabel("Add")
+                                            .hevyFont(15.3, weight: .bold)
                                             .foregroundStyle(palette.onAccent)
                                             .frame(width: 36, height: 36)
                                             .background(Circle().fill(palette.accentColor))
@@ -311,12 +314,12 @@ public struct SessionsTabView: View {
                     .fill(routineDotColor(for: s))
                     .frame(width: 8.1, height: 8.1)
                 Text(s.name)
-                    .font(.system(size: 17.1, weight: .bold))
+                    .hevyFont(17.1, weight: .bold)
                     .foregroundStyle(palette.text)
                     .lineLimit(1)
                 Spacer()
                 Text(UnitFormat.fmtTime(s.startedAt))
-                    .font(.system(size: 11.7))
+                    .hevyFont(11.7)
                     .foregroundStyle(palette.text2)
             }
 
@@ -336,7 +339,7 @@ public struct SessionsTabView: View {
                         .foregroundStyle(palette.gold)
                 }
             }
-            .font(.system(size: 11.7, weight: .medium).monospacedDigit())
+            .hevyFont(11.7, weight: .medium, mono: true)
 
             if !exs.isEmpty {
                 VStack(alignment: .leading, spacing: 2.7) {
@@ -344,13 +347,13 @@ public struct SessionsTabView: View {
                         let done = ex.sets.filter(\.done).count
                         let exName = store.exerciseMap[ex.exerciseId]?.name ?? ex.exerciseId
                         Text("\(done) × \(exName)")
-                            .font(.system(size: 12.6))
+                            .hevyFont(12.6)
                             .foregroundStyle(palette.text2)
                             .lineLimit(1)
                     }
                     if exs.count > 4 {
                         Text("+\(exs.count - 4) more")
-                            .font(.system(size: 11.7, weight: .medium))
+                            .hevyFont(11.7, weight: .medium)
                             .foregroundStyle(palette.text3)
                     }
                 }
@@ -368,20 +371,20 @@ public struct SessionsTabView: View {
                 .frame(width: 7.2, height: 7.2)
             VStack(alignment: .leading, spacing: 1.8) {
                 Text(s.name)
-                    .font(.system(size: 14.4, weight: .semibold))
+                    .hevyFont(14.4, weight: .semibold)
                     .foregroundStyle(palette.text)
                 Text(UnitFormat.fmtDate(s.startedAt, style: .short))
-                    .font(.system(size: 11.7))
+                    .hevyFont(11.7)
                     .foregroundStyle(palette.text2)
             }
             Spacer()
             VStack(alignment: .trailing, spacing: 1.8) {
                 Text(sum.durationMs > 0 ? UnitFormat.fmtDuration(sum.durationMs) : "\(sum.sets) sets")
-                    .font(.system(size: 12.6, weight: .semibold).monospacedDigit())
+                    .hevyFont(12.6, weight: .semibold, mono: true)
                     .foregroundStyle(palette.text)
                 if sum.volume > 0 {
                     Text(UnitFormat.fmtVolume(Double(sum.volume), unit: unit))
-                        .font(.system(size: 10.8).monospacedDigit())
+                        .hevyFont(10.8, mono: true)
                         .foregroundStyle(palette.text2)
                 }
             }

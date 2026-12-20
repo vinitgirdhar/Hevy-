@@ -26,7 +26,7 @@ public struct AccountView: View {
                                         .fill(palette.accentColor)
                                         .frame(width: 30.6, height: 30.6)
                                     Image(systemName: "camera.fill")
-                                        .font(.system(size: 13.5, weight: .bold))
+                                        .hevyFont(13.5, weight: .bold)
                                         .foregroundStyle(palette.onAccent)
                                 }
                                 .overlay(Circle().strokeBorder(palette.bg, lineWidth: 3))
@@ -39,7 +39,7 @@ public struct AccountView: View {
                                 Haptics.tap()
                                 store.updateProfile { $0.avatar = nil }
                             }
-                            .font(.system(size: 12.6, weight: .semibold))
+                            .hevyFont(12.6, weight: .semibold)
                             .foregroundStyle(palette.bad)
                         }
                     }
@@ -47,10 +47,10 @@ public struct AccountView: View {
 
                     VStack(alignment: .leading, spacing: 7.2) {
                         Text("Username")
-                            .font(.system(size: 12.6, weight: .semibold))
+                            .hevyFont(12.6, weight: .semibold)
                             .foregroundStyle(palette.text2)
                         TextField("Athlete", text: $username)
-                            .font(.system(size: 16.2, weight: .semibold))
+                            .hevyFont(16.2, weight: .semibold)
                             .foregroundStyle(palette.text)
                             .padding(12.6)
                             .background(RoundedRectangle(cornerRadius: 12.6, style: .continuous).fill(palette.surface2))
@@ -61,7 +61,7 @@ public struct AccountView: View {
                     .hevyCard(palette)
 
                     Text("Your profile lives on your phone and is synced privately to your backup when cloud sync is active.")
-                        .font(.system(size: 11.7))
+                        .hevyFont(11.7)
                         .foregroundStyle(palette.text2)
                         .multilineTextAlignment(.center)
                         .padding(.horizontal, 16)

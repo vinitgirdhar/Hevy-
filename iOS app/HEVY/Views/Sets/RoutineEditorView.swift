@@ -34,13 +34,13 @@ public struct RoutineEditorView: View {
                             RoutineIconView(iconName: icon.rawValue, color: color, size: 21.6, withTile: true)
                             VStack(alignment: .leading, spacing: 3.6) {
                                 TextField("Workout name", text: $name)
-                                    .font(.system(size: 18, weight: .bold))
+                                    .hevyFont(18, weight: .bold)
                                     .foregroundStyle(palette.text)
                                     .onChange(of: name) { _, v in
                                         if v.count > 40 { name = String(v.prefix(40)) }
                                     }
                                 Text("\(UnitFormat.plural(exercises.count, "exercise")) · \(UnitFormat.plural(totalSets, "set")) · ~\(estMin) min")
-                                    .font(.system(size: 11.7))
+                                    .hevyFont(11.7)
                                     .foregroundStyle(palette.text2)
                             }
                         }
@@ -56,14 +56,14 @@ public struct RoutineEditorView: View {
                             } label: {
                                 HStack {
                                     Text("Icon")
-                                        .font(.system(size: 14.4, weight: .semibold))
+                                        .hevyFont(14.4, weight: .semibold)
                                         .foregroundStyle(palette.text)
                                     Spacer()
                                     Label(icon.label, systemImage: icon.sfSymbol)
-                                        .font(.system(size: 12.6, weight: .medium))
+                                        .hevyFont(12.6, weight: .medium)
                                         .foregroundStyle(color.color)
                                     Image(systemName: showIconRing ? "chevron.up" : "chevron.down")
-                                        .font(.system(size: 10.8, weight: .bold))
+                                        .hevyFont(10.8, weight: .bold)
                                         .foregroundStyle(palette.text3)
                                 }
                             }
@@ -79,7 +79,7 @@ public struct RoutineEditorView: View {
                         // Color Dots Card
                         VStack(alignment: .leading, spacing: 10.8) {
                             Text("Colour")
-                                .font(.system(size: 13.5, weight: .semibold))
+                                .hevyFont(13.5, weight: .semibold)
                                 .foregroundStyle(palette.text2)
 
                             LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 9), count: 5), spacing: 10.8) {
@@ -110,11 +110,11 @@ public struct RoutineEditorView: View {
                         VStack(alignment: .leading, spacing: 9) {
                             HStack {
                                 Text("Exercises")
-                                    .font(.system(size: 13.5, weight: .semibold))
+                                    .hevyFont(13.5, weight: .semibold)
                                     .foregroundStyle(palette.text2)
                                 Spacer()
                                 Text("\(exercises.count)")
-                                    .font(.system(size: 12.6, weight: .medium).monospacedDigit())
+                                    .hevyFont(12.6, weight: .medium, mono: true)
                                     .foregroundStyle(palette.text3)
                             }
                             .padding(.horizontal, 3.6)
@@ -125,16 +125,16 @@ public struct RoutineEditorView: View {
                                     VStack(spacing: 10.8) {
                                         HStack(spacing: 9) {
                                             Text("\(i + 1)")
-                                                .font(.system(size: 11.7, weight: .bold).monospacedDigit())
+                                                .hevyFont(11.7, weight: .bold, mono: true)
                                                 .foregroundStyle(palette.text3)
                                                 .frame(width: 19.8)
                                             VStack(alignment: .leading, spacing: 1.8) {
                                                 Text(ex?.name ?? re.exerciseId)
-                                                    .font(.system(size: 14.4, weight: .semibold))
+                                                    .hevyFont(14.4, weight: .semibold)
                                                     .foregroundStyle(palette.text)
                                                 if let primary = ex?.primary, !primary.isEmpty {
                                                     Text(primary.map { MuscleCatalog.profile($0).name }.joined(separator: ", "))
-                                                        .font(.system(size: 10.8))
+                                                        .hevyFont(10.8)
                                                         .foregroundStyle(palette.text2)
                                                 }
                                             }
@@ -146,7 +146,8 @@ public struct RoutineEditorView: View {
                                                     exercises.swapAt(i, i - 1)
                                                 } label: {
                                                     Image(systemName: "arrow.up")
-                                                        .font(.system(size: 11.7, weight: .semibold))
+                .accessibilityLabel("Move up")
+                                                        .hevyFont(11.7, weight: .semibold)
                                                         .foregroundStyle(i > 0 ? palette.text2 : palette.text3)
                                                         .frame(width: 25.2, height: 25.2)
                                                         .background(Circle().fill(palette.surface2))
@@ -160,7 +161,8 @@ public struct RoutineEditorView: View {
                                                     exercises.swapAt(i, i + 1)
                                                 } label: {
                                                     Image(systemName: "arrow.down")
-                                                        .font(.system(size: 11.7, weight: .semibold))
+                .accessibilityLabel("Move down")
+                                                        .hevyFont(11.7, weight: .semibold)
                                                         .foregroundStyle(i + 1 < exercises.count ? palette.text2 : palette.text3)
                                                         .frame(width: 25.2, height: 25.2)
                                                         .background(Circle().fill(palette.surface2))
@@ -173,7 +175,8 @@ public struct RoutineEditorView: View {
                                                     exercises.remove(at: i)
                                                 } label: {
                                                     Image(systemName: "trash")
-                                                        .font(.system(size: 11.7, weight: .semibold))
+                .accessibilityLabel("Delete")
+                                                        .hevyFont(11.7, weight: .semibold)
                                                         .foregroundStyle(palette.bad)
                                                         .frame(width: 25.2, height: 25.2)
                                                         .background(Circle().fill(palette.bad.opacity(0.14)))
@@ -185,7 +188,7 @@ public struct RoutineEditorView: View {
                                         HStack {
                                             HStack(spacing: 7.2) {
                                                 Text("Sets")
-                                                    .font(.system(size: 11.7, weight: .medium))
+                                                    .hevyFont(11.7, weight: .medium)
                                                     .foregroundStyle(palette.text2)
                                                 HevyStepper(
                                                     value: Binding(
@@ -199,7 +202,7 @@ public struct RoutineEditorView: View {
                                             Spacer()
                                             HStack(spacing: 7.2) {
                                                 Text("Reps")
-                                                    .font(.system(size: 11.7, weight: .medium))
+                                                    .hevyFont(11.7, weight: .medium)
                                                     .foregroundStyle(palette.text2)
                                                 HevyStepper(
                                                     value: Binding(
@@ -229,7 +232,7 @@ public struct RoutineEditorView: View {
                                     HStack(spacing: 7.2) {
                                         Image(systemName: "plus.circle.fill")
                                         Text("Add exercises")
-                                            .font(.system(size: 14.4, weight: .semibold))
+                                            .hevyFont(14.4, weight: .semibold)
                                     }
                                     .foregroundStyle(palette.accentText)
                                     .frame(maxWidth: .infinity)
@@ -248,7 +251,7 @@ public struct RoutineEditorView: View {
                                 }
                             } label: {
                                 Text("Delete workout")
-                                    .font(.system(size: 14.4, weight: .semibold))
+                                    .hevyFont(14.4, weight: .semibold)
                                     .foregroundStyle(palette.bad)
                                     .frame(maxWidth: .infinity)
                                     .padding(.vertical, 12.6)

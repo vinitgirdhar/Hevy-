@@ -33,7 +33,8 @@ public struct WorkoutLoggerView: View {
                                 router.workoutOpen = false
                             } label: {
                                 Image(systemName: "chevron.down")
-                                    .font(.system(size: 16.2, weight: .bold))
+                .accessibilityLabel("Minimize workout")
+                                    .hevyFont(16.2, weight: .bold)
                                     .foregroundStyle(palette.text)
                                     .frame(width: 36, height: 36)
                                     .hevySolid(palette, in: .circle)
@@ -43,7 +44,7 @@ public struct WorkoutLoggerView: View {
                             TimelineView(.periodic(from: .now, by: 1.0)) { tl in
                                 let nowMs = tl.date.timeIntervalSince1970 * 1000.0
                                 Text(UnitFormat.fmtClock(nowMs - active.startedAt))
-                                    .font(.system(size: 16.2, weight: .bold).monospacedDigit())
+                                    .hevyFont(16.2, weight: .bold, mono: true)
                                     .foregroundStyle(palette.text)
                                     .onChange(of: tl.date) { _, date in
                                         checkIdleAndRest(now: date, active: active)
@@ -58,7 +59,8 @@ public struct WorkoutLoggerView: View {
                                 router.present(.reorderWorkout)
                             } label: {
                                 Image(systemName: "arrow.up.arrow.down")
-                                    .font(.system(size: 13.5, weight: .semibold))
+                .accessibilityLabel("Reorder exercises")
+                                    .hevyFont(13.5, weight: .semibold)
                                     .foregroundStyle(palette.text)
                                     .frame(width: 36, height: 36)
                                     .hevySolid(palette, in: .circle)
@@ -70,7 +72,7 @@ public struct WorkoutLoggerView: View {
                                 initiateFinish(active: active, doneSets: doneSets, totalSets: totalSets)
                             } label: {
                                 Text("Finish")
-                                    .font(.system(size: 13.5, weight: .bold))
+                                    .hevyFont(13.5, weight: .bold)
                                     .foregroundStyle(palette.onAccent)
                                     .padding(.horizontal, 16.2)
                                     .frame(height: 36)
@@ -105,7 +107,7 @@ public struct WorkoutLoggerView: View {
                                     store.updateActive { $0.name = val }
                                 }
                             ))
-                            .font(.system(size: 25.2, weight: .heavy))
+                            .hevyFont(25.2, weight: .heavy)
                             .foregroundStyle(palette.text)
 
                             // Live 3-stat strip
@@ -138,7 +140,7 @@ public struct WorkoutLoggerView: View {
                                 }
                             } label: {
                                 Text("Discard Workout")
-                                    .font(.system(size: 14.4, weight: .semibold))
+                                    .hevyFont(14.4, weight: .semibold)
                                     .foregroundStyle(palette.bad)
                                     .frame(maxWidth: .infinity)
                                     .padding(.vertical, 12.6)
@@ -216,22 +218,22 @@ public struct WorkoutLoggerView: View {
             HStack(alignment: .top, spacing: 9) {
                 VStack(alignment: .leading, spacing: 2.7) {
                     Text(model?.name ?? sessEx.exerciseId)
-                        .font(.system(size: 17.1, weight: .bold))
+                        .hevyFont(17.1, weight: .bold)
                         .foregroundStyle(palette.accentText)
 
                     if let model {
                         let musclesText = model.primary.map { MuscleCatalog.profile($0).name }.joined(separator: ", ")
                         Text(musclesText)
-                            .font(.system(size: 10.8, weight: .medium))
+                            .hevyFont(10.8, weight: .medium)
                             .foregroundStyle(palette.text2)
                     }
 
                     if let s = suggestion {
                         HStack(spacing: 3.6) {
                             Image(systemName: s.kind == .reset ? "arrow.counterclockwise" : "arrow.up.right")
-                                .font(.system(size: 9.9, weight: .bold))
+                                .hevyFont(9.9, weight: .bold)
                             Text(s.detail.isEmpty ? s.head : "\(s.head) · \(s.detail)")
-                                .font(.system(size: 10.8, weight: .semibold))
+                                .hevyFont(10.8, weight: .semibold)
                         }
                         .foregroundStyle(s.kind == .reset ? palette.warn : palette.good)
                         .padding(.top, 1.8)
@@ -242,7 +244,7 @@ public struct WorkoutLoggerView: View {
                             bwAddedKg.map { "Counts \(UnitFormat.fmtWeight($0, unit: unit)) of body weight" }
                                 ?? "Set body weight in Settings to count it"
                         )
-                        .font(.system(size: 9.9, weight: .medium))
+                        .hevyFont(9.9, weight: .medium)
                         .foregroundStyle(palette.text3)
                     }
                 }
@@ -256,9 +258,9 @@ public struct WorkoutLoggerView: View {
                     } label: {
                         HStack(spacing: 3.6) {
                             Image(systemName: isToFailure ? "flame.fill" : "number")
-                                .font(.system(size: 9.9, weight: .bold))
+                                .hevyFont(9.9, weight: .bold)
                             Text(isToFailure ? "Failure" : "Reps")
-                                .font(.system(size: 10.8, weight: .semibold))
+                                .hevyFont(10.8, weight: .semibold)
                         }
                         .foregroundStyle(isToFailure ? palette.accentText : palette.text2)
                         .padding(.horizontal, 9)
@@ -277,7 +279,8 @@ public struct WorkoutLoggerView: View {
                         }
                     } label: {
                         Image(systemName: "trash")
-                            .font(.system(size: 11.7, weight: .semibold))
+                .accessibilityLabel("Delete")
+                            .hevyFont(11.7, weight: .semibold)
                             .foregroundStyle(palette.text2)
                             .frame(width: 27, height: 27)
                             .background(Circle().fill(palette.surface2))
@@ -289,7 +292,7 @@ public struct WorkoutLoggerView: View {
             if isFirst && !tagHintSeen {
                 HStack(spacing: 5.4) {
                     Text("Tap a set number to mark it Warm-up, Failure or Drop set")
-                        .font(.system(size: 10.8))
+                        .hevyFont(10.8)
                         .foregroundStyle(palette.text2)
                     Spacer()
                     Button {
@@ -297,7 +300,8 @@ public struct WorkoutLoggerView: View {
                         tagHintSeen = true
                     } label: {
                         Image(systemName: "xmark")
-                            .font(.system(size: 9, weight: .bold))
+                .accessibilityLabel("Close")
+                            .hevyFont(9, weight: .bold)
                             .foregroundStyle(palette.text3)
                     }
                     .buttonStyle(.hevyPress)
@@ -327,7 +331,7 @@ public struct WorkoutLoggerView: View {
                     .frame(width: 55.8, alignment: .center)
                 Color.clear.frame(width: 30.6)
             }
-            .font(.system(size: 9.9, weight: .bold))
+            .hevyFont(9.9, weight: .bold)
             .foregroundStyle(palette.text3)
             .padding(.top, 1.8)
             .padding(.horizontal, 5.4)
@@ -385,7 +389,7 @@ public struct WorkoutLoggerView: View {
                             Task { await NotificationService.shared.cancelRestTimer() }
                         } label: {
                             Label("Drop Set", systemImage: "plus")
-                                .font(.system(size: 10.8, weight: .semibold))
+                                .hevyFont(10.8, weight: .semibold)
                                 .foregroundStyle(palette.dropTag)
                                 .padding(.horizontal, 9.9)
                                 .padding(.vertical, 5.4)
@@ -402,7 +406,7 @@ public struct WorkoutLoggerView: View {
                             }
                         } label: {
                             Label(partnerName.map { "Superset · \($0)" } ?? "Superset", systemImage: "plus")
-                                .font(.system(size: 10.8, weight: .semibold))
+                                .hevyFont(10.8, weight: .semibold)
                                 .foregroundStyle(palette.accentText)
                                 .padding(.horizontal, 9.9)
                                 .padding(.vertical, 5.4)
@@ -416,7 +420,7 @@ public struct WorkoutLoggerView: View {
                                 openSupersetPicker(owner: sessEx, afterSetId: lastDone.set.id, active: active)
                             } label: {
                                 Text("Change")
-                                    .font(.system(size: 10.8, weight: .semibold))
+                                    .hevyFont(10.8, weight: .semibold)
                                     .foregroundStyle(palette.text2)
                                     .padding(.horizontal, 9)
                                     .padding(.vertical, 5.4)
@@ -443,9 +447,9 @@ public struct WorkoutLoggerView: View {
                 } label: {
                     HStack(spacing: 5.4) {
                         Image(systemName: "plus")
-                            .font(.system(size: 11.7, weight: .bold))
+                            .hevyFont(11.7, weight: .bold)
                         Text("Add Set")
-                            .font(.system(size: 12.6, weight: .semibold))
+                            .hevyFont(12.6, weight: .semibold)
                     }
                     .foregroundStyle(palette.text)
                     .frame(maxWidth: .infinity)
@@ -462,9 +466,9 @@ public struct WorkoutLoggerView: View {
                     } label: {
                         HStack(spacing: 4.5) {
                             Image(systemName: "play.circle.fill")
-                                .font(.system(size: 12.6))
+                                .hevyFont(12.6)
                             Text("Form")
-                                .font(.system(size: 12.6, weight: .semibold))
+                                .hevyFont(12.6, weight: .semibold)
                         }
                         .foregroundStyle(palette.accentText)
                         .padding(.horizontal, 12.6)
@@ -484,7 +488,8 @@ public struct WorkoutLoggerView: View {
                     }
                 } label: {
                     Image(systemName: "minus")
-                        .font(.system(size: 12.6, weight: .bold))
+                .accessibilityLabel("Remove")
+                        .hevyFont(12.6, weight: .bold)
                         .foregroundStyle(sessEx.sets.isEmpty ? palette.text3 : palette.text2)
                         .frame(width: 36, height: 34.2)
                         .background(RoundedRectangle(cornerRadius: 10.8, style: .continuous).fill(palette.surface2))
@@ -566,7 +571,7 @@ public struct WorkoutLoggerView: View {
                 }
             } label: {
                 Text(badgeLabel)
-                    .font(.system(size: 11.7, weight: .bold).monospacedDigit())
+                    .hevyFont(11.7, weight: .bold, mono: true)
                     .foregroundStyle(badgeColor)
                     .frame(width: 30.6, height: 30.6)
                     .background(RoundedRectangle(cornerRadius: 9, style: .continuous).fill(palette.surface2))
@@ -576,17 +581,17 @@ public struct WorkoutLoggerView: View {
             if isSupersetRow {
                 VStack(alignment: .leading, spacing: 0.9) {
                     Text("Superset")
-                        .font(.system(size: 9, weight: .bold))
+                        .hevyFont(9, weight: .bold)
                         .foregroundStyle(palette.accentText)
                     Text(store.exerciseMap[sessEx.exerciseId]?.name ?? "Partner")
-                        .font(.system(size: 10.8, weight: .medium))
+                        .hevyFont(10.8, weight: .medium)
                         .foregroundStyle(palette.text2)
                         .lineLimit(1)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
             } else if st.tag == .drop {
                 Text("Drop set")
-                    .font(.system(size: 10.8, weight: .semibold))
+                    .hevyFont(10.8, weight: .semibold)
                     .foregroundStyle(palette.dropTag)
                     .frame(maxWidth: .infinity, alignment: .leading)
             } else if let prev = prevSample {
@@ -602,7 +607,7 @@ public struct WorkoutLoggerView: View {
                     }
                 } label: {
                     Text(UnitFormat.fmtSet(weight: prev.weight, reps: prev.reps, effort: prev.effort, unit: unit))
-                        .font(.system(size: 10.8, weight: .medium).monospacedDigit())
+                        .hevyFont(10.8, weight: .medium, mono: true)
                         .foregroundStyle(palette.text3)
                         .lineLimit(1)
                         .minimumScaleFactor(0.8)
@@ -611,7 +616,7 @@ public struct WorkoutLoggerView: View {
                 .buttonStyle(.hevyPress)
             } else {
                 Text("—")
-                    .font(.system(size: 11.7))
+                    .hevyFont(11.7)
                     .foregroundStyle(palette.text3)
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
@@ -623,7 +628,7 @@ public struct WorkoutLoggerView: View {
                 editSetWithCatchUp(exId: sessEx.id, setId: st.id) { $0.weight = kg }
             }
                 .multilineTextAlignment(.center)
-                .font(.system(size: 14.4, weight: .bold).monospacedDigit())
+                .hevyFont(14.4, weight: .bold, mono: true)
                 .foregroundStyle(palette.text)
                 .frame(width: 61.2, height: 32.4)
                 .background(RoundedRectangle(cornerRadius: 9, style: .continuous).fill(palette.surface2))
@@ -635,6 +640,7 @@ public struct WorkoutLoggerView: View {
                     openEffortSheet(sessEx: sessEx, set: st, setIndex: setIndexInEx)
                 } label: {
                     EffortBadgeView(value: st.effort, palette: palette)
+                        .accessibilityLabel(st.effort.map { "Effort \($0) of 5" } ?? "Set effort")
                         .frame(width: 55.8, height: 32.4)
                         .background(RoundedRectangle(cornerRadius: 9, style: .continuous).fill(palette.surface2))
                 }
@@ -643,7 +649,7 @@ public struct WorkoutLoggerView: View {
                 TextField("0", text: repsBinding)
                     .keyboardType(.numberPad)
                     .multilineTextAlignment(.center)
-                    .font(.system(size: 14.4, weight: .bold).monospacedDigit())
+                    .hevyFont(14.4, weight: .bold, mono: true)
                     .foregroundStyle(palette.text)
                     .frame(width: 55.8, height: 32.4)
                     .background(RoundedRectangle(cornerRadius: 9, style: .continuous).fill(palette.surface2))
@@ -658,12 +664,13 @@ public struct WorkoutLoggerView: View {
                     RoundedRectangle(cornerRadius: 9, style: .continuous)
                         .fill(st.done ? palette.good : palette.surface2)
                     Image(systemName: "checkmark")
-                        .font(.system(size: 13.5, weight: .heavy))
+                        .hevyFont(13.5, weight: .heavy)
                         .foregroundStyle(st.done ? .black : palette.text3)
                 }
                 .frame(width: 30.6, height: 32.4)
             }
             .buttonStyle(.hevyPress)
+            .accessibilityLabel(st.done ? "Set \(setIndexInEx + 1) done" : "Complete set \(setIndexInEx + 1)")
         }
         .padding(.vertical, 4.5)
         .padding(.horizontal, 5.4)
@@ -684,11 +691,11 @@ public struct WorkoutLoggerView: View {
 
             HStack(spacing: 10.8) {
                 Image(systemName: "timer")
-                    .font(.system(size: 14.4, weight: .bold))
+                    .hevyFont(14.4, weight: .bold)
                     .foregroundStyle(palette.accentText)
 
                 Text(UnitFormat.fmtClock(remMs))
-                    .font(.system(size: 18, weight: .bold).monospacedDigit())
+                    .hevyFont(18, weight: .bold, mono: true)
                     .foregroundStyle(palette.text)
                     .lineLimit(1)
                     .fixedSize()
@@ -715,7 +722,7 @@ public struct WorkoutLoggerView: View {
                         Task { await NotificationService.shared.cancelRestTimer() }
                     } label: {
                         Text("Skip")
-                            .font(.system(size: 11.7, weight: .bold))
+                            .hevyFont(11.7, weight: .bold)
                             .foregroundStyle(palette.accentText)
                             .lineLimit(1)
                             .fixedSize()
@@ -742,7 +749,7 @@ public struct WorkoutLoggerView: View {
             Text(title)
                 .lineLimit(1)
                 .fixedSize()
-                .font(.system(size: 10.8, weight: .bold).monospacedDigit())
+                .hevyFont(10.8, weight: .bold, mono: true)
                 .foregroundStyle(palette.text)
                 .padding(.horizontal, 7.2)
                 .padding(.vertical, 4.5)
@@ -756,10 +763,10 @@ public struct WorkoutLoggerView: View {
     private func statBox(_ title: String, _ value: String) -> some View {
         VStack(alignment: .leading, spacing: 2.7) {
             Text(title)
-                .font(.system(size: 10.8, weight: .medium))
+                .hevyFont(10.8, weight: .medium)
                 .foregroundStyle(palette.text2)
             Text(value)
-                .font(.system(size: 15.3, weight: .bold).monospacedDigit())
+                .hevyFont(15.3, weight: .bold, mono: true)
                 .foregroundStyle(palette.text)
                 .lineLimit(1)
                 .minimumScaleFactor(0.75)

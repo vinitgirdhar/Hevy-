@@ -116,18 +116,18 @@ public struct PlanWizardView: View {
                         .hevyGroup(palette)
 
                         Text(plan.program.blurb)
-                            .font(.system(size: 12.6))
+                            .hevyFont(12.6)
                             .foregroundStyle(palette.text2)
                             .padding(.horizontal, 3.6)
 
                         // Your week section
                         HStack {
                             Text("Your week")
-                                .font(.system(size: 14.4, weight: .bold))
+                                .hevyFont(14.4, weight: .bold)
                                 .foregroundStyle(palette.text)
                             Spacer()
                             Text("\(totalSets) sets · ~\(totalMin) min")
-                                .font(.system(size: 11.7, weight: .medium))
+                                .hevyFont(11.7, weight: .medium)
                                 .foregroundStyle(palette.text2)
                         }
                         .padding(.horizontal, 3.6)
@@ -137,16 +137,16 @@ public struct PlanWizardView: View {
                             VStack(alignment: .leading, spacing: 9) {
                                 HStack(spacing: 9) {
                                     Text("\(di + 1)")
-                                        .font(.system(size: 11.7, weight: .heavy).monospacedDigit())
+                                        .hevyFont(11.7, weight: .heavy, mono: true)
                                         .foregroundStyle(ThemeEngine.inkOn(dayColors[di % dayColors.count].hex))
                                         .frame(width: 21.6, height: 21.6)
                                         .background(Circle().fill(badgeColor))
                                     Text(day.name)
-                                        .font(.system(size: 15.3, weight: .bold))
+                                        .hevyFont(15.3, weight: .bold)
                                         .foregroundStyle(palette.text)
                                     Spacer()
                                     Text("~\(day.minutes) min")
-                                        .font(.system(size: 11.7, weight: .medium))
+                                        .hevyFont(11.7, weight: .medium)
                                         .foregroundStyle(palette.text2)
                                 }
 
@@ -164,11 +164,11 @@ public struct PlanWizardView: View {
                                                     .foregroundStyle(palette.text)
                                                 Spacer()
                                                 Text("\(item.sets) × \(item.reps)")
-                                                    .font(.system(size: 12.6, weight: .semibold).monospacedDigit())
+                                                    .hevyFont(12.6, weight: .semibold, mono: true)
                                                     .foregroundStyle(palette.text2)
                                                 if item.alternatives >= 2 {
                                                     Image(systemName: "arrow.triangle.2.circlepath")
-                                                        .font(.system(size: 10.8, weight: .semibold))
+                                                        .hevyFont(10.8, weight: .semibold)
                                                         .foregroundStyle(palette.accentText)
                                                 }
                                             }
@@ -187,7 +187,7 @@ public struct PlanWizardView: View {
                         }
 
                         Text("Tap an exercise to swap it")
-                            .font(.system(size: 11.7))
+                            .hevyFont(11.7)
                             .foregroundStyle(palette.text2)
                             .frame(maxWidth: .infinity, alignment: .center)
 
@@ -201,11 +201,11 @@ public struct PlanWizardView: View {
                             } label: {
                                 HStack {
                                     Text("Weekly sets per muscle")
-                                        .font(.system(size: 13.5, weight: .semibold))
+                                        .hevyFont(13.5, weight: .semibold)
                                         .foregroundStyle(palette.text)
                                     Spacer()
                                     Image(systemName: showVolumeBreakdown ? "chevron.up" : "chevron.down")
-                                        .font(.system(size: 10.8, weight: .bold))
+                                        .hevyFont(10.8, weight: .bold)
                                         .foregroundStyle(palette.text3)
                                 }
                             }
@@ -220,11 +220,11 @@ public struct PlanWizardView: View {
                                             VStack(alignment: .leading, spacing: 3.6) {
                                                 HStack {
                                                     Text(MuscleCatalog.profile(m).name)
-                                                        .font(.system(size: 11.7, weight: .medium))
+                                                        .hevyFont(11.7, weight: .medium)
                                                         .foregroundStyle(palette.text)
                                                     Spacer()
                                                     Text("\(UnitFormat.fmtNum(sets)) sets")
-                                                        .font(.system(size: 11.7, weight: .semibold).monospacedDigit())
+                                                        .hevyFont(11.7, weight: .semibold, mono: true)
                                                         .foregroundStyle(barColor)
                                                 }
                                                 GeometryReader { geo in
@@ -240,7 +240,7 @@ public struct PlanWizardView: View {
                                         }
                                     }
                                     Text("Target 10–20 sets a week. Secondary muscles count half.")
-                                        .font(.system(size: 10.8))
+                                        .hevyFont(10.8)
                                         .foregroundStyle(palette.text2)
                                         .padding(.top, 3.6)
                                 }
@@ -251,10 +251,10 @@ public struct PlanWizardView: View {
                         // Optional name prefix
                         VStack(alignment: .leading, spacing: 7.2) {
                             Text("Name prefix (optional)")
-                                .font(.system(size: 12.6, weight: .semibold))
+                                .hevyFont(12.6, weight: .semibold)
                                 .foregroundStyle(palette.text2)
                             TextField("e.g. Summer Block", text: $prefix)
-                                .font(.system(size: 14.4))
+                                .hevyFont(14.4)
                                 .foregroundStyle(palette.text)
                                 .padding(10.8)
                                 .background(RoundedRectangle(cornerRadius: 10.8, style: .continuous).fill(palette.surface2))
@@ -305,7 +305,7 @@ public struct PlanWizardView: View {
     private func pickerRow<Content: View>(_ label: String, @ViewBuilder content: () -> Content) -> some View {
         HStack {
             Text(label)
-                .font(.system(size: 14.4, weight: .medium))
+                .hevyFont(14.4, weight: .medium)
                 .foregroundStyle(palette.text)
             Spacer()
             content()

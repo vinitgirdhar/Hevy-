@@ -48,12 +48,13 @@ public struct ExercisePickerView: View {
                         Image(systemName: "magnifyingglass")
                             .foregroundStyle(palette.text2)
                         TextField("Search exercises", text: $query)
-                            .font(.system(size: 14.4))
+                            .hevyFont(14.4)
                             .foregroundStyle(palette.text)
                             .autocorrectionDisabled()
                         if !query.isEmpty {
                             Button { query = "" } label: {
                                 Image(systemName: "xmark.circle.fill")
+                .accessibilityLabel("Clear")
                                     .foregroundStyle(palette.text3)
                             }
                             .buttonStyle(.hevyPress)
@@ -82,7 +83,7 @@ public struct ExercisePickerView: View {
                             if !request.suggest.isEmpty && typed.isEmpty && muscle == nil {
                                 VStack(alignment: .leading, spacing: 7.2) {
                                     Text("Suggested")
-                                        .font(.system(size: 12.6, weight: .bold))
+                                        .hevyFont(12.6, weight: .bold)
                                         .foregroundStyle(palette.accentText)
                                         .padding(.horizontal, 3.6)
 
@@ -107,16 +108,16 @@ public struct ExercisePickerView: View {
                                 } label: {
                                     HStack(spacing: 10.8) {
                                         Image(systemName: "plus.circle.fill")
-                                            .font(.system(size: 18))
+                                            .hevyFont(18)
                                             .foregroundStyle(palette.accentText)
                                         VStack(alignment: .leading, spacing: 1.8) {
                                             Text("Add “\(typed)”")
-                                                .font(.system(size: 14.4, weight: .semibold))
+                                                .hevyFont(14.4, weight: .semibold)
                                                 .foregroundStyle(palette.accentText)
                                             let g = GuessExerciseEngine.guessExercise(name: typed, library: store.exercises)
                                             if !g.primary.isEmpty {
                                                 Text(g.primary.map { MuscleCatalog.profile($0).name }.joined(separator: ", "))
-                                                    .font(.system(size: 10.8))
+                                                    .hevyFont(10.8)
                                                     .foregroundStyle(palette.text2)
                                             }
                                         }
@@ -131,14 +132,14 @@ public struct ExercisePickerView: View {
                             if base.isEmpty && source == .mine {
                                 VStack(spacing: 9) {
                                     Text("No matching exercises in My Exercises")
-                                        .font(.system(size: 13.5, weight: .medium))
+                                        .hevyFont(13.5, weight: .medium)
                                         .foregroundStyle(palette.text2)
                                     Button {
                                         Haptics.tap()
                                         source = .all
                                     } label: {
                                         Text(typed.isEmpty ? "Show all exercises" : "Search all exercises")
-                                            .font(.system(size: 12.6, weight: .semibold))
+                                            .hevyFont(12.6, weight: .semibold)
                                             .foregroundStyle(palette.accentText)
                                             .padding(.horizontal, 16)
                                             .padding(.vertical, 7.2)
@@ -209,6 +210,7 @@ public struct ExercisePickerView: View {
                         })
                     } label: {
                         Image(systemName: "plus")
+                .accessibilityLabel("Add")
                     }
                 }
             }
@@ -227,7 +229,7 @@ public struct ExercisePickerView: View {
             muscle = id
         } label: {
             Text(label)
-                .font(.system(size: 11.7, weight: .semibold))
+                .hevyFont(11.7, weight: .semibold)
                 .foregroundStyle(on ? palette.onAccent : palette.text2)
                 .padding(.horizontal, 11.7)
                 .padding(.vertical, 6.3)
@@ -256,7 +258,7 @@ public struct ExercisePickerView: View {
                 ExerciseAnatomyThumb(exercise: ex, model: store.profile.bodyModel, palette: palette, size: CGSize(width: 44, height: 50))
                 VStack(alignment: .leading, spacing: 2.7) {
                     Text(ex.name)
-                        .font(.system(size: 14.4, weight: .semibold))
+                        .hevyFont(14.4, weight: .semibold)
                         .foregroundStyle(palette.text)
                     Text(
                         reason ?? (
@@ -264,7 +266,7 @@ public struct ExercisePickerView: View {
                                 + " · " + ex.equipment.label
                         )
                     )
-                    .font(.system(size: 11.7))
+                    .hevyFont(11.7)
                     .foregroundStyle(reason != nil ? palette.accentText : palette.text2)
                     .lineLimit(1)
                 }
@@ -276,7 +278,7 @@ public struct ExercisePickerView: View {
                             .background(Circle().fill(isPicked ? palette.accentColor : Color.clear))
                         if isPicked {
                             Image(systemName: "checkmark")
-                                .font(.system(size: 10.8, weight: .heavy))
+                                .hevyFont(10.8, weight: .heavy)
                                 .foregroundStyle(palette.onAccent)
                         }
                     }

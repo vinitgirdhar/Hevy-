@@ -72,7 +72,7 @@ public struct SimpleBarChartView: View {
                     .fill(isLast ? palette.accentColor : palette.surface3)
                     .frame(height: h)
                     Text(item.label)
-                        .font(.system(size: 9.5, weight: .medium))
+                        .hevyFont(9.5, weight: .medium)
                         .foregroundStyle(isLast ? palette.text : palette.text3)
                         .lineLimit(1)
                         .minimumScaleFactor(0.75)
@@ -149,7 +149,7 @@ public struct ProgressChartView: View {
                     ctx.stroke(grid, with: .color(palette.sep), lineWidth: 0.75)
 
                     let label = Text(UnitFormat.fmtNum(tick, maxFractionDigits: 0))
-                        .font(.system(size: 9.5, weight: .medium).monospacedDigit())
+                        .hevyFont(9.5, weight: .medium, mono: true)
                         .foregroundStyle(palette.text3)
                     ctx.draw(label, at: CGPoint(x: padL - 6, y: y), anchor: .trailing)
                 }
@@ -160,7 +160,7 @@ public struct ProgressChartView: View {
                     for (k, i) in idxs.enumerated() {
                         let pt = points[i]
                         let txt = Text(UnitFormat.fmtDate(pt.t, style: .dayMonth))
-                            .font(.system(size: 9.5, weight: .medium))
+                            .hevyFont(9.5, weight: .medium)
                             .foregroundStyle(palette.text3)
                         let anchor: UnitPoint = idxs.count == 1 ? .center : (k == 0 ? .leading : (k == idxs.count - 1 ? .trailing : .center))
                         ctx.draw(txt, at: CGPoint(x: xPos(pt.t), y: h - 8), anchor: anchor)
@@ -300,10 +300,10 @@ public struct ExerciseProgressCardView: View {
                 } label: {
                     HStack(spacing: 5.4) {
                         Text(effectiveMetric.label)
-                            .font(.system(size: 13.5, weight: .semibold))
+                            .hevyFont(13.5, weight: .semibold)
                             .foregroundStyle(palette.text)
                         Image(systemName: "chevron.up.chevron.down")
-                            .font(.system(size: 9.9, weight: .bold))
+                            .hevyFont(9.9, weight: .bold)
                             .foregroundStyle(palette.text2)
                     }
                     .padding(.horizontal, 10.8)
@@ -319,7 +319,7 @@ public struct ExerciseProgressCardView: View {
                             scrubbed = nil
                         } label: {
                             Text(r.label)
-                                .font(.system(size: 10.8, weight: .semibold))
+                                .hevyFont(10.8, weight: .semibold)
                                 .foregroundStyle(range == r ? palette.onAccent : palette.text2)
                                 .padding(.horizontal, 8.1)
                                 .padding(.vertical, 4.5)
@@ -333,15 +333,15 @@ public struct ExerciseProgressCardView: View {
             if let pt = currentPt {
                 VStack(alignment: .leading, spacing: 3.6) {
                     Text(formatValue(pt.v, for: effectiveMetric))
-                        .font(.system(size: 28.8, weight: .bold).monospacedDigit())
+                        .hevyFont(28.8, weight: .bold, mono: true)
                         .foregroundStyle(palette.text)
                     HStack(spacing: 7.2) {
                         Text(UnitFormat.fmtDate(pt.t, style: .shortWithYear))
-                            .font(.system(size: 11.7, weight: .medium))
+                            .hevyFont(11.7, weight: .medium)
                             .foregroundStyle(palette.text2)
                         if scrubbed == nil, let dp = deltaPct {
                             Text(dp == 0 ? "0%" : (dp > 0 ? "+\(dp)%" : "\(dp)%"))
-                                .font(.system(size: 10.8, weight: .bold).monospacedDigit())
+                                .hevyFont(10.8, weight: .bold, mono: true)
                                 .foregroundStyle(dp > 0 ? palette.good : palette.text2)
                                 .padding(.horizontal, 6.3)
                                 .padding(.vertical, 1.8)
@@ -355,7 +355,7 @@ public struct ExerciseProgressCardView: View {
                 }
             } else {
                 Text("Log working sets to see your progress curve.")
-                    .font(.system(size: 13.5))
+                    .hevyFont(13.5)
                     .foregroundStyle(palette.text2)
                     .frame(maxWidth: .infinity, alignment: .center)
                     .padding(.vertical, 32.4)
@@ -386,10 +386,10 @@ public struct RecoveryRingView: View {
                 .shadow(color: palette.finish == .vivid ? color.opacity(0.35) : .clear, radius: 10)
             VStack(spacing: 3.6) {
                 Text(centerTitle)
-                    .font(.system(size: 39.6, weight: .heavy).monospacedDigit())
+                    .hevyFont(39.6, weight: .heavy, mono: true)
                     .foregroundStyle(palette.text)
                 Text(centerSub)
-                    .font(.system(size: 12.6, weight: .semibold))
+                    .hevyFont(12.6, weight: .semibold)
                     .foregroundStyle(color)
             }
         }
@@ -539,15 +539,15 @@ public struct RecapHeroView: View {
                 VStack(alignment: .leading, spacing: 3.6) {
                     HStack(spacing: 5.4) {
                         Text(b.exerciseName)
-                            .font(.system(size: 12.6, weight: .bold))
+                            .hevyFont(12.6, weight: .bold)
                             .foregroundStyle(palette.accentText)
                             .lineLimit(1)
                         Text(b.set.isWarmup ? "· Warm-up" : (b.isTop ? "· Top set" : "· Set \(b.setNum)"))
-                            .font(.system(size: 11.7, weight: .medium))
+                            .hevyFont(11.7, weight: .medium)
                             .foregroundStyle(palette.text2)
                     }
                     Text(UnitFormat.fmtSet(b.set, unit: unit))
-                        .font(.system(size: 27, weight: .heavy).monospacedDigit())
+                        .hevyFont(27, weight: .heavy, mono: true)
                         .foregroundStyle(palette.text)
                 }
                 .frame(height: 54, alignment: .leading)
@@ -555,12 +555,12 @@ public struct RecapHeroView: View {
                 VStack(alignment: .leading, spacing: 3.6) {
                     HStack(spacing: 7.2) {
                         Text(sum.volume > 0 ? "Total volume" : "Sets completed")
-                            .font(.system(size: 11.7, weight: .semibold))
+                            .hevyFont(11.7, weight: .semibold)
                             .foregroundStyle(palette.text2)
                         DeltaBadgeView(ratio: recap.volume.ratio, palette: palette)
                     }
                     Text(sum.volume > 0 ? UnitFormat.fmtVolume(Double(sum.volume), unit: unit) : "\(sum.sets)")
-                        .font(.system(size: 30.6, weight: .heavy).monospacedDigit())
+                        .hevyFont(30.6, weight: .heavy, mono: true)
                         .foregroundStyle(palette.text)
                 }
                 .frame(height: 54, alignment: .leading)
@@ -648,10 +648,10 @@ public struct RecapHeroView: View {
     private func statCol(value: String, label: String) -> some View {
         VStack(alignment: .leading, spacing: 1.8) {
             Text(value)
-                .font(.system(size: 18, weight: .bold).monospacedDigit())
+                .hevyFont(18, weight: .bold, mono: true)
                 .foregroundStyle(palette.text)
             Text(label)
-                .font(.system(size: 10.8, weight: .medium))
+                .hevyFont(10.8, weight: .medium)
                 .foregroundStyle(palette.text2)
         }
     }
@@ -666,16 +666,16 @@ public struct DeltaBadgeView: View {
             let pct = Int(((ratio - 1.0) * 100.0).rounded())
             if pct == 0 {
                 Text("Same as last")
-                    .font(.system(size: 10.8, weight: .semibold))
+                    .hevyFont(10.8, weight: .semibold)
                     .foregroundStyle(palette.text2)
             } else {
                 Text(pct > 0 ? "↑ \(pct)% vs last" : "↓ \(abs(pct))% vs last")
-                    .font(.system(size: 10.8, weight: .bold).monospacedDigit())
+                    .hevyFont(10.8, weight: .bold, mono: true)
                     .foregroundStyle(pct > 0 ? palette.good : palette.warn)
             }
         } else {
             Text("First time")
-                .font(.system(size: 10.8, weight: .semibold))
+                .hevyFont(10.8, weight: .semibold)
                 .foregroundStyle(palette.accentText)
         }
     }

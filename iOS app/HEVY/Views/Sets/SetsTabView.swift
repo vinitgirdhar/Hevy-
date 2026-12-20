@@ -74,7 +74,7 @@ public struct SetsTabView: View {
                                 .foregroundStyle(palette.text2)
                             if editMode == .inactive {
                                 Image(systemName: "chevron.right")
-                                    .font(.system(size: 14, weight: .semibold))
+                                    .hevyFont(14, weight: .semibold)
                                     .foregroundStyle(palette.text3)
                             }
                         }
@@ -108,7 +108,7 @@ public struct SetsTabView: View {
 
                 if routines.isEmpty {
                     Text("Create a workout or let a custom plan build your split.")
-                        .font(.system(size: 11.7))
+                        .hevyFont(11.7)
                         .foregroundStyle(palette.text2)
                         .multilineTextAlignment(.center)
                         .frame(maxWidth: .infinity)
@@ -144,10 +144,10 @@ public struct SetsTabView: View {
             } label: {
                 HStack(spacing: 5.4) {
                     Image(systemName: "flame")
-                        .font(.system(size: 18, weight: .medium))
+                        .hevyFont(18, weight: .medium)
                         .foregroundStyle(streak.current > 0 ? palette.accentText : palette.text)
                     Text("\(streak.current)")
-                        .font(.system(size: 12.6, weight: .bold).monospacedDigit())
+                        .hevyFont(12.6, weight: .bold, mono: true)
                 }
             }
             .buttonStyle(HevyHeaderButtonStyle(palette: palette))
@@ -157,7 +157,8 @@ public struct SetsTabView: View {
                 router.present(.aiCoach)
             } label: {
                 Image(systemName: "sparkles")
-                    .font(.system(size: 18, weight: .medium))
+                .accessibilityLabel("Send data to AI")
+                    .hevyFont(18, weight: .medium)
             }
             .buttonStyle(HevyHeaderButtonStyle(palette: palette, circle: true))
             .accessibilityLabel("Send data to AI")

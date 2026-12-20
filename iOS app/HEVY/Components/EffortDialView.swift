@@ -31,13 +31,13 @@ public struct EffortDialView: View {
 
                 VStack(spacing: 3.6) {
                     Text(active > 0 ? "\(active)" : "–")
-                        .font(.system(size: 48.6, weight: .heavy).monospacedDigit())
+                        .hevyFont(48.6, weight: .heavy, mono: true)
                         .foregroundStyle(active > 0 ? palette.accentText : palette.text3)
                     Text(meta?.label ?? "Tap ring")
-                        .font(.system(size: 15.3, weight: .bold))
+                        .hevyFont(15.3, weight: .bold)
                         .foregroundStyle(palette.text)
                     Text(meta?.sub ?? "How many reps left?")
-                        .font(.system(size: 11.7))
+                        .hevyFont(11.7)
                         .foregroundStyle(palette.text2)
                 }
             }
@@ -67,7 +67,7 @@ public struct EffortDialView: View {
                 Spacer()
                 Text("Failure")
             }
-            .font(.system(size: 10.8, weight: .semibold))
+            .hevyFont(10.8, weight: .semibold)
             .foregroundStyle(palette.text2)
             .frame(width: 176.4)
         }
@@ -96,7 +96,7 @@ public struct EffortBadgeView: View {
                     )
             }
             Text(active > 0 ? "\(active)" : "–")
-                .font(.system(size: 11.7, weight: .bold).monospacedDigit())
+                .hevyFont(11.7, weight: .bold, mono: true)
                 .foregroundStyle(active > 0 ? palette.text : palette.text3)
         }
         .frame(width: 30.6, height: 30.6)

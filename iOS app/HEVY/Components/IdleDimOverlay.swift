@@ -22,7 +22,7 @@ public struct IdleDimOverlay: View {
 
                 VStack(spacing: 25.2) {
                     Text(session.name)
-                        .font(.system(size: 15.3, weight: .semibold))
+                        .hevyFont(15.3, weight: .semibold)
                         .foregroundStyle(Color.white.opacity(0.45))
 
                     if hasRest {
@@ -38,11 +38,11 @@ public struct IdleDimOverlay: View {
                                 .shadow(color: palette.finish == .vivid ? palette.accentColor.opacity(0.45) : .clear, radius: 10)
                             VStack(spacing: 5.4) {
                                 Text("REST")
-                                    .font(.system(size: 10.8, weight: .bold))
+                                    .hevyFont(10.8, weight: .bold)
                                     .tracking(2)
                                     .foregroundStyle(palette.accentColor)
                                 Text(UnitFormat.fmtClock(restRemMs))
-                                    .font(.system(size: 55.8, weight: .ultraLight).monospacedDigit())
+                                    .hevyFont(55.8, weight: .ultraLight, mono: true)
                                     .foregroundStyle(.white)
                                     .contentTransition(.numericText())
                             }
@@ -50,24 +50,24 @@ public struct IdleDimOverlay: View {
                         .frame(width: 216, height: 216)
                     } else {
                         Text(UnitFormat.fmtClock(nowMs - session.startedAt))
-                            .font(.system(size: 73.8, weight: .ultraLight).monospacedDigit())
+                            .hevyFont(73.8, weight: .ultraLight, mono: true)
                             .foregroundStyle(.white)
                             .contentTransition(.numericText())
                     }
 
                     VStack(spacing: 5.4) {
                         Text("\(doneCount) of \(totalCount) sets done")
-                            .font(.system(size: 13.5, weight: .medium))
+                            .hevyFont(13.5, weight: .medium)
                             .foregroundStyle(Color.white.opacity(0.5))
                         if let nextLine = nextSetSummary {
                             Text(nextLine)
-                                .font(.system(size: 12.6, weight: .regular))
+                                .hevyFont(12.6, weight: .regular)
                                 .foregroundStyle(Color.white.opacity(0.35))
                         }
                     }
 
                     Text("Tap anywhere to wake")
-                        .font(.system(size: 11.7, weight: .medium))
+                        .hevyFont(11.7, weight: .medium)
                         .foregroundStyle(Color.white.opacity(0.28))
                         .padding(.top, 21.6)
                 }

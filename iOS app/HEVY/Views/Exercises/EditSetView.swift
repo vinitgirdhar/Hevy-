@@ -41,7 +41,7 @@ public struct EditSetView: View {
                     // Exercise picker
                     HStack {
                         Text("Exercise")
-                            .font(.system(size: 14.4, weight: .semibold))
+                            .hevyFont(14.4, weight: .semibold)
                             .foregroundStyle(palette.text)
                         Spacer()
                         Picker("", selection: $selectedExerciseId) {
@@ -57,11 +57,11 @@ public struct EditSetView: View {
                     HStack(spacing: 12.6) {
                         VStack(alignment: .leading, spacing: 5.4) {
                             Text(showEffort ? "Reps (optional)" : "Repetitions")
-                                .font(.system(size: 11.7, weight: .semibold))
+                                .hevyFont(11.7, weight: .semibold)
                                 .foregroundStyle(palette.text2)
                             TextField("0", text: $repsStr)
                                 .keyboardType(.numberPad)
-                                .font(.system(size: 21.6, weight: .bold).monospacedDigit())
+                                .hevyFont(21.6, weight: .bold, mono: true)
                                 .foregroundStyle(palette.text)
                                 .padding(10.8)
                                 .background(RoundedRectangle(cornerRadius: 10.8, style: .continuous).fill(palette.surface2))
@@ -69,11 +69,11 @@ public struct EditSetView: View {
 
                         VStack(alignment: .leading, spacing: 5.4) {
                             Text("Weight (\(unit.rawValue))")
-                                .font(.system(size: 11.7, weight: .semibold))
+                                .hevyFont(11.7, weight: .semibold)
                                 .foregroundStyle(palette.text2)
                             TextField("0", text: $weightStr)
                                 .keyboardType(.decimalPad)
-                                .font(.system(size: 21.6, weight: .bold).monospacedDigit())
+                                .hevyFont(21.6, weight: .bold, mono: true)
                                 .foregroundStyle(palette.text)
                                 .padding(10.8)
                                 .background(RoundedRectangle(cornerRadius: 10.8, style: .continuous).fill(palette.surface2))
@@ -85,7 +85,7 @@ public struct EditSetView: View {
                     if showEffort {
                         VStack(spacing: 9) {
                             Text("How close to failure")
-                                .font(.system(size: 13.5, weight: .bold))
+                                .hevyFont(13.5, weight: .bold)
                                 .foregroundStyle(palette.text)
                             EffortDialView(value: effort, palette: palette) { lvl in
                                 effort = lvl
@@ -98,10 +98,10 @@ public struct EditSetView: View {
                     // Notes
                     VStack(alignment: .leading, spacing: 5.4) {
                         Text("Notes")
-                            .font(.system(size: 11.7, weight: .semibold))
+                            .hevyFont(11.7, weight: .semibold)
                             .foregroundStyle(palette.text2)
                         TextField("Add a note…", text: $note)
-                            .font(.system(size: 14.4))
+                            .hevyFont(14.4)
                             .foregroundStyle(palette.text)
                             .padding(10.8)
                             .background(RoundedRectangle(cornerRadius: 10.8, style: .continuous).fill(palette.surface2))
@@ -114,7 +114,7 @@ public struct EditSetView: View {
                     // Label
                     HStack {
                         Text("Label")
-                            .font(.system(size: 14.4, weight: .semibold))
+                            .hevyFont(14.4, weight: .semibold)
                             .foregroundStyle(palette.text)
                         Spacer()
                         Picker("", selection: $label) {
@@ -129,11 +129,11 @@ public struct EditSetView: View {
                     // Date & Time
                     VStack(alignment: .leading, spacing: 9) {
                         DatePicker("Date & Time", selection: $timestamp, in: ...Date(), displayedComponents: [.date, .hourAndMinute])
-                            .font(.system(size: 14.4, weight: .semibold))
+                            .hevyFont(14.4, weight: .semibold)
                             .foregroundStyle(palette.text)
                             .tint(palette.accentColor)
                         Text("Exact time: \(UnitFormat.fmtExactTime(timestamp.timeIntervalSince1970 * 1000.0))")
-                            .font(.system(size: 10.8))
+                            .hevyFont(10.8)
                             .foregroundStyle(palette.text2)
                     }
                     .hevyCard(palette)
@@ -147,7 +147,7 @@ public struct EditSetView: View {
                             }
                         } label: {
                             Text("Delete")
-                                .font(.system(size: 14.4, weight: .semibold))
+                                .hevyFont(14.4, weight: .semibold)
                                 .foregroundStyle(palette.bad)
                                 .frame(maxWidth: .infinity)
                                 .padding(.vertical, 13.5)
@@ -167,7 +167,8 @@ public struct EditSetView: View {
                     save()
                 } label: {
                     Image(systemName: "checkmark")
-                        .font(.system(size: 14.4, weight: .bold))
+                .accessibilityLabel("Mark done")
+                        .hevyFont(14.4, weight: .bold)
                         .foregroundStyle(palette.accentText)
                 }
             }

@@ -89,10 +89,10 @@ public struct ShareCardsView: View {
 
                             VStack(spacing: 2.7) {
                                 Text(selectedStyle.label)
-                                    .font(.system(size: 18, weight: .bold))
+                                    .hevyFont(18, weight: .bold)
                                     .foregroundStyle(palette.text)
                                 Text(selectedStyle.isSticker ? "Sticker · transparent PNG for Instagram & Snapchat stories" : "Card · ready to share anywhere")
-                                    .font(.system(size: 11.7))
+                                    .hevyFont(11.7)
                                     .foregroundStyle(palette.text2)
                             }
 
@@ -128,7 +128,7 @@ public struct ShareCardsView: View {
                             .padding(.horizontal, 18)
 
                             Text("Paste a copied sticker straight onto your Instagram or Snapchat story.")
-                                .font(.system(size: 10.8))
+                                .hevyFont(10.8)
                                 .foregroundStyle(palette.text3)
                                 .multilineTextAlignment(.center)
                                 .padding(.horizontal, 25.2)
@@ -172,7 +172,7 @@ public struct ShareCardsView: View {
             action()
         } label: {
             Label(title, systemImage: icon)
-                .font(.system(size: 14.4, weight: .semibold))
+                .hevyFont(14.4, weight: .semibold)
                 .foregroundStyle(palette.text)
                 .frame(maxWidth: .infinity)
                 .frame(height: 43.2)

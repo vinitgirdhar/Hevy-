@@ -19,14 +19,14 @@ public struct PlanPasteSheetView: View {
                         .padding(.top, 7.2)
 
                     Text("Paste your new plan")
-                        .font(.system(size: 23.4, weight: .heavy))
+                        .hevyFont(23.4, weight: .heavy)
                         .foregroundStyle(palette.text)
 
                     VStack(alignment: .leading, spacing: 5.4) {
                         Text("1. In ChatGPT or Claude, copy the whole reply")
                         Text("2. Tap Paste: HEVY builds the workouts for you")
                     }
-                    .font(.system(size: 12.6))
+                    .hevyFont(12.6)
                     .foregroundStyle(palette.text2)
 
                     AccentPillButton(title: "Paste & build workouts", systemImage: "doc.on.clipboard.fill", palette: palette) {
@@ -46,7 +46,7 @@ public struct PlanPasteSheetView: View {
                         .overlay(alignment: .topLeading) {
                             if reply.isEmpty {
                                 Text("…or paste the reply here")
-                                    .font(.system(size: 12.6))
+                                    .hevyFont(12.6)
                                     .foregroundStyle(palette.text3)
                                     .padding(16)
                                     .allowsHitTesting(false)
@@ -58,7 +58,7 @@ public struct PlanPasteSheetView: View {
                             build(reply)
                         } label: {
                             Text("Build workouts")
-                                .font(.system(size: 14.4, weight: .semibold))
+                                .hevyFont(14.4, weight: .semibold)
                                 .foregroundStyle(palette.text)
                                 .frame(maxWidth: .infinity)
                                 .frame(height: 41.4)
@@ -72,7 +72,7 @@ public struct PlanPasteSheetView: View {
                         dismiss()
                     } label: {
                         Text("Not now")
-                            .font(.system(size: 13.5, weight: .semibold))
+                            .hevyFont(13.5, weight: .semibold)
                             .foregroundStyle(palette.text2)
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, 5.4)
@@ -120,13 +120,13 @@ public struct PlanImportView: View {
                 case .failure(let err):
                     VStack(spacing: 10.8) {
                         Image(systemName: "exclamationmark.triangle.fill")
-                            .font(.system(size: 36))
+                            .hevyFont(36)
                             .foregroundStyle(palette.warn)
                         Text("Couldn’t import that")
-                            .font(.system(size: 19.8, weight: .bold))
+                            .hevyFont(19.8, weight: .bold)
                             .foregroundStyle(palette.text)
                         Text(err.localizedDescription)
-                            .font(.system(size: 13.5))
+                            .hevyFont(13.5)
                             .foregroundStyle(palette.text2)
                             .multilineTextAlignment(.center)
                     }
@@ -136,7 +136,7 @@ public struct PlanImportView: View {
                     if step < 3 {
                         VStack(spacing: 19.8) {
                             Image(systemName: "sparkles")
-                                .font(.system(size: 39.6, weight: .bold))
+                                .hevyFont(39.6, weight: .bold)
                                 .foregroundStyle(palette.accentText)
                             VStack(alignment: .leading, spacing: 10.8) {
                                 stepRow("Reading the plan", done: step >= 1)
@@ -159,13 +159,13 @@ public struct PlanImportView: View {
                         ScrollView {
                             VStack(alignment: .leading, spacing: 14.4) {
                                 Text("\(UnitFormat.plural(plan.days.count, "workout")) · \(UnitFormat.plural(allEx.count, "exercise"))\(newCount > 0 ? " · \(newCount) new to your library" : "")")
-                                    .font(.system(size: 12.6, weight: .medium))
+                                    .hevyFont(12.6, weight: .medium)
                                     .foregroundStyle(palette.text2)
 
                                 ForEach(Array(plan.days.enumerated()), id: \.offset) { di, day in
                                     VStack(alignment: .leading, spacing: 9) {
                                         Text(day.name)
-                                            .font(.system(size: 16.2, weight: .bold))
+                                            .hevyFont(16.2, weight: .bold)
                                             .foregroundStyle(palette.text)
 
                                         ForEach(Array(resolved[di].enumerated()), id: \.offset) { ei, item in
@@ -173,11 +173,11 @@ public struct PlanImportView: View {
                                                 VStack(alignment: .leading, spacing: 1.8) {
                                                     HStack(spacing: 5.4) {
                                                         Text(item.exercise.name)
-                                                            .font(.system(size: 13.5, weight: .semibold))
+                                                            .hevyFont(13.5, weight: .semibold)
                                                             .foregroundStyle(palette.text)
                                                         if item.isNew {
                                                             Text("New")
-                                                                .font(.system(size: 9, weight: .bold))
+                                                                .hevyFont(9, weight: .bold)
                                                                 .foregroundStyle(palette.onAccent)
                                                                 .padding(.horizontal, 5.4)
                                                                 .padding(.vertical, 1.8)
@@ -189,12 +189,12 @@ public struct PlanImportView: View {
                                                             ? "Muscles unknown"
                                                             : item.exercise.primary.map { MuscleCatalog.profile($0).name }.joined(separator: ", ")
                                                     )
-                                                    .font(.system(size: 10.8))
+                                                    .hevyFont(10.8)
                                                     .foregroundStyle(palette.text2)
                                                 }
                                                 Spacer()
                                                 Text("\(item.plan.sets) × \(item.plan.reps)")
-                                                    .font(.system(size: 12.6, weight: .semibold).monospacedDigit())
+                                                    .hevyFont(12.6, weight: .semibold, mono: true)
                                                     .foregroundStyle(palette.text2)
                                             }
                                             if ei < resolved[di].count - 1 {
@@ -209,10 +209,10 @@ public struct PlanImportView: View {
                                     Toggle(isOn: $replaceExisting) {
                                         VStack(alignment: .leading, spacing: 1.8) {
                                             Text("Replace my current workouts")
-                                                .font(.system(size: 14.4, weight: .semibold))
+                                                .hevyFont(14.4, weight: .semibold)
                                                 .foregroundStyle(palette.text)
                                             Text("Otherwise the plan is added next to them")
-                                                .font(.system(size: 11.7))
+                                                .hevyFont(11.7)
                                                 .foregroundStyle(palette.text2)
                                         }
                                     }

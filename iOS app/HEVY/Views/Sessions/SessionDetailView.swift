@@ -31,11 +31,11 @@ public struct SessionDetailView: View {
                         // Header date, title, rating pill
                         VStack(alignment: .leading, spacing: 5.4) {
                             Text("\(UnitFormat.fmtDate(s.startedAt, style: .shortWithYear)) · \(UnitFormat.fmtTime(s.startedAt))")
-                                .font(.system(size: 12.6, weight: .medium))
+                                .hevyFont(12.6, weight: .medium)
                                 .foregroundStyle(palette.text2)
 
                             Text(s.name)
-                                .font(.system(size: 28.8, weight: .heavy))
+                                .hevyFont(28.8, weight: .heavy)
                                 .foregroundStyle(palette.text)
 
                             if let rating = s.rating {
@@ -46,7 +46,7 @@ public struct SessionDetailView: View {
                                             .foregroundStyle(Color(hex: "#ff7a1a"))
                                     }
                                     Text("\(meta.name) · \(rating)/6")
-                                        .font(.system(size: 11.7, weight: .bold))
+                                        .hevyFont(11.7, weight: .bold)
                                         .foregroundStyle(rating == 6 ? Color(hex: "#ff9a2a") : palette.accentText)
                                 }
                                 .padding(.horizontal, 10.8)
@@ -60,7 +60,7 @@ public struct SessionDetailView: View {
                         RecapHeroView(session: s, recap: recap, exercises: store.exerciseMap, unit: unit, palette: palette)
 
                         Text(recap.nth == 1 ? "Your first \(s.name) workout" : "\(s.name) workout #\(recap.nth)")
-                            .font(.system(size: 11.7, weight: .medium))
+                            .hevyFont(11.7, weight: .medium)
                             .foregroundStyle(palette.text2)
                             .frame(maxWidth: .infinity, alignment: .center)
 
@@ -93,30 +93,30 @@ public struct SessionDetailView: View {
                                 VStack(alignment: .leading, spacing: 9) {
                                     HStack {
                                         Text("TOP SET")
-                                            .font(.system(size: 9.9, weight: .heavy))
+                                            .hevyFont(9.9, weight: .heavy)
                                             .tracking(1.2)
                                             .foregroundStyle(palette.accentText)
                                         Spacer()
                                         Text(statusLine)
-                                            .font(.system(size: 10.8, weight: .semibold))
+                                            .hevyFont(10.8, weight: .semibold)
                                             .foregroundStyle(best.e1rm > priorBest && priorBest > 0 ? palette.gold : palette.text2)
                                     }
                                     HStack(alignment: .firstTextBaseline) {
                                         VStack(alignment: .leading, spacing: 1.8) {
                                             Text(exName)
-                                                .font(.system(size: 16.2, weight: .bold))
+                                                .hevyFont(16.2, weight: .bold)
                                                 .foregroundStyle(palette.text)
                                             Text(UnitFormat.fmtSet(best.set, unit: unit))
-                                                .font(.system(size: 12.6, weight: .medium))
+                                                .hevyFont(12.6, weight: .medium)
                                                 .foregroundStyle(palette.text2)
                                         }
                                         Spacer()
                                         VStack(alignment: .trailing, spacing: 1.8) {
                                             Text(UnitFormat.fmtWeight(best.e1rm, unit: unit))
-                                                .font(.system(size: 21.6, weight: .heavy).monospacedDigit())
+                                                .hevyFont(21.6, weight: .heavy, mono: true)
                                                 .foregroundStyle(palette.text)
                                             Text("est. 1RM")
-                                                .font(.system(size: 9.9, weight: .semibold))
+                                                .hevyFont(9.9, weight: .semibold)
                                                 .foregroundStyle(palette.text2)
                                         }
                                     }
@@ -140,7 +140,7 @@ public struct SessionDetailView: View {
                             let nowMs = UnitFormat.nowMs()
                             VStack(alignment: .leading, spacing: 10.8) {
                                 Text("Muscles worked")
-                                    .font(.system(size: 15.3, weight: .bold))
+                                    .hevyFont(15.3, weight: .bold)
                                     .foregroundStyle(palette.text)
 
                                 ForEach(recap.muscles) { m in
@@ -154,14 +154,14 @@ public struct SessionDetailView: View {
                                     VStack(alignment: .leading, spacing: 4.5) {
                                         HStack {
                                             Text(m.name)
-                                                .font(.system(size: 13.5, weight: .semibold))
+                                                .hevyFont(13.5, weight: .semibold)
                                                 .foregroundStyle(palette.text)
                                             Text("+\(UnitFormat.fmtNum(m.today))")
-                                                .font(.system(size: 11.7, weight: .bold).monospacedDigit())
+                                                .hevyFont(11.7, weight: .bold, mono: true)
                                                 .foregroundStyle(palette.accentText)
                                             Spacer()
                                             Text(readyStr)
-                                                .font(.system(size: 10.8, weight: .medium))
+                                                .hevyFont(10.8, weight: .medium)
                                                 .foregroundStyle(palette.text2)
                                         }
                                         GeometryReader { geo in
@@ -183,7 +183,7 @@ public struct SessionDetailView: View {
                                 }
 
                                 Text("Bar fills toward the 10-set weekly target (earlier this week + today).")
-                                    .font(.system(size: 10.8))
+                                    .hevyFont(10.8)
                                     .foregroundStyle(palette.text3)
                             }
                             .hevyCard(palette)
@@ -192,7 +192,7 @@ public struct SessionDetailView: View {
                         // Exercises breakdown
                         if !doneExercises.isEmpty {
                             Text("Exercises")
-                                .font(.system(size: 16.2, weight: .bold))
+                                .hevyFont(16.2, weight: .bold)
                                 .foregroundStyle(palette.text)
                                 .padding(.top, 3.6)
 
@@ -209,7 +209,7 @@ public struct SessionDetailView: View {
                             }
                         } label: {
                             Text("Delete Session")
-                                .font(.system(size: 14.4, weight: .semibold))
+                                .hevyFont(14.4, weight: .semibold)
                                 .foregroundStyle(palette.bad)
                                 .frame(maxWidth: .infinity)
                                 .padding(.vertical, 13.5)
@@ -228,7 +228,7 @@ public struct SessionDetailView: View {
                         } label: {
                             Label("Share", systemImage: "square.and.arrow.up")
                                 .labelStyle(.titleAndIcon)
-                                .font(.system(size: 12.6, weight: .semibold))
+                                .hevyFont(12.6, weight: .semibold)
                         }
                     }
                 }
@@ -243,10 +243,10 @@ public struct SessionDetailView: View {
     private func metricTile(_ title: String, value: String, highlight: Bool = false) -> some View {
         VStack(alignment: .leading, spacing: 3.6) {
             Text(title)
-                .font(.system(size: 10.8, weight: .semibold))
+                .hevyFont(10.8, weight: .semibold)
                 .foregroundStyle(palette.text2)
             Text(value)
-                .font(.system(size: 18, weight: .bold).monospacedDigit())
+                .hevyFont(18, weight: .bold, mono: true)
                 .foregroundStyle(highlight ? palette.gold : palette.text)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -283,18 +283,18 @@ public struct SessionDetailView: View {
                 HStack {
                     VStack(alignment: .leading, spacing: 2.7) {
                         Text(exName)
-                            .font(.system(size: 15.3, weight: .bold))
+                            .hevyFont(15.3, weight: .bold)
                             .foregroundStyle(palette.text)
                         Text("\(UnitFormat.plural(doneSets.count, "set"))\(vol > 0 ? " · \(UnitFormat.fmtVolume(vol, unit: unit))" : "")")
-                            .font(.system(size: 11.7))
+                            .hevyFont(11.7)
                             .foregroundStyle(palette.text2)
                     }
                     Spacer()
                     Text(deltaLabel)
-                        .font(.system(size: 10.8, weight: .bold))
+                        .hevyFont(10.8, weight: .bold)
                         .foregroundStyle(deltaLabel.hasPrefix("↑") ? palette.good : palette.text2)
                     Image(systemName: "chevron.right")
-                        .font(.system(size: 10.8, weight: .semibold))
+                        .hevyFont(10.8, weight: .semibold)
                         .foregroundStyle(palette.text3)
                 }
             }
@@ -314,18 +314,18 @@ public struct SessionDetailView: View {
                 HStack(spacing: 9) {
                     if isTopPR {
                         Image(systemName: "trophy.fill")
-                            .font(.system(size: 10.8))
+                            .hevyFont(10.8)
                             .foregroundStyle(palette.gold)
                             .frame(width: 19.8)
                     } else {
                         Text(idxLabel)
-                            .font(.system(size: 11.7, weight: .bold).monospacedDigit())
+                            .hevyFont(11.7, weight: .bold, mono: true)
                             .foregroundStyle(st.isWarmup ? palette.warn : palette.text3)
                             .frame(width: 19.8)
                     }
 
                     Text(UnitFormat.fmtSet(st, unit: unit))
-                        .font(.system(size: 13.5, weight: .semibold).monospacedDigit())
+                        .hevyFont(13.5, weight: .semibold, mono: true)
                         .foregroundStyle(palette.text)
 
                     Spacer()
@@ -340,12 +340,12 @@ public struct SessionDetailView: View {
                                     .frame(width: 44 * CGFloat(relStrength))
                             }
                         Text(UnitFormat.fmtWeight(est, unit: unit))
-                            .font(.system(size: 10.8, weight: .medium).monospacedDigit())
+                            .hevyFont(10.8, weight: .medium, mono: true)
                             .foregroundStyle(palette.text2)
                             .frame(width: 52.2, alignment: .trailing)
                     } else if let eff = st.effort {
                         Text("\(eff)/5")
-                            .font(.system(size: 11.7, weight: .bold).monospacedDigit())
+                            .hevyFont(11.7, weight: .bold, mono: true)
                             .foregroundStyle(palette.accentText)
                     }
                 }

@@ -1,5 +1,6 @@
 import ActivityKit
 import Foundation
+import Security
 import SwiftUI
 
 // Compiled into both the app and the widget extension.
@@ -105,19 +106,70 @@ public struct WidgetSnapshot: Codable, Sendable, Equatable {
 }
 
 public enum SharedStore {
-    /// Shared container between the app and its widgets. Needs the App Group entitlement on both.
-    public static let appGroup = "group.app.hevy.ios"
-    private static let snapshotKey = "widget-snapshot-v1"
+    /// App Group as written in the entitlements. Sideload signers (AltStore, SideStore, Sideloadly,
+    /// free dev accounts) often re-sign with a renamed group, so the live one is looked up at runtime.
+    public static let declaredGroup = "group.app.hevy.ios"
+    private static let fileName = "widget-snapshot-v1.json"
+
+    /// First candidate group the OS actually grants this process, or nil when none is entitled.
+    public static let containerURL: URL? = {
+        for group in candidateGroups() {
+            if let url = FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: group) {
+                return url
+            }
+        }
+        return nil
+    }()
+
+    static func candidateGroups() -> [String] {
+        var out: [String] = []
+        // AltStore / SideStore record the rewritten groups here.
+        if let alt = Bundle.main.object(forInfoDictionaryKey: "ALTAppGroups") as? [String] { out += alt }
+        out.append(declaredGroup)
+        // Signers that derive the group from the (possibly changed) bundle id.
+        var appId = Bundle.main.bundleIdentifier ?? ""
+        if appId.hasSuffix(".widgets") { appId = String(appId.dropLast(".widgets".count)) }
+        if !appId.isEmpty { out.append("group.\(appId)") }
+        if let team = teamPrefix() {
+            out.append("\(declaredGroup).\(team)")
+            out.append("group.\(team).app.hevy.ios")
+        }
+        var seen = Set<String>()
+        return out.filter { seen.insert($0).inserted }
+    }
+
+    /// Team id of whoever signed this build, read from the default keychain access group.
+    private static func teamPrefix() -> String? {
+        let base: [String: Any] = [
+            kSecClass as String: kSecClassGenericPassword,
+            kSecAttrAccount as String: "hevy-team-probe",
+            kSecAttrService as String: "hevy-team-probe",
+        ]
+        var query = base
+        query[kSecReturnAttributes as String] = true
+        var result: CFTypeRef?
+        var status = SecItemCopyMatching(query as CFDictionary, &result)
+        if status == errSecItemNotFound {
+            var add = base
+            add[kSecReturnAttributes as String] = true
+            add[kSecAttrAccessible as String] = kSecAttrAccessibleAfterFirstUnlock
+            status = SecItemAdd(add as CFDictionary, &result)
+        }
+        guard status == errSecSuccess,
+              let attrs = result as? [String: Any],
+              let group = attrs[kSecAttrAccessGroup as String] as? String,
+              let team = group.split(separator: ".").first else { return nil }
+        return String(team)
+    }
 
     public static func save(_ snapshot: WidgetSnapshot) {
-        guard let defaults = UserDefaults(suiteName: appGroup),
-              let data = try? JSONEncoder().encode(snapshot) else { return }
-        defaults.set(data, forKey: snapshotKey)
+        guard let dir = containerURL, let data = try? JSONEncoder().encode(snapshot) else { return }
+        try? data.write(to: dir.appendingPathComponent(fileName), options: .atomic)
     }
 
     public static func load() -> WidgetSnapshot? {
-        guard let defaults = UserDefaults(suiteName: appGroup),
-              let data = defaults.data(forKey: snapshotKey) else { return nil }
+        guard let dir = containerURL,
+              let data = try? Data(contentsOf: dir.appendingPathComponent(fileName)) else { return nil }
         return try? JSONDecoder().decode(WidgetSnapshot.self, from: data)
     }
 }

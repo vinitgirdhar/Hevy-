@@ -32,12 +32,12 @@ public struct FinishWorkoutSheetView: View {
 
             VStack(spacing: 12.6) {
                 Text("How was it?")
-                    .font(.system(size: 23.4, weight: .heavy))
+                    .hevyFont(23.4, weight: .heavy)
                     .foregroundStyle(isBlaze ? .white : palette.text)
                     .padding(.top, 9)
 
                 Text("Rate your workout. Drag around the dial.")
-                    .font(.system(size: 12.6))
+                    .hevyFont(12.6)
                     .foregroundStyle(isBlaze ? Color.white.opacity(0.68) : palette.text2)
 
                 // Interactive 6-segment 250° dial (145° -> 395°)
@@ -63,17 +63,17 @@ public struct FinishWorkoutSheetView: View {
                     VStack(spacing: 3.6) {
                         if let m = meta {
                             Text(m.name)
-                                .font(.system(size: 25.2, weight: .heavy))
+                                .hevyFont(25.2, weight: .heavy)
                                 .foregroundStyle(isBlaze ? Color(hex: "#ffe08a") : palette.text)
                             Text("\(m.level) / 6")
-                                .font(.system(size: 13.5, weight: .bold).monospacedDigit())
+                                .hevyFont(13.5, weight: .bold, mono: true)
                                 .foregroundStyle(isBlaze ? Color(hex: "#ff9a2a") : palette.accentText)
                         } else {
                             Text("Tap dial")
-                                .font(.system(size: 18, weight: .bold))
+                                .hevyFont(18, weight: .bold)
                                 .foregroundStyle(palette.text2)
                             Text("Optional")
-                                .font(.system(size: 11.7))
+                                .hevyFont(11.7)
                                 .foregroundStyle(palette.text3)
                         }
                     }
@@ -98,14 +98,14 @@ public struct FinishWorkoutSheetView: View {
                 )
 
                 Text(meta?.line ?? "Helps HEVY estimate how much fatigue this workout caused.")
-                    .font(.system(size: 12.6, weight: .medium))
+                    .hevyFont(12.6, weight: .medium)
                     .foregroundStyle(isBlaze ? Color.white.opacity(0.82) : palette.text2)
                     .multilineTextAlignment(.center)
                     .frame(minHeight: 32.4)
 
                 if request.dropped > 0 {
                     Text("\(UnitFormat.plural(request.dropped, "unchecked set")) \(request.dropped == 1 ? "is" : "are") left out.")
-                        .font(.system(size: 11.7, weight: .medium))
+                        .hevyFont(11.7, weight: .medium)
                         .foregroundStyle(palette.warn)
                 }
 
@@ -116,7 +116,7 @@ public struct FinishWorkoutSheetView: View {
                     request.onFinish(picked)
                 } label: {
                     Text(isBlaze ? "Finish like a legend" : "Finish workout")
-                        .font(.system(size: 15.3, weight: .bold))
+                        .hevyFont(15.3, weight: .bold)
                         .foregroundStyle(isBlaze ? .black : palette.onAccent)
                         .frame(maxWidth: .infinity)
                         .frame(height: 46.8)
@@ -135,7 +135,7 @@ public struct FinishWorkoutSheetView: View {
                     dismiss()
                 } label: {
                     Text("Keep training")
-                        .font(.system(size: 13.5, weight: .semibold))
+                        .hevyFont(13.5, weight: .semibold)
                         .foregroundStyle(isBlaze ? Color.white.opacity(0.75) : palette.text2)
                         .padding(.vertical, 5.4)
                 }

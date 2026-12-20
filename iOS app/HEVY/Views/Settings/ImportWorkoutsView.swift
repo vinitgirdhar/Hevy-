@@ -20,19 +20,19 @@ public struct ImportWorkoutsView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 16.2) {
                     Text("Bring your training history from Hevy, Strong, FitNotes or any standard workout CSV.")
-                        .font(.system(size: 12.6))
+                        .hevyFont(12.6)
                         .foregroundStyle(palette.text2)
 
                     if let done = importedCount {
                         VStack(spacing: 12.6) {
                             Image(systemName: "checkmark.circle.fill")
-                                .font(.system(size: 46.8))
+                                .hevyFont(46.8)
                                 .foregroundStyle(palette.good)
                             Text("\(UnitFormat.plural(done, "workout")) imported")
-                                .font(.system(size: 21.6, weight: .bold))
+                                .hevyFont(21.6, weight: .bold)
                                 .foregroundStyle(palette.text)
                             Text("They’re in your Sessions, oldest first.")
-                                .font(.system(size: 13.5))
+                                .hevyFont(13.5)
                                 .foregroundStyle(palette.text2)
                             AccentPillButton(title: "See my sessions", palette: palette) {
                                 dismiss()
@@ -54,16 +54,16 @@ public struct ImportWorkoutsView: View {
 
                         VStack(alignment: .leading, spacing: 10.8) {
                             Text("FROM \(file.source.rawValue.uppercased())")
-                                .font(.system(size: 9.9, weight: .heavy))
+                                .hevyFont(9.9, weight: .heavy)
                                 .tracking(1.2)
                                 .foregroundStyle(palette.accentText)
 
                             Text("\(UnitFormat.plural(plan.sessions.count, "new workout"))")
-                                .font(.system(size: 27, weight: .heavy))
+                                .hevyFont(27, weight: .heavy)
                                 .foregroundStyle(palette.text)
 
                             Text("\(UnitFormat.plural(plan.sets, "set")) · \(firstDate) – \(lastDate)")
-                                .font(.system(size: 12.6))
+                                .hevyFont(12.6)
                                 .foregroundStyle(palette.text2)
 
                             Divider().overlay(palette.sep)
@@ -78,14 +78,14 @@ public struct ImportWorkoutsView: View {
                                         .foregroundStyle(palette.warn)
                                 }
                             }
-                            .font(.system(size: 12.6))
+                            .hevyFont(12.6)
                             .foregroundStyle(palette.text2)
                         }
                         .hevyCard(palette)
 
                         VStack(alignment: .leading, spacing: 7.2) {
                             Text("Weights in this file are in")
-                                .font(.system(size: 12.6, weight: .semibold))
+                                .hevyFont(12.6, weight: .semibold)
                                 .foregroundStyle(palette.text2)
                             SegmentedGlassPicker(
                                 options: [(.kg, "kg"), (.lb, "lbs")],
@@ -94,7 +94,7 @@ public struct ImportWorkoutsView: View {
                             )
                             if let guessed = file.unit {
                                 Text("Detected \(guessed == .lb ? "pounds" : "kilograms") from file headers.")
-                                    .font(.system(size: 10.8))
+                                    .hevyFont(10.8)
                                     .foregroundStyle(palette.text3)
                             }
                         }
@@ -116,14 +116,14 @@ public struct ImportWorkoutsView: View {
                             showPicker = true
                         } label: {
                             Text("Choose a different file")
-                                .font(.system(size: 13.5, weight: .semibold))
+                                .hevyFont(13.5, weight: .semibold)
                                 .foregroundStyle(palette.accentText)
                                 .frame(maxWidth: .infinity)
                         }
                         .buttonStyle(.hevyPress)
                     } else {
                         Text("Export from your app first")
-                            .font(.system(size: 12.6, weight: .semibold))
+                            .hevyFont(12.6, weight: .semibold)
                             .foregroundStyle(palette.text2)
                             .padding(.horizontal, 3.6)
 
@@ -144,7 +144,7 @@ public struct ImportWorkoutsView: View {
 
                         if let errorMsg {
                             Text(errorMsg)
-                                .font(.system(size: 12.6, weight: .medium))
+                                .hevyFont(12.6, weight: .medium)
                                 .foregroundStyle(palette.bad)
                         }
                     }
@@ -162,10 +162,10 @@ public struct ImportWorkoutsView: View {
     private func guideRow(_ app: String, _ steps: String) -> some View {
         VStack(alignment: .leading, spacing: 2.7) {
             Text(app)
-                .font(.system(size: 14.4, weight: .bold))
+                .hevyFont(14.4, weight: .bold)
                 .foregroundStyle(palette.text)
             Text(steps)
-                .font(.system(size: 11.7))
+                .hevyFont(11.7)
                 .foregroundStyle(palette.text2)
         }
         .padding(12.6)
