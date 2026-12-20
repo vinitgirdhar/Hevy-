@@ -324,10 +324,13 @@ public struct RootContentView: View {
         guard url.scheme == "hevy", store.profile.isOnboarded else { return }
         switch url.host {
         case "start":
+            let routineId = URLComponents(url: url, resolvingAgainstBaseURL: false)?
+                .queryItems?.first(where: { $0.name == "routine" })?.value
+                .flatMap { id in store.routines.contains(where: { $0.id == id }) ? id : nil }
             if store.active != nil {
                 router.clearAllAndGo(openWorkout: true)
             } else {
-                router.startRoutineFlow(routineId: nil, store: store)
+                router.startRoutineFlow(routineId: routineId, store: store)
             }
         case "workout":
             if store.active != nil {
@@ -337,6 +340,8 @@ public struct RootContentView: View {
             router.clearAllAndGo(tab: .body)
         case "today":
             router.clearAllAndGo(tab: .today)
+        case "sessions":
+            router.clearAllAndGo(tab: .sessions)
         default:
             break
         }

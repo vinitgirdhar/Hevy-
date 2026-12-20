@@ -9,5 +9,8 @@ struct WorkoutWidgetsBundle: WidgetBundle {
         TodayWidget()
         RecoveryWidget()
         QuickStartWidget()
+        WeeklyGoalWidget()
+        RoutinesWidget()
+        LastWorkoutWidget()
     }
 }

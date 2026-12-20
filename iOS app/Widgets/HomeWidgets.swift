@@ -41,7 +41,7 @@ struct SnapshotProvider: TimelineProvider {
     }
 }
 
-private struct NoDataView: View {
+struct NoDataView: View {
     var body: some View {
         VStack(spacing: 6) {
             Image(systemName: "dumbbell.fill")

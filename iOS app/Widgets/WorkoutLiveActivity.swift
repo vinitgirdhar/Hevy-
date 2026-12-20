@@ -54,11 +54,13 @@ struct WorkoutLiveActivity: Widget {
                                 .foregroundStyle(.white)
                                 .lineLimit(1)
                             Spacer()
-                            Text(context.state.detail)
+                            Text(detailLine(context))
                                 .font(.subheadline)
                                 .foregroundStyle(.secondary)
+                                .lineLimit(1)
                         }
                         SetsProgressBar(context: context, accent: accent)
+                        WorkoutActionRow(context: context, accent: accent, resting: resting, compact: true)
                     }
                     .padding(.horizontal, 4)
                 }
@@ -131,9 +133,10 @@ private struct LockScreenWorkoutView: View {
                         .font(.subheadline.weight(.medium))
                         .foregroundStyle(.white.opacity(0.85))
                         .lineLimit(1)
-                    Text(context.state.detail)
+                    Text(detailLine(context))
                         .font(.caption)
                         .foregroundStyle(.white.opacity(0.6))
+                        .lineLimit(1)
                 }
                 Spacer(minLength: 8)
                 VStack(alignment: .trailing, spacing: 3) {
@@ -161,7 +164,59 @@ private struct LockScreenWorkoutView: View {
                     .font(.caption.weight(.semibold).monospacedDigit())
                     .foregroundStyle(.white.opacity(0.7))
             }
+            WorkoutActionRow(context: context, accent: accent, resting: resting, compact: false)
         }
         .padding(16)
+    }
+}
+
+private func detailLine(_ context: ActivityViewContext<WorkoutActivityAttributes>) -> String {
+    guard let plan = context.state.nextPlan else { return context.state.detail }
+    return "\(context.state.detail) · \(plan)"
+}
+
+/// Log / rest buttons. They run App Intents in the app's process, so nothing opens.
+private struct WorkoutActionRow: View {
+    let context: ActivityViewContext<WorkoutActivityAttributes>
+    let accent: Color
+    let resting: Bool
+    let compact: Bool
+
+    var body: some View {
+        let canLog = context.state.canLog && !context.isStale
+        if canLog || resting {
+            HStack(spacing: 8) {
+                if resting {
+                    Button(intent: AdjustRestIntent(seconds: 30)) {
+                        Label("30s", systemImage: "plus")
+                            .labelStyle(.titleAndIcon)
+                            .frame(maxWidth: .infinity)
+                    }
+                    .tint(.white.opacity(0.22))
+                    .accessibilityLabel("Add 30 seconds of rest")
+
+                    Button(intent: SkipRestIntent()) {
+                        Label("Skip", systemImage: "forward.end.fill")
+                            .frame(maxWidth: .infinity)
+                    }
+                    .tint(.white.opacity(0.22))
+                    .accessibilityLabel("Skip rest")
+                }
+                if canLog {
+                    Button(intent: LogNextSetIntent()) {
+                        Label(compact || resting ? "Log set" : "Log \(context.state.nextPlan ?? "set")", systemImage: "checkmark")
+                            .lineLimit(1)
+                            .frame(maxWidth: .infinity)
+                    }
+                    .tint(accent)
+                    .foregroundStyle(Color.sharedInk(onHex: context.attributes.accentHex))
+                    .accessibilityLabel("Log next set as planned")
+                }
+            }
+            .font(.footnote.weight(.semibold))
+            .buttonStyle(.borderedProminent)
+            .buttonBorderShape(.capsule)
+            .foregroundStyle(.white)
+        }
     }
 }

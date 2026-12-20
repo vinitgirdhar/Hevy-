@@ -45,6 +45,7 @@ public final class AppStore {
     private var toastAction: (@MainActor () -> Void)?
     private var toastTask: Task<Void, Never>?
     private var cloudDebounceTask: Task<Void, Never>?
+    private var loadTask: Task<Void, Never>?
 
     public static let whatsNewId = "2026-12-17"
     private let whatsNewKey = "hevy-whats-new"
@@ -55,7 +56,22 @@ public final class AppStore {
         rebuildExerciseMap()
     }
 
+    /// Safe to call more than once (UI start + a notification action launching the app in the background).
     public func loadInitialData() async {
+        if isLoaded { return }
+        if let loadTask { await loadTask.value; return }
+        let task = Task { await performInitialLoad() }
+        loadTask = task
+        await task.value
+    }
+
+    /// Writes the store to disk now (background actions may be suspended before a debounced save).
+    public func saveNow() async {
+        let state = PersistedStoreState(profile: profile, exercises: exercises, routines: routines, sessions: sessions, active: active)
+        await persistence.saveImmediately(state)
+    }
+
+    private func performInitialLoad() async {
         let (saved, corrupted) = await persistence.load()
         if let saved {
             self.profile = saved.profile

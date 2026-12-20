@@ -103,6 +103,7 @@ final class LiveSurfaces {
             }
         }
 
+        let next = store.nextPendingSet()
         let attributes = WorkoutActivityAttributes(
             sessionId: active.id,
             workoutName: active.name,
@@ -115,7 +116,9 @@ final class LiveSurfaces {
             doneSets: done,
             totalSets: total,
             restStart: restEnd == nil ? nil : restStart,
-            restEnd: restEnd
+            restEnd: restEnd,
+            nextPlan: next?.plan(unit: store.weightUnit),
+            canLog: next.map { !$0.isToFailure && $0.reps > 0 } ?? false
         )
         Task { await WorkoutActivityController.shared.apply(attributes: attributes, state: state) }
     }
@@ -169,6 +172,22 @@ final class LiveSurfaces {
             .prefix(4)
             .map { WidgetSnapshot.MuscleChip(name: $0.name, pct: $0.pct) }
 
+        let weekStart = StatsEngine.startOfWeek(now)
+        var weekDays: [Bool] = []
+        var weekLabels: [String] = []
+        let symbols = Calendar.current.veryShortStandaloneWeekdaySymbols
+        for i in 0..<7 {
+            let d = StatsEngine.addDays(weekStart, i)
+            weekDays.append(!StatsEngine.sessionsOnDay(store.sessions, day: d).isEmpty)
+            let wd = Calendar.current.component(.weekday, from: Date(timeIntervalSince1970: d / 1000))
+            weekLabels.append(symbols[(wd - 1) % 7])
+        }
+        let lastSum = last.map { StatsEngine.summarize([$0]) }
+        let lastPRs = last.map { StatsEngine.sessionPRs($0, all: store.sessions).count } ?? 0
+        let routines = store.routines.prefix(4).map {
+            WidgetSnapshot.RoutineChip(id: $0.id, name: $0.name, colorHex: $0.color.hex, exercises: $0.exercises.count)
+        }
+
         return WidgetSnapshot(
             streak: streak.current,
             weekDone: streak.thisWeek,
@@ -184,7 +203,14 @@ final class LiveSurfaces {
             muscles: Array(tired),
             accentHex: ThemeEngine.activeAccent(for: profile).hex,
             activeName: store.active?.name,
-            activeStartedAt: store.active.map { Date(timeIntervalSince1970: $0.startedAt / 1000) }
+            activeStartedAt: store.active.map { Date(timeIntervalSince1970: $0.startedAt / 1000) },
+            weekDays: weekDays,
+            weekLabels: weekLabels,
+            lastSets: lastSum?.sets ?? 0,
+            lastVolume: lastSum.map { UnitFormat.fmtVolume(Double($0.volume), unit: unit) },
+            lastMinutes: lastSum.map { Int(($0.durationMs / 60_000).rounded()) },
+            lastPRs: lastPRs,
+            routines: Array(routines)
         )
     }
 }

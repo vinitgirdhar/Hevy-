@@ -718,8 +718,7 @@ public struct WorkoutLoggerView: View {
                     Button {
                         bumpActivity()
                         Haptics.tap()
-                        store.updateActive { $0.restEnd = nil }
-                        Task { await NotificationService.shared.cancelRestTimer() }
+                        store.skipRest()
                     } label: {
                         Text("Skip")
                             .hevyFont(11.7, weight: .bold)
@@ -859,41 +858,8 @@ public struct WorkoutLoggerView: View {
     }
 
     private func completeSet(sessEx: SessionExercise, setId: String, setIndexInEx: Int, effort: Int?) {
-        let now = UnitFormat.nowMs()
         Haptics.success()
-        var shouldStartRest = false
-        var nextRestEnd: Double? = nil
-
-        store.updateActive { s in
-            guard let ei = s.exercises.firstIndex(where: { $0.id == sessEx.id }),
-                  let si = s.exercises[ei].sets.firstIndex(where: { $0.id == setId }) else { return }
-
-            if let effort { s.exercises[ei].sets[si].effort = effort }
-            s.exercises[ei].sets[si].done = true
-            s.exercises[ei].sets[si].completedAt = now
-
-            // Auto-complete earlier filled unchecked main sets
-            if s.exercises[ei].sets[si].pairedWith == nil {
-                for j in 0..<si {
-                    if !s.exercises[ei].sets[j].done && s.exercises[ei].sets[j].pairedWith == nil {
-                        s.exercises[ei].sets[j].done = true
-                        s.exercises[ei].sets[j].completedAt = now
-                    }
-                }
-            }
-
-            let followUp = SetOperations.hasFollowUp(in: s, exercise: s.exercises[ei], index: si)
-            if !followUp && store.profile.restSeconds > 0 {
-                let end = now + Double(store.profile.restSeconds) * 1000.0
-                s.restEnd = end
-                shouldStartRest = true
-                nextRestEnd = end
-            }
-        }
-
-        if shouldStartRest, let nextRestEnd {
-            Task { await NotificationService.shared.scheduleRestDone(endMs: nextRestEnd) }
-        }
+        store.completeSet(exerciseEntryId: sessEx.id, setId: setId, effort: effort)
     }
 
     private func openEffortSheet(sessEx: SessionExercise, set st: SetEntry, setIndex: Int) {
@@ -958,24 +924,7 @@ public struct WorkoutLoggerView: View {
     }
 
     private func adjustRest(_ deltaMs: Double) {
-        var newEnd: Double? = nil
-        store.updateActive { s in
-            guard let cur = s.restEnd else { return }
-            let next = cur + deltaMs
-            if next <= UnitFormat.nowMs() {
-                s.restEnd = nil
-            } else {
-                s.restEnd = next
-                newEnd = next
-            }
-        }
-        Task {
-            if let newEnd {
-                await NotificationService.shared.scheduleRestDone(endMs: newEnd)
-            } else {
-                await NotificationService.shared.cancelRestTimer()
-            }
-        }
+        store.adjustRest(seconds: Int(deltaMs / 1000))
     }
 
     private func initiateFinish(active: Session, doneSets: Int, totalSets: Int) {

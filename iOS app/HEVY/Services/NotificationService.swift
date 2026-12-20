@@ -16,15 +16,20 @@ public actor NotificationService {
         }
     }
 
-    public func scheduleRestDone(endMs: Double) async {
+    public func scheduleRestDone(endMs: Double, nextLine: String, hasNextSet: Bool, canQuickLog: Bool) async {
         let center = UNUserNotificationCenter.current()
         center.removePendingNotificationRequests(withIdentifiers: [restId])
+        center.removeDeliveredNotifications(withIdentifiers: [restId])
         let seconds = (endMs - UnitFormat.nowMs()) / 1000.0
         guard seconds > 1 else { return }
         let content = UNMutableNotificationContent()
-        content.title = "Rest over"
-        content.body = "Time for your next set."
+        content.title = hasNextSet ? "Rest over · next set" : "Rest over"
+        content.body = nextLine
         content.sound = .default
+        content.threadIdentifier = "hevy-workout"
+        content.interruptionLevel = .active
+        // Long-press / expand shows the log actions; tap opens the workout.
+        content.categoryIdentifier = canQuickLog ? NotificationActions.restCategory : NotificationActions.restOpenCategory
         let trigger = UNTimeIntervalNotificationTrigger(timeInterval: seconds, repeats: false)
         let req = UNNotificationRequest(identifier: restId, content: content, trigger: trigger)
         try? await center.add(req)
@@ -57,6 +62,8 @@ public actor NotificationService {
         }
         let content = UNMutableNotificationContent()
         content.title = "\(session.name) · in progress"
+        content.categoryIdentifier = NotificationActions.restCategory
+        content.threadIdentifier = "hevy-workout"
         content.body = line2.isEmpty ? line1 : "\(line1)\n\(line2)"
         content.sound = nil
         let trigger = UNTimeIntervalNotificationTrigger(timeInterval: 2.0, repeats: false)
