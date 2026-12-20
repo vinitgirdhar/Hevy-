@@ -86,6 +86,19 @@ jobs:
 
           APP_PATH="build/DerivedData/Build/Products/Release-iphoneos/HEVY.app"
           test -d "$APP_PATH"
+          python3 -c "
+          import plistlib, sys
+          p = plistlib.loads(open('$APP_PATH/Info.plist', 'rb').read())
+          print('Bundle ID:', p.get('CFBundleIdentifier'))
+          print('Version:', p.get('CFBundleShortVersionString'), 'Build:', p.get('CFBundleVersion'))
+          print('MinimumOSVersion:', p.get('MinimumOSVersion'))
+          print('PhotoLibrary usage:', bool(p.get('NSPhotoLibraryUsageDescription')))
+          print('Notifications usage:', bool(p.get('NSUserNotificationsUsageDescription')))
+          print('SUPABASE_URL set:', bool(p.get('SUPABASE_URL')))
+          print('SUPABASE_PUBLISHABLE_KEY set:', bool(p.get('SUPABASE_PUBLISHABLE_KEY')))
+          assert p.get('CFBundleShortVersionString') == '5.1.1', 'Wrong version'
+          assert p.get('NSPhotoLibraryUsageDescription'), 'Missing photo permission'
+          "
           rm -rf build/Payload build/HEVY.ipa
           mkdir -p build/Payload
           cp -R "$APP_PATH" build/Payload/HEVY.app

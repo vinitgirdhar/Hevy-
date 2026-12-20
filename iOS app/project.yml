@@ -41,8 +41,6 @@ targets:
       - path: HEVY/Resources/ex
         type: folder
         buildPhase: resources
-    info:
-      path: HEVY/Info.plist
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: app.hevy.ios
