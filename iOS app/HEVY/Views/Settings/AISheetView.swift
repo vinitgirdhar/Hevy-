@@ -80,11 +80,7 @@ public struct AISheetView: View {
                         if PlanImportService.isAwaitingPlan() {
                             Button {
                                 Haptics.tap()
-                                dismiss()
-                                Task {
-                                    try? await Task.sleep(nanoseconds: 250_000_000)
-                                    router.present(.planPaste)
-                                }
+                                router.replaceSheet(with: .planPaste)
                             } label: {
                                 HStack(spacing: 10.8) {
                                     SettingsTileIcon(systemName: "wand.and.sparkles", color: palette.accentColor, foreground: palette.onAccent, size: 32.4)

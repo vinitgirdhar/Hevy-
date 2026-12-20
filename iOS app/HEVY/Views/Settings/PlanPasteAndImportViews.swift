@@ -92,11 +92,7 @@ public struct PlanPasteSheetView: View {
         }
         Haptics.tap()
         PlanImportService.clearAwaitingPlan()
-        dismiss()
-        Task {
-            try? await Task.sleep(nanoseconds: 250_000_000)
-            router.present(.planImport(text: trimmed))
-        }
+        router.replaceSheet(with: .planImport(text: trimmed))
     }
 }
 

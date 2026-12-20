@@ -203,7 +203,9 @@ public enum DataExporter {
         let base = target == .chatgpt ? "https://chatgpt.com/" : "https://claude.ai/new"
         let prefilled = prompt.count <= 6000
         let urlString: String
-        if prefilled, let encoded = prompt.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) {
+        // like encodeURIComponent: `.urlQueryAllowed` leaves & = + # unescaped, which cut the prompt short
+        let unreserved = CharacterSet(charactersIn: "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._~")
+        if prefilled, let encoded = prompt.addingPercentEncoding(withAllowedCharacters: unreserved) {
             urlString = "\(base)?q=\(encoded)"
         } else {
             urlString = base

@@ -3,8 +3,6 @@ import Foundation
 import os
 import WidgetKit
 
-private let liveLog = Logger(subsystem: "app.hevy.ios", category: "live-surfaces")
-
 /// Owns the workout Live Activity (Lock Screen + Dynamic Island). Serialised so updates land in order.
 actor WorkoutActivityController {
     static let shared = WorkoutActivityController()
@@ -48,7 +46,7 @@ actor WorkoutActivityController {
             lastSessionId = attributes.sessionId
             lastState = state
         } catch {
-            liveLog.error("Live Activity request failed: \(error.localizedDescription, privacy: .public)")
+            Logger(subsystem: "app.hevy.ios", category: "live-surfaces").error("Live Activity request failed: \(error.localizedDescription, privacy: .public)")
         }
     }
 }

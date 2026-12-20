@@ -184,17 +184,17 @@ public struct RootContentView: View {
                 miniWorkoutAccessory(active: active)
             }
         })
-        .sheet(item: mainSheetBinding) { sheet in
+        .sheet(item: mainSheetBinding, onDismiss: { router.sheetDidDismiss() }) { sheet in
             sheetContentView(sheet)
-                .sheet(item: secondaryBinding) { nested in
+                .sheet(item: secondaryBinding, onDismiss: { router.sheetDidDismiss() }) { nested in
                     sheetContentView(nested)
                 }
         }
         .fullScreenCover(isPresented: workoutOpenBinding) {
             WorkoutLoggerView(palette: palette)
-                .sheet(item: workoutSheetBinding) { sheet in
+                .sheet(item: workoutSheetBinding, onDismiss: { router.sheetDidDismiss() }) { sheet in
                     sheetContentView(sheet)
-                        .sheet(item: secondaryBinding) { nested in
+                        .sheet(item: secondaryBinding, onDismiss: { router.sheetDidDismiss() }) { nested in
                             sheetContentView(nested)
                         }
                 }

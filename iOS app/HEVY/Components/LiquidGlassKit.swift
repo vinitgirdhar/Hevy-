@@ -15,7 +15,7 @@ public struct BackdropBackgroundView: View {
             palette.bg.ignoresSafeArea()
             if let bd = palette.backdrop {
                 let cols = bd.colors
-                let glowOpacity: Double = palette.isDark ? 0.45 : 0.34
+                let glowOpacity: Double = palette.isDark ? 0.6 : 0.5 // web --glow 60% dark, 50% light
                 GeometryReader { geo in
                     ZStack {
                         RadialGradient(

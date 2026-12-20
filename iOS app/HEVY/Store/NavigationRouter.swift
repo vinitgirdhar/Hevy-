@@ -145,6 +145,8 @@ public final class NavigationRouter {
     public var paths: [AppTab: [PushRoute]] = [:]
     public var activeSheet: SheetRoute? = nil
     public var secondarySheet: SheetRoute? = nil
+    /// Shown once the sheet being closed has finished its dismissal (see `replaceSheet`).
+    private var pendingSheet: SheetRoute? = nil
     public var workoutOpen: Bool = false
 
     public func bindingPath(for t: AppTab) -> Binding<[PushRoute]> {
@@ -178,6 +180,27 @@ public final class NavigationRouter {
         } else {
             activeSheet = sheet
         }
+    }
+
+    /// Swaps the top sheet for another. SwiftUI drops a sheet presented while the previous one is still
+    /// animating away, so the next one waits for the dismissal callback instead of a fixed delay.
+    public func replaceSheet(with sheet: SheetRoute) {
+        if secondarySheet != nil {
+            pendingSheet = sheet
+            secondarySheet = nil
+        } else if activeSheet != nil {
+            pendingSheet = sheet
+            activeSheet = nil
+        } else {
+            present(sheet)
+        }
+    }
+
+    /// Called from every sheet's `onDismiss`.
+    public func sheetDidDismiss() {
+        guard let next = pendingSheet else { return }
+        pendingSheet = nil
+        present(next)
     }
 
     public func dismissSheets() {
