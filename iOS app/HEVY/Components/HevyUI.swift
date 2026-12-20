@@ -322,6 +322,7 @@ public extension View {
 
 /// Toast + confirm dialog for one presentation level. SwiftUI can't show a root overlay or dialog
 /// above a sheet/cover, so every level hosts its own; only the topmost (`isTop`) is live.
+@MainActor
 public struct HevyOverlayHostModifier: ViewModifier {
     @Environment(AppStore.self) private var store
     let palette: AppPalette

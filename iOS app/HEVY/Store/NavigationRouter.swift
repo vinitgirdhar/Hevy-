@@ -217,6 +217,7 @@ public final class NavigationRouter {
     public func clearAllAndGo(tab newTab: AppTab? = nil, openWorkout: Bool = false) {
         // A cover presented while a sheet is still animating away is dropped: wait for onDismiss.
         let sheetShowing = activeSheet != nil || secondarySheet != nil
+        pendingWorkoutOpen = false
         secondarySheet = nil
         activeSheet = nil
         pendingSheet = nil
@@ -224,6 +225,13 @@ public final class NavigationRouter {
         if let newTab { self.tab = newTab }
         if openWorkout && sheetShowing && !workoutOpen {
             pendingWorkoutOpen = true
+            // Fallback if onDismiss never fires (sheet never fully appeared).
+            Task { @MainActor [weak self] in
+                try? await Task.sleep(for: .seconds(1))
+                guard let self, self.pendingWorkoutOpen else { return }
+                self.pendingWorkoutOpen = false
+                self.workoutOpen = true
+            }
         } else {
             self.workoutOpen = openWorkout
         }
