@@ -96,7 +96,7 @@ public struct BodyTabView: View {
                                 let on = mode == m
                                 Button {
                                     Haptics.tick()
-                                    mode = m
+                                    withAnimation(.snappy(duration: 0.25)) { mode = m }
                                 } label: {
                                     Text(m.label)
                                         .font(.system(size: 12.6, weight: .semibold))
@@ -105,7 +105,7 @@ public struct BodyTabView: View {
                                         .padding(.vertical, 9)
                                         .background(Capsule().fill(on ? palette.text : palette.surface))
                                 }
-                                .buttonStyle(.plain)
+                                .buttonStyle(.hevyPress)
                             }
                         }
                     }
@@ -128,7 +128,7 @@ public struct BodyTabView: View {
                                     let on = filter == f
                                     Button {
                                         Haptics.tick()
-                                        filter = f
+                                        withAnimation(.snappy(duration: 0.25)) { filter = f }
                                     } label: {
                                         HStack(spacing: 5.4) {
                                             if f != .all {
@@ -144,7 +144,7 @@ public struct BodyTabView: View {
                                         .padding(.vertical, 8.1)
                                         .background(Capsule().fill(on ? palette.text : palette.surface))
                                     }
-                                    .buttonStyle(.plain)
+                                    .buttonStyle(.hevyPress)
                                 }
                             }
                         }
@@ -162,7 +162,7 @@ public struct BodyTabView: View {
                                 .frame(width: 37.8, height: 37.8)
                                 .hevySolid(palette, in: .circle)
                         }
-                        .buttonStyle(.plain)
+                        .buttonStyle(.hevyPress)
 
                         Button {
                             Haptics.tap()
@@ -175,7 +175,7 @@ public struct BodyTabView: View {
                                 .frame(height: 37.8)
                                 .hevySolid(palette, in: .capsule)
                         }
-                        .buttonStyle(.plain)
+                        .buttonStyle(.hevyPress)
 
                         Button {
                             Haptics.tap()
@@ -189,7 +189,7 @@ public struct BodyTabView: View {
                                 .frame(width: 37.8, height: 37.8)
                                 .hevySolid(palette, in: .circle)
                         }
-                        .buttonStyle(.plain)
+                        .buttonStyle(.hevyPress)
 
                         Button {
                             guard !isToday else { return }
@@ -203,7 +203,7 @@ public struct BodyTabView: View {
                                 .hevySolid(palette, in: .circle)
                                 .opacity(isToday ? 0.35 : 1)
                         }
-                        .buttonStyle(.plain)
+                        .buttonStyle(.hevyPress)
                         .disabled(isToday)
                     }
 
@@ -223,7 +223,7 @@ public struct BodyTabView: View {
                                 .frame(width: 32.4, height: 32.4)
                                 .hevySolid(palette, in: .circle)
                         }
-                        .buttonStyle(.plain)
+                        .buttonStyle(.hevyPress)
                     }
                     .padding(.top, 3.6)
 
@@ -271,7 +271,7 @@ public struct BodyTabView: View {
                                 }
                                 .hevyCard(palette, cornerRadius: 18, padding: 14)
                             }
-                            .buttonStyle(.plain)
+                            .buttonStyle(.hevyPress)
                         }
                     }
                 }
@@ -289,7 +289,7 @@ public struct BodyTabView: View {
                         } label: {
                             readinessPillLabel(icon: "safari.fill", text: "Ready for \(ready.label) · \(ready.score)%", chevron: true)
                         }
-                        .buttonStyle(.plain)
+                        .buttonStyle(.hevyPress)
                     } else {
                         readinessPillLabel(icon: "safari.fill", text: "Ready for \(ready.label) · \(ready.score)%", chevron: false)
                     }
@@ -319,7 +319,7 @@ public struct BodyTabView: View {
         .padding(.horizontal, 16.2)
         .padding(.vertical, 10.8)
         .hevyFloatingGlass(palette, in: .capsule)
-        .shadow(color: .black.opacity(0.32), radius: 16, y: 6)
+        .shadow(color: .black.opacity(palette.isDark ? 0.32 : 0.12), radius: 16, y: 6)
     }
 
     private var dateBarLabel: String {

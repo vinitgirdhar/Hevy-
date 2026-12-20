@@ -249,7 +249,7 @@ public struct SegmentedGlassPicker<T: Hashable>: View {
                         }
                         .contentShape(Rectangle())
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.hevyPress)
             }
         }
         .padding(inset)
@@ -357,7 +357,7 @@ public struct HevyStepper: View {
                     .frame(width: 34.2, height: 30.6)
                     .foregroundStyle(value > range.lowerBound ? palette.text : palette.text3)
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.hevyPress)
             .disabled(value <= range.lowerBound)
 
             Text(suffix.isEmpty ? "\(value)" : "\(value)\(suffix)")
@@ -376,7 +376,7 @@ public struct HevyStepper: View {
                     .frame(width: 34.2, height: 30.6)
                     .foregroundStyle(value < range.upperBound ? palette.text : palette.text3)
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.hevyPress)
             .disabled(value >= range.upperBound)
         }
         .background(RoundedRectangle(cornerRadius: 9, style: .continuous).fill(palette.surface2))
@@ -466,7 +466,7 @@ public struct ToastBannerView: View {
         .padding(.horizontal, 16.2)
         .padding(.vertical, 10.8)
         .hevyFloatingGlass(palette, in: .capsule)
-        .shadow(color: .black.opacity(0.32), radius: 18, y: 8)
+        .shadow(color: .black.opacity(palette.isDark ? 0.32 : 0.12), radius: 18, y: 8)
         .transition(.move(edge: .top).combined(with: .opacity))
     }
 }
@@ -501,7 +501,7 @@ public struct AccentPillButton: View {
             .background(Capsule().fill(palette.accentColor))
             .opacity(disabled ? 0.4 : 1)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.hevyPress)
         .disabled(disabled)
     }
 }

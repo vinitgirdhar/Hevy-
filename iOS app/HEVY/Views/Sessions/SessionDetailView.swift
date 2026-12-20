@@ -132,7 +132,7 @@ public struct SessionDetailView: View {
                                 }
                                 .hevyCard(palette)
                             }
-                            .buttonStyle(.plain)
+                            .buttonStyle(.hevyPress)
                         }
 
                         // Muscles worked card
@@ -215,7 +215,7 @@ public struct SessionDetailView: View {
                                 .padding(.vertical, 13.5)
                                 .background(RoundedRectangle(cornerRadius: 14.4, style: .continuous).fill(palette.bad.opacity(0.12)))
                         }
-                        .buttonStyle(.plain)
+                        .buttonStyle(.hevyPress)
                         .padding(.top, 7.2)
                     }
                     .padding(16)
@@ -298,7 +298,7 @@ public struct SessionDetailView: View {
                         .foregroundStyle(palette.text3)
                 }
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.hevyPress)
 
             Divider().overlay(palette.sep)
 

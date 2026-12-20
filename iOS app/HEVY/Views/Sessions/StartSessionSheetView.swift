@@ -39,7 +39,7 @@ public struct StartSessionSheetView: View {
                             }
                             .padding(12.6)
                         }
-                        .buttonStyle(.plain)
+                        .buttonStyle(.hevyPress)
 
                         ForEach(store.routines) { r in
                             let sets = r.exercises.reduce(0) { $0 + $1.sets }
@@ -65,7 +65,7 @@ public struct StartSessionSheetView: View {
                                 }
                                 .padding(12.6)
                             }
-                            .buttonStyle(.plain)
+                            .buttonStyle(.hevyPress)
                         }
                     }
                     .hevyGroup(palette)

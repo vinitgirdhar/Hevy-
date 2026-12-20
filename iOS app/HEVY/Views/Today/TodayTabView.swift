@@ -77,7 +77,7 @@ public struct TodayTabView: View {
                                         .foregroundStyle(palette.text)
                                         .frame(width: 36, height: 36)
                                 }
-                                .buttonStyle(.plain)
+                                .buttonStyle(.hevyPress)
 
                                 Button {
                                     Haptics.tap()
@@ -88,7 +88,7 @@ public struct TodayTabView: View {
                                         .foregroundStyle(palette.text)
                                         .frame(width: 36, height: 36)
                                 }
-                                .buttonStyle(.plain)
+                                .buttonStyle(.hevyPress)
                             }
                             .padding(.horizontal, 5.4)
                             .hevySolid(palette, in: .capsule)
@@ -111,7 +111,7 @@ public struct TodayTabView: View {
                     } label: {
                         weeklyGoalCard(streak: streak, now: now)
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.hevyPress)
 
                     // Selected-Day Summary Card
                     if !daySessions.isEmpty {
@@ -138,7 +138,7 @@ public struct TodayTabView: View {
                                             .padding(.vertical, 5.4)
                                             .background(Capsule().fill(palette.surface2))
                                         }
-                                        .buttonStyle(.plain)
+                                        .buttonStyle(.hevyPress)
                                     }
                                 }
                             }
@@ -230,7 +230,7 @@ public struct TodayTabView: View {
                             .frame(maxWidth: .infinity, minHeight: 136.8, alignment: .topLeading)
                             .hevyCard(palette)
                         }
-                        .buttonStyle(.plain)
+                        .buttonStyle(.hevyPress)
 
                         Button {
                             Haptics.tap()
@@ -269,7 +269,7 @@ public struct TodayTabView: View {
                             .frame(maxWidth: .infinity, minHeight: 136.8, alignment: .topLeading)
                             .hevyCard(palette)
                         }
-                        .buttonStyle(.plain)
+                        .buttonStyle(.hevyPress)
                     }
 
                     // Your lifts section
@@ -323,7 +323,7 @@ public struct TodayTabView: View {
                                     }
                                     .padding(12.6)
                                 }
-                                .buttonStyle(.plain)
+                                .buttonStyle(.hevyPress)
 
                                 if idx < lifts.count - 1 {
                                     Divider().overlay(palette.sep)
@@ -430,7 +430,7 @@ public struct TodayTabView: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.hevyPress)
     }
 
     private func metricRow(icon: String, color: Color, title: String, value: String, metric: StatsMetric) -> some View {
@@ -454,7 +454,7 @@ public struct TodayTabView: View {
             .padding(.horizontal, 12.6)
             .padding(.vertical, 10.8)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.hevyPress)
     }
 }
 
@@ -504,7 +504,7 @@ private struct WeekStripView: View {
                                     }
                                     .frame(maxWidth: .infinity)
                                 }
-                                .buttonStyle(.plain)
+                                .buttonStyle(.hevyPress)
                                 .disabled(isFuture)
                             }
                         }

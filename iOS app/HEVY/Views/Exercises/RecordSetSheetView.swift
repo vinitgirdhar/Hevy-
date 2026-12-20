@@ -91,7 +91,7 @@ public struct RecordSetSheetView: View {
                                 .fill((field == .reps || field == .effort) ? palette.accentSoft : palette.surface2.opacity(0.6))
                         )
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.hevyPress)
 
                     // Right: Weight
                     Button {
@@ -137,7 +137,7 @@ public struct RecordSetSheetView: View {
                                 .fill(field == .weight ? palette.accentSoft : palette.surface2.opacity(0.6))
                         )
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.hevyPress)
                 }
 
                 // Action Chips Row (Label, Last Set, Now)
@@ -154,7 +154,7 @@ public struct RecordSetSheetView: View {
                                 .padding(.vertical, 7.2)
                                 .background(Capsule().fill(labelChoice == .normal ? palette.surface2 : palette.accentSoft))
                         }
-                        .buttonStyle(.plain)
+                        .buttonStyle(.hevyPress)
 
                         if let prev = prevSet {
                             Button {
@@ -168,7 +168,7 @@ public struct RecordSetSheetView: View {
                                     .padding(.vertical, 7.2)
                                     .background(Capsule().fill(palette.surface2))
                             }
-                            .buttonStyle(.plain)
+                            .buttonStyle(.hevyPress)
                         }
 
                         Label("Now · \(UnitFormat.fmtTime(UnitFormat.nowMs()))", systemImage: "clock")
@@ -200,7 +200,7 @@ public struct RecordSetSheetView: View {
                             .frame(width: 133.2, height: 45)
                             .background(Capsule().fill(palette.accentColor))
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.hevyPress)
                 }
 
                 // Bottom Input: EffortDial OR Custom 4x3 Numeric Keypad
@@ -259,7 +259,7 @@ public struct RecordSetSheetView: View {
                             .frame(height: 45)
                             .background(RoundedRectangle(cornerRadius: 10.8, style: .continuous).fill(key == "." || key == "del" ? Color.clear : palette.surface2))
                         }
-                        .buttonStyle(.plain)
+                        .buttonStyle(.hevyPress)
                         .disabled(isDotDisabled)
                     }
                 }
@@ -277,7 +277,7 @@ public struct RecordSetSheetView: View {
                 .foregroundStyle(palette.text)
                 .frame(width: 21.6, height: 21.6)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.hevyPress)
     }
 
     private func applyPrefill(_ s: SetEntry) {

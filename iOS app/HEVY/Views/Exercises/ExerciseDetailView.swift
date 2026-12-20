@@ -63,7 +63,7 @@ public struct ExerciseDetailView: View {
                             .background(Circle().fill(palette.accentColor))
                             .shadow(color: palette.accentColor.opacity(0.35), radius: 14, y: 6)
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.hevyPress)
 
                     Button {
                         repeatLastSet(ex: ex, logged: logged, unit: unit)
@@ -74,7 +74,7 @@ public struct ExerciseDetailView: View {
                             .frame(width: 43.2, height: 43.2)
                             .hevySolid(palette, in: .circle)
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.hevyPress)
                 }
                 .padding(.bottom, 16.2)
                 .navigationTitle(ex.name)
@@ -149,7 +149,7 @@ public struct ExerciseDetailView: View {
             .frame(height: 39.6)
             .background(Capsule().fill(active ? palette.text : palette.surface))
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.hevyPress)
     }
 
     @ViewBuilder
@@ -184,7 +184,7 @@ public struct ExerciseDetailView: View {
                                     .font(.system(size: 11.7, weight: .bold))
                                     .foregroundStyle(palette.text2)
                             }
-                            .buttonStyle(.plain)
+                            .buttonStyle(.hevyPress)
                         }
                         .padding(.vertical, 3.6)
                         .listRowBackground(palette.surface)
@@ -327,6 +327,7 @@ public struct ExerciseDetailView: View {
                 }
             }
             .listStyle(.insetGrouped)
+            .environment(\.defaultMinListRowHeight, HevyMetrics.rowMinHeight)
             .scrollContentBackground(.hidden)
             .contentMargins(.bottom, 96, for: .scrollContent)
         }
@@ -392,7 +393,7 @@ public struct ExerciseDetailView: View {
             }
             .hevyCard(palette, cornerRadius: 18, padding: 14)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.hevyPress)
     }
 
     private func recordsPane(ex: Exercise, logged: [LoggedSet], days: [DayGroup], unit: WeightUnit) -> some View {

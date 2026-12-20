@@ -57,7 +57,7 @@ public struct IconRingView: View {
                     .scaleEffect(scale)
                     .opacity(op)
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.hevyPress)
                 .offset(x: x, y: y)
             }
 

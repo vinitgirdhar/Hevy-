@@ -64,7 +64,7 @@ public struct PlanPasteSheetView: View {
                                 .frame(height: 41.4)
                                 .hevySolid(palette, in: .capsule, fill: palette.surface2)
                         }
-                        .buttonStyle(.plain)
+                        .buttonStyle(.hevyPress)
                     }
 
                     Button {
@@ -77,7 +77,7 @@ public struct PlanPasteSheetView: View {
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, 5.4)
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.hevyPress)
                 }
                 .padding(18)
             }

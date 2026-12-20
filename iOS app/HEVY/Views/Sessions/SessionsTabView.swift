@@ -105,7 +105,7 @@ public struct SessionsTabView: View {
                                         .frame(width: 36, height: 36)
                                         .hevySolid(palette, in: .circle)
                                 }
-                                .buttonStyle(.plain)
+                                .buttonStyle(.hevyPress)
 
                                 Button {
                                     Haptics.tap()
@@ -117,7 +117,7 @@ public struct SessionsTabView: View {
                                         .frame(width: 36, height: 36)
                                         .hevySolid(palette, in: .circle)
                                 }
-                                .buttonStyle(.plain)
+                                .buttonStyle(.hevyPress)
                             }
                         }
                     }
@@ -142,7 +142,7 @@ public struct SessionsTabView: View {
                                             .padding(.vertical, 7.2)
                                             .background(Capsule().fill(on ? palette.accentColor : palette.surface))
                                     }
-                                    .buttonStyle(.plain)
+                                    .buttonStyle(.hevyPress)
                                 }
                             }
                             .padding(.horizontal, 16)
@@ -221,7 +221,7 @@ public struct SessionsTabView: View {
                                         fullSessionCard(session)
                                     }
                                 }
-                                .buttonStyle(.plain)
+                                .buttonStyle(.hevyPress)
                                 .listRowInsets(EdgeInsets(top: 5, leading: 16, bottom: 5, trailing: 16))
                                 .listRowBackground(Color.clear)
                                 .listRowSeparator(.hidden)
@@ -278,7 +278,7 @@ public struct SessionsTabView: View {
                         .background(Circle().fill(palette.accentColor))
                         .shadow(color: palette.accentColor.opacity(0.35), radius: 14, y: 6)
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.hevyPress)
                 .padding(.trailing, 18)
                 .padding(.bottom, 19.8)
             }

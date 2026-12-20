@@ -32,7 +32,7 @@ public struct AccountView: View {
                                 .overlay(Circle().strokeBorder(palette.bg, lineWidth: 3))
                             }
                         }
-                        .buttonStyle(.plain)
+                        .buttonStyle(.hevyPress)
 
                         if store.profile.avatar != nil {
                             Button("Remove photo") {

@@ -67,7 +67,7 @@ public struct RoutineEditorView: View {
                                         .foregroundStyle(palette.text3)
                                 }
                             }
-                            .buttonStyle(.plain)
+                            .buttonStyle(.hevyPress)
 
                             if showIconRing {
                                 IconRingView(selected: $icon, color: color, palette: palette)
@@ -100,7 +100,7 @@ public struct RoutineEditorView: View {
                                         }
                                         .frame(height: 39.6)
                                     }
-                                    .buttonStyle(.plain)
+                                    .buttonStyle(.hevyPress)
                                 }
                             }
                         }
@@ -151,7 +151,7 @@ public struct RoutineEditorView: View {
                                                         .frame(width: 25.2, height: 25.2)
                                                         .background(Circle().fill(palette.surface2))
                                                 }
-                                                .buttonStyle(.plain)
+                                                .buttonStyle(.hevyPress)
                                                 .disabled(i == 0)
 
                                                 Button {
@@ -165,7 +165,7 @@ public struct RoutineEditorView: View {
                                                         .frame(width: 25.2, height: 25.2)
                                                         .background(Circle().fill(palette.surface2))
                                                 }
-                                                .buttonStyle(.plain)
+                                                .buttonStyle(.hevyPress)
                                                 .disabled(i + 1 >= exercises.count)
 
                                                 Button {
@@ -178,7 +178,7 @@ public struct RoutineEditorView: View {
                                                         .frame(width: 25.2, height: 25.2)
                                                         .background(Circle().fill(palette.bad.opacity(0.14)))
                                                 }
-                                                .buttonStyle(.plain)
+                                                .buttonStyle(.hevyPress)
                                             }
                                         }
 
@@ -235,7 +235,7 @@ public struct RoutineEditorView: View {
                                     .frame(maxWidth: .infinity)
                                     .padding(.vertical, 16)
                                 }
-                                .buttonStyle(.plain)
+                                .buttonStyle(.hevyPress)
                             }
                             .hevyGroup(palette)
                         }
@@ -254,7 +254,7 @@ public struct RoutineEditorView: View {
                                     .padding(.vertical, 12.6)
                                     .background(RoundedRectangle(cornerRadius: 14.4, style: .continuous).fill(palette.bad.opacity(0.12)))
                             }
-                            .buttonStyle(.plain)
+                            .buttonStyle(.hevyPress)
                         }
                     }
                     .padding(16)

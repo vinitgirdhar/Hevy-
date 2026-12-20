@@ -177,7 +177,7 @@ public struct ShareCardsView: View {
                 .frame(height: 43.2)
                 .hevySolid(palette, in: .capsule, fill: palette.surface2)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.hevyPress)
     }
 
     private func copyImage(model: CardModel) {

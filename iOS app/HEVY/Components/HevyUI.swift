@@ -255,3 +255,19 @@ public extension View {
         glassEffect(.regular.tint(palette.glassTint).interactive(), in: shape)
     }
 }
+
+/// Native-feel press feedback: slight shrink + dim with a quick spring. Replaces `.plain`.
+public struct HevyPressStyle: ButtonStyle {
+    public init() {}
+    public func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .contentShape(Rectangle())
+            .scaleEffect(configuration.isPressed ? 0.97 : 1)
+            .opacity(configuration.isPressed ? 0.82 : 1)
+            .animation(.spring(response: 0.25, dampingFraction: 0.8), value: configuration.isPressed)
+    }
+}
+
+public extension ButtonStyle where Self == HevyPressStyle {
+    static var hevyPress: HevyPressStyle { HevyPressStyle() }
+}

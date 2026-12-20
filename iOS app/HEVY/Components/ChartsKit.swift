@@ -325,7 +325,7 @@ public struct ExerciseProgressCardView: View {
                                 .padding(.vertical, 4.5)
                                 .background(Capsule().fill(range == r ? palette.accentColor : palette.surface2))
                         }
-                        .buttonStyle(.plain)
+                        .buttonStyle(.hevyPress)
                     }
                 }
             }

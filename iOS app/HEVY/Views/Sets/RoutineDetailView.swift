@@ -89,7 +89,7 @@ public struct RoutineDetailView: View {
                                                     .frame(height: 4.5)
                                                 }
                                             }
-                                            .buttonStyle(.plain)
+                                            .buttonStyle(.hevyPress)
                                         }
                                     }
                                 }
@@ -168,6 +168,7 @@ public struct RoutineDetailView: View {
                         }
                     }
                     .listStyle(.insetGrouped)
+                    .environment(\.defaultMinListRowHeight, HevyMetrics.rowMinHeight)
                     .scrollContentBackground(.hidden)
                     .environment(\.editMode, $editMode)
 
@@ -185,7 +186,7 @@ public struct RoutineDetailView: View {
                                         .frame(width: 41.4, height: 41.4)
                                         .hevySolid(palette, in: .circle)
                                 }
-                                .buttonStyle(.plain)
+                                .buttonStyle(.hevyPress)
 
                                 Button {
                                     Haptics.tap()
@@ -203,7 +204,7 @@ public struct RoutineDetailView: View {
                                     .frame(height: 41.4)
                                     .hevySolid(palette, in: .capsule)
                                 }
-                                .buttonStyle(.plain)
+                                .buttonStyle(.hevyPress)
 
                                 Button {
                                     duplicateRoutine(routine)
@@ -214,7 +215,7 @@ public struct RoutineDetailView: View {
                                         .frame(width: 41.4, height: 41.4)
                                         .hevySolid(palette, in: .circle)
                                 }
-                                .buttonStyle(.plain)
+                                .buttonStyle(.hevyPress)
                             }
                         }
 
@@ -242,7 +243,7 @@ public struct RoutineDetailView: View {
                                 .frame(height: 43.2)
                                 .background(Capsule().fill(palette.accentColor))
                             }
-                            .buttonStyle(.plain)
+                            .buttonStyle(.hevyPress)
                         }
                         .padding(.leading, 16.2)
                         .padding(.trailing, 7.2)

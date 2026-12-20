@@ -51,7 +51,7 @@ public struct SettingsView: View {
                             } label: {
                                 HevyRowLabel(palette: palette, icon: "sparkles", tint: TileColor.violet, title: "Send data to AI", sub: "Get coaching from ChatGPT or Claude", chevron: true)
                             }
-                            .buttonStyle(.plain)
+                            .buttonStyle(.hevyPress)
                         }
                         .hevyGroup(palette, cornerRadius: HevyMetrics.radius)
 
@@ -65,7 +65,7 @@ public struct SettingsView: View {
                             } label: {
                                 HevyRowLabel(palette: palette, icon: "info", tint: TileColor.gray, title: "About HEVY", value: "v\(appVersion)", chevron: true)
                             }
-                            .buttonStyle(.plain)
+                            .buttonStyle(.hevyPress)
                         }
                         .hevyGroup(palette, cornerRadius: HevyMetrics.radius)
 
@@ -143,7 +143,7 @@ public struct SettingsView: View {
             .hevyCard(palette, cornerRadius: HevyMetrics.radius, padding: 16.2)
             .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.hevyPress)
     }
 
     private func cardHeading(_ icon: String, _ title: String) -> some View {
@@ -222,7 +222,7 @@ public struct SettingsView: View {
                 .background(RoundedRectangle(cornerRadius: 16.2, style: .continuous).fill(palette.surface2))
                 .contentShape(Rectangle())
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.hevyPress)
             .padding(.top, 3.6)
         }
         .hevyCard(palette, cornerRadius: HevyMetrics.radius, padding: 16.2)
@@ -295,7 +295,7 @@ public struct SettingsView: View {
             } label: {
                 HevyRowLabel(palette: palette, icon: "doc.text.fill", tint: TileColor.blue, title: "Export dataset", sub: "Backup file: choose what to include", chevron: true)
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.hevyPress)
             HevyDivider(palette: palette)
 
             NavigationLink {
@@ -310,7 +310,7 @@ public struct SettingsView: View {
                     chevron: true
                 )
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.hevyPress)
             HevyDivider(palette: palette)
 
             NavigationLink {
@@ -318,7 +318,7 @@ public struct SettingsView: View {
             } label: {
                 HevyRowLabel(palette: palette, icon: "square.and.arrow.down.fill", tint: TileColor.orange, title: "Import from other apps", sub: "Hevy, Strong, FitNotes and more (CSV)", chevron: true)
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.hevyPress)
             HevyDivider(palette: palette)
 
             Button {
@@ -327,7 +327,7 @@ public struct SettingsView: View {
             } label: {
                 HevyRowLabel(palette: palette, icon: "square.and.arrow.up", tint: TileColor.mint, title: "Import backup", chevron: true)
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.hevyPress)
 
             if CloudBackupService.shared.isConfigured {
                 HevyDivider(palette: palette)
@@ -342,7 +342,7 @@ public struct SettingsView: View {
                         sub: store.profile.recoveryCode.map { "\(RecoveryCodeService.formatCode($0)) · tap to copy" } ?? "Ready after your first cloud backup"
                     )
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.hevyPress)
                 HevyDivider(palette: palette)
 
                 Button {
@@ -352,7 +352,7 @@ public struct SettingsView: View {
                 } label: {
                     HevyRowLabel(palette: palette, icon: "icloud.and.arrow.down.fill", tint: TileColor.green, title: "Restore from cloud", sub: "Bring your data from another phone", chevron: true)
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.hevyPress)
             }
 
             HevyDivider(palette: palette)
@@ -361,7 +361,7 @@ public struct SettingsView: View {
             } label: {
                 HevyRowLabel(palette: palette, icon: "person.crop.circle.badge.xmark", tint: TileColor.red, title: "Delete account", sub: "Erases this device and the cloud copy", tone: .danger, chevron: true)
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.hevyPress)
         }
         .hevyGroup(palette, cornerRadius: HevyMetrics.radius)
     }

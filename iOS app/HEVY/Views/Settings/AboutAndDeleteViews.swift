@@ -53,7 +53,7 @@ public struct AboutView: View {
                             }
                             .padding(12.6)
                         }
-                        .buttonStyle(.plain)
+                        .buttonStyle(.hevyPress)
 
                         Divider().overlay(palette.sep)
 
@@ -79,7 +79,7 @@ public struct AboutView: View {
                             }
                             .padding(12.6)
                         }
-                        .buttonStyle(.plain)
+                        .buttonStyle(.hevyPress)
                     }
                     .hevyGroup(palette)
 
@@ -156,7 +156,7 @@ public struct DeleteAccountView: View {
                             }
                             .padding(12.6)
                         }
-                        .buttonStyle(.plain)
+                        .buttonStyle(.hevyPress)
 
                         Divider().overlay(palette.sep)
 
@@ -174,7 +174,7 @@ public struct DeleteAccountView: View {
                             }
                             .padding(12.6)
                         }
-                        .buttonStyle(.plain)
+                        .buttonStyle(.hevyPress)
                     }
                     .hevyGroup(palette)
 
@@ -216,7 +216,7 @@ public struct DeleteAccountView: View {
                             .background(Capsule().fill(palette.bad))
                             .opacity(canDelete && !busy ? 1 : 0.4)
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.hevyPress)
                     .disabled(!canDelete || busy)
                 }
                 .padding(16)

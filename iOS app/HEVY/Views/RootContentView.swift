@@ -234,7 +234,7 @@ public struct RootContentView: View {
                 .padding(.horizontal, 12.6)
                 .padding(.vertical, 5.4)
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.hevyPress)
         }
     }
 

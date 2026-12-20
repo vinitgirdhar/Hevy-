@@ -56,7 +56,7 @@ public struct ExercisePickerView: View {
                                 Image(systemName: "xmark.circle.fill")
                                     .foregroundStyle(palette.text3)
                             }
-                            .buttonStyle(.plain)
+                            .buttonStyle(.hevyPress)
                         }
                     }
                     .padding(.horizontal, 12.6)
@@ -125,7 +125,7 @@ public struct ExercisePickerView: View {
                                     .padding(12.6)
                                     .hevyGroup(palette)
                                 }
-                                .buttonStyle(.plain)
+                                .buttonStyle(.hevyPress)
                             }
 
                             if base.isEmpty && source == .mine {
@@ -144,7 +144,7 @@ public struct ExercisePickerView: View {
                                             .padding(.vertical, 7.2)
                                             .background(Capsule().fill(palette.accentSoft))
                                     }
-                                    .buttonStyle(.plain)
+                                    .buttonStyle(.hevyPress)
                                 }
                                 .padding(.vertical, 27)
                             } else {
@@ -226,7 +226,7 @@ public struct ExercisePickerView: View {
                 .padding(.vertical, 6.3)
                 .background(Capsule().fill(on ? palette.accentColor : palette.surface))
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.hevyPress)
     }
 
     private func pickerRow(_ ex: Exercise, reason: String?) -> some View {
@@ -278,7 +278,7 @@ public struct ExercisePickerView: View {
             }
             .padding(10.8)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.hevyPress)
     }
 
     private func quickCreateAndPick(name: String) {

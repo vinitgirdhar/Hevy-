@@ -113,6 +113,7 @@ public struct ExercisesListView: View {
                 }
             }
             .listStyle(.insetGrouped)
+            .environment(\.defaultMinListRowHeight, HevyMetrics.rowMinHeight)
             .scrollContentBackground(.hidden)
             .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always), prompt: library ? "Search the library" : "Search or add")
         }

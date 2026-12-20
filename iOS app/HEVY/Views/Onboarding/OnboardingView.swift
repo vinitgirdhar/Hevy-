@@ -43,7 +43,7 @@ public struct OnboardingView: View {
                                 .frame(width: 36, height: 36)
                                 .hevySolid(palette, in: .circle)
                         }
-                        .buttonStyle(.plain)
+                        .buttonStyle(.hevyPress)
                     } else {
                         Color.clear.frame(width: 36, height: 36)
                     }
@@ -274,7 +274,7 @@ public struct OnboardingView: View {
                             .frame(width: 43.2, height: 43.2)
                             .hevySolid(palette, in: .circle)
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.hevyPress)
 
                     Text("\(weeklyGoal)")
                         .font(.system(size: 41.4, weight: .heavy).monospacedDigit())
@@ -290,7 +290,7 @@ public struct OnboardingView: View {
                             .frame(width: 43.2, height: 43.2)
                             .hevySolid(palette, in: .circle)
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.hevyPress)
                 }
             }
             .frame(maxWidth: .infinity)
@@ -392,7 +392,7 @@ public struct OnboardingView: View {
             .frame(height: 77.4)
             .background(RoundedRectangle(cornerRadius: 16.2, style: .continuous).fill(on ? palette.accentColor : palette.surface))
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.hevyPress)
     }
 
     private func xpOption(_ x: ExperienceLevel, bars: Int, label: String) -> some View {
@@ -417,7 +417,7 @@ public struct OnboardingView: View {
             .frame(height: 68.4)
             .background(RoundedRectangle(cornerRadius: 16.2, style: .continuous).fill(on ? palette.accentColor : palette.surface))
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.hevyPress)
     }
 
     // MARK: - Validation & Navigation

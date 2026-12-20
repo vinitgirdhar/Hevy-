@@ -44,6 +44,7 @@ public struct ReorderWorkoutSheetView: View {
                         }
                     }
                     .listStyle(.insetGrouped)
+                    .environment(\.defaultMinListRowHeight, HevyMetrics.rowMinHeight)
                     .scrollContentBackground(.hidden)
                     .environment(\.editMode, .constant(.active))
 

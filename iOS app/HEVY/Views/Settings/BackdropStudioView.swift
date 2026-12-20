@@ -117,7 +117,7 @@ public struct BackdropStudioView: View {
                                     }
                                     .frame(width: 57.6)
                                 }
-                                .buttonStyle(.plain)
+                                .buttonStyle(.hevyPress)
                             }
                         }
                         .padding(.horizontal, 18)

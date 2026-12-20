@@ -54,7 +54,7 @@ public struct CalendarSheetView: View {
                                     .frame(width: 36, height: 36)
                                     .hevySolid(palette, in: .circle)
                             }
-                            .buttonStyle(.plain)
+                            .buttonStyle(.hevyPress)
 
                             Spacer()
 
@@ -79,7 +79,7 @@ public struct CalendarSheetView: View {
                                     .frame(width: 36, height: 36)
                                     .hevySolid(palette, in: .circle)
                             }
-                            .buttonStyle(.plain)
+                            .buttonStyle(.hevyPress)
                         }
 
                         // 7-column calendar grid
@@ -125,7 +125,7 @@ public struct CalendarSheetView: View {
                                         }
                                         .frame(width: 36, height: 36)
                                     }
-                                    .buttonStyle(.plain)
+                                    .buttonStyle(.hevyPress)
                                     .disabled(isFuture)
                                 }
                             }

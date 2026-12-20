@@ -100,7 +100,7 @@ public struct ExerciseNewView: View {
                             }
                             .hevyCard(palette)
                         }
-                        .buttonStyle(.plain)
+                        .buttonStyle(.hevyPress)
 
                         if customAdjust {
                             // Equipment chips
@@ -123,7 +123,7 @@ public struct ExerciseNewView: View {
                                                     .padding(.vertical, 7.2)
                                                     .background(Capsule().fill(on ? palette.accentColor : palette.surface2))
                                             }
-                                            .buttonStyle(.plain)
+                                            .buttonStyle(.hevyPress)
                                         }
                                     }
                                 }

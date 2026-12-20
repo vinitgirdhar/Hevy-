@@ -38,7 +38,7 @@ public struct WorkoutLoggerView: View {
                                     .frame(width: 36, height: 36)
                                     .hevySolid(palette, in: .circle)
                             }
-                            .buttonStyle(.plain)
+                            .buttonStyle(.hevyPress)
 
                             TimelineView(.periodic(from: .now, by: 1.0)) { tl in
                                 let nowMs = tl.date.timeIntervalSince1970 * 1000.0
@@ -63,7 +63,7 @@ public struct WorkoutLoggerView: View {
                                     .frame(width: 36, height: 36)
                                     .hevySolid(palette, in: .circle)
                             }
-                            .buttonStyle(.plain)
+                            .buttonStyle(.hevyPress)
 
                             Button {
                                 bumpActivity()
@@ -76,7 +76,7 @@ public struct WorkoutLoggerView: View {
                                     .frame(height: 36)
                                     .background(Capsule().fill(palette.accentColor))
                             }
-                            .buttonStyle(.plain)
+                            .buttonStyle(.hevyPress)
                         }
 
                         GeometryReader { geo in
@@ -144,7 +144,7 @@ public struct WorkoutLoggerView: View {
                                     .padding(.vertical, 12.6)
                                     .background(RoundedRectangle(cornerRadius: 14.4, style: .continuous).fill(palette.bad.opacity(0.12)))
                             }
-                            .buttonStyle(.plain)
+                            .buttonStyle(.hevyPress)
                         }
                         .padding(.horizontal, 16)
                         .padding(.bottom, active.restEnd != nil ? 110 : 40)
@@ -265,7 +265,7 @@ public struct WorkoutLoggerView: View {
                         .padding(.vertical, 5.4)
                         .background(Capsule().fill(isToFailure ? palette.accentSoft : palette.surface2))
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.hevyPress)
 
                     Button {
                         bumpActivity()
@@ -282,7 +282,7 @@ public struct WorkoutLoggerView: View {
                             .frame(width: 27, height: 27)
                             .background(Circle().fill(palette.surface2))
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.hevyPress)
                 }
             }
 
@@ -300,7 +300,7 @@ public struct WorkoutLoggerView: View {
                             .font(.system(size: 9, weight: .bold))
                             .foregroundStyle(palette.text3)
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.hevyPress)
                 }
                 .padding(.horizontal, 9)
                 .padding(.vertical, 5.4)
@@ -321,7 +321,7 @@ public struct WorkoutLoggerView: View {
                         .underline()
                         .foregroundStyle(palette.accentText)
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.hevyPress)
                 .frame(width: 61.2, alignment: .center)
                 Text(isToFailure ? "EFFORT" : "REPS")
                     .frame(width: 55.8, alignment: .center)
@@ -390,7 +390,7 @@ public struct WorkoutLoggerView: View {
                                 .padding(.vertical, 5.4)
                                 .background(Capsule().fill(palette.dropTag.opacity(0.15)))
                         }
-                        .buttonStyle(.plain)
+                        .buttonStyle(.hevyPress)
 
                         Button {
                             bumpActivity()
@@ -407,7 +407,7 @@ public struct WorkoutLoggerView: View {
                                 .padding(.vertical, 5.4)
                                 .background(Capsule().fill(palette.accentSoft))
                         }
-                        .buttonStyle(.plain)
+                        .buttonStyle(.hevyPress)
 
                         if partnerId != nil {
                             Button {
@@ -421,7 +421,7 @@ public struct WorkoutLoggerView: View {
                                     .padding(.vertical, 5.4)
                                     .background(Capsule().fill(palette.surface2))
                             }
-                            .buttonStyle(.plain)
+                            .buttonStyle(.hevyPress)
                         }
                     }
                 }
@@ -451,7 +451,7 @@ public struct WorkoutLoggerView: View {
                     .frame(height: 34.2)
                     .background(RoundedRectangle(cornerRadius: 10.8, style: .continuous).fill(palette.surface2))
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.hevyPress)
 
                 if showFormBtn {
                     Button {
@@ -470,7 +470,7 @@ public struct WorkoutLoggerView: View {
                         .frame(height: 34.2)
                         .background(RoundedRectangle(cornerRadius: 10.8, style: .continuous).fill(palette.accentSoft))
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.hevyPress)
                 }
 
                 Button {
@@ -488,7 +488,7 @@ public struct WorkoutLoggerView: View {
                         .frame(width: 36, height: 34.2)
                         .background(RoundedRectangle(cornerRadius: 10.8, style: .continuous).fill(palette.surface2))
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.hevyPress)
                 .disabled(sessEx.sets.isEmpty)
             }
             .padding(.top, 3.6)
@@ -619,7 +619,7 @@ public struct WorkoutLoggerView: View {
                         .minimumScaleFactor(0.8)
                         .frame(maxWidth: .infinity, alignment: .leading)
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.hevyPress)
             } else {
                 Text("—")
                     .font(.system(size: 11.7))
@@ -646,7 +646,7 @@ public struct WorkoutLoggerView: View {
                         .frame(width: 55.8, height: 32.4)
                         .background(RoundedRectangle(cornerRadius: 9, style: .continuous).fill(palette.surface2))
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.hevyPress)
             } else {
                 TextField("0", text: repsBinding)
                     .keyboardType(.numberPad)
@@ -671,7 +671,7 @@ public struct WorkoutLoggerView: View {
                 }
                 .frame(width: 30.6, height: 32.4)
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.hevyPress)
         }
         .padding(.vertical, 4.5)
         .padding(.horizontal, 5.4)
@@ -726,7 +726,7 @@ public struct WorkoutLoggerView: View {
             .padding(.horizontal, 16)
             .padding(.vertical, 10.8)
             .hevyFloatingGlass(palette, in: .capsule)
-            .shadow(color: .black.opacity(0.38), radius: 18, y: 8)
+            .shadow(color: .black.opacity(palette.isDark ? 0.38 : 0.12), radius: 18, y: 8)
         }
     }
 
@@ -743,7 +743,7 @@ public struct WorkoutLoggerView: View {
                 .padding(.vertical, 4.5)
                 .background(Capsule().fill(palette.surface2))
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.hevyPress)
     }
 
     // MARK: - Actions & Logic

@@ -174,7 +174,7 @@ public struct PlanWizardView: View {
                                             }
                                             .padding(.vertical, 8.1)
                                         }
-                                        .buttonStyle(.plain)
+                                        .buttonStyle(.hevyPress)
                                         .disabled(item.alternatives < 2)
 
                                         if idx < day.items.count - 1 {
@@ -209,7 +209,7 @@ public struct PlanWizardView: View {
                                         .foregroundStyle(palette.text3)
                                 }
                             }
-                            .buttonStyle(.plain)
+                            .buttonStyle(.hevyPress)
 
                             if showVolumeBreakdown {
                                 VStack(spacing: 9) {

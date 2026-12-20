@@ -153,7 +153,7 @@ public struct EditSetView: View {
                                 .padding(.vertical, 13.5)
                                 .background(RoundedRectangle(cornerRadius: 14.4, style: .continuous).fill(palette.bad.opacity(0.12)))
                         }
-                        .buttonStyle(.plain)
+                        .buttonStyle(.hevyPress)
                     }
                 }
                 .padding(16)

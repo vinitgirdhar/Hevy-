@@ -128,7 +128,7 @@ public struct FinishWorkoutSheetView: View {
                             )
                         )
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.hevyPress)
 
                 Button {
                     Haptics.tap()
@@ -139,7 +139,7 @@ public struct FinishWorkoutSheetView: View {
                         .foregroundStyle(isBlaze ? Color.white.opacity(0.75) : palette.text2)
                         .padding(.vertical, 5.4)
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.hevyPress)
             }
             .padding(.horizontal, 19.8)
             .padding(.vertical, 16)

@@ -193,7 +193,7 @@ public struct MuscleDetailView: View {
                                                             .padding(.vertical, 6.3)
                                                             .background(Capsule().fill(palette.accentSoft))
                                                     }
-                                                    .buttonStyle(.plain)
+                                                    .buttonStyle(.hevyPress)
                                                 }
                                             }
                                         }
@@ -234,7 +234,7 @@ public struct MuscleDetailView: View {
                                         }
                                         .padding(10.8)
                                     }
-                                    .buttonStyle(.plain)
+                                    .buttonStyle(.hevyPress)
 
                                     if idx < trainExercises.count - 1 {
                                         Divider().overlay(palette.sep)

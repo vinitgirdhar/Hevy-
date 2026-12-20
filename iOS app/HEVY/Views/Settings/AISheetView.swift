@@ -98,7 +98,7 @@ public struct AISheetView: View {
                                 }
                                 .hevyCard(palette)
                             }
-                            .buttonStyle(.plain)
+                            .buttonStyle(.hevyPress)
                         }
 
                         Text("What do you want?")
@@ -131,7 +131,7 @@ public struct AISheetView: View {
                                             .strokeBorder(on ? Color.clear : palette.sep, lineWidth: 0.5)
                                     )
                                 }
-                                .buttonStyle(.plain)
+                                .buttonStyle(.hevyPress)
                             }
                         }
 
@@ -176,7 +176,7 @@ public struct AISheetView: View {
                                 .frame(height: 46.8)
                                 .background(Capsule().fill(Color(hex: "#d97757")))
                             }
-                            .buttonStyle(.plain)
+                            .buttonStyle(.hevyPress)
 
                             Button {
                                 if intent == .custom && customQuestion.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
@@ -195,7 +195,7 @@ public struct AISheetView: View {
                                     .frame(height: 43.2)
                                     .hevySolid(palette, in: .capsule, fill: palette.surface2)
                             }
-                            .buttonStyle(.plain)
+                            .buttonStyle(.hevyPress)
                         }
 
                         if intent.expectsPlanBlock {

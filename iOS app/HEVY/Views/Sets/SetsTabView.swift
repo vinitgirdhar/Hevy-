@@ -30,7 +30,7 @@ public struct SetsTabView: View {
                 } label: {
                     HevyRowLabel(palette: palette, icon: "plus", title: "New Workout…", tone: .accent)
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.hevyPress)
                 .hevyListRow(palette, isFirst: true, isLast: false)
 
                 Button {
@@ -39,7 +39,7 @@ public struct SetsTabView: View {
                 } label: {
                     HevyRowLabel(palette: palette, icon: "wand.and.sparkles", title: "New Custom Plan…", tone: .accent)
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.hevyPress)
                 .hevyListRow(palette, isFirst: false, isLast: false)
 
                 Button {
@@ -55,7 +55,7 @@ public struct SetsTabView: View {
                         chevron: true
                     )
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.hevyPress)
                 .hevyListRow(palette, isFirst: false, isLast: routines.isEmpty)
 
                 ForEach(Array(routines.enumerated()), id: \.element.id) { idx, routine in
@@ -85,7 +85,7 @@ public struct SetsTabView: View {
                         .frame(minHeight: HevyMetrics.rowMinHeight)
                         .contentShape(Rectangle())
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.hevyPress)
                     .hevyListRow(palette, isFirst: false, isLast: idx == routines.count - 1)
                     .swipeActions(edge: .leading, allowsFullSwipe: true) {
                         Button {
@@ -134,7 +134,7 @@ public struct SetsTabView: View {
             } label: {
                 AvatarCircleView(profile: store.profile, palette: palette, size: HevyMetrics.avatar)
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.hevyPress)
 
             Spacer()
 

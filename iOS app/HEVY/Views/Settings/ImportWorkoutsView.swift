@@ -120,7 +120,7 @@ public struct ImportWorkoutsView: View {
                                 .foregroundStyle(palette.accentText)
                                 .frame(maxWidth: .infinity)
                         }
-                        .buttonStyle(.plain)
+                        .buttonStyle(.hevyPress)
                     } else {
                         Text("Export from your app first")
                             .font(.system(size: 12.6, weight: .semibold))

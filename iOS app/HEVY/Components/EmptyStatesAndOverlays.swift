@@ -219,7 +219,7 @@ public struct RecoveryAlertSheetView: View {
                         )
                 )
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.hevyPress)
 
             Button {
                 Haptics.tap()
@@ -233,7 +233,7 @@ public struct RecoveryAlertSheetView: View {
                     .background(Capsule().fill(urgentRed))
                     .opacity(remaining > 0 ? 0.55 : 1)
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.hevyPress)
             .disabled(remaining > 0)
         }
         .padding(21.6)
@@ -277,7 +277,7 @@ public struct RestoreCloudSheetView: View {
                         .frame(width: 28.8, height: 28.8)
                         .hevySolid(palette, in: .circle)
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.hevyPress)
             }
 
             Text("Restore from cloud")
