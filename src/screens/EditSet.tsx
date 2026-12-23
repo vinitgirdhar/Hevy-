@@ -7,6 +7,7 @@ import { useNav } from '../nav'
 import { toast } from '../components/ui'
 import { loggedSets } from '../brain/history'
 import { haptic } from '../lib/haptics'
+import { fromInputs, toDateInput, toTimeInput } from '../lib/dateInput'
 import type { SetEntry } from '../types'
 import { ask } from '../components/Confirm'
 import { fromShown, toShown, weightUnit } from '../lib/units'
@@ -18,22 +19,6 @@ const LABELS: Array<[Label, string]> = [
   ['drop', 'Drop set'],
   ['failure', 'To failure'],
 ]
-
-const pad = (n: number) => String(n).padStart(2, '0')
-const toDateInput = (t: number) => {
-  const d = new Date(t)
-  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`
-}
-const toTimeInput = (t: number) => {
-  const d = new Date(t)
-  return `${pad(d.getHours())}:${pad(d.getMinutes())}`
-}
-/** Combine date + time inputs, keeping the original seconds so an untouched time stays exact. */
-function fromInputs(date: string, time: string, seconds: number): number {
-  const [y, m, d] = date.split('-').map(Number)
-  const [h, min] = time.split(':').map(Number)
-  return new Date(y, m - 1, d, h, min, seconds).getTime()
-}
 
 interface Props {
   exerciseId: string

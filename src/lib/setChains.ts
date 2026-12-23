@@ -1,4 +1,4 @@
-import type { Session, SessionExercise, SetEntry } from '../types'
+import type { RoutineExercise, Session, SessionExercise, SetEntry } from '../types'
 import { uid } from './format'
 
 /**
@@ -81,4 +81,112 @@ export function editSetCatchUp(sets: SetEntry[], setId: string, patch: Partial<S
     if (catchUp && j < i && !x.done && !x.pairedWith && filled(x)) return { ...x, done: true, completedAt: now }
     return x
   })
+}
+
+/** Is this exercise done straight after another one (some of its sets hang under that exercise's sets)? */
+export const isPartner = (ex: SessionExercise): boolean => ex.sets.some((x) => x.pairedWith)
+
+/** Does another exercise's sets hang under this one's? */
+export const hasPartner = (s: Session, ex: SessionExercise): boolean => ex.sets.some((x) => pairedSets(s, x.id).length)
+
+const unpair = (x: SetEntry): SetEntry => ({ ...x, pairedWith: undefined })
+
+/**
+ * Pair two whole exercises: every set still to do gets a partner set straight after it. A partner already in
+ * the workout brings its own planned sets (extras stay on its own card); a new one gets `plan(n)`.
+ */
+export function linkSuperset(
+  s: Session,
+  exId: string,
+  partnerExerciseId: string,
+  plan: (count: number) => Array<{ weight: number; reps: number }> = () => [],
+): Session {
+  const owner = s.exercises.find((e) => e.id === exId)
+  if (!owner || owner.exerciseId === partnerExerciseId || isPartner(owner)) return s
+  const partner = s.exercises.find((e) => e.exerciseId === partnerExerciseId)
+  if (partner && (hasPartner(s, partner) || isPartner(partner))) return s
+  const open = owner.sets.filter((x) => !x.done && !x.warmup && x.tag !== 'drop' && !pairedSets(s, x.id).length)
+  if (!open.length) return s
+
+  const planned = partner?.sets.filter((x) => !x.done && !x.warmup && x.tag !== 'drop') ?? []
+  const fresh = planned.length ? [] : plan(open.length)
+  const made: SetEntry[] = fresh.map((p, i) => ({ id: uid(), weight: p.weight, reps: p.reps, done: false, pairedWith: open[i].id }))
+  const pairs = new Map(planned.slice(0, open.length).map((x, i) => [x.id, open[i].id]))
+  const base: SessionExercise = partner ?? { id: uid(), exerciseId: partnerExerciseId, sets: [] }
+  const linked: SessionExercise = {
+    ...base,
+    supersetOf: exId,
+    sets: [...base.sets.map((x) => (pairs.has(x.id) ? { ...x, pairedWith: pairs.get(x.id) } : x)), ...made],
+  }
+  // the partner moves right under the exercise it follows
+  return {
+    ...s,
+    exercises: s.exercises.filter((e) => e.id !== linked.id).flatMap((e) => (e.id === exId ? [{ ...e, supersetWith: partnerExerciseId }, linked] : [e])),
+  }
+}
+
+/** Undo a superset: the partner's sets go back to its own card. */
+export function unlinkSuperset(s: Session, exId: string): Session {
+  const ids = new Set(s.exercises.find((e) => e.id === exId)?.sets.map((x) => x.id))
+  return {
+    ...s,
+    exercises: s.exercises.map((e) => {
+      if (e.id === exId) return { ...e, supersetWith: undefined }
+      if (!e.sets.some((x) => x.pairedWith && ids.has(x.pairedWith))) return e
+      return { ...e, supersetOf: undefined, sets: e.sets.map((x) => (x.pairedWith && ids.has(x.pairedWith) ? unpair(x) : x)) }
+    }),
+  }
+}
+
+/** One more set like the last one; in a superset the partner gets its set too, so the round stays whole. */
+export function addSet(s: Session, exId: string): Session {
+  const ex = s.exercises.find((e) => e.id === exId)
+  if (!ex) return s
+  const last = ownSets(ex).at(-1)?.set
+  const set: SetEntry = { id: uid(), weight: last?.weight ?? 0, reps: last?.reps ?? 10, done: false }
+  const next = { ...s, exercises: s.exercises.map((e) => (e.id === exId ? { ...e, sets: [...e.sets, set] } : e)) }
+  const partner = last && pairedSets(s, last.id)[0]?.ex.exerciseId
+  return partner ? addSupersetSet(next, exId, set.id, partner) : next
+}
+
+/** Delete a set. Its superset partner goes with it if still to do; a finished one stays as a set of its own. */
+export function removeSet(s: Session, exId: string, setId: string): Session {
+  const exercises = s.exercises
+    .map((e) => ({
+      ...e,
+      sets: e.sets.filter((x) => !(e.id === exId && x.id === setId) && (x.pairedWith !== setId || x.done)).map((x) => (x.pairedWith === setId ? unpair(x) : x)),
+    }))
+    .filter((e) => e.sets.length || !e.supersetOf)
+  return { ...s, exercises }
+}
+
+/** Take an exercise out of the workout; a superset partner stays, on its own card. */
+export function removeExercise(s: Session, exId: string): Session {
+  const free = unlinkSuperset(s, exId)
+  const ex = free.exercises.find((e) => e.id === exId)
+  const exercises = free.exercises.filter((e) => e.id !== exId).map((e) => (e.id === ex?.supersetOf ? { ...e, supersetWith: undefined } : e))
+  return { ...free, exercises }
+}
+
+/** The next set to do, in the order you'd do them (a superset partner comes straight after its set). */
+export function nextSet(s: Session): { ex: SessionExercise; i: number } | undefined {
+  for (const ex of s.exercises)
+    for (const { set, i } of ownSets(ex)) {
+      if (!set.done) return { ex, i }
+      const p = pairedSets(s, set.id).find((x) => !x.set.done)
+      if (p) return { ex: p.ex, i: p.i }
+    }
+  return undefined
+}
+
+/** Where a planned superset partner sits in a routine's list (-1 when there is none, or it was removed). */
+export const partnerIndex = (list: RoutineExercise[], i: number): number =>
+  list[i].supersetWith ? list.findIndex((e, j) => j !== i && e.exerciseId === list[i].supersetWith) : -1
+
+/** Can a routine's exercise be paired with the one below it (both free of other supersets, and different)? */
+export function linkable(list: RoutineExercise[], i: number): boolean {
+  const next = list[i + 1]
+  if (!next || next.exerciseId === list[i].exerciseId) return false
+  const busy = (j: number) => partnerIndex(list, j) >= 0 || list.some((_, k) => partnerIndex(list, k) === j)
+  return !busy(i) && !busy(i + 1)
 }

@@ -1,6 +1,7 @@
 import { useStore } from '../store'
 import { fmtTime } from './format'
 import { isIOS } from './install'
+import { nextSet } from './setChains'
 import type { Session } from '../types'
 
 /**
@@ -39,11 +40,8 @@ const POSTED = 'hevy-workout-notified'
 
 function nextUp(a: Session): string | undefined {
   const exMap = Object.fromEntries(useStore.getState().exercises.map((e) => [e.id, e.name]))
-  for (const ex of a.exercises) {
-    const i = ex.sets.findIndex((x) => !x.done)
-    if (i >= 0) return `Next: ${exMap[ex.exerciseId] ?? 'Exercise'} · set ${i + 1} of ${ex.sets.length}`
-  }
-  return undefined
+  const next = nextSet(a)
+  return next && `Next: ${exMap[next.ex.exerciseId] ?? 'Exercise'} · set ${next.i + 1} of ${next.ex.sets.length}`
 }
 
 async function show(): Promise<void> {

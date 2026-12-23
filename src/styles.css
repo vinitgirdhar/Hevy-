@@ -6398,207 +6398,177 @@ input.switch:checked::after {
   gap: 8px;
 }
 
-/* ---------- Finish workout: rating dial ---------- */
+/* ---------- Finish workout: rating ---------- */
+/* tints the whole sheet to the level picked; registered so it can fade from one colour to the next */
+@property --mood {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: transparent;
+}
 .finish-sheet {
   position: relative;
-  padding: 8px 20px calc(var(--safe-bottom) + 18px);
+  isolation: isolate;
+  padding: 8px 22px calc(var(--safe-bottom) + 14px);
   text-align: center;
   overflow: hidden;
-  transition: background 0.6s var(--ios);
+  --mood: var(--accent);
+  transition: --mood 0.5s var(--ios);
 }
-.finish-sheet h2 {
-  margin: 10px 0 2px;
-  font-size: 24px;
-  font-weight: 750;
-}
-.fs-sub {
-  margin: 0;
-}
-.fs-dial {
-  position: relative;
-  width: 250px;
-  height: 230px;
-  margin: 6px auto 0;
-}
-.fs-dial svg {
-  width: 100%;
-  height: 100%;
-  touch-action: none;
-  cursor: pointer;
-  outline: none;
-}
-.fs-seg,
-.fs-lit path {
-  fill: none;
-  stroke-width: 18;
-  stroke-linecap: round;
-}
-.fs-seg {
-  stroke: var(--surface-2);
-  transition: stroke 0.5s var(--ios);
-}
-.fs-lit {
-  stroke: var(--accent);
-}
-/* the knob is rotated around the dial by script; here it only fades and pops in on the first touch */
-.fs-knob circle {
-  fill: #fff;
-  stroke: rgba(0, 0, 0, 0.25);
-  stroke-width: 1;
-  filter: drop-shadow(0 2px 5px rgba(0, 0, 0, 0.4));
-  opacity: 0;
-  transform: scale(0.4);
-  transform-box: fill-box;
-  transform-origin: center;
-  transition:
-    opacity 0.2s ease,
-    transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
-}
-.fs-knob.on circle {
-  opacity: 1;
-  transform: none;
-}
-.fs-dial svg:active .fs-knob.on circle {
-  transform: scale(1.18);
-}
-.fs-center {
-  position: absolute;
-  inset: 0 0 18px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  pointer-events: none;
-}
-.fs-name {
-  font-size: 32px;
-  font-weight: 800;
-  letter-spacing: -0.02em;
-  animation: popIn 0.35s var(--ios) both;
-}
-.fs-level {
-  margin-top: 2px;
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--text-2);
-}
-.fs-empty {
-  font-size: 15px;
-  color: var(--text-3);
-}
-.fs-line {
-  min-height: 20px;
-  margin: -8px 0 6px;
-  font-size: 15px;
-  color: var(--text-2);
-}
-.fs-dropped {
-  margin: 0 0 4px;
-}
-.fs-go {
-  margin-top: 14px;
-  transition:
-    background 0.4s var(--ios),
-    color 0.4s var(--ios),
-    box-shadow 0.4s var(--ios);
-}
-
-/* Hard, All-out, Gandfaad: fire rises behind the sheet (canvas, see FireLayer) */
-.finish-sheet > :not(.blaze-fx) {
-  position: relative;
-  z-index: 1;
-}
-.finish-sheet.blaze {
-  background: #0d0604;
-}
-.blaze-fx {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-}
-.fire-layer {
-  position: absolute;
-  left: 0;
-  bottom: 0;
-  width: 100%;
-  height: 75%;
-}
-/* the text sits on a darker band so it stays crisp over the full blaze */
-.blaze-fx::after {
+.finish-sheet::before {
   content: '';
   position: absolute;
   inset: 0;
+  z-index: -1;
+  background: radial-gradient(120% 62% at 50% 26%, color-mix(in srgb, var(--mood) 20%, transparent), transparent);
   opacity: 0;
-  background: linear-gradient(to bottom, rgba(13, 6, 4, 0.94) 0%, rgba(13, 6, 4, 0.6) 30%, rgba(13, 6, 4, 0) 62%);
-  transition: opacity 0.6s var(--ios);
+  transition: opacity 0.5s var(--ios);
 }
-.blaze .blaze-fx::after {
+.finish-sheet.rated::before {
   opacity: 1;
 }
-.blaze h2 {
-  color: #fff1e4;
+.finish-sheet h2 {
+  margin: 12px 0 0;
+  font-size: 17px;
+  font-weight: 650;
 }
-.blaze .fs-sub {
-  color: rgba(255, 225, 200, 0.6);
+.fs-bloom {
+  display: block;
+  width: 100%;
+  height: clamp(170px, 31vh, 268px);
+  margin: 2px 0 -6px;
+  pointer-events: none;
 }
-.blaze .fs-seg {
-  stroke: rgba(255, 255, 255, 0.08);
+.fs-say {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  animation: fsSay 0.4s var(--ios) both;
 }
-.blaze .fs-knob circle {
-  fill: #fff6dd;
-  filter: drop-shadow(0 0 7px rgba(255, 170, 60, 0.9));
-}
-.blaze .fs-name {
-  font-size: 30px;
-  letter-spacing: -0.01em;
-  background: linear-gradient(90deg, #ffe08a, #ff9a2a, #ff5a1f, #ff9a2a, #ffe08a);
-  background-size: 220% 100%;
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  animation:
-    popIn 0.35s var(--ios) both,
-    molten 3.2s linear infinite;
-}
-@keyframes molten {
-  to {
-    background-position: -220% 0;
+@keyframes fsSay {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
   }
 }
-.blaze .fs-level,
-.blaze .fs-line {
-  color: rgba(255, 214, 170, 0.85);
+.fs-say b {
+  font-size: 34px;
+  line-height: 1.15;
+  font-weight: 750;
+  letter-spacing: -0.025em;
 }
-.blaze .fs-dropped {
-  color: rgba(255, 225, 200, 0.55);
+.fs-say span {
+  font-size: 15px;
+  color: var(--text-2);
 }
-.blaze .fs-go {
-  color: #1c0900;
-  background: linear-gradient(90deg, #ff6a1a, #ffab2e);
+.finish-sheet:not(.rated) .fs-say b {
+  color: var(--text-2);
 }
-.blaze .ob-skip {
-  color: rgba(255, 230, 210, 0.75);
+.fs-track {
+  position: relative;
+  height: 60px;
+  margin-top: 24px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  box-shadow: inset 0 0 0 0.5px var(--sep);
+  touch-action: none;
+  cursor: pointer;
+  outline: none;
+  -webkit-tap-highlight-color: transparent;
 }
-@media (prefers-reduced-motion: reduce) {
-  .blaze .fs-name {
-    animation: none;
-  }
+.fs-track:focus-visible {
+  box-shadow: 0 0 0 2px var(--mood);
+}
+.fs-fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: 999px;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--mood) 45%, transparent), var(--mood));
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+.rated .fs-fill {
+  opacity: 1;
+}
+/* one dot per level, each on the spot where the thumb lands */
+.fs-stops {
+  position: absolute;
+  inset: 0 27px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.fs-stops i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--text-3);
+  transition: background 0.25s ease;
+}
+.fs-stops i.on {
+  background: rgba(255, 255, 255, 0.75);
+}
+.fs-thumb {
+  position: absolute;
+  top: 5px;
+  left: 5px;
+  width: 50px;
+  height: 50px;
+  will-change: transform;
+}
+.fs-thumb span {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  font-size: 20px;
+  font-weight: 750;
+  color: #16161a;
+  background: #fff;
+  box-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.18),
+    0 5px 16px rgba(0, 0, 0, 0.28);
+  transition: scale 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.fs-track.pressed .fs-thumb span {
+  scale: 1.12;
+}
+.fs-ends {
+  display: flex;
+  justify-content: space-between;
+  margin: 9px 10px 0;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-2);
+}
+.fs-go {
+  margin-top: 22px;
+  /* no transition of its own: --mood already fades, a second one on top would trail behind */
+  background: var(--mood);
+}
+.rated .fs-go {
+  color: #150b06;
+}
+.fs-dropped {
+  margin: 10px 0 0;
 }
 .rating-pill {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
+  gap: 7px;
   margin: 0 6px 16px;
   padding: 5px 12px;
   border-radius: 999px;
   font-size: 13px;
   font-weight: 650;
-  color: var(--accent-text);
-  background: var(--accent-soft);
+  background: color-mix(in srgb, var(--mood) 18%, transparent);
 }
-.rating-pill.fire {
-  color: #1c0900;
-  background: linear-gradient(90deg, #ff6a1a, #ffab2e);
+.rating-pill::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--mood);
 }
 
 /* riding on the keyboard: no home-indicator gap, a touch of shadow to lift it off the list */
@@ -7314,4 +7284,145 @@ input.switch:checked::after {
 /* inside a sheet the wallpaper starts at the sheet's top, so its bottom runs past the screen by that offset */
 [data-backdrop] .sheet:not(.half) :is(.dock, .picker-cta)::before {
   background-position: 0 calc(100% + var(--safe-top) + 22px);
+}
+
+/* ---------- Exercise card menu, pairing and editing past workouts ---------- */
+.ex-more {
+  width: 34px;
+  height: 34px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border-radius: 999px;
+  color: var(--text-2);
+}
+.ex-more:active {
+  background: var(--surface-2);
+}
+.ex-menu {
+  transform-origin: top right;
+}
+.ex-menu button svg {
+  flex: none;
+  color: var(--text-2);
+}
+.ex-menu .danger,
+.ex-menu .danger svg {
+  color: var(--bad);
+}
+/* routine editor: pair an exercise with the one below it */
+.ed-link {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  max-width: calc(100% - 36px);
+  height: 32px;
+  margin: 12px 0 0 36px;
+  padding: 0 12px;
+  border-radius: 999px;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--text-2);
+  background: var(--surface-2);
+}
+.ed-link svg {
+  flex: none;
+}
+.ed-link.on {
+  color: var(--accent-text);
+  background: var(--accent-soft);
+}
+.ed-link:active {
+  opacity: 0.7;
+}
+.ss-note svg {
+  vertical-align: -1.5px;
+}
+.type-note {
+  margin: 8px 20px 0;
+}
+.share-chips .chip small {
+  margin-left: 4px;
+  font-weight: 500;
+  opacity: 0.6;
+}
+.es-when {
+  margin-top: 14px;
+}
+.es-when .es-row {
+  padding: 0 14px 0 18px;
+}
+.es-when .es-row + .es-row {
+  border-top: 0.5px solid var(--sep);
+}
+.es-min {
+  width: 72px;
+  text-align: center;
+}
+.es-ex {
+  padding: 12px;
+}
+.es-ex-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 0 0 4px 6px;
+  font-size: 17px;
+}
+.set-grid.edit {
+  grid-template-columns: 34px 1fr 1fr 34px;
+}
+.set-grid.edit.head {
+  padding: 4px 6px;
+}
+.es-del {
+  width: 26px;
+  height: 26px;
+  justify-self: center;
+  display: grid;
+  place-items: center;
+  position: relative;
+  border-radius: 50%;
+  color: var(--bad);
+  background: var(--surface-2);
+}
+/* small button, full-size touch target */
+.es-del::after {
+  content: '';
+  position: absolute;
+  inset: -9px;
+}
+.es-add {
+  height: 40px;
+  margin-top: 8px;
+  font-size: 15px;
+}
+/* long workouts: Save stays in reach */
+.edit-session .topbar {
+  position: sticky;
+  top: -8px;
+  z-index: 5;
+  margin: -8px -18px 0;
+  padding: 8px 18px 6px;
+  background: linear-gradient(to bottom, var(--sheet-bg, var(--bg)) 78%, transparent);
+}
+[data-theme='dark'] .edit-session {
+  --sheet-bg: #0d0d0f;
+}
+/* on a gradient background the header wears the sheet's own backdrop, so no box shows around it */
+[data-backdrop] .edit-session .topbar {
+  background: none;
+  isolation: isolate;
+}
+[data-backdrop] .edit-session .topbar::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(var(--bg) 0, color-mix(in srgb, var(--bg) 55%, transparent) 155px) 0 0 / 100% 320px no-repeat,
+    var(--backdrop) 0 0 / 100% var(--app-h, 100vh) no-repeat var(--bg);
+  -webkit-mask-image: linear-gradient(#000 78%, transparent);
+  mask-image: linear-gradient(#000 78%, transparent);
 }

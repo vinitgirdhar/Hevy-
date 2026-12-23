@@ -1,24 +1,34 @@
 import { useState } from 'react'
-import { CloudDownload, Wallpaper } from 'lucide-react'
+import { Dumbbell, Link2, Sparkles, SquarePen } from 'lucide-react'
 import { haptic } from '../lib/haptics'
 
 /**
  * One-time "What's new" sheet. Shown once per release id on launch; bump WHATS_NEW_ID and edit ITEMS
  * for the next update. New users skip it (onboarding marks it seen).
  */
-export const WHATS_NEW_ID = '2026-12-17'
+export const WHATS_NEW_ID = '2026-12-23'
 const KEY = 'hevy-whats-new'
 
 const ITEMS = [
   {
-    icon: CloudDownload,
-    title: 'Restore on a new phone',
-    text: 'Your recovery code is in Settings, under Data. Save it somewhere safe. On a new phone, tap Restore and enter it to get your workouts back.',
+    icon: SquarePen,
+    title: 'Edit past workouts',
+    text: 'Open any workout in Sessions and tap Edit. Fix sets, reps, weight, date and time, or add an exercise you forgot.',
   },
   {
-    icon: Wallpaper,
-    title: 'Background studio',
-    text: 'Swipe through 10 live gradients in full screen and see your workout on each one. Settings > Appearance > Background.',
+    icon: Dumbbell,
+    title: 'Weighted or bodyweight',
+    text: 'Switch the type of any exercise. Open it, tap the three dots, then Edit exercise.',
+  },
+  {
+    icon: Link2,
+    title: 'Superset two exercises',
+    text: 'In a workout, tap the three dots on an exercise, then Superset with. You can also pair exercises when you edit a saved workout.',
+  },
+  {
+    icon: Sparkles,
+    title: 'New workout rating',
+    text: 'Finish a workout and slide to say how it felt, from Easy to Gandfaad.',
   },
 ]
 
@@ -35,7 +45,7 @@ export function WhatsNew() {
   return (
     <div className="confirm-layer wn-layer" onClick={close}>
       <div className="wn-sheet" role="dialog" aria-label="What's new" onClick={(e) => e.stopPropagation()}>
-        <p className="wn-kicker">Update</p>
+        <p className="wn-kicker">Version {__BUILD__.split(' ')[0]}</p>
         <h2>What's new</h2>
         <ul>
           {ITEMS.map(({ icon: Icon, title, text }) => (

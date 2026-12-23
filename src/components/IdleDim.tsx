@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { fmtClock } from '../lib/format'
 import { useNow } from '../lib/useNow'
+import { useNav } from '../nav'
 
 const R = 112
 const C = 2 * Math.PI * R
@@ -68,6 +69,8 @@ export function IdleDim({ startedAt, restEnd, restTotal, status, idleMs, onChang
         // keyboard open (a box is focused): you're mid-entry, so stay awake and check again later
         const el = document.activeElement
         if (el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement || (el as HTMLElement | null)?.isContentEditable) return arm()
+        // a sheet is open on top (rating, picker, edit): don't black out the workout behind it
+        if (useNav.getState().stack.length) return arm()
         setIdle(true)
       }, idleMs)
     }

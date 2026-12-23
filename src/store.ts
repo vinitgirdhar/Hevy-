@@ -6,7 +6,8 @@ import { editSessionSet, removeSessionSet, type SetPatch } from './lib/setOps'
 import { DEFAULT_EXERCISES } from './data/exercises'
 import { DEFAULT_PROFILE, demoSessions, starterRoutines } from './data/seed'
 import { uid } from './lib/format'
-import { bodyweightFor, stampBodyweight } from './brain/bodyweight'
+import { bodyweightFor, restampBodyweight, stampBodyweight } from './brain/bodyweight'
+import { linkSuperset, partnerIndex } from './lib/setChains'
 import { plannedSets, suggestFor, routineSetCount } from './brain/progression'
 import { safeStorage } from './lib/safeStorage'
 
@@ -37,6 +38,8 @@ interface Store extends AppData {
   reorderRoutine: (from: number, to: number) => void
   addRoutines: (rs: Routine[]) => void
   saveExercise: (e: Exercise) => void
+  /** Change an exercise (name, type, muscles); its logged sets follow a change of type. */
+  editExercise: (e: Exercise) => void
   deleteExercise: (id: string) => void
   startWorkout: (routineId?: string) => void
   updateActive: (fn: (s: Session) => Session) => void
@@ -44,6 +47,8 @@ interface Store extends AppData {
   discardWorkout: () => void
   deleteSession: (id: string) => void
   restoreSession: (s: Session) => void
+  /** Save an edited past workout. */
+  saveSession: (s: Session) => void
   /** Log one completed set right now (into the running workout, or today's Quick Log). Returns where it landed. */
   logSet: (exerciseId: string, weight: number, reps: number, effort?: SetEntry['effort']) => { sessionId: string; setId: string }
   updateSet: (sessionId: string, setId: string, patch: SetPatch, exerciseId?: string) => void
@@ -102,6 +107,18 @@ export const useStore = create<Store>()(
         set((s) => ({
           exercises: s.exercises.some((x) => x.id === e.id) ? s.exercises.map((x) => (x.id === e.id ? e : x)) : [...s.exercises, e],
         })),
+      editExercise: (e) =>
+        set((s) => {
+          const before = s.exercises.find((x) => x.id === e.id)
+          if (!before) return s
+          const after: Exercise = e.custom ? e : { ...e, edited: true }
+          const restamp = (x: Session) => restampBodyweight(x, before, after, s.profile.weightKg)
+          return {
+            exercises: s.exercises.map((x) => (x.id === e.id ? after : x)),
+            sessions: s.sessions.map(restamp),
+            active: s.active && restamp(s.active),
+          }
+        }),
       deleteExercise: (id) =>
         set((s) => ({
           exercises: s.exercises.filter((e) => e.id !== id),
@@ -113,27 +130,31 @@ export const useStore = create<Store>()(
         const r = get().routines.find((x) => x.id === routineId)
         const now = Date.now()
         const { sessions, exercises } = get()
-        set({
-          active: {
+        const active: Session = {
+          id: uid(),
+          name: r?.name ?? 'Workout',
+          routineId: r?.id,
+          startedAt: now,
+          // prefilled with this workout's suggestion (double progression) once there's enough history
+          exercises: (r?.exercises ?? []).map((re) => ({
             id: uid(),
-            name: r?.name ?? 'Workout',
-            routineId: r?.id,
-            startedAt: now,
-            // prefilled with this workout's suggestion (double progression) once there's enough history
-            exercises: (r?.exercises ?? []).map((re) => ({
-              id: uid(),
-              exerciseId: re.exerciseId,
-              sets: plannedSets(
-                suggestFor(
-                  sessions,
-                  exercises.find((e) => e.id === re.exerciseId),
-                  now,
-                ),
-                routineSetCount(sessions, r?.id, re.exerciseId, re.sets),
-                re.reps,
-              ).map((p) => ({ id: uid(), ...p, done: false })),
-            })),
-          },
+            exerciseId: re.exerciseId,
+            sets: plannedSets(
+              suggestFor(
+                sessions,
+                exercises.find((e) => e.id === re.exerciseId),
+                now,
+              ),
+              routineSetCount(sessions, r?.id, re.exerciseId, re.sets),
+              re.reps,
+            ).map((p) => ({ id: uid(), ...p, done: false })),
+          })),
+        }
+        // supersets planned in the workout start paired
+        const list = r?.exercises ?? []
+        const ids = active.exercises.map((e) => e.id)
+        set({
+          active: list.reduce((a, re, i) => (re.supersetWith && partnerIndex(list, i) >= 0 ? linkSuperset(a, ids[i], re.supersetWith) : a), active),
         })
       },
       updateActive: (fn) => set((s) => (s.active ? { active: fn(s.active) } : s)),
@@ -155,6 +176,11 @@ export const useStore = create<Store>()(
       discardWorkout: () => set({ active: undefined }),
       deleteSession: (id) => set((s) => ({ sessions: s.sessions.filter((x) => x.id !== id) })),
       restoreSession: (x) => set((s) => (s.sessions.some((y) => y.id === x.id) ? s : { sessions: [...s.sessions, x] })),
+      saveSession: (x) =>
+        set((s) => {
+          const saved = stampBodyweight(x, Object.fromEntries(s.exercises.map((e) => [e.id, e])), s.profile.weightKg)
+          return { sessions: s.sessions.map((y) => (y.id === x.id ? saved : y)).sort((a, b) => a.startedAt - b.startedAt) }
+        }),
       importSessions: (incoming, newExercises) =>
         set((s) => {
           const exercises = [...s.exercises, ...newExercises.filter((e) => !s.exercises.some((x) => x.id === e.id))]

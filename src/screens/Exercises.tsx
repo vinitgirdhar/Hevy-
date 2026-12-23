@@ -10,7 +10,9 @@ import { MUSCLES, MUSCLE_IDS, inferSecondary } from '../brain/muscles'
 import { ExerciseThumb, MusclePickerMap } from '../components/BodyMap'
 import { guessExercise } from '../brain/guessExercise'
 import { EQUIPMENT_LABEL } from '../data/exercises'
-import { ago, uid } from '../lib/format'
+import { bodyweightShare, shareFromName } from '../brain/bodyweight'
+import { ago, fmtNum, uid } from '../lib/format'
+import { toShown, weightUnit } from '../lib/units'
 import { haptic } from '../lib/haptics'
 import { searchExercises } from '../lib/search'
 import type { Equipment, Exercise, MuscleId } from '../types'
@@ -25,7 +27,7 @@ function useMine(): Set<string> {
     const ids = new Set<string>()
     for (const s of active ? [...sessions, active] : sessions) for (const e of s.exercises) ids.add(e.exerciseId)
     for (const r of routines) for (const e of r.exercises) ids.add(e.exerciseId)
-    for (const e of exercises) if (e.custom || e.toFailure) ids.add(e.id)
+    for (const e of exercises) if (e.custom || e.toFailure || e.edited) ids.add(e.id)
     return ids
   }, [sessions, routines, active, exercises])
 }
@@ -455,17 +457,41 @@ export function exerciseFromName(name: string, library: Exercise[]): Exercise {
   return { id: uid(), name: name.trim(), equipment: g.equipment, primary: g.primary, secondary: g.secondary, custom: true }
 }
 
-export function ExerciseNew({ name: initial = '', onCreated }: { name?: string; onCreated?: (id: string) => void }) {
-  const saveExercise = useStore((s) => s.saveExercise)
+/** Share of body weight a rep lifts: the choices offered, with a familiar move for each. */
+const SHARE_CHOICES: Array<[number, string]> = [
+  [1, 'Pull-up'],
+  [0.85, 'Squat'],
+  [0.65, 'Push-up'],
+  [0.5, 'Knee push-up'],
+  [0.3, 'Sit-up'],
+  [0, 'Hold'],
+]
+const nearestShare = (v: number) => SHARE_CHOICES.reduce((a, [c]) => (Math.abs(c - v) < Math.abs(a - v) ? c : a), 1)
+/** a bodyweight move whose name says nothing about how much it lifts */
+const DEFAULT_SHARE = 0.65
+
+type Shape = Pick<Exercise, 'primary' | 'equipment'>
+
+/** New exercise, or with `id` change an existing one: its name, type, equipment and muscles. */
+export function ExerciseNew({ id }: { id?: string }) {
   const exercises = useStore((s) => s.exercises)
+  const bodyKg = useStore((s) => s.profile.weightKg)
   const pop = useNav((s) => s.pop)
-  const [name, setName] = useState(initial)
+  const [editing] = useState(() => exercises.find((e) => e.id === id))
+  const [name, setName] = useState(editing?.name ?? '')
   const guess = useMemo(() => guessExercise(name, exercises), [name, exercises])
-  // only set once you open "Adjust"; until then the guess is used
-  const [own, setOwn] = useState<{ primary: MuscleId[]; equipment: Equipment } | null>(null)
+  // new exercise: only set once you open "Adjust"; until then the guess is used
+  const [own, setOwn] = useState<Shape | null>(editing ? { primary: editing.primary, equipment: editing.equipment } : null)
+  const [ownShare, setOwnShare] = useState<number | undefined>(editing?.equipment === 'bodyweight' ? bodyweightShare(editing) : undefined)
+  // switching to Bodyweight and back returns to the kit it had
+  const [kit, setKit] = useState<Equipment>(editing && editing.equipment !== 'bodyweight' ? editing.equipment : 'other')
   const primary = own?.primary ?? guess.primary
   const equipment = own?.equipment ?? guess.equipment
-  const helpers = useMemo(() => (own ? inferSecondary(own.primary) : guess.secondary), [own, guess])
+  const share = ownShare ?? shareFromName(name) ?? DEFAULT_SHARE
+  const helpers = useMemo(() => {
+    if (!own) return guess.secondary
+    return editing && own.primary === editing.primary ? editing.secondary : inferSecondary(own.primary)
+  }, [own, guess, editing])
 
   const adjust = () => setOwn((o) => o ?? { primary: guess.primary, equipment: guess.equipment })
   const toggle = (m: MuscleId) => {
@@ -475,23 +501,32 @@ export function ExerciseNew({ name: initial = '', onCreated }: { name?: string; 
       return { ...base, primary: base.primary.includes(m) ? base.primary.filter((x) => x !== m) : [...base.primary, m] }
     })
   }
+  const setType = (type: 'weighted' | 'bodyweight') => {
+    if (type === 'bodyweight' && equipment !== 'bodyweight') setKit(equipment)
+    setOwn({ primary, equipment: type === 'bodyweight' ? 'bodyweight' : kit })
+  }
 
   const save = () => {
     const n = name.trim()
     if (!n) return toast('Name the exercise')
-    if (exercises.some((e) => e.name.toLowerCase() === n.toLowerCase())) return toast(`${n} is already in your list`)
-    const e: Exercise = { id: uid(), name: n, equipment, primary, secondary: helpers, custom: true }
-    saveExercise(e)
-    toast(`${n} added`)
+    if (exercises.some((e) => e.id !== id && e.name.toLowerCase() === n.toLowerCase())) return toast(`${n} is already in your list`)
+    // only keep the share when it differs from what the name already says
+    const bwShare = own && equipment === 'bodyweight' && share !== (shareFromName(n) ?? 0) ? share : undefined
+    const store = useStore.getState()
+    // start from the stored copy: "to failure" may have been switched while this sheet was open
+    const current = editing && store.exercises.find((e) => e.id === editing.id)
+    if (current) store.editExercise({ ...current, name: n, equipment, primary, secondary: helpers, bwShare })
+    else store.saveExercise({ id: uid(), name: n, equipment, primary, secondary: helpers, custom: true, bwShare })
+    haptic()
+    toast(editing ? `${n} updated` : `${n} added`)
     pop()
-    onCreated?.(e.id)
   }
 
   const trains = [...primary, ...helpers].map((m) => MUSCLES[m].name)
   return (
     <div className="scroll">
       <NavHeader
-        title="New Exercise"
+        title={editing ? 'Edit Exercise' : 'New Exercise'}
         right={
           <button className="gbtn accent" onClick={save}>
             Save
@@ -501,15 +536,16 @@ export function ExerciseNew({ name: initial = '', onCreated }: { name?: string; 
       <input
         className="field"
         placeholder="Exercise name, e.g. Cable Row"
+        aria-label="Exercise name"
         value={name}
         maxLength={50}
-        autoFocus={!initial}
+        autoFocus={!editing}
         enterKeyHint="done"
         onChange={(e) => setName(e.target.value)}
-        onKeyDown={(e) => e.key === 'Enter' && save()}
+        onKeyDown={(e) => e.key === 'Enter' && (editing ? e.currentTarget.blur() : save())}
       />
 
-      {name.trim() && (
+      {!editing && name.trim() && (
         <div className="card guess-card">
           <div className="guess-line">
             <span className="tiny">Trains</span>
@@ -525,18 +561,52 @@ export function ExerciseNew({ name: initial = '', onCreated }: { name?: string; 
 
       {!own ? (
         <button className="guess-adjust tiny" onClick={adjust}>
-          {name.trim() && !primary.length ? 'Pick the muscles' : 'Adjust muscles or equipment'}
+          {name.trim() && !primary.length ? 'Pick the muscles' : 'Adjust type, equipment or muscles'}
         </button>
       ) : (
         <>
-          <div className="section-title">Equipment</div>
-          <div className="chips">
-            {(Object.keys(EQUIPMENT_LABEL) as Equipment[]).map((eq) => (
-              <button key={eq} className={`chip ${equipment === eq ? 'on' : ''}`} onClick={() => setOwn({ primary, equipment: eq })}>
-                {EQUIPMENT_LABEL[eq]}
-              </button>
-            ))}
-          </div>
+          <div className="section-title">Type</div>
+          <Segmented<'weighted' | 'bodyweight'>
+            value={equipment === 'bodyweight' ? 'bodyweight' : 'weighted'}
+            onChange={setType}
+            options={[
+              ['weighted', 'Weighted'],
+              ['bodyweight', 'Bodyweight'],
+            ]}
+          />
+          {equipment === 'bodyweight' ? (
+            <>
+              <p className="type-note tiny">Log just your reps. Add weight only when you wear a belt or vest.</p>
+              <div className="section-title">Body weight lifted per rep</div>
+              <div className="chips share-chips">
+                {SHARE_CHOICES.map(([v, like]) => (
+                  <button key={v} className={`chip ${nearestShare(share) === v ? 'on' : ''}`} onClick={() => (haptic(), setOwnShare(v))}>
+                    {Math.round(v * 100)}% <small>{like}</small>
+                  </button>
+                ))}
+              </div>
+              <p className="type-note tiny">
+                {!share
+                  ? 'Body weight is not counted in the volume.'
+                  : bodyKg
+                    ? `Each rep counts as ${fmtNum(Math.round(toShown(share * bodyKg)))} ${weightUnit()}.`
+                    : 'Set your body weight in Settings to count it.'}
+              </p>
+            </>
+          ) : (
+            <>
+              <div className="section-title">Equipment</div>
+              <div className="chips">
+                {(Object.keys(EQUIPMENT_LABEL) as Equipment[])
+                  .filter((eq) => eq !== 'bodyweight')
+                  .map((eq) => (
+                    <button key={eq} className={`chip ${equipment === eq ? 'on' : ''}`} onClick={() => setOwn({ primary, equipment: eq })}>
+                      {EQUIPMENT_LABEL[eq]}
+                    </button>
+                  ))}
+              </div>
+            </>
+          )}
           <div className="section-title">
             <span>What does it train?</span>
             <span className="tiny">tap the body</span>

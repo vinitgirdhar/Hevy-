@@ -11,6 +11,7 @@ import {
   PersonStanding,
   Plus,
   Repeat2,
+  SquarePen,
   Trash2,
   Trophy,
   X,
@@ -105,6 +106,9 @@ export function ExerciseDetail({ id, pane: initialPane = 'sets' }: { id: string;
               <div className="popover glass" onClick={() => setMenu(false)}>
                 <button onClick={() => push({ kind: 'editSet', exerciseId: id })}>
                   <Plus size={18} /> Log a set
+                </button>
+                <button onClick={() => push({ kind: 'exerciseNew', id }, 'sheet')}>
+                  <SquarePen size={18} /> Edit exercise
                 </button>
                 <button
                   onClick={() => {
@@ -204,8 +208,8 @@ export function ExerciseDetail({ id, pane: initialPane = 'sets' }: { id: string;
                           <small>{l.set.reps || !l.set.effort ? ' rep' : ' effort'}</small>
                         </span>
                         <span className="val num" style={{ minWidth: 86 }}>
-                          {fmtNum(toShown(l.set.weight))}
-                          <small> {weightUnit()}</small>
+                          {ex.equipment !== 'bodyweight' ? fmtNum(toShown(l.set.weight)) : l.set.weight ? `+${fmtNum(toShown(l.set.weight))}` : 'BW'}
+                          {(ex.equipment !== 'bodyweight' || !!l.set.weight) && <small> {weightUnit()}</small>}
                         </span>
                         <ChevronRight size={18} className="chev" />
                       </button>

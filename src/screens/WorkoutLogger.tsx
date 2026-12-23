@@ -1,6 +1,6 @@
 import { useShallow } from 'zustand/react/shallow'
 import { Fragment, useEffect, useMemo, useState, type MouseEvent } from 'react'
-import { ArrowUpDown, Check, ChevronDown, Flame, Hash, Minus, PlayCircle, Plus, Timer, Trash2 } from 'lucide-react'
+import { ArrowUpDown, Check, ChevronDown, Ellipsis, Flame, Hash, Link2, Minus, PlayCircle, Plus, SquarePen, Timer, Trash2, Unlink2 } from 'lucide-react'
 import { useExerciseMap, useStore } from '../store'
 import { useNav } from '../nav'
 import { toast } from '../components/ui'
@@ -17,12 +17,29 @@ import { IdleDim } from '../components/IdleDim'
 import { plannedSets, suggestFor } from '../brain/progression'
 import type { EffortLevel } from '../brain/effort'
 import { fmtVolume, fromShown, toShown, weightSteps, weightUnit } from '../lib/units'
-import { addDropSet, addSupersetSet, editSetCatchUp, hasFollowUp, ownSets, pairedSets } from '../lib/setChains'
+import {
+  addDropSet,
+  addSet,
+  addSupersetSet,
+  editSetCatchUp,
+  hasFollowUp,
+  hasPartner,
+  isPartner,
+  linkSuperset,
+  nextSet,
+  ownSets,
+  pairedSets,
+  removeExercise,
+  removeSet,
+  unlinkSuperset,
+} from '../lib/setChains'
 import { supersetPicks } from '../brain/superset'
 import { EXERCISE_IMAGES } from '../data/exerciseImages'
 import { FORM_CUES } from '../data/formCues'
 import { bodyweightShare, stampBodyweight } from '../brain/bodyweight'
 import { GlassDiv } from '../components/GlassDiv'
+import { ExerciseMenu, type ExerciseMenuItem } from '../components/ExerciseMenu'
+import { KIND_OF, num, SetKindMenu, WeightCell, type SetKind } from '../components/SetCells'
 import { useNow } from '../lib/useNow'
 
 // the clock ticks in these two small parts only: ticking the whole logger redrew every set each second
@@ -80,21 +97,6 @@ const mapSet = (s: Session, exId: string, setId: string, patch: Partial<SetEntry
     sets: e.sets.map((x) => (x.id === setId ? { ...x, ...patch } : x)),
   }))
 
-// set types, like Hevy: tap a set's number to mark it
-type SetKind = 'warmup' | 'working' | 'failure' | 'drop'
-const KIND_OF = (x: SetEntry): SetKind => (x.warmup ? 'warmup' : x.tag === 'failure' ? 'failure' : x.tag === 'drop' ? 'drop' : 'working')
-const KIND_PATCH: Record<SetKind, Partial<SetEntry>> = {
-  warmup: { warmup: true, tag: undefined },
-  working: { warmup: undefined, tag: undefined },
-  failure: { warmup: undefined, tag: 'failure' },
-  drop: { warmup: undefined, tag: 'drop' },
-}
-const KIND_MENU: Array<[SetKind, string, string]> = [
-  ['warmup', 'W', 'Warm-up'],
-  ['working', '1', 'Working set'],
-  ['failure', 'F', 'Failure'],
-  ['drop', 'D', 'Drop set'],
-]
 const TAG_HINT_KEY = 'hevy-tag-hint-seen'
 interface TagMenu {
   exId: string
@@ -102,40 +104,10 @@ interface TagMenu {
   current: SetKind
   /** superset rows can't become drop sets (a drop set hangs off its own exercise) */
   noDrop: boolean
-  /** the number this set gets if marked a working set */
+  /** the number this set gets as a working set */
   num: number
   x: number
   y: number
-}
-
-function num(v: string): number {
-  const n = parseFloat(v.replace(',', '.'))
-  return Number.isFinite(n) && n >= 0 ? n : 0
-}
-
-/**
- * Weight box: shows and takes the chosen unit, stores kg. Keeps what you typed while you're in it,
- * so "22." or "45.0" don't get tidied away mid-entry.
- */
-function WeightCell({ kg, hint, onChange, bw }: { kg: number; hint?: number; onChange: (kg: number) => void; bw?: boolean }) {
-  const [draft, setDraft] = useState<string>()
-  const shown = kg ? String(toShown(kg)) : ''
-  return (
-    <input
-      className="cell"
-      inputMode="decimal"
-      placeholder={hint ? (bw ? '+' : '') + fmtNum(toShown(hint)) : bw ? 'BW' : '0'}
-      value={draft ?? shown}
-      onFocus={() => setDraft(shown)}
-      onBlur={() => setDraft(undefined)}
-      onChange={(ev) => {
-        const v = ev.target.value.replace(/[^\d.,]/g, '')
-        setDraft(v)
-        onChange(fromShown(num(v)))
-      }}
-      aria-label={bw ? `Added weight in ${weightUnit()} (body weight counts on its own)` : `Weight in ${weightUnit()}`}
-    />
-  )
 }
 
 // scroll spot carried across the remount that a unit switch causes (App keys the logger by unit)
@@ -163,6 +135,7 @@ export function WorkoutLogger() {
   const [closing, setClosing] = useState(false)
   const [standby, setStandby] = useState(false)
   const [tagMenu, setTagMenu] = useState<TagMenu | null>(null)
+  const [exMenu, setExMenu] = useState<{ x: number; y: number; items: ExerciseMenuItem[] } | null>(null)
   // one-time hint under the first exercise until the set-type menu has been opened once
   const [tagHint, setTagHint] = useState(() => !localStorage.getItem(TAG_HINT_KEY))
   const openTags = (ev: MouseEvent, ex: SessionExercise, set: SetEntry, noDrop: boolean, num: number) => {
@@ -297,6 +270,74 @@ export function WorkoutLogger() {
       'sheet',
     )
 
+  /** Pair two whole exercises up front: every set left gets a partner set under it. */
+  const pairExercises = (ex: SessionExercise) => {
+    const e = exMap[ex.exerciseId]
+    const others = active.exercises.filter((x) => x.id !== ex.id && !isPartner(x) && !hasPartner(active, x) && exMap[x.exerciseId])
+    const here = others.map((x) => ({ id: x.exerciseId, reason: 'In this workout' }))
+    const taken = new Set(active.exercises.map((x) => x.exerciseId))
+    const more = e ? supersetPicks(e, useStore.getState().exercises, { sessions }).filter((p) => !taken.has(p.id)) : []
+    push(
+      {
+        kind: 'picker',
+        title: `Superset with ${e?.name ?? 'exercise'}`,
+        single: true,
+        suggest: [...here, ...more],
+        onPick: ([id]) => {
+          const cur = useStore.getState().active
+          const own = cur?.exercises.find((x) => x.id === ex.id)
+          if (!cur || !own) return
+          if (id === ex.exerciseId) return toast('Pick a different exercise')
+          const next = linkSuperset(cur, ex.id, id, (n) =>
+            plannedSets(
+              suggestFor(
+                sessions,
+                useStore.getState().exercises.find((x) => x.id === id),
+                cur.startedAt,
+              ),
+              n,
+              10,
+            ),
+          )
+          if (next !== cur) {
+            haptic()
+            return updateActive(() => next)
+          }
+          const partner = cur.exercises.find((x) => x.exerciseId === id)
+          if (partner && (isPartner(partner) || hasPartner(cur, partner))) return toast('Already in another superset')
+          // every set is done: hang one more partner set under the last one
+          const last = ownSets(own).at(-1)?.set
+          if (last) addSuperset(own, last, id)
+          else toast('Add a set first')
+        },
+      },
+      'sheet',
+    )
+  }
+
+  const openExMenu = (ev: MouseEvent, ex: SessionExercise) => {
+    tick()
+    const r = ev.currentTarget.getBoundingClientRect()
+    const e = exMap[ex.exerciseId]
+    const items: ExerciseMenuItem[] = [
+      ...(isPartner(ex)
+        ? []
+        : hasPartner(active, ex)
+          ? [{ icon: Unlink2, label: 'Remove superset', onClick: () => updateActive((s) => unlinkSuperset(s, ex.id)) }]
+          : [{ icon: Link2, label: 'Superset with…', onClick: () => pairExercises(ex) }]),
+      ...(e ? [{ icon: SquarePen, label: 'Edit exercise', onClick: () => push({ kind: 'exerciseNew', id: e.id }, 'sheet') }] : []),
+      {
+        icon: Trash2,
+        label: 'Remove',
+        danger: true,
+        onClick: async () => {
+          if (await ask(`Remove ${e?.name ?? 'exercise'}?`, { ok: 'Remove', destructive: true })) updateActive((s) => removeExercise(s, ex.id))
+        },
+      },
+    ]
+    setExMenu({ x: r.right, y: r.bottom + 6, items })
+  }
+
   const pointAt = (ex: SessionExercise, j: number, self = false) => {
     toast(self ? `Enter reps for ${setLabel(ex, j)}` : `Fill in ${setLabel(ex, j)} first`)
     setNudge(ex.sets[j].id)
@@ -384,13 +425,7 @@ export function WorkoutLogger() {
           icon: <Trash2 />,
           color: TILE.red,
           destructive: true,
-          onTrigger: () =>
-            updateActive((s) =>
-              mapEx(s, ex.id, (x) => ({
-                ...x,
-                sets: x.sets.filter((y) => y.id !== set.id),
-              })),
-            ),
+          onTrigger: () => updateActive((s) => removeSet(s, ex.id, set.id)),
         }}
       >
         <div className={`set-grid set-row ${set.done ? 'done' : ''} ${nudge === set.id ? 'nudge' : ''} ${kind !== 'main' ? `sub ${kind}` : ''}`}>
@@ -469,11 +504,8 @@ export function WorkoutLogger() {
   }
 
   const idleStatus = () => {
-    for (const ex of active.exercises) {
-      const i = ex.sets.findIndex((x) => !x.done)
-      if (i >= 0) return `${sum.sets} of ${totalSets} sets · Next: ${exMap[ex.exerciseId]?.name ?? 'Exercise'} set ${i + 1}`
-    }
-    return `${sum.sets} of ${totalSets} sets · all done`
+    const next = nextSet(active)
+    return `${sum.sets} of ${totalSets} sets · ${next ? `Next: ${exMap[next.ex.exerciseId]?.name ?? 'Exercise'} set ${next.i + 1}` : 'all done'}`
   }
 
   return (
@@ -585,20 +617,8 @@ export function WorkoutLogger() {
                     {e?.toFailure ? <Flame size={14} /> : <Hash size={14} />}
                     {e?.toFailure ? 'Failure' : 'Reps'}
                   </button>
-                  <button
-                    aria-label="Remove exercise"
-                    onClick={async () =>
-                      (await ask(`Remove ${e?.name ?? 'exercise'}?`, {
-                        ok: 'Remove',
-                        destructive: true,
-                      })) &&
-                      updateActive((s) => ({
-                        ...s,
-                        exercises: s.exercises.filter((x) => x.id !== ex.id),
-                      }))
-                    }
-                  >
-                    <Trash2 size={19} color="var(--text-2)" />
+                  <button className="ex-more" aria-label={`More for ${e?.name ?? 'exercise'}`} onClick={(ev) => openExMenu(ev, ex)}>
+                    <Ellipsis size={20} />
                   </button>
                 </div>
                 <div className="set-grid head">
@@ -649,27 +669,7 @@ export function WorkoutLogger() {
                   })
                 })()}
                 <div className="hstack" style={{ marginTop: 10 }}>
-                  <button
-                    className="btn secondary"
-                    style={{ height: 40, fontSize: 15 }}
-                    onClick={() => {
-                      const last = ex.sets[ex.sets.length - 1]
-                      updateActive((s) =>
-                        mapEx(s, ex.id, (x) => ({
-                          ...x,
-                          sets: [
-                            ...x.sets,
-                            {
-                              id: uid(),
-                              weight: last?.weight ?? 0,
-                              reps: last?.reps ?? 10,
-                              done: false,
-                            },
-                          ],
-                        })),
-                      )
-                    }}
-                  >
+                  <button className="btn secondary" style={{ height: 40, fontSize: 15 }} onClick={() => updateActive((s) => addSet(s, ex.id))}>
                     <Plus size={18} /> Add Set
                   </button>
                   {/* beginners only: how to do it (demo photo + steps); sits in the bottom row so the header stays as it was */}
@@ -689,15 +689,8 @@ export function WorkoutLogger() {
                     className="btn secondary"
                     style={{ height: 40, width: 64, flex: 'none' }}
                     aria-label="Remove last set"
-                    disabled={!ex.sets.length}
-                    onClick={() =>
-                      updateActive((s) =>
-                        mapEx(s, ex.id, (x) => ({
-                          ...x,
-                          sets: x.sets.slice(0, -1),
-                        })),
-                      )
-                    }
+                    disabled={!ownSets(ex).length}
+                    onClick={() => updateActive((s) => removeSet(s, ex.id, ownSets(ex).at(-1)!.set.id))}
                   >
                     <Minus size={18} />
                   </button>
@@ -759,33 +752,17 @@ export function WorkoutLogger() {
       />
       <RestPill restEnd={restEnd} total={profile.restSeconds * 1000} setRestEnd={setRestEnd} />
       {tagMenu && (
-        <div className="tag-scrim" onPointerDown={() => setTagMenu(null)}>
-          <div
-            className="tag-menu"
-            role="menu"
-            style={{ left: Math.min(tagMenu.x, window.innerWidth - 216), top: Math.min(tagMenu.y, window.innerHeight - 230) }}
-            onPointerDown={(e) => e.stopPropagation()}
-          >
-            {KIND_MENU.filter(([k]) => !(k === 'drop' && tagMenu.noDrop)).map(([k, badge, name]) => (
-              <button
-                key={k}
-                role="menuitemradio"
-                aria-checked={tagMenu.current === k}
-                className={tagMenu.current === k ? 'on' : ''}
-                onClick={() => {
-                  tick()
-                  updateActive((s) => mapSet(s, tagMenu.exId, tagMenu.setId, KIND_PATCH[k]))
-                  setTagMenu(null)
-                }}
-              >
-                <i className={`set-num ${k}`}>{k === 'working' ? tagMenu.num || 1 : badge}</i>
-                <span>{name}</span>
-                {tagMenu.current === k && <Check size={17} strokeWidth={2.6} />}
-              </button>
-            ))}
-          </div>
-        </div>
+        <SetKindMenu
+          x={tagMenu.x}
+          y={tagMenu.y}
+          current={tagMenu.current}
+          noDrop={tagMenu.noDrop}
+          num={tagMenu.num}
+          onPick={(patch) => updateActive((s) => mapSet(s, tagMenu.exId, tagMenu.setId, patch))}
+          onClose={() => setTagMenu(null)}
+        />
       )}
+      {exMenu && <ExerciseMenu {...exMenu} onClose={() => setExMenu(null)} />}
     </div>
   )
 }

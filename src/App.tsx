@@ -24,6 +24,7 @@ import { PlanWizard } from './screens/PlanWizard'
 import { ExercisesScreen, ExerciseNew, ExercisePicker } from './screens/Exercises'
 import { ExerciseDetail } from './screens/ExercisePage'
 import { EditSet } from './screens/EditSet'
+import { EditSession } from './screens/EditSession'
 import { RecordSet } from './screens/RecordSet'
 import { EffortSheet } from './screens/EffortSheet'
 import { WorkoutLogger } from './screens/WorkoutLogger'
@@ -67,9 +68,11 @@ function renderRoute(r: Route) {
     case 'record':
       return <RecordSet exerciseId={r.exerciseId} />
     case 'exerciseNew':
-      return <ExerciseNew />
+      return <ExerciseNew id={r.id} />
     case 'session':
       return <SessionDetail id={r.id} />
+    case 'sessionEdit':
+      return <EditSession id={r.id} />
     case 'share':
       return <ShareCards what={r.what} />
     case 'muscle':

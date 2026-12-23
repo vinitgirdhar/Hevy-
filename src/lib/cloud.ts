@@ -87,7 +87,7 @@ export async function backupNow(): Promise<void> {
     owner: id,
     routines: s.routines,
     sessions: s.sessions,
-    custom_exercises: s.exercises.filter((e) => e.custom || e.toFailure),
+    custom_exercises: s.exercises.filter((e) => e.custom || e.toFailure || e.edited),
     settings,
     app_version: __BUILD__,
     updated_at: new Date().toISOString(),

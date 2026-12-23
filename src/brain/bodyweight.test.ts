@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { bodyweightShare, load, stampBodyweight } from './bodyweight'
+import { bodyweightShare, load, restampBodyweight, stampBodyweight } from './bodyweight'
 import { DEFAULT_EXERCISES } from '../data/exercises'
 import { summarize, sessionPRs } from './stats'
 import type { Exercise, Session } from '../types'
@@ -56,5 +56,32 @@ describe('load and volume', () => {
   it('without a body weight on file, nothing changes', () => {
     const s = session('a', 0, 0, 10)
     expect(stampBodyweight(s, { pu: pullUp }, undefined)).toBe(s)
+  })
+})
+
+describe('changing the type of an exercise', () => {
+  const ex = (patch: Partial<Exercise>): Exercise => ({ id: 'x', name: 'Archer Thing', primary: [], secondary: [], equipment: 'other', ...patch })
+  const log = (bw?: number): Session => ({
+    id: 's',
+    name: 'A',
+    startedAt: 0,
+    exercises: [{ id: 'e', exerciseId: 'x', sets: [{ id: '1', weight: 0, reps: 10, done: true, bw }] }],
+  })
+  const bwAfter = (s: Session) => s.exercises[0].sets[0].bw
+
+  it('uses the share set by hand over the name', () => {
+    expect(bodyweightShare(ex({ equipment: 'bodyweight', bwShare: 0.65 }))).toBe(0.65)
+    expect(bodyweightShare({ name: 'Pull Up', equipment: 'bodyweight', bwShare: 0 })).toBe(0)
+    expect(bodyweightShare(ex({ equipment: 'barbell', bwShare: 0.65 }))).toBe(0)
+  })
+  it('weighted to bodyweight counts body weight in past sets, and back again removes it', () => {
+    const bwEx = ex({ equipment: 'bodyweight', bwShare: 1 })
+    const s = restampBodyweight(log(), ex({}), bwEx, 80)
+    expect(bwAfter(s)).toBe(80)
+    expect(bwAfter(restampBodyweight(s, bwEx, ex({}), 80))).toBeUndefined()
+  })
+  it('a new share scales what was recorded, not what you weigh today', () => {
+    const s = restampBodyweight(log(70), ex({ equipment: 'bodyweight', bwShare: 1 }), ex({ equipment: 'bodyweight', bwShare: 0.5 }), 90)
+    expect(bwAfter(s)).toBe(35)
   })
 })

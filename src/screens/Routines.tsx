@@ -1,6 +1,22 @@
 import { useShallow } from 'zustand/react/shallow'
 import { useRef, useState } from 'react'
-import { ArrowDown, ArrowUp, ChevronDown, ChevronLeft, ChevronRight, CopyPlus, Ellipsis, Play, Plus, Search, Share, SquarePen, Trash2 } from 'lucide-react'
+import {
+  ArrowDown,
+  ArrowUp,
+  ChevronDown,
+  ChevronLeft,
+  ChevronRight,
+  CopyPlus,
+  Ellipsis,
+  Link2,
+  Play,
+  Plus,
+  Search,
+  Share,
+  SquarePen,
+  Trash2,
+  X,
+} from 'lucide-react'
 import { useExerciseMap, useStore } from '../store'
 import { useNav } from '../nav'
 import { NavHeader, ROUTINE_COLORS, Row, Stepper, toast } from '../components/ui'
@@ -17,6 +33,7 @@ import { loggedSets } from '../brain/history'
 import { TILE } from '../theme'
 import { GlassButton, GlassDiv } from '../components/GlassDiv'
 import type { MuscleId } from '../types'
+import { linkable, partnerIndex } from '../lib/setChains'
 import { uid } from '../lib/format'
 import { haptic } from '../lib/haptics'
 import type { Routine, RoutineColor } from '../types'
@@ -156,6 +173,7 @@ export function RoutineScreen({ id }: { id: string }) {
               const ex = exMap[re.exerciseId]
               const st = statuses.find((x) => x.id === ex?.primary[0])
               const done = lastDone(re.exerciseId)
+              const partner = partnerIndex(routine.exercises, i)
               return (
                 <SwipeRow
                   start={{ label: 'Record', icon: <Plus />, color: TILE.green, onTrigger: () => push({ kind: 'record', exerciseId: re.exerciseId }, 'half') }}
@@ -166,6 +184,11 @@ export function RoutineScreen({ id }: { id: string }) {
                     <span className="label">
                       <b>{ex?.name ?? 'Unknown exercise'}</b>
                       <small className="num">{done ? `${done} · ${re.sets} × ${re.reps}` : `${re.sets} × ${re.reps} · not done yet`}</small>
+                      {partner >= 0 && (
+                        <small className="ss-note ellipsis">
+                          <Link2 size={12} /> Superset with {exMap[re.supersetWith!]?.name ?? 'exercise'}
+                        </small>
+                      )}
                     </span>
                     <ChevronRight size={20} className="chev" />
                   </button>
@@ -360,6 +383,20 @@ export function RoutineEditor({ id }: { id?: string }) {
                 <span className="tiny">Reps</span>
                 <Stepper value={re.reps} min={1} max={30} onChange={(v) => update(i, { reps: v })} />
               </div>
+              {partnerIndex(draft.exercises, i) >= 0 ? (
+                <button className="ed-link on" onClick={() => (haptic(), update(i, { supersetWith: undefined }))}>
+                  <Link2 size={15} />
+                  <span className="ellipsis">Superset with {exMap[re.supersetWith!]?.name ?? 'exercise'}</span>
+                  <X size={15} />
+                </button>
+              ) : (
+                linkable(draft.exercises, i) && (
+                  <button className="ed-link" onClick={() => (haptic(), update(i, { supersetWith: draft.exercises[i + 1].exerciseId }))}>
+                    <Link2 size={15} />
+                    <span className="ellipsis">Superset with {exMap[draft.exercises[i + 1].exerciseId]?.name ?? 'next'}</span>
+                  </button>
+                )
+              )}
             </div>
           )
         })}

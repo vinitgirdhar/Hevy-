@@ -26,6 +26,10 @@ export interface Exercise {
   custom?: boolean
   /** Logged as "to failure": sets record a 1–5 effort level instead of counted reps */
   toFailure?: boolean
+  /** bodyweight type: fraction of body weight a rep lifts, when set by hand (else guessed from the name) */
+  bwShare?: number
+  /** a built-in exercise you changed: kept in backups like your own ones */
+  edited?: boolean
 }
 
 export interface SetEntry {
@@ -75,6 +79,8 @@ export interface RoutineExercise {
   exerciseId: string
   sets: number
   reps: number
+  /** superset: exerciseId in this workout done straight after each set of this one */
+  supersetWith?: string
 }
 
 export type RoutineColor = 'yellow' | 'green' | 'red' | 'blue' | 'purple' | 'orange' | 'pink' | 'teal' | 'indigo' | 'lime'

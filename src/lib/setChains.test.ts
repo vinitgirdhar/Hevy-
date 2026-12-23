@@ -1,5 +1,20 @@
 import { describe, expect, it } from 'vitest'
-import { addDropSet, addSupersetSet, dropWeight, editSetCatchUp, hasFollowUp, ownSets, pairedSets } from './setChains'
+import {
+  addDropSet,
+  addSet,
+  addSupersetSet,
+  dropWeight,
+  editSetCatchUp,
+  hasFollowUp,
+  linkSuperset,
+  nextSet,
+  ownSets,
+  pairedSets,
+  partnerIndex,
+  removeExercise,
+  removeSet,
+  unlinkSuperset,
+} from './setChains'
 import type { Session } from '../types'
 
 const base = (): Session => ({
@@ -81,5 +96,90 @@ describe('typing into a later set', () => {
     const s = sets().map((x) => (x.id === 'b' ? { ...x, done: true } : x))
     const out = editSetCatchUp(s, 'b', { reps: 8 }, filled, 7)
     expect(out.map((x) => x.done)).toEqual([false, true, false, false])
+  })
+})
+
+describe('pairing two exercises', () => {
+  const plan = (): Session => ({
+    id: 's',
+    name: 'Upper',
+    startedAt: 0,
+    exercises: [
+      { id: 'bench', exerciseId: 'bench-press', sets: ['b1', 'b2'].map((id) => ({ id, weight: 60, reps: 8, done: false })) },
+      { id: 'curl', exerciseId: 'curl', sets: [{ id: 'c1', weight: 12, reps: 12, done: false }] },
+      { id: 'row', exerciseId: 'seated-row', sets: ['r1', 'r2', 'r3'].map((id) => ({ id, weight: 50, reps: 10, done: false })) },
+    ],
+  })
+  const done = (s: Session, id: string): Session => ({
+    ...s,
+    exercises: s.exercises.map((e) => ({ ...e, sets: e.sets.map((x) => (x.id === id ? { ...x, done: true } : x)) })),
+  })
+  const ids = (s: Session) => s.exercises.map((e) => e.id)
+
+  it('pairs set by set, moves the partner next to it and leaves extra sets on its own card', () => {
+    const s = linkSuperset(plan(), 'bench', 'seated-row')
+    expect(ids(s)).toEqual(['bench', 'row', 'curl'])
+    expect(s.exercises[1].sets.map((x) => x.pairedWith)).toEqual(['b1', 'b2', undefined])
+    expect(ownSets(s.exercises[1])).toHaveLength(1)
+  })
+  it('plans sets for a partner that is not in the workout yet', () => {
+    const s = linkSuperset(plan(), 'bench', 'dips', (n) => Array.from({ length: n }, () => ({ weight: 5, reps: 9 })))
+    expect(s.exercises[1]).toMatchObject({ exerciseId: 'dips', supersetOf: 'bench' })
+    expect(s.exercises[1].sets.map((x) => [x.weight, x.reps, x.pairedWith])).toEqual([
+      [5, 9, 'b1'],
+      [5, 9, 'b2'],
+    ])
+  })
+  it('refuses itself and exercises already in a superset', () => {
+    const s = linkSuperset(plan(), 'bench', 'seated-row')
+    expect(linkSuperset(s, 'bench', 'bench-press')).toBe(s)
+    expect(linkSuperset(s, 'curl', 'seated-row')).toBe(s)
+    expect(linkSuperset(s, 'curl', 'bench-press')).toBe(s)
+    expect(linkSuperset(s, 'row', 'curl')).toBe(s)
+  })
+  it('goes set, partner, next set', () => {
+    let s = linkSuperset(plan(), 'bench', 'seated-row')
+    const order: string[] = []
+    for (let n = nextSet(s); n; n = nextSet(s)) {
+      const id = n.ex.sets[n.i].id
+      order.push(id)
+      s = done(s, id)
+    }
+    expect(order).toEqual(['b1', 'r1', 'b2', 'r2', 'r3', 'c1'])
+  })
+  it('unpairing gives every set back', () => {
+    const s = unlinkSuperset(linkSuperset(plan(), 'bench', 'seated-row'), 'bench')
+    expect(ownSets(s.exercises[1])).toHaveLength(3)
+    expect(s.exercises[0].supersetWith).toBeUndefined()
+  })
+  it('Add Set adds a whole round', () => {
+    const s = addSet(linkSuperset(plan(), 'bench', 'seated-row'), 'bench')
+    const added = s.exercises[0].sets.at(-1)!
+    expect(s.exercises[0].sets).toHaveLength(3)
+    expect(pairedSets(s, added.id).map((p) => p.ex.id)).toEqual(['row'])
+    expect(addSet(plan(), 'bench').exercises[1].sets).toHaveLength(1) // no superset: nothing else changes
+  })
+  it('deleting a set takes its planned partner along but never a finished one', () => {
+    const s = linkSuperset(plan(), 'bench', 'seated-row')
+    expect(removeSet(s, 'bench', 'b1').exercises[1].sets.map((x) => x.id)).toEqual(['r2', 'r3'])
+    const kept = removeSet(done(s, 'r1'), 'bench', 'b1').exercises[1]
+    expect(ownSets(kept).map(({ set }) => set.id)).toEqual(['r1', 'r3'])
+  })
+  it('removing one exercise keeps the other with all its sets', () => {
+    const s = linkSuperset(plan(), 'bench', 'seated-row')
+    const noBench = removeExercise(s, 'bench')
+    expect(ids(noBench)).toEqual(['row', 'curl'])
+    expect(ownSets(noBench.exercises[0])).toHaveLength(3)
+    const noRow = removeExercise(s, 'row')
+    expect(ids(noRow)).toEqual(['bench', 'curl'])
+    expect(noRow.exercises[0].supersetWith).toBeUndefined()
+  })
+  it('finds a planned partner in a routine, and ignores one that was removed', () => {
+    const list = [
+      { exerciseId: 'a', sets: 3, reps: 10, supersetWith: 'c' },
+      { exerciseId: 'b', sets: 3, reps: 10, supersetWith: 'gone' },
+      { exerciseId: 'c', sets: 3, reps: 10 },
+    ]
+    expect([0, 1, 2].map((i) => partnerIndex(list, i))).toEqual([2, -1, -1])
   })
 })

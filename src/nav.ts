@@ -25,8 +25,10 @@ export type Route =
   | { kind: 'effort'; title: string; value?: 1 | 2 | 3 | 4 | 5; onPick: (n: 1 | 2 | 3 | 4 | 5) => void }
   | { kind: 'startSession' }
   | { kind: 'deleteAccount' }
-  | { kind: 'exerciseNew' }
+  /** new exercise, or change an existing one when `id` is given */
+  | { kind: 'exerciseNew'; id?: string }
   | { kind: 'session'; id: string }
+  | { kind: 'sessionEdit'; id: string }
   | { kind: 'share'; what: ShareWhat }
   | { kind: 'muscle'; id: MuscleId; at: number }
   | { kind: 'metric'; metric: Metric }

@@ -41,3 +41,20 @@ export function removeSessionSet(sess: Session, setId: string, dropEmpty: boolea
   const exs = sess.exercises.map((e) => ({ ...e, sets: e.sets.filter((x) => x.id !== setId) }))
   return { ...sess, exercises: dropEmpty ? exs.filter((e) => e.sets.length) : exs }
 }
+
+/**
+ * Move a workout to another start time and/or length. Its sets keep their spacing and move with it;
+ * a shorter length pulls late sets back inside.
+ */
+export function retime(s: Session, startedAt: number, minutes?: number): Session {
+  const shift = startedAt - s.startedAt
+  if (!shift && minutes === undefined) return s
+  const endedAt = minutes === undefined ? s.endedAt && s.endedAt + shift : startedAt + minutes * 60_000
+  const at = (t: number) => Math.min(Math.max(t + shift, startedAt), endedAt ?? Infinity)
+  return {
+    ...s,
+    startedAt,
+    endedAt,
+    exercises: s.exercises.map((e) => ({ ...e, sets: e.sets.map((x) => (x.completedAt ? { ...x, completedAt: at(x.completedAt) } : x)) })),
+  }
+}

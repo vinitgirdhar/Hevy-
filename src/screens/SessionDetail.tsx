@@ -1,5 +1,5 @@
-import { useMemo } from 'react'
-import { Clock, Flame, Share, Timer, Trophy } from 'lucide-react'
+import { useMemo, type CSSProperties } from 'react'
+import { Clock, Share, SquarePen, Timer, Trophy } from 'lucide-react'
 import { RATINGS } from './FinishWorkout'
 import { useExerciseMap, useStore } from '../store'
 import { useNav } from '../nav'
@@ -122,9 +122,14 @@ export function SessionDetail({ id }: { id: string }) {
       <NavHeader
         title=""
         right={
-          <button className="gbtn glass" onClick={() => push({ kind: 'share', what: { type: 'session', id: s.id } }, 'sheet')}>
-            <Share size={19} /> Share
-          </button>
+          <div className="hstack" style={{ gap: 8 }}>
+            <button className="gbtn glass" onClick={() => push({ kind: 'sessionEdit', id: s.id }, 'sheet')}>
+              <SquarePen size={18} /> Edit
+            </button>
+            <button className="gbtn icon glass" aria-label="Share" onClick={() => push({ kind: 'share', what: { type: 'session', id: s.id } }, 'sheet')}>
+              <Share size={19} />
+            </button>
+          </div>
         }
       />
       <p className="recap-date">
@@ -134,8 +139,7 @@ export function SessionDetail({ id }: { id: string }) {
         {s.name}
       </div>
       {s.rating && (
-        <span className={`rating-pill ${s.rating === 6 ? 'fire' : ''}`}>
-          {s.rating === 6 && <Flame size={14} />}
+        <span className="rating-pill" style={{ '--mood': RATINGS[s.rating].color } as CSSProperties}>
           {RATINGS[s.rating].name} · {s.rating}/6
         </span>
       )}
