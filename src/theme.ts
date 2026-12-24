@@ -38,17 +38,23 @@ export const TILE = {
 /** Gradient wallpapers: three colours blended as soft glows over the theme's background. */
 /** Each wallpaper brings its own accent, so buttons, rings and highlights match it (the hue bar hides while one is on). */
 export const BACKDROPS: Array<{ id: string; label: string; mood: string; accent: string; colors: [string, string, string] }> = [
+  { id: 'gunmetal', label: 'Gunmetal', mood: 'Cold steel', accent: '#9fb3c8', colors: ['#7c8ea3', '#3b4757', '#5b6b7e'] },
+  { id: 'redline', label: 'Redline', mood: 'Carbon and red', accent: '#ff3b30', colors: ['#3c3c42', '#d01212', '#1b1b1f'] },
+  { id: 'blackgold', label: 'Black Gold', mood: 'Champion metal', accent: '#e6b03c', colors: ['#c58a1b', '#2a2418', '#8a5a12'] },
+  { id: 'commando', label: 'Commando', mood: 'Army green', accent: '#a9bd5f', colors: ['#6f8238', '#3a4028', '#4f6130'] },
+  { id: 'stealth', label: 'Stealth', mood: 'Deep navy', accent: '#4f8cff', colors: ['#1a45a6', '#2a3546', '#0f2a66'] },
   { id: 'sunset', label: 'Sunset', mood: 'Warm and golden', accent: '#ff7a1a', colors: ['#ff7a1a', '#ff3d9a', '#7c3aed'] },
   { id: 'aurora', label: 'Aurora', mood: 'Northern lights', accent: '#30d158', colors: ['#22d3ee', '#30d158', '#3d8bff'] },
   { id: 'ocean', label: 'Ocean', mood: 'Deep and calm', accent: '#22b8ee', colors: ['#0ea5e9', '#3d5afe', '#06b6d4'] },
   { id: 'ember', label: 'Ember', mood: 'Fire in the belly', accent: '#ff9500', colors: ['#ff3b30', '#ff9500', '#b91c1c'] },
   { id: 'lavender', label: 'Lavender', mood: 'Soft and dreamy', accent: '#b49bff', colors: ['#a78bfa', '#f0abfc', '#6366f1'] },
-  { id: 'peach', label: 'Peach', mood: 'Bright and sweet', accent: '#fdba74', colors: ['#fdba74', '#fb7185', '#fcd34d'] },
-  { id: 'midnight', label: 'Midnight', mood: 'Late-night grind', accent: '#6b8cff', colors: ['#2563eb', '#7c3aed', '#1e1b4b'] },
-  { id: 'lime', label: 'Lime', mood: 'Pure electric', accent: '#e4ff3a', colors: ['#e4ff3a', '#22c55e', '#0ea5e9'] },
-  { id: 'rose', label: 'Rose', mood: 'Bold and loud', accent: '#ff4d8d', colors: ['#f43f5e', '#ec4899', '#a855f7'] },
-  { id: 'mint', label: 'Mint', mood: 'Fresh and cool', accent: '#5eead4', colors: ['#5eead4', '#a7f3d0', '#38bdf8'] },
 ]
+
+/** Removed wallpapers still saved in someone's profile or backup, and the one that takes over. */
+const RETIRED: Record<string, string> = { peach: 'blackgold', midnight: 'stealth', lime: 'commando', rose: 'redline', mint: 'aurora' }
+
+/** The wallpaper for a saved profile id; undefined = plain. */
+export const findBackdrop = (id?: string) => BACKDROPS.find((b) => b.id === (RETIRED[id ?? ''] ?? id))
 
 /** Small preview of a wallpaper, for the picker. */
 export const backdropPreview = (c: [string, string, string]): string =>
@@ -135,7 +141,7 @@ export function applyTheme(p: Profile): void {
   // a profile saved without a theme (old or damaged data) would leave every colour token unset
   const theme = p.theme === 'light' || p.theme === 'system' ? p.theme : 'dark'
   const resolved = theme === 'system' ? (dark.matches ? 'dark' : 'light') : theme
-  const bd = BACKDROPS.find((b) => b.id === p.backdrop)
+  const bd = findBackdrop(p.backdrop)
   const vivid = resolveAccent(bd ? { accent: p.accent, accentHex: bd.accent } : p)
   const a = p.finish === 'matte' ? matteAccent(vivid.hex) : vivid
   const el = document.documentElement

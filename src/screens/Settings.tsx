@@ -30,7 +30,7 @@ import { PersonalSection } from './PersonalSection'
 import { LogoMark } from '../components/Boot'
 import { exportDataset, exportSessionsCSV } from '../lib/exporters'
 import type { Finish, Theme } from '../types'
-import { BACKDROPS, TILE, backdropPreview, changeTheme, resolveAccent, reveal } from '../theme'
+import { TILE, backdropPreview, changeTheme, findBackdrop, resolveAccent, reveal } from '../theme'
 import { HueSlider } from '../components/HueSlider'
 import { isIOS, promptInstall, useInstall } from '../lib/install'
 import { ask } from '../components/Confirm'
@@ -44,7 +44,7 @@ export function Settings() {
   const push = useNav((s) => s.push)
   const file = useRef<HTMLInputElement>(null)
   const [restoring, setRestoring] = useState(false)
-  const backdrop = BACKDROPS.find((b) => b.id === profile.backdrop)
+  const backdrop = findBackdrop(profile.backdrop)
   const copyCode = async () => {
     if (!profile.recoveryCode) return toast('Your code appears after the first cloud backup. Go online and try again')
     try {
@@ -120,16 +120,10 @@ export function Settings() {
           ]}
         />
         <button className="bd-open" onClick={() => push({ kind: 'backdrops' })}>
-          <i
-            style={
-              profile.backdrop
-                ? { background: backdropPreview(BACKDROPS.find((b) => b.id === profile.backdrop)?.colors ?? ['#000', '#000', '#000']) }
-                : undefined
-            }
-          />
+          <i style={backdrop && { background: backdropPreview(backdrop.colors) }} />
           <span>
             <b>Background</b>
-            <small>{BACKDROPS.find((b) => b.id === profile.backdrop)?.label ?? 'Plain'}</small>
+            <small>{backdrop?.label ?? 'Plain'}</small>
           </span>
           <ChevronRight size={20} color="var(--text-3, var(--text-2))" />
         </button>

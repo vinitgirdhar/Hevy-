@@ -3,7 +3,7 @@ import { useShallow } from 'zustand/react/shallow'
 import { Check, X } from '../components/icons'
 import { useStore } from '../store'
 import { useNav } from '../nav'
-import { BACKDROPS, resolveAccent } from '../theme'
+import { BACKDROPS, findBackdrop, resolveAccent } from '../theme'
 import { haptic, tick } from '../lib/haptics'
 
 /**
@@ -22,7 +22,7 @@ const ORB = 58
 const GAP = 22
 
 export function BackdropStudio() {
-  const { backdrop, setProfile } = useStore(useShallow((s) => ({ backdrop: s.profile.backdrop ?? '', setProfile: s.setProfile })))
+  const { backdrop, setProfile } = useStore(useShallow((s) => ({ backdrop: findBackdrop(s.profile.backdrop)?.id ?? '', setProfile: s.setProfile })))
   const pop = useNav((s) => s.pop)
   const rail = useRef<HTMLDivElement>(null)
   const [i, setI] = useState(() =>

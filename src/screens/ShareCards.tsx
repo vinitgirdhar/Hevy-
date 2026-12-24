@@ -4,7 +4,7 @@ import { useExerciseMap, useStore } from '../store'
 import { NavHeader, Segmented, toast } from '../components/ui'
 import { canvasBlob, type StickerInk } from '../lib/shareCard'
 import { CARD_STYLES, dayCard, drawCard, routineCard, sessionCard, type CardModel, type CardStyle, type CardTheme } from '../lib/cards'
-import { BACKDROPS, resolveAccent } from '../theme'
+import { findBackdrop, resolveAccent } from '../theme'
 import { sessionsOnDay } from '../brain/stats'
 import { haptic, tick } from '../lib/haptics'
 
@@ -71,7 +71,7 @@ export function ShareCards({ what }: { what: ShareWhat }) {
   const [ready, setReady] = useState(0)
 
   const theme = useMemo<CardTheme>(() => {
-    const bd = BACKDROPS.find((b) => b.id === profile.backdrop)
+    const bd = findBackdrop(profile.backdrop)
     const accent = resolveAccent(bd ? { accent: profile.accent, accentHex: bd.accent } : profile).hex
     return { accent, colors: bd?.colors ?? [accent, turn(accent, -40), turn(accent, 50)], ink }
   }, [profile, ink])
