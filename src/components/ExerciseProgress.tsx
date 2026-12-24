@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { Check, ChevronsUpDown, TrendingDown, TrendingUp } from 'lucide-react'
+import { Check, ChevronsUpDown, TrendingDown, TrendingUp } from './icons'
 import { ProgressChart } from './ProgressChart'
 import { PROGRESS_METRICS, availableMetrics, progressSeries, type ProgressMetric, type ProgressPoint, type ProgressRange } from '../brain/progress'
 import type { DayGroup } from '../brain/history'
@@ -81,7 +81,7 @@ export function ExerciseProgress({ days, initial = 'e1rm' }: { days: DayGroup[];
                         setMenu(false)
                       }}
                     >
-                      <span className="tick">{x.id === metric && <Check size={16} strokeWidth={2.6} />}</span>
+                      <span className="tick">{x.id === metric && <Check size={16} />}</span>
                       {x.label}
                     </button>
                   ))}

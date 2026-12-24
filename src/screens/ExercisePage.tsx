@@ -15,7 +15,7 @@ import {
   Trash2,
   Trophy,
   X,
-} from 'lucide-react'
+} from '../components/icons'
 import { useExerciseMap, useStore } from '../store'
 import { useNav } from '../nav'
 import { toast } from '../components/ui'
@@ -28,7 +28,7 @@ import { useMuscles } from './BodyTab'
 import { MUSCLES } from '../brain/muscles'
 import { e1rm } from '../brain/recovery'
 import { EQUIPMENT_LABEL } from '../data/exercises'
-import { fmtDate, fmtNum, fmtTime, fmtSet } from '../lib/format'
+import { fmtDate, fmtNum, fmtTime, fmtSet, plural } from '../lib/format'
 import { haptic } from '../lib/haptics'
 import { TILE } from '../theme'
 import type { Session, SetEntry } from '../types'
@@ -231,7 +231,7 @@ export function ExerciseDetail({ id, pane: initialPane = 'sets' }: { id: string;
       </div>
       <div className="fab-row docked">
         <button className="fab" aria-label="Log a set" onClick={() => push({ kind: 'record', exerciseId: id }, 'half')}>
-          <Plus size={34} strokeWidth={2.6} />
+          <Plus size={34} />
         </button>
         <button className="gbtn icon glass fab-mini" aria-label="Repeat last set" onClick={() => repeat(last)}>
           <Layers size={22} />
@@ -318,7 +318,7 @@ function RecordsPane({ logged, days }: { logged: LoggedSet[]; days: DayGroup[] }
       ))}
       <div className="row plain">
         <span className="label tiny">
-          {working.length} working sets · {days.length} days logged
+          {plural(working.length, 'working set')} · {plural(days.length, 'day')} logged
         </span>
       </div>
     </div>

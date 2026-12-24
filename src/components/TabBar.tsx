@@ -1,11 +1,11 @@
 import { useEffect, useRef } from 'react'
-import { Dumbbell, LayoutList, PersonStanding, Timer, type LucideIcon } from 'lucide-react'
+import { Dumbbell, LayoutList, PersonStanding, Timer, type Icon } from './icons'
 import type { Tab } from '../nav'
 import { haptic, tick } from '../lib/haptics'
 import { useLiquidGlass } from '../lib/liquidGlass'
 import { useSpringLens } from '../lib/springLens'
 
-const TABS: Array<{ id: Tab; label: string; Icon: LucideIcon }> = [
+const TABS: Array<{ id: Tab; label: string; Icon: Icon }> = [
   { id: 'sets', label: 'Sets', Icon: Dumbbell },
   { id: 'sessions', label: 'Sessions', Icon: Timer },
   { id: 'body', label: 'Body', Icon: PersonStanding },
@@ -81,7 +81,7 @@ export function TabBar({ tab, onChange }: Props) {
           // keyboard activation only (detail === 0); pointer taps are resolved on the bar
           onClick={(e) => e.detail === 0 && onChange(id)}
         >
-          <Icon size={27} strokeWidth={id === tab ? 2.3 : 1.9} />
+          <Icon size={27} />
           {label}
         </button>
       ))}

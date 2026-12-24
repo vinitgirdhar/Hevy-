@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { useShallow } from 'zustand/react/shallow'
-import { Check, X } from 'lucide-react'
+import { Check, X } from '../components/icons'
 import { useStore } from '../store'
 import { useNav } from '../nav'
 import { BACKDROPS, resolveAccent } from '../theme'
@@ -90,7 +90,7 @@ export function BackdropStudio() {
           <span className="num">60 kg</span>
           <span className="num">× 8</span>
           <i>
-            <Check size={16} strokeWidth={3} />
+            <Check size={16} />
           </i>
         </div>
         <div className="studio-bar">
@@ -115,7 +115,7 @@ export function BackdropStudio() {
         <button className={`studio-use ${inUse ? 'in-use' : ''}`} onClick={inUse ? pop : apply}>
           {inUse ? (
             <>
-              <Check size={19} strokeWidth={2.6} /> In use
+              <Check size={19} /> In use
             </>
           ) : (
             `Use ${cur.label}`

@@ -2,6 +2,7 @@ import type { ShareWhat } from './screens/ShareCards'
 import type { WorkoutRating } from './types'
 import { create } from 'zustand'
 import type { Metric } from './brain/stats'
+import type { BadgeId } from './brain/game'
 import type { MuscleId } from './types'
 
 export type Route =
@@ -35,6 +36,10 @@ export type Route =
   | { kind: 'settings' }
   | { kind: 'account' }
   | { kind: 'streak' }
+  | { kind: 'trophies' }
+  | { kind: 'badge'; id: BadgeId }
+  /** shown once, right after a workout is saved */
+  | { kind: 'victory'; id: string }
   | { kind: 'ai' }
   | { kind: 'planImport'; text: string }
   | { kind: 'planPaste' }
@@ -73,7 +78,7 @@ interface Nav {
 }
 
 let n = 0
-const ANIM_MS = 440
+const ANIM_MS = 360
 let ignorePop = false
 
 export const useNav = create<Nav>()((set, get) => {

@@ -1,6 +1,6 @@
 import { createContext, useContext, useRef, type ReactNode } from 'react'
 import { create } from 'zustand'
-import { ChevronLeft, ChevronRight, Minus, Plus, X } from 'lucide-react'
+import { ChevronLeft, ChevronRight, Minus, Plus, X } from './icons'
 import { useNav, type Presentation } from '../nav'
 import { haptic } from '../lib/haptics'
 import { useLiquidGlass } from '../lib/liquidGlass'
@@ -184,7 +184,9 @@ export function Stepper({ value, min, max, onChange }: StepperProps) {
       <button aria-label="Decrease" onClick={() => value > min && onChange(value - 1)}>
         <Minus size={18} />
       </button>
-      <b className="num">{value}</b>
+      <b className="num" key={value}>
+        {value}
+      </b>
       <button aria-label="Increase" onClick={() => value < max && onChange(value + 1)}>
         <Plus size={18} />
       </button>

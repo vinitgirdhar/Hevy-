@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { ArrowUpDown, Clock, Dumbbell, LayoutGrid, Play, Plus, Rows3, Share, Trash2, Trophy, Weight } from 'lucide-react'
+import { ArrowUpDown, Clock, Dumbbell, LayoutGrid, Play, Plus, Rows3, Share, Trash2, Trophy, Weight } from '../components/icons'
 import { EmptySessions } from '../components/EmptySessions'
 import { RoutineIcon } from '../components/RoutineIcon'
 import { startRoutine } from './Routines'
@@ -7,7 +7,7 @@ import { useExerciseMap, useStore } from '../store'
 import { useNav } from '../nav'
 import { ROUTINE_COLORS, Row } from '../components/ui'
 import { sessionPRs, startOfWeek, summarize } from '../brain/stats'
-import { fmtDate, fmtDuration, fmtTime } from '../lib/format'
+import { fmtDate, fmtDuration, fmtTime, plural } from '../lib/format'
 import type { Session } from '../types'
 import { TILE } from '../theme'
 import { SwipeRow } from '../components/SwipeRow'
@@ -43,12 +43,12 @@ function SessionCard({ s }: { s: Session }) {
         </span>
         <span className="hstack" style={{ gap: 4 }}>
           <Dumbbell size={14} color={TILE.red} />
-          {sum.sets} sets
+          {plural(sum.sets, 'set')}
         </span>
         {prs.length > 0 && (
           <span className="hstack" style={{ gap: 4, color: 'var(--accent-text)' }}>
             <Trophy size={14} />
-            {prs.length} PR
+            {plural(prs.length, 'PR')}
           </span>
         )}
       </div>
@@ -108,7 +108,10 @@ export function StartSessionSheet() {
             key={r.id}
             icon={<RoutineIcon routine={r} size={22} />}
             label={r.name}
-            sub={`${r.exercises.length} exercises · ${r.exercises.reduce((n, e) => n + e.sets, 0)} sets`}
+            sub={`${plural(r.exercises.length, 'exercise')} · ${plural(
+              r.exercises.reduce((n, e) => n + e.sets, 0),
+              'set',
+            )}`}
             chevron
             onClick={() => startRoutine(r.id)}
           />
@@ -256,7 +259,7 @@ export function SessionsTab() {
       </div>
       {!active && (
         <button className="sess-fab" aria-label="Start a session" onClick={() => useNav.getState().push({ kind: 'startSession' }, 'half')}>
-          <Plus size={30} strokeWidth={2.6} />
+          <Plus size={30} />
         </button>
       )}
     </>

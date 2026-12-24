@@ -1,13 +1,20 @@
 import { useShallow } from 'zustand/react/shallow'
-import { Flame, Trophy } from 'lucide-react'
+import { Medal, Trophy } from '../components/icons'
 import { useStore } from '../store'
-import { NavHeader, Stepper } from '../components/ui'
+import { useNav } from '../nav'
+import { TILE } from '../theme'
+import { useGame } from '../lib/useGame'
+import { NavHeader, Row, Stepper } from '../components/ui'
 import { addDays, startOfWeek, weeklyStreak } from '../brain/stats'
-import { fmtDate } from '../lib/format'
+import { fmtDate, plural } from '../lib/format'
+import { CountUp } from '../components/CountUp'
+import { LiveFlame } from '../components/LiveFlame'
 
 export function StreakSheet() {
   const { sessions, profile, setProfile } = useStore(useShallow((s) => ({ sessions: s.sessions, profile: s.profile, setProfile: s.setProfile })))
   const now = Date.now()
+  const game = useGame(now)
+  const push = useNav((n) => n.push)
   const s = weeklyStreak(sessions, profile.weeklyGoal, now)
   const thisWeek = startOfWeek(now)
   const weeks = Array.from({ length: 12 }, (_, i) => {
@@ -20,20 +27,20 @@ export function StreakSheet() {
     <div className="scroll">
       <NavHeader title="Streak" />
       <div className="card" style={{ textAlign: 'center', padding: 26 }}>
-        <Flame size={56} color="var(--accent-text)" fill={s.current ? 'var(--accent-soft)' : 'none'} />
-        <div className="bigstat num" style={{ marginTop: 8 }}>
-          {s.current}
+        <LiveFlame lit={s.current > 0} />
+        <div className="bigstat num" style={{ marginTop: 10 }}>
+          <CountUp value={s.current} from={0} ms={1100} />
         </div>
         <div className="muted">week streak</div>
         <div className="hstack" style={{ justifyContent: 'center', gap: 8, marginTop: 18 }}>
           {Array.from({ length: s.goal }, (_, i) => (
-            <span key={i} style={{ width: 34, height: 8, borderRadius: 8, background: i < s.thisWeek ? 'var(--accent)' : 'var(--surface-3)' }} />
+            <span key={i} className={`goal-pip ${i < s.thisWeek ? 'on' : ''}`} style={{ animationDelay: `${450 + i * 110}ms` }} />
           ))}
         </div>
         <div className="tiny num" style={{ marginTop: 10 }}>
           {s.thisWeek >= s.goal
             ? 'This week is locked in 🔒'
-            : `${s.goal - s.thisWeek} more workout${s.goal - s.thisWeek > 1 ? 's' : ''} this week to extend it`}
+            : `${plural(s.goal - s.thisWeek, 'more workout')} this week to ${s.current ? 'extend it' : 'light it'}`}
         </div>
       </div>
 
@@ -54,13 +61,15 @@ export function StreakSheet() {
       </div>
       <div className="card">
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(12, 1fr)', gap: 5, alignItems: 'end', height: 90 }}>
-          {weeks.map((w) => (
+          {weeks.map((w, i) => (
             <div
               key={w.start}
+              className="wk-bar"
               title={fmtDate(w.start)}
               style={{
                 height: `${Math.max(8, (Math.min(w.count, 7) / 7) * 100)}%`,
                 borderRadius: 6,
+                animationDelay: `${180 + i * 35}ms`,
                 background: w.count >= s.goal ? 'var(--accent)' : w.count ? 'var(--surface-3)' : 'var(--surface-2)',
               }}
             />
@@ -70,6 +79,17 @@ export function StreakSheet() {
           <span>{fmtDate(weeks[0].start, { day: 'numeric', month: 'short' })}</span>
           <span>This week</span>
         </div>
+      </div>
+
+      <div className="group" style={{ marginTop: 22 }}>
+        <Row
+          tint={TILE.violet}
+          icon={<Medal />}
+          label="Levels and badges"
+          value={`Level ${game.level.level}`}
+          chevron
+          onClick={() => push({ kind: 'trophies' }, 'sheet')}
+        />
       </div>
     </div>
   )

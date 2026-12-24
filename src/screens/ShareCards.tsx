@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { Copy, Share } from 'lucide-react'
+import { Copy, Share } from '../components/icons'
 import { useExerciseMap, useStore } from '../store'
 import { NavHeader, Segmented, toast } from '../components/ui'
 import { canvasBlob, type StickerInk } from '../lib/shareCard'

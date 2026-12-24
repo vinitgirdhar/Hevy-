@@ -1,15 +1,17 @@
 import { memo, useCallback, useEffect, useRef, useState, type PointerEvent } from 'react'
-import { ChevronUp } from 'lucide-react'
+import { ChevronUp } from './components/icons'
 import { useNav, type Presentation, type Route, type Screen } from './nav'
 import { useStore } from './store'
 import { TabBar } from './components/TabBar'
 import { Boot } from './components/Boot'
 import { useInstall } from './lib/install'
 import { ModeCtx, Toast } from './components/ui'
-import { fmtClock } from './lib/format'
+import { fmtClock, plural } from './lib/format'
 import { haptic } from './lib/haptics'
 import { useLiquidGlass } from './lib/liquidGlass'
 import { ConfirmHost } from './components/Confirm'
+import { Confetti } from './components/Confetti'
+import { FireDefs } from './components/LiveFlame'
 import { Onboarding } from './screens/Onboarding'
 import { WhatsNew } from './components/WhatsNew'
 import { RecoveryAlert } from './components/RecoveryAlert'
@@ -36,6 +38,8 @@ import { ImportWorkouts } from './screens/ImportWorkouts'
 import { ReorderWorkout } from './screens/ReorderWorkout'
 import { FinishWorkout } from './screens/FinishWorkout'
 import { StreakSheet } from './screens/StreakSheet'
+import { BadgeSheet, Trophies } from './screens/Trophies'
+import { Victory } from './screens/Victory'
 import { AISheet } from './screens/AISheet'
 import { ShareCards } from './screens/ShareCards'
 import { PlanImport } from './screens/PlanImport'
@@ -87,6 +91,12 @@ function renderRoute(r: Route) {
       return <Account />
     case 'streak':
       return <StreakSheet />
+    case 'trophies':
+      return <Trophies />
+    case 'badge':
+      return <BadgeSheet id={r.id} />
+    case 'victory':
+      return <Victory id={r.id} />
     case 'ai':
       return <AISheet />
     case 'planImport':
@@ -114,9 +124,12 @@ type Behind = '' | 'behind-push' | 'behind-sheet'
 
 /** Effect a layer gets from the nearest live screen above it (iOS parallax / card-sheet recession). */
 function behindClass(stack: Screen[], i: number): Behind {
-  const above = stack.slice(i + 1).find((x) => !x.closing)
+  const live = stack.slice(i + 1).filter((x) => !x.closing)
+  const above = live[0]
+  // a card sheet pushes everything under it back together, or a lower layer peeks out beside it
+  if (live.some((x) => x.mode === 'sheet')) return 'behind-sheet'
   if (!above || above.mode === 'half') return ''
-  return above.mode === 'push' ? 'behind-push' : 'behind-sheet'
+  return 'behind-push'
 }
 
 const EDGE = 28
@@ -208,7 +221,7 @@ function MiniBar() {
       <span className="label" style={{ textAlign: 'left' }}>
         <b className="ellipsis">{active.name}</b>
         <span className="num">
-          {fmtClock(now - active.startedAt)} · {done} sets
+          {fmtClock(now - active.startedAt)} · {plural(done, 'set')}
         </span>
       </span>
       <span className="gbtn icon accent" style={{ height: 42, width: 42, minWidth: 42 }}>
@@ -276,7 +289,7 @@ export function App() {
     <div className="app">
       <div key={`base-${unit}`} className={`base ${behindClass(stack, -1)}`}>
         {(['sets', 'sessions', 'body', 'today'] as const).map((t) => (
-          <div key={t} hidden={tab !== t} className={`tab-panel ${mini ? 'with-mini' : ''}`}>
+          <div key={t} hidden={tab !== t} inert={tab !== t} data-tab={t} className={`tab-panel ${mini ? 'with-mini' : ''}`}>
             {(() => {
               const Tab = TABS[t]
               return <Tab />
@@ -291,6 +304,8 @@ export function App() {
         <Layer key={s.key} screen={s} z={50 + i * 2} behind={behindClass(stack, i)} />
       ))}
       <Toast />
+      <Confetti />
+      <FireDefs />
       <ConfirmHost />
       {!onboarded && <Onboarding />}
       {onboarded && !booting && <WhatsNew />}

@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react'
-import { ClipboardPaste, Wand2 } from 'lucide-react'
+import { ClipboardPaste, Wand2 } from '../components/icons'
 import { useNav } from '../nav'
 import { toast } from '../components/ui'
 import { haptic } from '../lib/haptics'

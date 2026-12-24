@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react'
-import { ArrowRight, Check, ChevronLeft, Dumbbell, HeartPulse, Menu, Minus, Plus, Share, SquarePlus, Trophy } from 'lucide-react'
+import { ArrowRight, Check, ChevronLeft, Dumbbell, HeartPulse, Menu, Minus, Plus, Share, SquarePlus, Trophy } from '../components/icons'
 import { useStore } from '../store'
 import { Segmented, toast } from '../components/ui'
 import { LogoMark } from '../components/Boot'
@@ -100,7 +100,7 @@ function GetApp() {
   const steps: React.ReactNode[] = isIOS
     ? [
         <>
-          Tap <Menu size={16} strokeWidth={2.4} /> in the Safari address bar
+          Tap <Menu size={16} /> in the Safari address bar
         </>,
         <>
           Tap <Share size={15} /> <b>Share</b>

@@ -1,7 +1,7 @@
-import type { LucideIcon } from 'lucide-react'
+import type { Icon } from './icons'
 
 export interface ExerciseMenuItem {
-  icon: LucideIcon
+  icon: Icon
   label: string
   danger?: boolean
   onClick: () => void

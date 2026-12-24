@@ -41,6 +41,8 @@ interface Store extends AppData {
   /** Change an exercise (name, type, muscles); its logged sets follow a change of type. */
   editExercise: (e: Exercise) => void
   deleteExercise: (id: string) => void
+  /** Undo deleteExercise: the exercise returns, also to the workouts it was in. */
+  restoreExercise: (e: Exercise, routines: Routine[]) => void
   startWorkout: (routineId?: string) => void
   updateActive: (fn: (s: Session) => Session) => void
   finishWorkout: (rating?: WorkoutRating) => Session | undefined
@@ -124,6 +126,13 @@ export const useStore = create<Store>()(
           exercises: s.exercises.filter((e) => e.id !== id),
           routines: s.routines.map((r) => ({ ...r, exercises: r.exercises.filter((x) => x.exerciseId !== id) })),
         })),
+
+      restoreExercise: (e, before) =>
+        set((s) => {
+          if (s.exercises.some((x) => x.id === e.id)) return s
+          const had = new Map(before.filter((r) => r.exercises.some((x) => x.exerciseId === e.id)).map((r) => [r.id, r]))
+          return { exercises: [...s.exercises, e], routines: s.routines.map((r) => had.get(r.id) ?? r) }
+        }),
 
       startWorkout: (routineId) => {
         if (get().active) return

@@ -1,5 +1,5 @@
 import { useMemo, type CSSProperties } from 'react'
-import { Clock, Share, SquarePen, Timer, Trophy } from 'lucide-react'
+import { Clock, Share, SquarePen, Timer, Trophy } from '../components/icons'
 import { RATINGS } from './FinishWorkout'
 import { useExerciseMap, useStore } from '../store'
 import { useNav } from '../nav'
@@ -9,6 +9,7 @@ import { sessionPRs, summarize } from '../brain/stats'
 import { load } from '../brain/bodyweight'
 import { setE1rm, WEEKLY_TARGET, workoutRecap, type WorkoutRecap } from '../brain/recap'
 import { recoveryProfile } from '../brain/recovery'
+import { likeLifting } from '../brain/game'
 import { RecapHero } from '../components/RecapHero'
 import { fmtDate, fmtDuration, fmtNum, fmtRest, fmtSet, fmtTime } from '../lib/format'
 import { fmtVolume, toShown, weightUnit } from '../lib/units'
@@ -81,7 +82,7 @@ function ExerciseCard({ name, sets, pr, history, onOpen }: { name: string; sets:
           <div key={set.id} className={`exc-set num ${isTop ? 'top' : ''}`} style={{ animationDelay: `${i * 40}ms` }}>
             {/* the record-setting set wears a trophy in place of its number */}
             <span className={`exc-n ${isTop && pr ? 'pr' : ''}`} aria-label={isTop && pr ? 'Personal record' : undefined}>
-              {isTop && pr ? <Trophy size={12} strokeWidth={2.6} /> : set.warmup ? 'W' : n}
+              {isTop && pr ? <Trophy size={12} /> : set.warmup ? 'W' : n}
             </span>
             <span className="exc-v">{fmtSet(set)}</span>
             <span className="exc-meter">
@@ -116,6 +117,7 @@ export function SessionDetail({ id }: { id: string }) {
   if (!s || !recap) return <NavHeader title="Session" />
   const sum = summarize([s])
   const prs = sessionPRs(s, all)
+  const like = likeLifting(sum.volume, s.id)
 
   return (
     <div className="scroll recap">
@@ -145,7 +147,10 @@ export function SessionDetail({ id }: { id: string }) {
       )}
 
       <RecapHero s={s} recap={recap} exMap={exMap} />
-      <p className="recap-nth tiny">{recap.nth === 1 ? `Your first ${s.name} workout` : `${s.name} workout #${recap.nth}`}</p>
+      <p className="recap-nth tiny">
+        {recap.nth === 1 ? `Your first ${s.name} workout` : `${s.name} workout #${recap.nth}`}
+        {like && ` · like lifting ${like}`}
+      </p>
 
       <div className="recap-tiles">
         <div className="card recap-tile">

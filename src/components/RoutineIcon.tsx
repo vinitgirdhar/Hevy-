@@ -2,41 +2,27 @@ import {
   Beef,
   BicepsFlexed,
   Bike,
+  Barbell,
   Dumbbell,
   Flame,
   Footprints,
   HandFist,
   HeartPulse,
+  Kettlebell,
+  Plate,
   Skull,
   Timer,
   TrendingUp,
   Trophy,
   Zap,
-  createLucideIcon,
-  type LucideIcon,
-} from 'lucide-react'
+  type Icon,
+} from './icons'
 import type { LegacyRoutineIcon, Routine, RoutineIconName } from '../types'
 import { ROUTINE_COLORS } from './ui'
 import { resolveAccent } from '../theme'
 
-// gym kit lucide doesn't draw, in its 24px / 2px-stroke style
-const Barbell = createLucideIcon('barbell', [
-  ['path', { d: 'M2 10v4M22 10v4M8 12h8', key: 'bar' }],
-  ['rect', { x: '4.5', y: '6', width: '3.5', height: '12', rx: '1', key: 'l' }],
-  ['rect', { x: '16', y: '6', width: '3.5', height: '12', rx: '1', key: 'r' }],
-])
-const Kettlebell = createLucideIcon('kettlebell', [
-  ['circle', { cx: '12', cy: '15', r: '6', key: 'body' }],
-  ['path', { d: 'M8.6 10.2 8 6.5a4 4 0 0 1 8 0l-.6 3.7', key: 'handle' }],
-])
-const Plate = createLucideIcon('plate', [
-  ['circle', { cx: '12', cy: '12', r: '10', key: 'rim' }],
-  ['circle', { cx: '12', cy: '12', r: '6', key: 'lip' }],
-  ['circle', { cx: '12', cy: '12', r: '1.5', key: 'hole' }],
-])
-
 /** Picker order round the ring, with the name shown under it. */
-export const ROUTINE_ICONS: Record<RoutineIconName, [LucideIcon, string]> = {
+export const ROUTINE_ICONS: Record<RoutineIconName, [Icon, string]> = {
   dumbbell: [Dumbbell, 'Dumbbell'],
   barbell: [Barbell, 'Barbell'],
   kettlebell: [Kettlebell, 'Kettlebell'],

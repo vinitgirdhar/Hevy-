@@ -1,7 +1,7 @@
 import { EffortDial } from '../components/EffortDial'
 import type { EffortLevel } from '../brain/effort'
 import { useState } from 'react'
-import { Check, ChevronLeft, ChevronsUpDown, Tag, Trash2 } from 'lucide-react'
+import { Check, ChevronLeft, ChevronsUpDown, Tag, Trash2 } from '../components/icons'
 import { useStore } from '../store'
 import { useNav } from '../nav'
 import { toast } from '../components/ui'
@@ -106,7 +106,7 @@ export function EditSet({ exerciseId, sessionId, setId }: Props) {
         </button>
         <h1>{existing ? 'Edit Set' : 'New Set'}</h1>
         <button className="gbtn icon accent" aria-label="Save set" onClick={save}>
-          <Check size={26} strokeWidth={2.6} />
+          <Check size={26} />
         </button>
       </div>
 

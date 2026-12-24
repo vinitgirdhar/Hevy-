@@ -1,11 +1,12 @@
-import { useMemo, useState } from 'react'
-import { ArrowDownUp, CalendarDays, ChevronLeft, ChevronRight, Compass } from 'lucide-react'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { ArrowDownUp, CalendarDays, ChevronLeft, ChevronRight, Compass } from '../components/icons'
 import { useExerciseMap, useStore } from '../store'
 import { useNav } from '../nav'
 import { BodyMap, Bars5, MiniBody, STATE_COLOR, STATE_LABEL, type MapMode } from '../components/BodyMap'
 import { analyzeMuscles, calibration, recoveryProfile, suggestNext, type MuscleState, type MuscleStatus } from '../brain/recovery'
 import { addDays, startOfDay } from '../brain/stats'
 import { fmtDate, fmtNum } from '../lib/format'
+import { useReturn } from '../lib/useReturn'
 import type { MuscleId } from '../types'
 import { fmtVolume } from '../lib/units'
 
@@ -44,10 +45,18 @@ export function BodyTab() {
   const push = useNav((s) => s.push)
   const [mode, setMode] = useState<MapMode>('freshness')
   const [filter, setFilter] = useState<Filter>('all')
-  const [day, setDay] = useState(startOfDay(Date.now()))
+  const now = useReturn()
+  const today = startOfDay(now)
+  const [day, setDay] = useState(today)
+  const lastToday = useRef(today)
+  useEffect(() => {
+    const was = lastToday.current
+    lastToday.current = today
+    if (was !== today) setDay((d) => (d === was ? today : d))
+  }, [today])
   const [asc, setAsc] = useState(false)
   // Minute-resolution "now" keeps memo stable while still moving forward on re-render.
-  const isToday = day === startOfDay(Date.now())
+  const isToday = day === today
   // end of the current minute, so sets ticked seconds ago are included
   const at = isToday ? Math.ceil(Date.now() / 60000) * 60000 : addDays(day, 1) - 1
   const raw = useMuscles(at)
@@ -164,9 +173,12 @@ export function BodyTab() {
       </div>
 
       {ready ? (
-        <button className="pill-float glass" onClick={() => (ready.routineId ? push({ kind: 'routine', id: ready.routineId }) : undefined)}>
+        <button
+          className="pill-float glass"
+          onClick={() => (ready.routineId ? push({ kind: 'routine', id: ready.routineId }) : push({ kind: 'startSession' }, 'half'))}
+        >
           <Compass size={20} color="var(--accent-text)" />
-          Ready for {ready.label}
+          <span className="ellipsis">Ready for {ready.label}</span>
           <span className="muted num">· {ready.score}%</span>
           <ChevronRight size={18} className="chev" />
         </button>

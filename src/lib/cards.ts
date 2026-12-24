@@ -145,7 +145,7 @@ export function dayCard(
 
 // ---------- drawing ----------
 
-const SANS = '-apple-system, "SF Pro Display", "Helvetica Neue", system-ui, sans-serif'
+const SANS = 'Inter, -apple-system, "SF Pro Display", "Helvetica Neue", system-ui, sans-serif'
 const MONO = 'ui-monospace, "SF Mono", Menlo, Consolas, "Courier New", monospace'
 type Ctx = CanvasRenderingContext2D
 

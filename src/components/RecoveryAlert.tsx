@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Copy, ShieldAlert } from 'lucide-react'
+import { Copy, ShieldAlert } from './icons'
 import { useStore } from '../store'
 import { formatCode } from '../lib/recoveryCode'
 import { haptic } from '../lib/haptics'
@@ -48,7 +48,7 @@ export function RecoveryAlert() {
     <div className="confirm-layer wn-layer ra-layer">
       <div className="wn-sheet ra-sheet" role="alertdialog" aria-label="Save your recovery code">
         <p className="ra-kicker">
-          <ShieldAlert size={16} strokeWidth={2.4} /> Important
+          <ShieldAlert size={16} /> Important
         </p>
         <h2>Save your recovery code</h2>
         <p className="ra-text">

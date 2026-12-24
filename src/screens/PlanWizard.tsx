@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { ChevronDown, ChevronsUpDown, RefreshCw } from 'lucide-react'
+import { ChevronDown, ChevronsUpDown, RefreshCw } from '../components/icons'
 import { useExerciseMap, useStore } from '../store'
 import { useNav } from '../nav'
 import { NavHeader, ROUTINE_COLORS, toast } from '../components/ui'

@@ -1,34 +1,34 @@
 import { useState } from 'react'
-import { Dumbbell, Link2, Sparkles, SquarePen } from 'lucide-react'
+import { Flame, Medal, PartyPopper, Sparkles } from './icons'
 import { haptic } from '../lib/haptics'
 
 /**
  * One-time "What's new" sheet. Shown once per release id on launch; bump WHATS_NEW_ID and edit ITEMS
  * for the next update. New users skip it (onboarding marks it seen).
  */
-export const WHATS_NEW_ID = '2026-12-23'
+export const WHATS_NEW_ID = '2026-12-24'
 const KEY = 'hevy-whats-new'
 
 const ITEMS = [
   {
-    icon: SquarePen,
-    title: 'Edit past workouts',
-    text: 'Open any workout in Sessions and tap Edit. Fix sets, reps, weight, date and time, or add an exercise you forgot.',
-  },
-  {
-    icon: Dumbbell,
-    title: 'Weighted or bodyweight',
-    text: 'Switch the type of any exercise. Open it, tap the three dots, then Edit exercise.',
-  },
-  {
-    icon: Link2,
-    title: 'Superset two exercises',
-    text: 'In a workout, tap the three dots on an exercise, then Superset with. You can also pair exercises when you edit a saved workout.',
-  },
-  {
     icon: Sparkles,
-    title: 'New workout rating',
-    text: 'Finish a workout and slide to say how it felt, from Easy to Gandfaad.',
+    title: 'A sharper look',
+    text: 'New typeface, new icons and quicker, springier animations across the whole app.',
+  },
+  {
+    icon: PartyPopper,
+    title: 'Beat a record, see it right away',
+    text: 'It pops up the moment you tick the set, and every workout now ends with a proper finish.',
+  },
+  {
+    icon: Flame,
+    title: 'A streak that burns',
+    text: 'Tap the flame on the Sets screen to see it.',
+  },
+  {
+    icon: Medal,
+    title: 'Levels and badges',
+    text: 'A little extra for those who like it, at the bottom of the Streak screen.',
   },
 ]
 
@@ -50,7 +50,7 @@ export function WhatsNew() {
         <ul>
           {ITEMS.map(({ icon: Icon, title, text }) => (
             <li key={title}>
-              <Icon className="wn-icon" size={22} strokeWidth={1.9} />
+              <Icon className="wn-icon" size={22} />
               <div>
                 <b>{title}</b>
                 <span>{text}</span>

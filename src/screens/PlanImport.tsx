@@ -1,6 +1,6 @@
 import { useShallow } from 'zustand/react/shallow'
 import { useEffect, useMemo, useState } from 'react'
-import { Check, Sparkles } from 'lucide-react'
+import { Check, Sparkles } from '../components/icons'
 import { useStore } from '../store'
 import { useNav } from '../nav'
 import { NavHeader, toast } from '../components/ui'

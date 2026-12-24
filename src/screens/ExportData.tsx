@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { FileJson, FileSpreadsheet } from 'lucide-react'
+import { FileJson, FileSpreadsheet } from '../components/icons'
 import { useExerciseMap, useStore } from '../store'
 import { NavHeader, Segmented, toast } from '../components/ui'
 import { exportDataset, exportSessionsCSV } from '../lib/exporters'

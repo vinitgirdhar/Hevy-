@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Minus, Plus, Trash2 } from 'lucide-react'
+import { Minus, Plus, Trash2 } from '../components/icons'
 import { useExerciseMap, useStore } from '../store'
 import { useNav } from '../nav'
 import { NavHeader, toast } from '../components/ui'
@@ -189,7 +189,7 @@ function Editor({ original }: { original: Session }) {
                         />
                       )}
                       <button className="es-del" aria-label="Delete set" onClick={() => (haptic(), setDraft((d) => removeSet(d, ex.id, set.id)))}>
-                        <Minus size={16} strokeWidth={2.8} />
+                        <Minus size={16} />
                       </button>
                     </div>
                   )

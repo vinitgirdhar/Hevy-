@@ -16,7 +16,7 @@ import {
   SquarePen,
   Trash2,
   X,
-} from 'lucide-react'
+} from '../components/icons'
 import { useExerciseMap, useStore } from '../store'
 import { useNav } from '../nav'
 import { NavHeader, ROUTINE_COLORS, Row, Stepper, toast } from '../components/ui'
@@ -34,7 +34,7 @@ import { TILE } from '../theme'
 import { GlassButton, GlassDiv } from '../components/GlassDiv'
 import type { MuscleId } from '../types'
 import { linkable, partnerIndex } from '../lib/setChains'
-import { uid } from '../lib/format'
+import { plural, uid } from '../lib/format'
 import { haptic } from '../lib/haptics'
 import type { Routine, RoutineColor } from '../types'
 import { ask } from '../components/Confirm'
@@ -218,14 +218,14 @@ export function RoutineScreen({ id }: { id: string }) {
         </div>
         <GlassDiv className="dock-bar glass">
           <div className="dock-meta">
-            <b>{routine.exercises.length} exercises</b>
+            <b>{plural(routine.exercises.length, 'exercise')}</b>
             <span className="num">
               {routine.exercises.reduce((a, e) => a + e.sets, 0)} sets · ~{Math.max(10, Math.round(routine.exercises.reduce((a, e) => a + e.sets, 0) * 2.5))}{' '}
               min
             </span>
           </div>
           <button className="dock-start" onClick={() => startRoutine(id)}>
-            <Play size={17} fill="currentColor" /> Start
+            <Play size={17} /> Start
           </button>
         </GlassDiv>
       </div>
@@ -307,7 +307,7 @@ export function RoutineEditor({ id }: { id?: string }) {
             onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()}
           />
           <div className="tiny num">
-            {draft.exercises.length} exercises · {totalSets} sets · ~{Math.max(5, Math.round(totalSets * 2.5))} min
+            {plural(draft.exercises.length, 'exercise')} · {plural(totalSets, 'set')} · ~{Math.max(5, Math.round(totalSets * 2.5))} min
           </div>
         </div>
       </div>

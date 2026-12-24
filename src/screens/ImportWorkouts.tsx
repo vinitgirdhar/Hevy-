@@ -1,5 +1,5 @@
 import { useMemo, useRef, useState } from 'react'
-import { Check, FileUp } from 'lucide-react'
+import { Check, FileUp } from '../components/icons'
 import { useStore } from '../store'
 import { useNav } from '../nav'
 import { NavHeader, Segmented, toast } from '../components/ui'
@@ -67,7 +67,7 @@ export function ImportWorkouts() {
       {done !== null ? (
         <div className="card imp-done">
           <span className="imp-done-ic">
-            <Check size={26} strokeWidth={2.6} />
+            <Check size={26} />
           </span>
           <b>{plural(done, 'workout')} imported</b>
           <span className="tiny">They’re in your Sessions, oldest first.</span>

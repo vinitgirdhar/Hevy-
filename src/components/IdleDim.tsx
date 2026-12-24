@@ -90,7 +90,7 @@ export function IdleDim({ startedAt, restEnd, restTotal, status, idleMs, onChang
   // ticks only while the black screen is up
   const now = useNow(idle ? 1000 : 0)
   const left = restEnd ? Math.max(0, restEnd - now) : 0
-  const frac = restEnd ? left / Math.max(1, restTotal) : 0
+  const frac = restEnd ? Math.min(1, left / Math.max(1, restTotal)) : 0
   const clock = fmtClock(now - startedAt)
 
   return (

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Cloud, Copy, RefreshCw } from 'lucide-react'
+import { Cloud, Copy, RefreshCw } from '../components/icons'
 import { NavHeader, Row, toast } from '../components/ui'
 import { TILE } from '../theme'
 import { supabase } from '../lib/cloud'

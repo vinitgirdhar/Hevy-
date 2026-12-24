@@ -1,6 +1,6 @@
 import { useShallow } from 'zustand/react/shallow'
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
-import { CalendarDays, ChevronLeft, ChevronRight, Compass, Dumbbell, Flame, Share } from 'lucide-react'
+import { CalendarDays, ChevronLeft, ChevronRight, Compass, Dumbbell, Flame, Share } from '../components/icons'
 import { useExerciseMap, useStore } from '../store'
 import { useNav } from '../nav'
 import { NavHeader, Row, Segmented } from '../components/ui'
@@ -8,10 +8,13 @@ import { Bars, Sparkline } from '../components/Charts'
 import { useMuscles } from './BodyTab'
 import { calibration, suggestNext } from '../brain/recovery'
 import { METRIC_LABEL, addDays, metricValue, series, sessionsOnDay, startOfDay, startOfWeek, summarize, weeklyStreak, type Metric } from '../brain/stats'
-import { fmtDate, fmtDuration, fmtNum, fmtRest, fmtTime } from '../lib/format'
+import { fmtDate, fmtDuration, fmtNum, fmtRest, fmtTime, plural } from '../lib/format'
 import { haptic } from '../lib/haptics'
+import { useReturn } from '../lib/useReturn'
 import { TILE } from '../theme'
 import { topLifts } from '../brain/progress'
+import { FIRE } from '../components/LiveFlame'
+import { CountUp } from '../components/CountUp'
 import { fmtVolume, toShown, weightUnit } from '../lib/units'
 
 function dayTitle(day: number): string {
@@ -118,25 +121,33 @@ export function TodayTab() {
   const exMap = useExerciseMap()
   const push = useNav((s) => s.push)
   const setTab = useNav((s) => s.setTab)
-  const today = startOfDay(Date.now())
+  const now = useReturn()
+  const today = startOfDay(now)
   const [day, setDay] = useState(today)
+  // the app was left open overnight: move on to the new day, unless you were looking at another one
+  const lastToday = useRef(today)
+  useEffect(() => {
+    const was = lastToday.current
+    lastToday.current = today
+    if (was !== today) setDay((d) => (d === was ? today : d))
+  }, [today])
   const daySessions = sessionsOnDay(sessions, day)
   const sum = summarize(daySessions)
   const trainedDays = useMemo(() => new Set(sessions.map((x) => startOfDay(x.startedAt))), [sessions])
   const streak = weeklyStreak(sessions, profile.weeklyGoal, Date.now())
-  const statuses = useMuscles(Math.ceil(Date.now() / 60000) * 60000)
+  const statuses = useMuscles(Math.ceil(now / 60000) * 60000)
   const cal = calibration(sessions)
   const ready = suggestNext(statuses, routines, exMap, cal.calibrated)
-  const weeklyVol = useMemo(() => series(sessions, 'volume', 8, 'week', Date.now()), [sessions])
+  const weeklyVol = useMemo(() => series(sessions, 'volume', 8, 'week', now), [sessions, now])
   const left = streak.goal - streak.thisWeek
   const lifts = useMemo(() => topLifts(sessions, Date.now()), [sessions])
 
   const share = () => push({ kind: 'share', what: { type: 'day', day, title: fmtDate(day, { weekday: 'long' }) } }, 'sheet')
 
-  const big: Array<[Metric, string, string, string]> = [
-    ['sets', 'Sets', String(sum.sets), TILE.red],
-    ['reps', 'Reps', String(sum.reps), TILE.orange],
-    ['volume', 'Volume', fmtNum(toShown(sum.volume)), TILE.blue],
+  const big: Array<[Metric, string, number, string]> = [
+    ['sets', 'Sets', sum.sets, TILE.red],
+    ['reps', 'Reps', sum.reps, TILE.orange],
+    ['volume', 'Volume', toShown(sum.volume), TILE.blue],
   ]
 
   return (
@@ -178,7 +189,7 @@ export function TodayTab() {
             This week
           </div>
           <b style={{ fontSize: 19, display: 'block', margin: '3px 0 8px', letterSpacing: '-0.01em' }}>
-            {left <= 0 ? 'Goal reached' : `${left} workout${left > 1 ? 's' : ''} to go`}
+            {left <= 0 ? 'Goal reached' : `${plural(left, 'workout')} to go`}
           </b>
           <div className="week-pips">
             {Array.from({ length: 7 }, (_, i) => {
@@ -193,7 +204,7 @@ export function TodayTab() {
           </div>
         </div>
         <span className="streak-chip num">
-          <Flame size={14} /> {streak.current}
+          <Flame size={16} color={streak.current ? FIRE : undefined} /> {streak.current}
         </span>
       </button>
 
@@ -214,7 +225,7 @@ export function TodayTab() {
                     {label}
                   </div>
                   <div className="num" style={{ fontSize: 28, fontWeight: 700, letterSpacing: '-0.03em' }}>
-                    {value}
+                    <CountUp value={value} ms={600} />
                     {metric === 'volume' && <small style={{ fontSize: 14, fontWeight: 500, color: 'var(--text-2)' }}> {weightUnit()}</small>}
                   </div>
                 </button>
@@ -223,7 +234,7 @@ export function TodayTab() {
           </>
         ) : (
           <div style={{ textAlign: 'center', padding: '8px 0 2px' }}>
-            <Dumbbell size={28} color="var(--text-3)" />
+            <Dumbbell size={28} color="var(--text-3)" className={day === today ? 'lifting' : ''} />
             <b style={{ display: 'block', fontSize: 18, margin: '8px 0 4px' }}>{day === today ? 'No workout yet' : 'Rest day'}</b>
             <div className="tiny">{day === today ? 'Pick a workout from Sets to get going.' : 'Nothing logged this day.'}</div>
             {day === today && (
@@ -249,7 +260,7 @@ export function TodayTab() {
         <button className="card" style={{ textAlign: 'left', paddingBottom: 10 }} onClick={() => push({ kind: 'metric', metric: 'volume' })}>
           <div className="tiny">Volume this week</div>
           <div className="num" style={{ fontSize: 22, fontWeight: 700, margin: '2px 0 4px' }}>
-            {fmtNum(toShown(weeklyVol[7].value))} <small className="tiny">{weightUnit()}</small>
+            <CountUp value={toShown(weeklyVol[7].value)} /> <small className="tiny">{weightUnit()}</small>
           </div>
           <Sparkline points={weeklyVol.map((p) => p.value)} height={44} />
         </button>
@@ -367,7 +378,7 @@ export function MetricDetail({ metric }: { metric: Metric }) {
         <div className="bigstat num" style={{ fontSize: 32 }}>
           {fmt(metricValue(all, metric))}
         </div>
-        <div className="tiny">across {sessions.length} sessions</div>
+        <div className="tiny">across {plural(sessions.length, 'session')}</div>
       </div>
     </div>
   )
@@ -426,7 +437,7 @@ export function CalendarSheet({ onPick }: { onPick: (day: number) => void }) {
         </button>
         <div style={{ textAlign: 'center' }}>
           <b style={{ fontSize: 20 }}>{m.toLocaleDateString('en-GB', { month: 'long', year: 'numeric' })}</b>
-          <div className="tiny">{count} workout days</div>
+          <div className="tiny">{plural(count, 'workout day')}</div>
         </div>
         <button className="gbtn icon glass" aria-label="Next month" onClick={() => shift(1)}>
           <ChevronRight size={22} />

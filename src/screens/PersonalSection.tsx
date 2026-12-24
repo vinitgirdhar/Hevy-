@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Cake, PersonStanding, Ruler, Scale, Weight } from 'lucide-react'
+import { Cake, PersonStanding, Ruler, Scale, Weight } from '../components/icons'
 import { useStore } from '../store'
 import { Row, Segmented, toast } from '../components/ui'
 import { TILE } from '../theme'

@@ -1,5 +1,5 @@
 import { useMemo } from 'react'
-import { ChevronDown } from 'lucide-react'
+import { ChevronDown } from '../components/icons'
 import { useExerciseMap, useStore } from '../store'
 import { useNav } from '../nav'
 import { NavHeader } from '../components/ui'

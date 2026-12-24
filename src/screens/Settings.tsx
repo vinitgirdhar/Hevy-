@@ -21,7 +21,7 @@ import {
   Timer,
   Upload,
   UserX,
-} from 'lucide-react'
+} from '../components/icons'
 import { parseBackup, useExerciseMap, useStore } from '../store'
 import { useNav } from '../nav'
 import { NavHeader, Row, Segmented, Stepper, toast } from '../components/ui'
@@ -141,7 +141,7 @@ export function Settings() {
           tint={TILE.orange}
           icon={<Flame />}
           label="Weekly streak goal"
-          sub="Workouts per week to keep the streak"
+          sub="Workouts per week"
           value={<Stepper value={profile.weeklyGoal} min={1} max={7} onChange={(weeklyGoal) => setProfile({ weeklyGoal })} />}
         />
         <Row
@@ -167,7 +167,7 @@ export function Settings() {
           tint={TILE.violet}
           icon={<MoonStar />}
           label="Workout screensaver"
-          sub="Black screen with the timer when you stop touching"
+          sub="Timer on black when idle"
           value={
             <select
               className="field"

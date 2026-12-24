@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Check, Clock, Delete, History, Minus, Plus, Tag } from 'lucide-react'
+import { Check, Clock, Delete, History, Minus, Plus, Tag } from '../components/icons'
 import { useStore } from '../store'
 import { useNav } from '../nav'
 import { toast } from '../components/ui'
@@ -207,7 +207,7 @@ export function RecordSet({ exerciseId }: { exerciseId: string }) {
       <div className="rec-save">
         <input placeholder="Add note" value={note} maxLength={200} onChange={(e) => setNote(e.target.value)} />
         <button className="rec-check" aria-label="Save set" onClick={save}>
-          <Check size={30} strokeWidth={2.6} />
+          <Check size={30} />
         </button>
       </div>
 

@@ -1,6 +1,6 @@
 import { useShallow } from 'zustand/react/shallow'
 import { useEffect, useMemo, useRef, useState, type ReactElement } from 'react'
-import { Check, Library, Plus, Search, Trash2 } from 'lucide-react'
+import { Check, Library, Plus, Search, Trash2 } from '../components/icons'
 import { useStore } from '../store'
 import { useNav } from '../nav'
 import { NavHeader, Row, Segmented, toast } from '../components/ui'
@@ -213,8 +213,9 @@ export function ExercisesScreen({ library = false }: { library?: boolean }) {
                 color: TILE.red,
                 destructive: true,
                 onTrigger: () => {
-                  useStore.getState().deleteExercise(e.id)
-                  toast(`Deleted ${e.name}`, { label: 'Undo', onClick: () => useStore.getState().saveExercise(e) })
+                  const { routines, deleteExercise, restoreExercise } = useStore.getState()
+                  deleteExercise(e.id)
+                  toast(`Deleted ${e.name}`, { label: 'Undo', onClick: () => restoreExercise(e, routines) })
                 },
               }
             : undefined

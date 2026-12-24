@@ -1,6 +1,6 @@
 import { useShallow } from 'zustand/react/shallow'
 import { useState } from 'react'
-import { Flame, Library, Play, Plus, Sparkles, Trash2, WandSparkles } from 'lucide-react'
+import { Flame, Library, Play, Plus, Sparkles, Trash2, WandSparkles } from '../components/icons'
 import { startRoutine } from './Routines'
 import { SwipeRow } from '../components/SwipeRow'
 import { toast } from '../components/ui'
@@ -13,6 +13,8 @@ import { haptic } from '../lib/haptics'
 import { TILE } from '../theme'
 import { EditList } from '../components/EditList'
 import { useMyExerciseCount } from './Exercises'
+import { FIRE } from '../components/LiveFlame'
+import { useReturn } from '../lib/useReturn'
 
 export function Avatar({ size = 48 }: { size?: number }) {
   const { name, avatar } = useStore((s) => s.profile)
@@ -37,7 +39,8 @@ export function SetsTab() {
   const myCount = useMyExerciseCount()
   const push = useNav((s) => s.push)
   const [editing, setEditing] = useState(false)
-  const streak = weeklyStreak(sessions, profile.weeklyGoal, Date.now())
+  const now = useReturn()
+  const streak = weeklyStreak(sessions, profile.weeklyGoal, now)
 
   return (
     <div className="scroll">
@@ -47,7 +50,7 @@ export function SetsTab() {
         </button>
         <div className="spacer" />
         <button className="gbtn glass" aria-label="Weekly streak" onClick={() => push({ kind: 'streak' }, 'sheet')}>
-          <Flame size={22} color={streak.current ? 'var(--accent-text)' : undefined} />
+          <Flame size={23} color={streak.current ? FIRE : 'var(--text-3)'} className={streak.current ? 'alight' : ''} />
           <span className="badge num">{streak.current}</span>
         </button>
         <button className="gbtn icon glass" aria-label="Send data to AI" onClick={() => push({ kind: 'ai' }, 'sheet')}>

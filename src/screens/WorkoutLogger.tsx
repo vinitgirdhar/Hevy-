@@ -1,14 +1,30 @@
 import { useShallow } from 'zustand/react/shallow'
 import { Fragment, useEffect, useMemo, useState, type MouseEvent } from 'react'
-import { ArrowUpDown, Check, ChevronDown, Ellipsis, Flame, Hash, Link2, Minus, PlayCircle, Plus, SquarePen, Timer, Trash2, Unlink2 } from 'lucide-react'
+import {
+  ArrowUpDown,
+  Check,
+  ChevronDown,
+  Ellipsis,
+  Flame,
+  Hash,
+  Link2,
+  Minus,
+  PlayCircle,
+  Plus,
+  SquarePen,
+  Timer,
+  Trash2,
+  Trophy,
+  Unlink2,
+} from '../components/icons'
 import { useExerciseMap, useStore } from '../store'
 import { useNav } from '../nav'
 import { toast } from '../components/ui'
 import { SwipeRow } from '../components/SwipeRow'
 import { TILE } from '../theme'
-import { previousSets, sessionPRs, summarize } from '../brain/stats'
+import { exerciseHistory, previousAt, previousSets, summarize } from '../brain/stats'
 import { MUSCLES } from '../brain/muscles'
-import { fmtClock, fmtNum, uid } from '../lib/format'
+import { fmtClock, fmtNum, fmtSet, uid } from '../lib/format'
 import { haptic, tick } from '../lib/haptics'
 import type { Session, SessionExercise, SetEntry, WorkoutRating } from '../types'
 import { ask } from '../components/Confirm'
@@ -36,7 +52,9 @@ import {
 import { supersetPicks } from '../brain/superset'
 import { EXERCISE_IMAGES } from '../data/exerciseImages'
 import { FORM_CUES } from '../data/formCues'
-import { bodyweightShare, stampBodyweight } from '../brain/bodyweight'
+import { bodyweightFor, bodyweightShare, stampBodyweight } from '../brain/bodyweight'
+import { setE1rm } from '../brain/recap'
+import { celebrate } from '../components/Confetti'
 import { GlassDiv } from '../components/GlassDiv'
 import { ExerciseMenu, type ExerciseMenuItem } from '../components/ExerciseMenu'
 import { KIND_OF, num, SetKindMenu, WeightCell, type SetKind } from '../components/SetCells'
@@ -62,8 +80,11 @@ function RestPill({ restEnd, total, setRestEnd }: { restEnd: number | null; tota
   }, [restEnd])
   useEffect(() => {
     if (restEnd && now >= restEnd) {
-      haptic()
-      toast('Rest over — next set')
+      // it ran out while you were elsewhere: clear it quietly
+      if (now - restEnd < 5000) {
+        haptic()
+        toast('Rest over, next set')
+      }
       setRestEnd(null)
     }
   }, [now, restEnd]) // eslint-disable-line react-hooks/exhaustive-deps
@@ -71,7 +92,7 @@ function RestPill({ restEnd, total, setRestEnd }: { restEnd: number | null; tota
   const left = restEnd ? Math.max(0, restEnd - now) : 0
   return (
     <GlassDiv className={`rest-pill glass ${restEnd ? '' : 'closing'}`}>
-      <div className="fill" style={{ transform: `scaleX(${left / total})` }} />
+      <div className="fill" style={{ transform: `scaleX(${Math.min(1, left / total)})` }} />
       <Timer size={22} color="var(--accent-text)" />
       <b className="num">{fmtClock(left)}</b>
       <button className="gbtn glass" style={{ height: 44 }} onClick={() => restEnd && setRestEnd(Math.max(Date.now(), restEnd - 15000))}>
@@ -96,6 +117,9 @@ const mapSet = (s: Session, exId: string, setId: string, patch: Partial<SetEntry
     ...e,
     sets: e.sets.map((x) => (x.id === setId ? { ...x, ...patch } : x)),
   }))
+
+/** ticked in the last moment: plays the burst once, not again when the logger redraws later */
+const justNow = (x: SetEntry): boolean => x.done && Date.now() - (x.completedAt ?? 0) < 700
 
 const TAG_HINT_KEY = 'hevy-tag-hint-seen'
 interface TagMenu {
@@ -171,6 +195,18 @@ export function WorkoutLogger() {
       ),
     [sessions, exIds, active.startedAt],
   )
+  // best estimated 1RM per exercise before today, to spot a record the moment it's ticked
+  const bestByEx = useMemo(
+    () =>
+      Object.fromEntries(
+        exIds
+          .split(',')
+          .filter(Boolean)
+          .map((id) => [id, Math.max(0, ...exerciseHistory(sessions, id).map((h) => h.best.e1rm))]),
+      ),
+    [sessions, exIds],
+  )
+  const [record, setRecord] = useState<{ key: string; name: string; text: string } | null>(null)
   const suggestions = useMemo(
     () =>
       Object.fromEntries(
@@ -221,7 +257,7 @@ export function WorkoutLogger() {
         ...e,
         sets: e.sets.map((x, j) => {
           if (j > i || (x.done && j < i) || (j < i && (x.pairedWith || e.sets[i].pairedWith))) return x
-          const prev = prevByEx[e.exerciseId]?.[j] ?? e.sets[j - 1]
+          const prev = previousAt(prevByEx[e.exerciseId], e.sets, j) ?? e.sets[j - 1]
           const base = { ...x, done: true, completedAt: now, weight: x.weight || prev?.weight || 0 }
           return j === i ? { ...base, ...patch } : base
         }),
@@ -231,6 +267,21 @@ export function WorkoutLogger() {
     const cur = useStore.getState().active
     const curEx = cur?.exercises.find((e) => e.id === ex.id)
     setRestEnd(cur && curEx && hasFollowUp(cur, curEx, i) ? null : now + profile.restSeconds * 1000)
+    if (curEx) cheer(ex, curEx)
+  }
+
+  /** Beat your best on this exercise: say so on the spot (once per exercise a workout). */
+  const cheer = (was: SessionExercise, is: SessionExercise) => {
+    const before = bestByEx[is.exerciseId] ?? 0
+    if (!before) return
+    const e = exMap[is.exerciseId]
+    const bw = bodyweightFor(e, profile.weightKg)
+    const est = (x: SetEntry) => (x.done && !x.warmup ? setE1rm({ ...x, bw }) : 0)
+    if (was.sets.some((x) => est(x) > before)) return
+    const top = is.sets.reduce((a, b) => (est(b) > est(a) ? b : a))
+    if (est(top) <= before) return
+    setRecord({ key: top.id, name: e?.name ?? 'Exercise', text: `${fmtSet(top)} · est. 1RM +${Math.max(1, Math.round((est(top) / before - 1) * 100))}%` })
+    celebrate({ y: 0.12, count: 60, power: 620 })
   }
 
   // typing into a later set ticks the filled sets above it (see editSetCatchUp)
@@ -365,13 +416,18 @@ export function WorkoutLogger() {
 
   const toggleDone = (ex: SessionExercise, set: SetEntry, i: number) => {
     haptic()
-    if (set.done) return updateActive((s) => mapSet(s, ex.id, set.id, { done: false, completedAt: undefined }))
+    if (set.done) {
+      // unticking the set you just did also stops the rest it started
+      const newest = Math.max(...active.exercises.flatMap((e) => e.sets.map((x) => x.completedAt ?? 0)))
+      const undo = restEnd !== null && set.completedAt === newest
+      return updateActive((s) => ({ ...mapSet(s, ex.id, set.id, { done: false, completedAt: undefined }), ...(undo ? { restEnd: undefined } : {}) }))
+    }
     const j = blockedBy(ex, i)
     if (j >= 0) return pointAt(ex, j)
     // to-failure exercises log an effort level instead of reps: ask for it first
     if (failureOf(ex)) return set.effort ? completeThrough(ex, i, { reps: 0 }) : pickEffort(ex, set, i, true)
     // an empty first cell can take last time's numbers, else the set above (same as the placeholders)
-    const prev = prevByEx[ex.exerciseId]?.[i] ?? ex.sets[i - 1]
+    const prev = previousAt(prevByEx[ex.exerciseId], ex.sets, i) ?? ex.sets[i - 1]
     const reps = set.reps || prev?.reps || 0
     if (!reps) return pointAt(ex, i, true)
     completeThrough(ex, i, { reps })
@@ -395,12 +451,10 @@ export function WorkoutLogger() {
     const saved = finishWorkout(rating)
     close(() => {
       if (!saved) return
-      const prs = sessionPRs(saved, useStore.getState().sessions)
-      toast(prs.length ? `Workout saved · ${prs.length} new PR${prs.length > 1 ? 's' : ''} 🏆` : 'Workout saved 💪')
       useNav.getState().setTab('sessions')
       push({ kind: 'session', id: saved.id })
-      // offer the story sticker right away
-      setTimeout(() => push({ kind: 'share', what: { type: 'session', id: saved.id } }, 'sheet'), 650)
+      // what it earned, with Share one tap away
+      push({ kind: 'victory', id: saved.id }, 'sheet')
     })
   }
 
@@ -408,7 +462,7 @@ export function WorkoutLogger() {
   const renderSet = (ex: SessionExercise, set: SetEntry, i: number, kind: 'main' | 'drop' | 'superset', label: number) => {
     const e = exMap[ex.exerciseId]
     const bwOn = bodyweightShare(e) > 0
-    const p = kind === 'main' ? (prevByEx[ex.exerciseId] ?? [])[i] : undefined
+    const p = kind === 'main' ? previousAt(prevByEx[ex.exerciseId], ex.sets, i) : undefined
     const hint = p ?? ex.sets[i - 1] // placeholder: last time, else the set above
     return (
       <SwipeRow
@@ -495,8 +549,8 @@ export function WorkoutLogger() {
               aria-label="Reps"
             />
           )}
-          <button className={`check ${set.done ? 'on' : ''}`} aria-label="Complete set" onClick={() => toggleDone(ex, set, i)}>
-            <Check size={22} strokeWidth={3} />
+          <button className={`check ${set.done ? 'on' : ''} ${justNow(set) ? 'pop' : ''}`} aria-label="Complete set" onClick={() => toggleDone(ex, set, i)}>
+            <Check size={22} />
           </button>
         </div>
       </SwipeRow>
@@ -505,7 +559,7 @@ export function WorkoutLogger() {
 
   const idleStatus = () => {
     const next = nextSet(active)
-    return `${sum.sets} of ${totalSets} sets · ${next ? `Next: ${exMap[next.ex.exerciseId]?.name ?? 'Exercise'} set ${next.i + 1}` : 'all done'}`
+    return `${sum.sets} of ${totalSets} sets · ${next ? `Next: ${exMap[next.ex.exerciseId]?.name ?? 'Exercise'}, ${setLabel(next.ex, next.i)}` : 'all done'}`
   }
 
   return (
@@ -522,12 +576,12 @@ export function WorkoutLogger() {
               <button className="gbtn icon glass" aria-label="Reorder exercises" onClick={() => push({ kind: 'reorderWorkout' }, 'half')}>
                 <ArrowUpDown size={20} />
               </button>
-              <button className="gbtn accent" onClick={finish}>
+              <button className={`gbtn accent ${progress === 1 ? 'ready-go' : ''}`} onClick={finish}>
                 Finish
               </button>
             </div>
           </div>
-          <div className="progress" aria-label={`${sum.sets} of ${totalSets} sets done`}>
+          <div className={`progress ${progress === 1 ? 'full' : ''}`} aria-label={`${sum.sets} of ${totalSets} sets done`}>
             <i style={{ transform: `scaleX(${progress})` }} />
           </div>
         </div>
@@ -564,7 +618,7 @@ export function WorkoutLogger() {
             const e = exMap[ex.exerciseId]
             if (ex.supersetOf && !ownSets(ex).length) return null // shown under its partner's sets
             return (
-              <div key={ex.id} className="card" style={{ padding: '14px 12px' }}>
+              <div key={ex.id} className={`card ex-card ${ex.sets.length && ex.sets.every((x) => x.done) ? 'all-done' : ''}`} style={{ padding: '14px 12px' }}>
                 <div
                   className="hstack"
                   style={{
@@ -580,7 +634,6 @@ export function WorkoutLogger() {
                         color: 'var(--accent-text)',
                         display: 'block',
                       }}
-                      className="ellipsis"
                     >
                       {e?.name ?? 'Exercise'}
                     </b>
@@ -651,10 +704,10 @@ export function WorkoutLogger() {
                         {lastDone && set === chainEnd && (
                           <div className="chain-chips">
                             <button onClick={() => addDrop(ex, set)}>
-                              <Plus size={15} strokeWidth={2.6} /> Drop Set
+                              <Plus size={15} /> Drop Set
                             </button>
                             <button onClick={() => (partner ? addSuperset(ex, lastDone, partner.id) : pickSuperset(ex, lastDone))}>
-                              <Plus size={15} strokeWidth={2.6} />
+                              <Plus size={15} />
                               <span className="cc-label">{partner ? `Superset · ${partner.name}` : 'Superset'}</span>
                             </button>
                             {partner && (
@@ -751,6 +804,15 @@ export function WorkoutLogger() {
         onChange={setStandby}
       />
       <RestPill restEnd={restEnd} total={profile.restSeconds * 1000} setRestEnd={setRestEnd} />
+      {record && (
+        <div key={record.key} className="record-pop" role="status" onAnimationEnd={(e) => e.animationName === 'recordPop' && setRecord(null)}>
+          <Trophy size={22} />
+          <span>
+            <b className="ellipsis">New record · {record.name}</b>
+            <small className="num">{record.text}</small>
+          </span>
+        </div>
+      )}
       {tagMenu && (
         <SetKindMenu
           x={tagMenu.x}

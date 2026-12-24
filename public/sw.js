@@ -5,7 +5,7 @@
 //   stuck on the launch logo.
 // - MEDIA: exercise demo photos (/ex/), cached as you view them and capped on their own, so they can
 //   never push the app's code out of ASSETS.
-const SHELL = 'hevy-shell-v145'
+const SHELL = 'hevy-shell-v146'
 const ASSETS = 'hevy-assets'
 const MEDIA = 'hevy-media'
 const KEEP_ASSETS = 150
@@ -27,6 +27,7 @@ async function saveShell(res) {
       await assets.put(url, r.clone())
       hit = r
     }
+    if (url.endsWith('.css')) for (const m of (await hit.clone().text()).matchAll(/\/assets\/[\w.-]+\.woff2/g)) files.add(m[0])
     if (url.endsWith('.js')) for (const m of (await hit.clone().text()).matchAll(/\.\/([\w.-]+\.js)/g)) files.add(`/assets/${m[1]}`)
   }
   await (await caches.open(SHELL)).put('/index.html', res)

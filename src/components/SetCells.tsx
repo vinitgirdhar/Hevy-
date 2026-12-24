@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Check } from 'lucide-react'
+import { Check } from './icons'
 import { fmtNum } from '../lib/format'
 import { tick } from '../lib/haptics'
 import { fromShown, toShown, weightUnit } from '../lib/units'
@@ -86,7 +86,7 @@ export function SetKindMenu({ x, y, current, noDrop, num: n, onPick, onClose }: 
           >
             <i className={`set-num ${k}`}>{k === 'working' ? n || 1 : badge}</i>
             <span>{name}</span>
-            {current === k && <Check size={17} strokeWidth={2.6} />}
+            {current === k && <Check size={17} />}
           </button>
         ))}
       </div>

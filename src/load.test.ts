@@ -5,6 +5,7 @@ import { analyzeMuscles } from './brain/recovery'
 import { workoutRecap } from './brain/recap'
 import { previousSets, sessionPRs, summarize, weeklyStreak } from './brain/stats'
 import { suggestFor } from './brain/progression'
+import { playerGame } from './brain/game'
 import { buildAIPrompt, sessionsCSV } from './lib/exporters'
 
 /**
@@ -68,6 +69,7 @@ describe('heavy history', () => {
     expect(time(() => sessionPRs(last, all))).toBeLessThan(50)
     expect(time(() => summarize(all))).toBeLessThan(50)
     expect(time(() => weeklyStreak(all, 3, NOW))).toBeLessThan(50)
+    expect(time(() => playerGame(all, ex, 4, NOW))).toBeLessThan(150)
     // starting a 12-exercise workout: previous sets + a suggestion for each
     expect(time(() => ids.slice(0, 12).forEach((id) => (previousSets(all, id, NOW), suggestFor(all, ex[id], NOW))))).toBeLessThan(150)
   })

@@ -1,6 +1,6 @@
 import { useShallow } from 'zustand/react/shallow'
 import { useMemo, useState } from 'react'
-import { BarChart3, ChevronDown, ClipboardList, Copy, HeartPulse, MessageCircle, PenLine, Sparkles, TrendingUp, Wand2, Zap } from 'lucide-react'
+import { BarChart3, ChevronDown, ClipboardList, Copy, HeartPulse, MessageCircle, PenLine, Sparkles, TrendingUp, Wand2, Zap } from '../components/icons'
 import { useStore } from '../store'
 import { NavHeader, Segmented, toast } from '../components/ui'
 import { buildAIPrompt, sendToAI, type AITarget } from '../lib/exporters'

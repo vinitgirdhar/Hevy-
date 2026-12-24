@@ -48,7 +48,7 @@ export interface StickerData {
 
 const W = 1080
 const H = 1060
-const FONT = '-apple-system, "SF Pro Display", "SF Pro Text", "Helvetica Neue", system-ui, sans-serif'
+const FONT = 'Inter, -apple-system, "SF Pro Display", "SF Pro Text", "Helvetica Neue", system-ui, sans-serif'
 
 interface Ink {
   text: string

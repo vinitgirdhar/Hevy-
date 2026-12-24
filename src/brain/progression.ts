@@ -70,7 +70,9 @@ function datedHistory(sessions: Session[], exerciseId: string, before: number): 
       at: s.startedAt,
       sets: s.exercises
         .filter((e) => e.exerciseId === exerciseId)
-        .flatMap((e) => e.sets.filter((x) => x.done && !x.warmup && x.reps > 0 && !x.effort).map((x) => ({ weight: x.weight, reps: x.reps }))),
+        .flatMap((e) =>
+          e.sets.filter((x) => x.done && !x.warmup && x.tag !== 'drop' && x.reps > 0 && !x.effort).map((x) => ({ weight: x.weight, reps: x.reps })),
+        ),
     }))
     .filter((h) => h.sets.length > 0)
 }

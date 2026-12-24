@@ -201,7 +201,7 @@ export function sessionPRs(session: Session, all: Session[]): string[] {
   return prs
 }
 
-/** Last completed working sets for an exercise, used as "previous" hints in the logger. */
+/** Last completed working sets for an exercise (no warm-ups or drop sets), used as "previous" hints in the logger. */
 export function previousSets(sessions: Session[], exerciseId: string, before: number): Array<{ weight: number; reps: number; effort?: SetEntry['effort'] }> {
   const s = [...sessions]
     .filter((x) => x.startedAt < before)
@@ -210,7 +210,15 @@ export function previousSets(sessions: Session[], exerciseId: string, before: nu
   if (!s) return []
   return s.exercises
     .filter((e) => e.exerciseId === exerciseId)
-    .flatMap((e) => e.sets.filter((st) => st.done && !st.warmup).map((st) => ({ weight: st.weight, reps: st.reps, effort: st.effort })))
+    .flatMap((e) => e.sets.filter((st) => st.done && isWorking(st)).map((st) => ({ weight: st.weight, reps: st.reps, effort: st.effort })))
+}
+
+const isWorking = (s: SetEntry): boolean => !s.warmup && s.tag !== 'drop'
+
+/** What row `i` did last time: working set 2 matches working set 2, however many warm-ups or drops sit above it. */
+export function previousAt<T>(previous: T[] | undefined, sets: SetEntry[], i: number): T | undefined {
+  if (!sets[i] || !isWorking(sets[i])) return undefined
+  return previous?.[sets.slice(0, i).filter(isWorking).length]
 }
 
 export { DAY }

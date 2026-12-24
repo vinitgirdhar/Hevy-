@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { createPortal } from 'react-dom'
-import { CloudDownload } from 'lucide-react'
+import { CloudDownload } from './icons'
 import { useStore } from '../store'
 import { fetchBackupByCode, formatCode, normalizeCode } from '../lib/cloud'
 import { ask } from './Confirm'
@@ -40,7 +40,7 @@ export function RestoreSheet({ onClose }: { onClose: () => void }) {
   return createPortal(
     <div className="confirm-layer wn-layer" onClick={onClose}>
       <div className="wn-sheet restore-sheet" role="dialog" aria-label="Restore from cloud" onClick={(e) => e.stopPropagation()}>
-        <CloudDownload className="wn-icon" size={30} strokeWidth={1.8} />
+        <CloudDownload className="wn-icon" size={30} />
         <h2>Restore from cloud</h2>
         <p>Enter the recovery code from your old phone. You'll find it there in Settings, under Data.</p>
         <input
