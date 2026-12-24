@@ -3,6 +3,7 @@ import { uid } from './format'
 import { LB_PER_KG } from './units'
 import { searchExercises } from './search'
 import { guessExercise } from '../brain/guessExercise'
+import { fromHevyTitle } from './hevyNames'
 
 /**
  * Import workout history from other gym apps' CSV exports (Hevy, Strong, FitNotes, our own export, and
@@ -132,6 +133,8 @@ export function readExport(text: string): ParsedFile {
     reps: col(/^reps$/, /^rep/),
     rpe: col(/^rpe$/, /^effort/),
     duration: col(/^duration$/, /^duration_min$/),
+    seconds: col(/^duration_seconds$/, /^seconds$/),
+    distance: col(/^distance/),
   }
   if (c.date < 0 || c.exercise < 0 || c.reps < 0)
     throw new Error('Couldn’t find the date, exercise and reps columns. Export as CSV from your app’s settings and try again.')
@@ -157,7 +160,12 @@ export function readExport(text: string): ParsedFile {
     if (setType === 'rest timer' || setType === 'note') continue // Strong's non-set rows
     const reps = Math.round(num(r[c.reps]))
     const weight = c.weight >= 0 ? num(r[c.weight]) : 0
-    if (reps <= 0) continue // cardio / timed sets: nothing we can log yet
+    const rpe = c.rpe >= 0 ? num(r[c.rpe]) : 0
+    const timed = num(r[c.seconds]) > 0 || num(r[c.distance]) > 0
+    // a to-failure set has an effort level and no reps: 1–5 in our old files, RPE 6–10 everywhere else
+    const level = head[c.rpe] === 'effort_1to5' ? rpe : reps <= 0 && !timed && rpe > 5 ? rpe - 5 : 0
+    const effort = level >= 1 && level <= 5 ? (Math.round(level) as SetEntry['effort']) : undefined
+    if (reps <= 0 && !effort) continue // cardio / timed sets: nothing we can log yet
     if (unit === null && c.unitCol >= 0) unit = /lb/i.test(r[c.unitCol] ?? '') ? 'lb' : /kg/i.test(r[c.unitCol] ?? '') ? 'kg' : null
     const title = (c.title >= 0 ? r[c.title] : '').trim() || 'Workout'
     // one workout per start time (or per day for apps without times) and title
@@ -173,8 +181,6 @@ export function readExport(text: string): ParsedFile {
     if (!ex) w.exercises.push((ex = { name: exName, sets: [] }))
     const warm = setType === 'warmup' || setType === 'w' || (c.warmup >= 0 && /^(yes|true|1)$/i.test(r[c.warmup] ?? ''))
     const tag: SetEntry['tag'] = setType === 'dropset' || setType === 'd' ? 'drop' : setType === 'failure' || setType === 'f' ? 'failure' : undefined
-    const rpe = c.rpe >= 0 ? num(r[c.rpe]) : 0
-    const effort = head[c.rpe] === 'effort_1to5' && rpe >= 1 && rpe <= 5 ? (Math.round(rpe) as SetEntry['effort']) : undefined
     ex.sets.push({ weight, reps, warmup: warm, ...(tag ? { tag } : {}), ...(effort ? { effort } : {}) })
   }
   const workouts = [...byKey.values()].sort((a, b) => a.startedAt - b.startedAt)
@@ -231,7 +237,7 @@ const alias = (b: string) => ALIASES.reduce((x, [re, to]) => x.replace(re, to), 
  */
 export function matchExercise(name: string, list: Exercise[]): Exercise | null {
   const byName = new Map(list.map((e) => [clean(e.name), e]))
-  const exact = byName.get(clean(name))
+  const exact = byName.get(clean(name)) ?? byName.get(clean(fromHevyTitle(name) ?? ''))
   if (exact) return exact
   const paren = name.match(/^(.*?)\s*\(([^)]*)\)\s*$/)
   const raw = paren ? paren[1] : name

@@ -55,7 +55,8 @@ interface Store extends AppData {
   logSet: (exerciseId: string, weight: number, reps: number, effort?: SetEntry['effort']) => { sessionId: string; setId: string }
   updateSet: (sessionId: string, setId: string, patch: SetPatch, exerciseId?: string) => void
   deleteSet: (sessionId: string, setId: string) => void
-  importData: (d: AppData) => void
+  /** puts a backup in place; parts it doesn't have stay as they are */
+  importData: (d: Partial<AppData>) => void
   /** Add workouts brought in from another app (and any exercises they need), oldest first. */
   importSessions: (sessions: Session[], exercises: Exercise[]) => void
   loadDemo: () => void
@@ -242,7 +243,16 @@ export const useStore = create<Store>()(
             : { sessions: s.sessions.map((x) => (x.id === sessionId ? removeSessionSet(x, setId, true) : x)).filter((x) => x.exercises.length) },
         ),
 
-      importData: (d) => set({ profile: { ...DEFAULT_PROFILE, ...d.profile }, exercises: d.exercises, routines: d.routines, sessions: d.sessions }),
+      importData: (d) =>
+        set((s) => {
+          const have = new Set(d.exercises?.map((e) => e.id))
+          return {
+            profile: d.profile ? { ...DEFAULT_PROFILE, ...d.profile } : s.profile,
+            exercises: [...(d.exercises ?? []), ...s.exercises.filter((e) => !have.has(e.id))],
+            routines: d.routines ?? s.routines,
+            sessions: d.sessions ?? s.sessions,
+          }
+        }),
       loadDemo: () => {
         const s = get()
         const byId = Object.fromEntries(s.exercises.map((e) => [e.id, e]))
@@ -282,13 +292,18 @@ export function useExerciseMap(): Record<string, Exercise> {
   return useMemo(() => Object.fromEntries(exercises.map((e) => [e.id, e])), [exercises])
 }
 
-/** Validates an imported backup before it replaces local data. */
-export function parseBackup(text: string): AppData {
-  const d: unknown = JSON.parse(text)
-  if (!d || typeof d !== 'object') throw new Error('Not a backup file')
-  const o = d as Partial<AppData>
-  if (!Array.isArray(o.exercises) || !Array.isArray(o.routines) || !Array.isArray(o.sessions) || !o.profile) {
-    throw new Error('Backup is missing exercises, routines, sessions or profile')
+/** Validates an imported backup before it replaces local data. Backups can hold just some of the parts. */
+export function parseBackup(text: string): Partial<AppData> {
+  let d: unknown
+  try {
+    d = JSON.parse(text)
+  } catch {
+    throw new Error('Not a backup file')
   }
-  return o as AppData
+  if (!isObj(d)) throw new Error('Not a backup file')
+  const { exercises, routines, sessions, profile } = d as Partial<AppData>
+  const lists = [exercises, routines, sessions]
+  if (lists.every((x) => !x) && !profile) throw new Error('Not a backup file')
+  if (lists.some((x) => x && !Array.isArray(x)) || (profile && !isObj(profile))) throw new Error('This backup is damaged')
+  return { ...(exercises && { exercises }), ...(routines && { routines }), ...(sessions && { sessions }), ...(profile && { profile }) }
 }

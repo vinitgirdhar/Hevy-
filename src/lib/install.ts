@@ -21,7 +21,7 @@ window.addEventListener('beforeinstallprompt', (e) => {
 })
 window.addEventListener('appinstalled', () => useInstall.setState({ deferred: undefined, installed: true }))
 
-export const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
+export { isIOS } from './platform'
 
 export async function promptInstall(): Promise<boolean> {
   const e = useInstall.getState().deferred

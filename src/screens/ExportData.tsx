@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 import { FileJson, FileSpreadsheet } from '../components/icons'
 import { useExerciseMap, useStore } from '../store'
 import { NavHeader, Segmented, toast } from '../components/ui'
-import { exportDataset, exportSessionsCSV } from '../lib/exporters'
+import { exportDataset, exportWorkouts } from '../lib/exporters'
 import { weightUnit } from '../lib/units'
 import { plural } from '../lib/format'
 import type { AppData } from '../types'
@@ -51,18 +51,17 @@ export function ExportData({ format: initial = 'csv' }: { format?: Format }) {
   const nothing = csv ? !sessions.length : !Object.values(inc).some(Boolean)
 
   const run = async () => {
-    if (csv) {
-      const kept = warmups ? sessions : sessions.map((s) => ({ ...s, exercises: s.exercises.map((e) => ({ ...e, sets: e.sets.filter((x) => !x.warmup) })) }))
-      await exportSessionsCSV(kept, exMap, lb ? 'lb' : 'kg')
-    } else {
+    let saved: boolean
+    if (csv) saved = await exportWorkouts(sessions, exMap, { warmups, unit: lb ? 'lb' : 'kg' })
+    else {
       // the exercise list always goes along so history and workouts keep their names
       const d: Partial<AppData> = { exercises: inc.exercises ? store.exercises : store.exercises.filter((e) => !e.custom) }
       if (inc.history) d.sessions = sessions
       if (inc.routines) d.routines = store.routines
       if (inc.profile) d.profile = store.profile
-      await exportDataset(d)
+      saved = await exportDataset(d)
     }
-    toast('Export ready')
+    if (saved) toast('Export ready')
   }
 
   return (
@@ -74,12 +73,12 @@ export function ExportData({ format: initial = 'csv' }: { format?: Format }) {
         value={format}
         onChange={setFormat}
         options={[
-          ['csv', 'Spreadsheet (CSV)'],
-          ['json', 'Backup (JSON)'],
+          ['csv', 'CSV'],
+          ['json', 'JSON'],
         ]}
       />
       <p className="tiny" style={{ margin: '8px 6px 0' }}>
-        {csv ? 'One row per set: opens in Excel, Numbers or Google Sheets.' : 'A file you can import back into HEVY later.'}
+        {csv ? 'Your workouts, for other gym apps, Excel or Google Sheets.' : 'A full backup you can restore in this app.'}
       </p>
 
       {(csv || inc.history) && (
@@ -127,7 +126,9 @@ export function ExportData({ format: initial = 'csv' }: { format?: Format }) {
       </div>
       {!csv && !(inc.history && inc.routines && inc.profile && range === 'all') && (
         <p className="tiny" style={{ margin: '8px 6px 0' }}>
-          Partial backup: to restore everything later, export all time with everything included.
+          {inc.history && range !== 'all'
+            ? `Partial backup: restoring it leaves only ${sessions.length === 1 ? 'this workout' : `these ${sessions.length} workouts`} in your history.`
+            : 'Partial backup: restoring it replaces only the parts picked here.'}
         </p>
       )}
 

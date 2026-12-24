@@ -28,7 +28,7 @@ import { NavHeader, Row, Segmented, Stepper, toast } from '../components/ui'
 import { Avatar } from './SetsTab'
 import { PersonalSection } from './PersonalSection'
 import { LogoMark } from '../components/Boot'
-import { exportDataset, exportSessionsCSV } from '../lib/exporters'
+import { exportDataset, exportWorkouts } from '../lib/exporters'
 import type { Finish, Theme } from '../types'
 import { TILE, backdropPreview, changeTheme, findBackdrop, resolveAccent, reveal } from '../theme'
 import { HueSlider } from '../components/HueSlider'
@@ -59,7 +59,13 @@ export function Settings() {
     if (!f) return
     try {
       const data = parseBackup(await f.text())
-      if (!(await ask(`Replace all local data with this backup (${plural(data.sessions.length, 'session')})?`, { ok: 'Replace', destructive: true }))) return
+      const parts = [
+        data.sessions && plural(data.sessions.length, 'session'),
+        data.routines && plural(data.routines.length, 'workout'),
+        data.profile && 'profile',
+        !data.sessions && !data.routines && !data.profile && 'exercises',
+      ].filter(Boolean)
+      if (!(await ask(`Replace what’s on this device with this backup (${parts.join(', ')})?`, { ok: 'Replace', destructive: true }))) return
       store.importData(data)
       toast('Backup restored')
     } catch (e) {
@@ -196,16 +202,16 @@ export function Settings() {
         <Row
           tint={TILE.blue}
           icon={<FileJson />}
-          label="Export dataset"
-          sub="Backup file: choose what to include"
+          label="Export backup"
+          sub="JSON, to restore in this app"
           chevron
           onClick={() => push({ kind: 'export', format: 'json' })}
         />
         <Row
           tint={TILE.green}
           icon={<FileSpreadsheet />}
-          label="Export session data"
-          sub={`${plural(store.sessions.length, 'session')} as CSV: choose the months`}
+          label="Export workouts"
+          sub={`${plural(store.sessions.length, 'session')} as CSV, for other apps`}
           chevron
           onClick={() => push({ kind: 'export', format: 'csv' })}
         />
@@ -399,7 +405,7 @@ export function DeleteAccount() {
 
       <div className="group">
         <Row tint={TILE.blue} icon={<FileJson />} label="Export a backup first" sub="Recommended" chevron onClick={() => exportDataset(store)} />
-        <Row tint={TILE.green} icon={<FileSpreadsheet />} label="Export sessions (CSV)" chevron onClick={() => exportSessionsCSV(store.sessions, exMap)} />
+        <Row tint={TILE.green} icon={<FileSpreadsheet />} label="Export sessions (CSV)" chevron onClick={() => exportWorkouts(store.sessions, exMap)} />
       </div>
 
       <p className="tiny" style={{ margin: '22px 6px 8px', fontSize: 14 }}>

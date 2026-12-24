@@ -1,18 +1,24 @@
-import type { AppData, Exercise, Session } from '../types'
+import type { AppData, Exercise, Session, SetEntry } from '../types'
 import { analyzeMuscles, recoveryProfile } from '../brain/recovery'
 import { exerciseHistory, summarize, weeklyStreak } from '../brain/stats'
 import { fmtDate } from './format'
 import { LB_PER_KG } from './units'
+import { hevyTitle, weightedTitle } from './hevyNames'
+import { isIOS } from './platform'
 
-/** iOS standalone apps can't reliably download blobs, so prefer the share sheet ("Save to Files"). */
-export async function saveFile(name: string, content: string, type: string): Promise<void> {
+/**
+ * Save a file on the device; false when the user closed the share sheet. iOS home-screen apps can't reliably
+ * download, so there it's the share sheet ("Save to Files"). No title next to the file: iOS would save it as
+ * an extra text file. Android and computers download straight to Downloads, where other apps can pick it up.
+ */
+export async function saveFile(name: string, content: string, type: string): Promise<boolean> {
   const file = new File([content], name, { type })
-  if (navigator.canShare?.({ files: [file] })) {
+  if (isIOS && navigator.canShare?.({ files: [file] })) {
     try {
-      await navigator.share({ files: [file], title: name })
-      return
+      await navigator.share({ files: [file] })
+      return true
     } catch (e) {
-      if (e instanceof DOMException && e.name === 'AbortError') return
+      if (e instanceof DOMException && e.name === 'AbortError') return false
     }
   }
   const url = URL.createObjectURL(file)
@@ -20,50 +26,109 @@ export async function saveFile(name: string, content: string, type: string): Pro
   a.href = url
   a.download = name
   a.click()
-  setTimeout(() => URL.revokeObjectURL(url), 1000)
+  setTimeout(() => URL.revokeObjectURL(url), 60_000)
+  return true
 }
 
-const stamp = () => new Date().toISOString().slice(0, 10)
-
-export function exportDataset(d: Partial<AppData>): Promise<void> {
-  return saveFile(`hevy-backup-${stamp()}.json`, JSON.stringify({ ...d, exportedAt: new Date().toISOString(), version: 1 }, null, 2), 'application/json')
+const two = (n: number) => String(n).padStart(2, '0')
+/** local calendar day, 2026-12-24 (toISOString would give yesterday just after midnight in India) */
+const day = (t: number) => {
+  const d = new Date(t)
+  return `${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}`
 }
 
-const csvCell = (v: string | number) => {
-  const s = String(v)
-  return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s
+export function exportDataset(d: Partial<AppData>): Promise<boolean> {
+  return saveFile(
+    `hevy-backup-${day(Date.now())}.json`,
+    JSON.stringify({ ...d, exportedAt: new Date().toISOString(), version: 1 }, null, 2),
+    'application/json',
+  )
 }
 
-export function sessionsCSV(sessions: Session[], exercises: Record<string, Exercise>, unit: 'kg' | 'lb' = 'kg'): string {
-  const rows: Array<Array<string | number>> = [
-    ['date', 'session', 'exercise', 'set', 'warmup', `weight_${unit}`, 'reps', 'effort_1to5', 'completed_at', 'duration_min'],
-  ]
-  for (const s of [...sessions].sort((a, b) => a.startedAt - b.startedAt)) {
-    const dur = s.endedAt ? Math.round((s.endedAt - s.startedAt) / 60000) : ''
-    for (const e of s.exercises) {
-      e.sets.forEach((set, i) =>
-        rows.push([
-          new Date(s.startedAt).toISOString().slice(0, 10),
-          s.name,
-          exercises[e.exerciseId]?.name ?? e.exerciseId,
-          i + 1,
-          set.warmup ? 'yes' : 'no',
-          unit === 'lb' ? Math.round(set.weight * LB_PER_KG * 10) / 10 : set.weight,
-          set.reps,
-          set.effort ?? '',
-          set.completedAt ? new Date(set.completedAt).toISOString() : '',
-          dur,
-        ]),
-      )
+// ---------- workouts as CSV ----------
+
+export interface CsvOptions {
+  unit?: 'kg' | 'lb'
+  warmups?: boolean
+}
+type ExerciseMap = Record<string, Exercise | undefined>
+
+/** One exercise of a workout, ready to write: name and note the way Hevy has them. */
+interface Block {
+  title: string
+  note: string
+  superset?: number
+  bodyweight: boolean
+  sets: SetEntry[]
+}
+
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
+const round2 = (n: number) => Math.round(n * 100) / 100
+/** quoted text on one line: some readers split the file on line breaks, even inside quotes */
+const text = (s: string) => `"${s.replace(/\s+/g, ' ').trim().replace(/"/g, '""')}"`
+/** our 1–5 effort is reps in reserve, the same scale as RPE 6–10 */
+const rpe = (x: SetEntry) => (x.effort ? x.effort + 5 : '')
+
+/** Superset number per exercise (0, 1, … in each workout), from which set was done straight after which. */
+function supersetIds(s: Session): Map<string, number> {
+  const owner = new Map(s.exercises.flatMap((e) => e.sets.map((x) => [x.id, e.id] as const)))
+  const here = new Set(s.exercises.map((e) => e.id))
+  const group = new Map<string, number>()
+  let next = 0
+  for (const e of s.exercises)
+    for (const partner of [e.supersetOf, ...e.sets.map((x) => x.pairedWith && owner.get(x.pairedWith))]) {
+      if (!partner || partner === e.id || !here.has(partner)) continue
+      const id = group.get(partner) ?? group.get(e.id) ?? next++
+      group.set(partner, id).set(e.id, id)
     }
+  return group
+}
+
+/** Hevy has one note per exercise; ours sit on sets. */
+function exerciseNote(sets: SetEntry[]): string {
+  const notes = sets.flatMap((x, i) => (x.note?.trim() ? [{ n: i + 1, note: x.note.trim() }] : []))
+  return new Set(notes.map((x) => x.note)).size < 2 ? (notes[0]?.note ?? '') : notes.map((x) => `Set ${x.n}: ${x.note}`).join(' · ')
+}
+
+function blocks(s: Session, exercises: ExerciseMap, warmups: boolean): Block[] {
+  const supersets = supersetIds(s)
+  return s.exercises.flatMap((e) => {
+    const sets = e.sets.filter((x) => x.done && (warmups || !x.warmup))
+    if (!sets.length) return []
+    const ex = exercises[e.exerciseId]
+    const title = !ex ? 'Deleted exercise' : sets.some((x) => x.weight > 0) ? weightedTitle(ex) : hevyTitle(ex)
+    return [{ title, note: exerciseNote(sets), superset: supersets.get(e.id), bodyweight: ex?.equipment === 'bodyweight', sets }]
+  })
+}
+
+const setType = (x: SetEntry) => (x.warmup ? 'warmup' : x.tag === 'drop' ? 'dropset' : (x.tag ?? 'normal'))
+
+/**
+ * Workouts exactly as the Hevy app exports them (checked against real export files): 14 columns, one row per
+ * set, newest workout first, text quoted, numbers bare, local time, CRLF. Apps that read Hevy files take it as is.
+ */
+export function sessionsCSV(sessions: Session[], exercises: ExerciseMap, { unit = 'kg', warmups = true }: CsvOptions = {}): string {
+  const [weightCol, distanceCol] = unit === 'lb' ? ['weight_lbs', 'distance_miles'] : ['weight_kg', 'distance_km']
+  const head = ['title', 'start_time', 'end_time', 'description', 'exercise_title', 'superset_id', 'exercise_notes', 'set_index', 'set_type']
+  const rows = [[...head, weightCol, 'reps', distanceCol, 'duration_seconds', 'rpe'].map(text).join(',')]
+  const when = (t: number) => {
+    const d = new Date(t)
+    return text(`${d.getDate()} ${MONTHS[d.getMonth()]} ${d.getFullYear()}, ${two(d.getHours())}:${two(d.getMinutes())}`)
   }
-  return rows.map((r) => r.map(csvCell).join(',')).join('\n')
+  for (const s of [...sessions].sort((a, b) => b.startedAt - a.startedAt)) {
+    const workout = [text(s.name), when(s.startedAt), when(s.endedAt ?? s.startedAt), text('')]
+    for (const b of blocks(s, exercises, warmups))
+      b.sets.forEach((x, i) => {
+        const weight = b.bodyweight && !x.weight ? '' : round2(unit === 'lb' ? x.weight * LB_PER_KG : x.weight)
+        rows.push([...workout, text(b.title), b.superset ?? '', text(b.note), i, text(setType(x)), weight, x.reps || '', '', '', rpe(x)].join(','))
+      })
+  }
+  return rows.join('\r\n')
 }
 
-export function exportSessionsCSV(sessions: Session[], exercises: Record<string, Exercise>, unit: 'kg' | 'lb' = 'kg'): Promise<void> {
-  return saveFile(`hevy-sessions-${stamp()}.csv`, sessionsCSV(sessions, exercises, unit), 'text/csv')
-}
-
+/** The file name is the one the Hevy app uses. */
+export const exportWorkouts = (sessions: Session[], exercises: ExerciseMap, options?: CsvOptions): Promise<boolean> =>
+  saveFile('workout_data.csv', sessionsCSV(sessions, exercises, options), 'text/csv')
 /** Compact, token-friendly training summary an LLM can reason over. */
 export const DEFAULT_ASK =
   'Analyse progress, weak points, recovery and volume balance, then give me a concrete plan for next week with sets, reps and target weights.'
@@ -134,7 +199,7 @@ export function buildAIPrompt(d: AppData, days: number, ask: string = DEFAULT_AS
       for (const { id } of top) {
         const pts = exerciseHistory(recent, id)
           .filter((x) => x.best.e1rm > 0)
-          .map((x) => `${new Date(x.session.startedAt).toISOString().slice(0, 10)}: ${Math.round(x.best.e1rm)}`)
+          .map((x) => `${day(x.session.startedAt)}: ${Math.round(x.best.e1rm)}`)
         lines.push(`- ${ex[id]?.name ?? id}: ${pts.join(', ')}`)
       }
     }
